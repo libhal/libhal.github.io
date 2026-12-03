@@ -160,6 +160,46 @@ Internal implementation details and private members do not require Doxygen
 comments, but non-obvious logic should have inline `//` comments explaining
 intent.
 
+#### Usage examples
+
+Every driver, and most other public classes, must show how to use them in
+their class comment. After the description, add a short code block that
+constructs the object with its dependencies and makes the common calls. A
+developer should be able to copy it and adapt it.
+
+````cpp
+/**
+ * @brief Driver for the TCA9548A 8-channel I2C multiplexer
+ *
+ * ...
+ *
+ * Usage:
+ *
+ * ```cpp
+ * hal::no_op_lock lock;  // everything runs in one context
+ * hal::expander::tca9548a mux(i2c, lock);
+ * hal::expander::tca9548a::i2c bus2(mux, 0b0000'0100);
+ * // Pass bus2 to a device driver in place of the upstream I2C bus.
+ * ```
+ */
+export class tca9548a final
+````
+
+Settings structs, exception types, and small value types whose use is clear
+from their members don't need one.
+
+Give a function its own example when its signature and description aren't
+enough to use it correctly. For example, when:
+
+- calls must happen in a set order
+- a parameter needs setup, such as a bitmask, a callback, or a lock that must
+  differ from another lock
+- several objects must be set up together, such as a shared bus and the
+  driver's lock
+
+Examples must match the real API. Copy them from a demo or test that
+compiles, and update them when the API changes.
+
 ### S.3.5 Make operator precedence explicit
 
 Do not rely on operator precedence. When an expression combines operators that
