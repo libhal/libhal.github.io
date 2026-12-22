@@ -4,7 +4,7 @@ This page sets up code completion, error messages and "go to definition" for a
 libhal application in VS Code. It uses
 [clangd](https://clangd.llvm.org/), a tool that gives editors these features.
 
-Start with an application you have already built, such as `blinky` from
+Start with an application you have already built, such as `blink_led` from
 [Getting Started](../getting_started.md). clangd reads files that the build
 makes.
 

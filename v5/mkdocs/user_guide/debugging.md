@@ -8,7 +8,7 @@ line by line and look at its variables. This page uses two programs:
 - [GDB](https://www.gnu.org/software/gdb/) is the debugger you type commands
   into.
 
-The examples use `blinky` from [Getting Started](../getting_started.md) on an
+The examples use `blink_led` from [Getting Started](../getting_started.md) on an
 STM32F103C8.
 
 ## 🧰 What you need
@@ -69,7 +69,7 @@ conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s "&:build_type=Debu
 fits on the chip.
 
 To step through the libraries too, build everything for debugging. This makes a
-much bigger program, about 48 KB for `blinky`, and the chip only has 64 KB:
+much bigger program, about 48 KB for `blink_led`, and the chip only has 64 KB:
 
 ```bash
 conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug --build=missing
@@ -86,7 +86,7 @@ pyocd gdbserver -t stm32f103c8 --persist
 In a second terminal, open the program in GDB and connect to pyOCD:
 
 ```bash
-gdb -tui -ex "target remote :3333" build/stm32f103c8-clang-23/Debug/blinky
+gdb -tui -ex "target remote :3333" build/stm32f103c8-clang-23/Debug/blink_led
 ```
 
 `-tui` shows your code above the prompt. Then type these commands:
