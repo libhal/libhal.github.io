@@ -67,6 +67,13 @@ or `md` files, and finally the
 [theme](https://pydata-sphinx-theme.readthedocs.io/en/stable/) for theme
 specific uses for the API documentation.
 
+## Docs versions
+
+This branch holds the docs for libhal 4, published at `libhal.github.io/4/`. It
+only takes fixes. See the
+[main branch's README](https://github.com/libhal/libhal.github.io#docs-versions)
+for how the versions work.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
