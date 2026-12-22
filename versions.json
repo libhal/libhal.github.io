@@ -80,7 +80,10 @@
   {
     "version": "1.0",
     "title": "1.0",
-    "aliases": []
+    "aliases": [],
+    "properties": {
+      "hidden": true
+    }
   },
   {
     "version": "0.1",
