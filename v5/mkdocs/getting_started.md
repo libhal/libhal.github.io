@@ -38,16 +38,21 @@ including the compiler.
 
 === "Windows"
 
-    libhal 5 isn't tested on Windows yet, so use Ubuntu through the Windows
-    Subsystem for Linux (WSL). In PowerShell:
+    In PowerShell:
 
     ```powershell
-    wsl --install -d Ubuntu-24.04
+    winget install -e --id Git.Git
+    winget install -e --id Python.Python.3.13
     ```
 
-    Open Ubuntu from the Start menu, then follow the steps in the **Ubuntu**
-    tab. Run the commands on the rest of this page in Ubuntu too, unless a step
-    says otherwise.
+    Open a new PowerShell window so that it finds Python, then:
+
+    ```powershell
+    py -m pip install --user pipx
+    py -m pipx ensurepath
+    ```
+
+    The commands on the rest of this page work in PowerShell too.
 
 Open a new terminal so that it finds `pipx`'s programs, then install Conan:
 
@@ -212,12 +217,6 @@ You can load the program in two ways. A debug probe is easier, and also lets you
         ```
 
     3. Move the `BOOT0` jumper back to `0` and press the reset button.
-
-!!! tip "On Windows"
-
-    Ubuntu can't reach USB devices by default. Install the loading tool in
-    Windows instead, and run it there on the file that Ubuntu built. Running
-    `explorer.exe .` in Ubuntu opens the current folder in Windows.
 
 The LED now changes every half second. 🎉
 
