@@ -1,112 +1,95 @@
-# Setting up VSCode w/ `clangd`
+# 🧑🏿‍💻 Setting up VS Code
 
-Most of our users use VSCode so we made a guide for them. These guidelines
-should also work for non-vscode users as well.
+This page sets up code completion, error messages and "go to definition" for a
+libhal application in VS Code. It uses
+[clangd](https://clangd.llvm.org/), a tool that gives editors these features.
 
-!!! info
-    The default "C/C++" extension by VSCode is nice that it can figure a ton
-    of things out about your system automatically. But the way we write code
-    for `libhal` using `conan` makes the extension difficult and slow to use.
-    This is due to the fact that we need to point the extension to the
-    `.conan2/p/` (conan 2 package directory). Because that directory could
-    have a large number of files and multiple version of the same project, it
-    tends to get confused, stop working, or get very slow. We recommend
-    `clangd` because it is fast, helpful, and easy to use.
+Start with an application you have already built, such as `blinky` from
+[Getting Started](../getting_started.md). clangd reads files that the build
+makes.
 
-## Setup Steps
+!!! important "Use the clangd that comes with the compiler"
 
-Make sure you have already installed clang via the
-[🚀 Getting Started](../getting_started.md) guide.
+    libhal is made of C++ modules, and clangd can only read modules made by the
+    same compiler. The clangd that VS Code, Homebrew or `apt` installs doesn't
+    match, and reports errors such as `'cinttypes' file not found`. The steps
+    below use the one that comes with libhal's compiler.
 
-1. Install [VSCode](https://code.visualstudio.com/) if you don't already have
-   it installed.
-2. Go the the "Extensions" section on the left side bar. It looks like 4 blocks
-   with the upper right hand block disconnected from the other 3.  Hover over
-   the icons to get their name.
-3. Search for "C/C++" and disable the Windows intellisense extension if it is
-   already installed and enabled.
-4. Search for the extension `clangd` and install the extension.
-5. Go the the `clangd` extension settings page. Find the clangd extension and
-   press the GEAR ⚙️ icon to open up it settings.
-6. Find the settings `clangd: Arguments` and add:
-    1. Linux & Mac: `--query-driver=**/g++,**/*-g++`
-    2. Windows: `--query-driver=**/g++.exe,**/*-g++.exe`
-7. On Mac change `Clangd: Path` to:
-    1. Intel Mac 13: `/usr/local/opt/llvm@17/bin/clang++`
-    2. All other versions: `/opt/homebrew/opt/llvm@17/bin/clangd`
+## 1. Install the extension
 
-Clangd arguments should look like this:
+Install [VS Code](https://code.visualstudio.com/), then the
+[clangd extension](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd).
+If VS Code offers to download clangd, say no.
 
-![clangd arguments](../assets/clangd-arguments.png "Clangd Arguments")
+## 2. Find the compiler's clangd
 
-### Refreshing the Language Server
+Run this in your application's folder:
 
-Now that you should have your `compile_commands.json` in the right location,
-you just need to refresh your LSP.
+=== "Linux and macOS"
 
-1. In VSCode Press: `⌘+shift+P` on Mac or `Ctrl+Shift+P` on everything else.
-2. Select the following command: `clangd: restart language server`
+    ```bash
+    ( . build/stm32f103c8-clang-23/MinSizeRel/generators/conanbuild.sh; which clangd )
+    ```
 
-Now your LSP should be active and your C++ files should be able to find your
-includes as well as infer the types of your objects.
+=== "Windows"
 
-## Enabling `clangd`
+    ```powershell
+    cmd /c "build\stm32f103c8-clang-23\MinSizeRel\generators\conanbuild.bat && where clangd"
+    ```
 
-### For a libhal library projects
+It prints a path that ends in `/bin/clangd`, or `\bin\clangd.exe` on Windows. If
+it prints more than one, use the first.
 
-If you are contributing to libhal project/repo, then those libraries and demos
-will already be using `libhal-cmake-util/[^4.0.5]` which will automatically enable the
-generation of a `compile_commands.json` file. To get this file, run:
+## 3. Tell VS Code to use it
 
-```bash
-conan build .
+Create the file `.vscode/settings.json` in your application's folder, with the
+path from the last step:
+
+```json
+{
+  "clangd.path": "/path/from/the/last/step/clangd",
+  "C_Cpp.intelliSenseEngine": "disabled"
+}
 ```
 
-And it will be generated.
+On Windows, write each `\` in the path as `\\`.
 
-If you are attempting to do with is a demo or an application you will need to
-specify the platform and compiler like usual.
+The second setting turns off the same features in Microsoft's C/C++ extension,
+if you have it, so that you don't see every message twice.
 
-```bash
-conan build . -pr lpc4078 -pr arm-gcc-12.3
-```
+The path only works on your computer, so add `.vscode/` to `.gitignore` instead
+of committing it.
 
-### For your own project
+## 4. Restart clangd
 
-You can either add a `self.requires("libhal-cmake-util/[^4.0.5]")` to your
-project or add the following lines to your `CMakeLists.txt`.
+Open the command palette with `Ctrl+Shift+P`, or `⌘+Shift+P` on a Mac, and run
+**clangd: Restart language server**.
 
-```cmake
-# Generate compile commands for anyone using our libraries.
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+Open `main.cpp` and hover over `status_led`. If you see its type, it works. 🎉
 
-# Always run this custom target by making it depend on ALL
-add_custom_target(copy_compile_commands ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${CMAKE_BINARY_DIR}/compile_commands.json
-    ${CMAKE_SOURCE_DIR}/compile_commands.json
-    DEPENDS ${CMAKE_BINARY_DIR}/compile_commands.json)
-```
+## 🔄 Build again after some changes
 
-Now run `conan build .` (where `.` is the path to your project or library) and
-it should generate the `compile_commands.json` file.
+clangd uses the files from your last build. Build again, then restart clangd,
+after you:
 
-Ensure that you include the necessary profiles added to the build.
+- change a module, which is a `.cppm` file, such as `resource_list.cppm`;
+- add a file or a library;
+- switch to another board or build type.
 
-```bash
-conan build . -pr stm32f103 -pr arm-gcc-12.3
-```
+## 🩹 If something goes wrong
 
-## How `clangd` works
+### clangd can't find a header or a module
 
-You are almost done, but we need to discuss what is needed to make `clangd`
-work. A workspace will need a `compile_commands.json` file to be present
-in your root directory or to use a `.clangd` file at the root of the repo
-that configures where to look for the `.json` file. `compile_commands.json`
-tells `clangd` what commands you are using in order to determine exactly how
-your files are built and what commands are used to build them, which provides
-the following benefits:
+Check these in order:
 
-1. More accurate warnings and error messages in the IDE
-2. Faster response time because only the necessary includes for the specific
-   version you are targeted will be used in the evaluation.
+1. The application builds without errors.
+2. The folder open in VS Code is the application's own folder. That's where
+   the build puts `compile_commands.json`, which tells clangd how each file is
+   compiled.
+3. The path in `.vscode/settings.json` still exists. It changes when the
+   compiler is updated, so repeat steps 2 to 4.
+
+### I use another editor
+
+Any editor that supports clangd works. Set its clangd path to the one from
+step 2.

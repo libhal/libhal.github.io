@@ -1,172 +1,209 @@
-# 🎯 Debugging Firmware with PyOCD - A Beginner's Guide
+# 🎯 Debugging Firmware
 
-## What is PyOCD?
+A debugger lets you pause your program while it runs on the board, go through it
+line by line and look at its variables. This page uses two programs:
 
-PyOCD is a Python-based debugging tool specifically designed for ARM Cortex-M microcontrollers. Think of it as a bridge between your computer and your microcontroller that lets you inspect and control your program while it's running. While it only works with ARM processors, it's much more user-friendly than alternatives like OpenOCD.
+- [pyOCD](https://pyocd.io/) talks to the board through a debug probe. It works
+  with Arm Cortex-M chips.
+- [GDB](https://www.gnu.org/software/gdb/) is the debugger you type commands
+  into.
 
-## Setting Up Your Environment
+The examples use `blinky` from [Getting Started](../getting_started.md) on an
+STM32F103C8.
 
-### 1. Install PyOCD
+## 🧰 What you need
+
+**A debug probe**, such as an ST-Link V2. Connect it to the board's `SWDIO`,
+`SWCLK`, `GND` and `3V3` pins.
+
+!!! important
+
+    Check the wiring before you plug the probe in. Wrong wiring can damage the
+    board, the probe or your computer.
+
+**pyOCD** and its support for your chip:
 
 ```bash
 pipx install pyocd
+pyocd pack install stm32f103c8
 ```
 
-### 2. Connect Your Hardware
+On Linux, pyOCD also needs
+[permission to use the probe](https://github.com/pyocd/pyOCD/tree/main/udev).
 
-1. You'll need:
-    - Your development board
-    - A debugger (like STLinkV2)
-    - Appropriate connecting cables
+**GDB** with support for Arm chips:
 
-2. Make the physical connections:
-    - For SWD (most common):
-        - Connect GND (Ground)
-        - Connect SWDIO (Data line)
-        - Connect SWCLK (Clock line)
-    - If your board uses JTAG:
-        - Connect GND, TDI, TMS, TCK, and TDO pins
-    - If you have a JTAG device that supports SWD
-        - Connect GND
-        - Connect JTAG TMS to MCU SWDIO
-        - Connect JTAG TCK to MCU SWCLK
-
-!!! important
-    Double-check all connections! Incorrect wiring can damage your board,
-    debugger, or computer.
-
-## Starting a Debug Session
-
-### 1. Launch PyOCD Server
-
-First, start the PyOCD server for your specific device:
-
-```bash
-# For LPC40xx boards:
-pyocd gdbserver --semihost -Osemihost_console_type=True --target=lpc4088 --persist
-
-# For STM32F103xx boards:
-pyocd gdbserver --semihost -Osemihost_console_type=True --target=stm32f103rc --persist
-```
-
-Not sure about your target? Run `pyocd list --targets` to see all options.
-
-!!! important
-    The `--semihost -Osemihost_console_type=True` arguments are required for
-    builds that use semihosting. Otherwise you will get an error like this when
-    the application attempts to use a semihost API like `puts`, or `printf`:
-
-    ```text
-    Program received signal SIGTRAP, Trace/breakpoint trap.
-    sys_semihost (p_reason=p_reason@entry=21, p_arg=p_arg@entry=0x20000599 <sys_semihost_get_cmdline::cmdline>)
-        at /Users/kammce/.conan2/p/b/libha4b6f251bd59f1/b/src/system_controller.cpp:96
-    96            asm volatile("bkpt 0xAB" : "=r"(r0) : "r"(r0), "r"(r1) : "memory");
-    ```
-
-    Enabling this does not disrupt applications built without semihost support
-    so it is always acceptable enable this in your `pyocd` just in case.
-
-### 2. Connect GDB
-
-Open a new terminal and launch GDB:
-
-```bash
-arm-none-eabi-gdb -ex "target remote :3333" -tui your_program.elf
-```
-
-This command:
-
-- Opens GDB with a text-based UI (`-tui`)
-- Connects to PyOCD (`target remote :3333`)
-- Loads your program (`your_program.elf`)
-
-!!! tip
-    `arm-none-eabi-gdb` command not found? No worries, build an project for an
-    arm based device like so `conan build . -pr stm32f103c8 -pr arm-gcc-12.3`.
-    There is a file called `generators/conanbuild.sh` which provides your
-    command line access to the paths to the ARM compiler toolchain where GDB
-    resides. Sourcing those environment variables would look like this, but
-    replace `stm32f103c8` with your platform and `MinSizeRel` with your build
-    type:
+=== "Ubuntu"
 
     ```bash
-    source build/stm32f103c8/MinSizeRel/generators/conanbuild.sh
+    sudo apt install gdb-multiarch
     ```
 
-## Basic Debugging Commands
+    Use `gdb-multiarch` wherever this page says `gdb`.
 
-### Essential GDB Commands
+=== "macOS"
 
-```gdb
-# Start your debug session
-b main                   # Set breakpoint at main()
-monitor reset halt       # Reset the CPU and stop at the beginning
-c                        # Continue execution
+    ```bash
+    brew install gdb
+    ```
 
-# Navigate through code
-n (or next)              # Execute next line (skip function details)
-s (or step)              # Step into functions
-finish                   # Run until current function returns
-c (or continue)          # Run until next breakpoint
+=== "Windows"
 
-# Inspect values
-p variable_name          # Print variable value
-info registers           # View all CPU registers
+    ```powershell
+    winget install -e --id Arm.GnuArmEmbeddedToolchain
+    ```
+
+    Use `arm-none-eabi-gdb` wherever this page says `gdb`. If PowerShell can't
+    find it, add the toolchain's `bin` folder to your `PATH`.
+
+## 🛠️ Build for debugging
+
+By default, the compiler rearranges your code to make it smaller, which makes it
+hard to follow in a debugger. Build your own code for debugging instead:
+
+```bash
+conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s "&:build_type=Debug"
 ```
+
+`&` means only your application. The libraries stay small, so the program still
+fits on the chip.
+
+To step through the libraries too, build everything for debugging. This makes a
+much bigger program, about 48 KB for `blinky`, and the chip only has 64 KB:
+
+```bash
+conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug --build=missing
+```
+
+## 🔌 Start debugging
+
+Start pyOCD and leave it running:
+
+```bash
+pyocd gdbserver -t stm32f103c8 --persist
+```
+
+In a second terminal, open the program in GDB and connect to pyOCD:
+
+```bash
+gdb -tui -ex "target remote :3333" build/stm32f103c8-clang-23/Debug/blinky
+```
+
+`-tui` shows your code above the prompt. Then type these commands:
+
+```text
+load
+monitor reset halt
+break main
+continue
+```
+
+They put the program on the board, restart the chip, and run until `main()`
+starts.
 
 !!! tip
-    If you are familiar with GDB, you notice that the command "run" was not
-    used. In this context, there is no program, just the CPU. The debugger is
-    controlling and stopping the CPU from executing. So there is no need to
-    "run" the program, its already running. You simply have to continue.
 
-### Viewing Memory and Registers
+    Don't use GDB's `run` command. The program is already on the chip, so use
+    `continue`.
 
-To access hardware registers and memory:
+## ⌨️ Commands you'll use
 
-```gdb
-# Enable access to all memory
-set mem inaccessible-by-default off
+Most commands have a short form, shown second.
 
-# View register values
-p gpio_reg->CTRL         # View specific register
+| Command | What it does |
+| --- | --- |
+| `continue`, `c` | Run until the next breakpoint. |
+| `Ctrl+C` | Pause the program. |
+| `next`, `n` | Run one line, without going into functions. |
+| `step`, `s` | Run one line, going into functions. |
+| `finish` | Run until the current function returns. |
+| `backtrace`, `bt` | Show which functions led here. |
+| `print count`, `p count` | Show a variable. |
+| `info locals` | Show all variables in the current function. |
+| `info breakpoints` | List the breakpoints. |
+| `delete 1` | Remove breakpoint 1. |
+| `monitor reset halt` | Restart the chip and pause it. |
+
+### Set a breakpoint
+
+By file and line, which always works:
+
+```text
+break main.cpp:25
 ```
 
-### Managing Breakpoints
+By name, which needs the module's name too if the function is in a module. Put
+it after an `@`:
 
-```gdb
-b function_name         # Break at function start
-b filename.cpp:123      # Break at specific line
-info breakpoints        # List all breakpoints
-delete 1                # Remove breakpoint #1
-delete                  # Remove all breakpoints
+```text
+break resources::status_led@resource_list
 ```
 
-### Updating Your Program
+Without `@resource_list`, GDB says the function isn't defined. To find a
+function's full name, search for part of it:
 
-If you make changes to your code:
+```text
+info functions status_led
+```
 
-1. Build your program in another terminal
-2. In GDB:
+### Look at a peripheral
 
-   ```gdb
-   monitor erase         # Erase current firmware image
-   load                  # Flash the new program
-   monitor reset halt    # Reset to start and halt CPU
-   ```
+Peripheral registers are at fixed memory addresses, which the chip's reference
+manual lists. This shows the first four registers of GPIO port C:
 
-## Tips for Beginners
+```text
+x/4xw 0x40011000
+```
 
-- Start with simple programs to get comfortable with the debugging process
-- Use frequent breakpoints to understand program flow
-- `-s build_type=Debug` builds are easy to debug with a debugger than
-  `-s build_type=MinSizeRel` or `-s build_type=Release` builds
-- Remember that embedded debugging is different from regular program debugging
-  because your code is running on actual hardware and you are controlling the
-  cpu
-- If you can't see source code lines initially, don't worry - this is normal
-  with bootloaders (like on LPC40xx boards), proceed with the `continue`
-  command and you should end up at your first breakpoint whenever it is reached
+If GDB refuses to read the address, run `set mem inaccessible-by-default off`
+first.
 
-For a complete reference of GDB commands, check out this
-[GDB Cheat Sheet](http://darkdust.net/files/GDB%20Cheat%20Sheet.pdf).
+### Try a change
+
+Build in another terminal, then type these in GDB:
+
+```text
+load
+monitor reset halt
+continue
+```
+
+## 💥 Find out why it crashed
+
+If the status LED blinks twice and then pauses, over and over, the program
+crashed. Stop at the moment it happens:
+
+```text
+break terminate_handler
+monitor reset halt
+continue
+backtrace
+```
+
+`backtrace` lists the functions that led to the crash, newest first.
+
+## 🩹 If something goes wrong
+
+### pyOCD says "No cores were discovered"
+
+The program on the chip may be sleeping or using the debug pins. Connect while
+the chip is held in reset:
+
+```bash
+pyocd gdbserver -t stm32f103c8 --persist -M under-reset -f 1000000
+```
+
+This needs the probe's reset pin connected to the board's reset pin.
+
+### pyOCD doesn't know my chip
+
+Search for it, then install the result with `pyocd pack install`:
+
+```bash
+pyocd pack find stm32f411
+```
+
+### GDB doesn't show my code
+
+Check that you opened the file from the `Debug` folder, and that you ran `load`
+after the last build.
