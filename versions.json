@@ -3,8 +3,8 @@
     "version": "5",
     "title": "5 (alpha)",
     "aliases": [
-      "5.0",
-      "latest"
+      "latest",
+      "5.0"
     ]
   },
   {
@@ -85,6 +85,9 @@
   {
     "version": "0.1",
     "title": "0.1",
-    "aliases": []
+    "aliases": [],
+    "properties": {
+      "hidden": true
+    }
   }
 ]
