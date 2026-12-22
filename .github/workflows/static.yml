@@ -24,15 +24,11 @@ on:
 permissions:
   contents: write
 
-# Every docs branch pushes to gh-pages, so only one of them may deploy at a time.
+# Deploys push to gh-pages, so only one may run at a time.
 concurrency:
   group: deploy-docs
 
 env:
-  # The major version of libhal that this branch documents. See "Docs versions"
-  # in README.md before changing it.
-  DOCS_VERSION: "5"
-  DOCS_TITLE: "5 (alpha)"
   PRODUCTION: true
 
 jobs:
@@ -49,8 +45,9 @@ jobs:
       - run: git config user.name ci-bot
       - run: git config user.email ci-bot@example.com
       - run: ./build.sh
-      # Replaces this version's pages and leaves the other versions alone. The
-      # newest version also gets the "latest" alias and is where the site's
-      # front page leads.
-      - run: mike deploy -b gh-pages --title "$DOCS_TITLE" --update-aliases "$DOCS_VERSION" latest
-      - run: mike set-default -b gh-pages --push "$DOCS_VERSION"
+      # Each command replaces one version's pages and leaves the others alone.
+      # The newest version also gets the "latest" alias and is where the site's
+      # front page leads. See "Docs versions" in README.md.
+      - run: mike deploy -b gh-pages -F v4/mkdocs.yml 4
+      - run: mike deploy -b gh-pages -F v5/mkdocs.yml --title "5 (alpha)" --update-aliases 5 latest
+      - run: mike set-default -b gh-pages -F v5/mkdocs.yml --push 5

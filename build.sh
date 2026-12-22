@@ -19,5 +19,5 @@ sphinx-build -b html -Dbreathe_projects.libhal=../doxygen_output/xml . output
 
 cd ..
 
-rm -rf mkdocs/api
-cp -r sphinx/output mkdocs/api
+rm -rf v5/mkdocs/api
+cp -r sphinx/output v5/mkdocs/api

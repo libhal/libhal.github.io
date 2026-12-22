@@ -35,12 +35,12 @@ Now to actually build the documentation.
 Finally to serve the documentation:
 
 ```bash
-mkdocs serve
+mkdocs serve -f v5/mkdocs.yml
 ```
 
 The page should be available on this address `http://127.0.0.1:8000`.
 
-Now whenever you update the markdown in the mkdocs directory, the page will
+Now whenever you update the markdown in the `v5/mkdocs` directory, the page will
 auto-reload with your changes, *however* if you are making changes to the API documentation, you must rebuild the documentation.
 If you changed just `rst` or `md` files in the `sphinx` directory you can simply run the command inside the `sphinx` directory.
 
@@ -70,28 +70,28 @@ specific uses for the API documentation.
 ## Docs versions
 
 The site has one version of the docs for each major version of libhal. Each
-version has its own branch, and
-[`static.yml`](.github/workflows/static.yml) publishes it to the `gh-pages`
-branch with [mike](https://github.com/jimporter/mike):
+version has its own folder, and
+[`static.yml`](.github/workflows/static.yml) publishes all of them with
+[mike](https://github.com/jimporter/mike):
 
-| Branch | Docs | Published at |
+| Folder | Docs | Published at |
 | --- | --- | --- |
-| `main` | libhal 5, the newest version | `libhal.github.io/5/` and `/latest/` |
-| `v4` | libhal 4, fixes only | `libhal.github.io/4/` |
+| `v5/` | libhal 5, the newest version | `libhal.github.io/5/` and `/latest/` |
+| `v4/` | libhal 4, fixes only | `libhal.github.io/4/` |
 
 - A minor release of libhal doesn't get its own docs. When a page needs a
   newer release, say so on the page, such as "Added in libhal 5.2".
-- To fix a page in an older version, open a pull request against its branch.
-- Versions 0.1 to 4.5 were published before this scheme. Their links work, but
-  they aren't in the version menu.
+- Versions 0.1 to 4.5 were published before the folders existed. Only their
+  published pages are left, on the `gh-pages` branch.
 
 To start the docs of a new major version, such as libhal 6:
 
-1. Create the `v5` branch from `main`.
-2. On `v5`, change `static.yml` to deploy when `v5` is pushed, and remove the
-   `latest` alias and the `mike set-default` step. The `v4` branch shows how.
-3. On `main`, change `DOCS_VERSION` and `DOCS_TITLE` in `static.yml`, and the
-   announcement in [`overrides/main.html`](overrides/main.html).
+1. Copy `v5/` to `v6/`.
+2. In `static.yml`, add a `mike deploy` line for `v6/`, and move the `latest`
+   alias and `mike set-default` to it.
+3. In `v5/overrides/main.html`, replace the alpha announcement with an
+   `outdated` notice, as `v4/overrides/main.html` does. Update the announcement
+   in `v6/overrides/main.html`.
 
 ## Contributing
 

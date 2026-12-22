@@ -269,5 +269,5 @@ doxygen_output/
 sphinx/output/
 .vscode/
 
-mkdocs/api
+v5/mkdocs/api
 library_merger_devel.sh
