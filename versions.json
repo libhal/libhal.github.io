@@ -65,7 +65,10 @@
   {
     "version": "2.2",
     "title": "2.2",
-    "aliases": []
+    "aliases": [],
+    "properties": {
+      "hidden": true
+    }
   },
   {
     "version": "2.1",
