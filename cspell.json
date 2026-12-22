@@ -173,5 +173,12 @@
   "ignoreRegExpList": [
     "\\.conan2/\\S*",
     "(?:^|[\\s`])-[DOT][a-z_]+"
+  ],
+  "overrides": [
+    {
+      "filename": "v4/**",
+      "words": ["armcortex", "codegen", "stdint"],
+      "ignoreRegExpList": ["\\blib\\w+"]
+    }
   ]
 }

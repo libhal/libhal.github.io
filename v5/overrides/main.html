@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block outdated %}
+You're not viewing the latest version.
+<a href="{{ '../' ~ base_url }}">
+  <strong>Click here to go to latest.</strong>
+</a>
+{% endblock %}
+
+{% block announce %}
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="{{ '../' ~ base_url ~ '/4/' }}"><strong>Read the libhal 4 docs.</strong></a>
+{% endblock %}

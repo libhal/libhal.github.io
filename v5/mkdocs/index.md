@@ -191,6 +191,24 @@ supported by the `libhal-micromod` project.
     }
     ```
 
+## Library versions
+
+These docs are for libhal 5. The version menu at the top of the page has the
+docs of other major versions. Every libhal library has its own version number,
+so use the ones that go together:
+
+| Library | With libhal 5 (alpha) | With libhal 4 |
+| --- | --- | --- |
+| libhal-util | 6 | 5 |
+| libhal-arm-mcu | 2 | 1 |
+| libhal-actuator | 2 | 1 |
+| libhal-display | 2 | 1 |
+| libhal-expander | 2 | 1 |
+| libhal-input | Not released yet | 1 |
+| libhal-micromod | 2 | 1 |
+| libhal-sensor | 2 | 1 |
+| libhal-usb | 0 | None |
+
 ## Support
 
 - [libhal discord](https://discord.gg/p5A6vzv8tm) server (preferred)
