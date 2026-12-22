@@ -67,6 +67,32 @@ or `md` files, and finally the
 [theme](https://pydata-sphinx-theme.readthedocs.io/en/stable/) for theme
 specific uses for the API documentation.
 
+## Docs versions
+
+The site has one version of the docs for each major version of libhal. Each
+version has its own branch, and
+[`static.yml`](.github/workflows/static.yml) publishes it to the `gh-pages`
+branch with [mike](https://github.com/jimporter/mike):
+
+| Branch | Docs | Published at |
+| --- | --- | --- |
+| `main` | libhal 5, the newest version | `libhal.github.io/5/` and `/latest/` |
+| `v4` | libhal 4, fixes only | `libhal.github.io/4/` |
+
+- A minor release of libhal doesn't get its own docs. When a page needs a
+  newer release, say so on the page, such as "Added in libhal 5.2".
+- To fix a page in an older version, open a pull request against its branch.
+- Versions 0.1 to 4.5 were published before this scheme. Their links work, but
+  they aren't in the version menu.
+
+To start the docs of a new major version, such as libhal 6:
+
+1. Create the `v5` branch from `main`.
+2. On `v5`, change `static.yml` to deploy when `v5` is pushed, and remove the
+   `latest` alias and the `mike set-default` step. The `v4` branch shows how.
+3. On `main`, change `DOCS_VERSION` and `DOCS_TITLE` in `static.yml`, and the
+   announcement in [`overrides/main.html`](overrides/main.html).
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.

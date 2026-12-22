@@ -23,17 +23,25 @@ on:
 
 permissions:
   contents: write
+
+# Every docs branch pushes to gh-pages, so only one of them may deploy at a time.
+concurrency:
+  group: deploy-docs
+
 env:
-  CURRENT_VERSION: "5.0"
+  # The major version of libhal that this branch documents. See "Docs versions"
+  # in README.md before changing it.
+  DOCS_VERSION: "5"
+  DOCS_TITLE: "5 (alpha)"
   PRODUCTION: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - run: git fetch origin gh-pages --depth=1
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: 3.x
       - run: sudo apt install doxygen
@@ -41,8 +49,8 @@ jobs:
       - run: git config user.name ci-bot
       - run: git config user.email ci-bot@example.com
       - run: ./build.sh
-      - run: mike delete -b gh-pages $CURRENT_VERSION
-        continue-on-error: true
-      - run: mike deploy -b gh-pages $CURRENT_VERSION
-      - run: mike set-default -b gh-pages $CURRENT_VERSION
-      - run: mike deploy -b gh-pages --push --update-aliases $CURRENT_VERSION latest
+      # Replaces this version's pages and leaves the other versions alone. The
+      # newest version also gets the "latest" alias and is where the site's
+      # front page leads.
+      - run: mike deploy -b gh-pages --title "$DOCS_TITLE" --update-aliases "$DOCS_VERSION" latest
+      - run: mike set-default -b gh-pages --push "$DOCS_VERSION"
