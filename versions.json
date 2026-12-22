@@ -30,7 +30,10 @@
   {
     "version": "4.1",
     "title": "4.1",
-    "aliases": []
+    "aliases": [],
+    "properties": {
+      "hidden": true
+    }
   },
   {
     "version": "4.0",
