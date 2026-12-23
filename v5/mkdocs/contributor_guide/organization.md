@@ -28,13 +28,11 @@ Both kinds use `libhal`, which has the interfaces, but they don't use each
 other. The application connects them, so any device driver works with any
 platform that has the implementations it needs.
 
-## 🧱 Core libraries
+## 🪨 Foundation libraries
 
-Applications and the other libraries share these:
+`libhal` itself is built on these two. They have nothing to do with hardware, so
+you can use them in other projects too:
 
-- **[libhal](https://github.com/libhal/libhal)** has the interfaces that every
-  driver implements or uses, and the exceptions that drivers throw when
-  something goes wrong.
 - **[scatter_span](https://github.com/libhal/scatter_span)** lets a function
   take data that's in several pieces of memory, without copying it into one
   piece first. `libhal` uses it in interfaces such as `hal::i2c`.
@@ -42,6 +40,14 @@ Applications and the other libraries share these:
   as volts and hertz, so that the compiler can find mistakes with them. `libhal`
   uses it for sensor readings and more. This is our copy of the
   [mp-units](https://mpusz.github.io/mp-units/) project.
+
+## 🧱 Core libraries
+
+Applications and the other libraries share these:
+
+- **[libhal](https://github.com/libhal/libhal)** has the interfaces that every
+  driver implements or uses, and the exceptions that drivers throw when
+  something goes wrong.
 - **[libhal-util](https://github.com/libhal/libhal-util)** has adapters, such as
   `hal::bit_bang_i2c`, and functions that help you write drivers and
   applications, such as `hal::divide()`.
