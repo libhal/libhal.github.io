@@ -1,12 +1,16 @@
 # 🧑🏿‍💻 Setting up VS Code
 
-This page sets up code completion, error messages and "go to definition" for a
-libhal application in VS Code. It uses
-[clangd](https://clangd.llvm.org/), a tool that gives editors these features.
+On this page, you'll set up a **language server** for your libhal application in
+VS Code.
 
-Start with an application you have already built, such as `blink_led` from
-[Getting Started](../getting_started.md). clangd reads files that the build
-makes.
+A language server is a program that reads your code while you edit it and tells
+the editor what it means. It's what lets the editor complete your code,
+underline mistakes and jump to where something is defined. Editors talk to it
+using the Language Server Protocol, so people often just call it an **LSP**.
+
+The language server for C++ used here is [clangd](https://clangd.llvm.org/). It
+needs files that the build makes, so start with an application you have already
+built, such as `blink_led` from [Getting Started](../getting_started.md).
 
 !!! important "Use the clangd that comes with the compiler"
 
@@ -37,8 +41,9 @@ Run this in your application's folder:
     cmd /c "build\stm32f103c8-clang-23\MinSizeRel\generators\conanbuild.bat && where clangd"
     ```
 
-It prints a path that ends in `/bin/clangd`, or `\bin\clangd.exe` on Windows. If
-it prints more than one, use the first.
+This loads the build's settings in a temporary shell, so your terminal doesn't
+change, and prints where its `clangd` is. The path ends in `/bin/clangd`, or
+`\bin\clangd.exe` on Windows. If it prints more than one, use the first.
 
 ## 3. Tell VS Code to use it
 
@@ -57,8 +62,8 @@ On Windows, write each `\` in the path as `\\`.
 The second setting turns off the same features in Microsoft's C/C++ extension,
 if you have it, so that you don't see every message twice.
 
-The path only works on your computer, so add `.vscode/` to `.gitignore` instead
-of committing it.
+The path only works on your computer, so the template's `.gitignore` leaves this
+file out of Git.
 
 ## 4. Restart clangd
 
