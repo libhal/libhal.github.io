@@ -172,14 +172,8 @@ The compiler also stops you from giving a driver something temporary, or
 returning a `hal::ref` to a local variable. It can't catch every mistake, so
 when you aren't sure, use `static`.
 
-libhal's drivers never use the heap on their own. A driver that needs memory
-asks you for it when you create it, in one of two ways:
-
-- **A buffer**, such as an array for received data.
-- **A [`hal::allocator`][allocator]**, which the driver gets its memory from.
-  It's the standard library's `std::pmr::polymorphic_allocator<>`. PMR stands
-  for "polymorphic memory resource", and it lets you choose where the memory
-  comes from, such as an array or the heap.
+libhal's drivers don't use the heap. A driver that needs memory, such as a
+buffer for received data, takes it from you when you create it.
 
 ## 📏 Units
 
@@ -318,7 +312,6 @@ The [home page](../index.md#library-versions) lists which versions work
 together, and the [API docs](https://libhal.github.io/api/) list every driver.
 
 [accelerometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE
-[allocator]: https://libhal.github.io/api/libhal/main/memory.html#_CPPv4N3hal9allocatorE
 [bit_bang_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12bit_bang_i2cE
 [edge_triggered_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE
 [exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
