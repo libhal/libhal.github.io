@@ -627,19 +627,21 @@ trivial or performance-critical methods that are very short may be defined
 inline. Template classes are an exception as they must be defined within a
 module interface file.
 
-### S.6.2 Storing dependencies
+### S.6.2 Storing references
 
-Any dependency that a class keeps must be stored as a `hal::ref<T>` member:
+Sometimes a class uses an object that it doesn't own. For example, a sensor
+driver uses a `hal::i2c` that the application created. The class stores a
+reference to that object, so that every driver on the bus can share it.
+
+Store the reference as a `hal::ref<T>` member:
 
 - A `hal::ref` is never null.
 - A class with a `hal::ref` member can still be copied, moved and assigned. A
   class with a plain reference member (`T&`) can't be assigned.
 
-The dependency must exist for as long as the object that stores the `hal::ref`.
-
-Take the dependency as a `hal::ref<T>` in the constructor, marked with
-`[[clang::lifetimebound]]`. Clang then warns about many of the cases where the
-dependency wouldn't live long enough.
+The object must exist for as long as the class that refers to it. Take it as a
+`hal::ref<T>` in the constructor, marked with `[[clang::lifetimebound]]`. Clang
+then warns about many of the cases where the object wouldn't live long enough.
 
 ```cpp
 // ❌ A raw pointer can be null
@@ -655,23 +657,30 @@ class my_driver {
 // ✅ hal::ref is never null, and the compiler checks its lifetime
 class my_driver {
 public:
-  explicit my_driver(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]])
+  explicit my_driver(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]],
+                     hal::byte p_address)
     : m_i2c(p_i2c)
+    , m_address(p_address)
   {
   }
 
 private:
-  hal::ref<hal::i2c> m_i2c;
+  hal::ref<hal::i2c> m_i2c;  // The application owns the bus
+  hal::byte m_address;       // The driver owns its own copy
 };
 ```
 
-Store a buffer that the class keeps as a `std::span`, and mark its constructor
-parameter with `[[clang::lifetimebound]]` too.
+This is only for objects that the class doesn't own. Store everything else
+directly as a member, such as the address above.
 
-Use a plain reference for a parameter that is only used during the call:
+A buffer that the application owns works the same way. Store it as a
+`std::span`, and mark its constructor parameter with `[[clang::lifetimebound]]`
+too.
+
+If a function only uses an object during the call, take a plain reference:
 
 ```cpp
-// ✅ p_settings isn't kept
+// ✅ p_settings isn't stored
 void configure(settings const& p_settings);
 ```
 
