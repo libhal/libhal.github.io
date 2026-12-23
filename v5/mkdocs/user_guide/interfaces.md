@@ -100,6 +100,13 @@ A USB device talks to a host, such as a computer, through endpoints. Most
 endpoints carry data in one direction, named from the host's side: an "in"
 endpoint sends data to the host, and an "out" endpoint receives data from it.
 
+Each microcontroller only has a certain number of endpoints, so your application
+has to decide how to share them out. For example, the STM32F103 has one control
+endpoint and up to 7 pairs of an "in" and an "out" endpoint, and a USB serial
+port uses two of those pairs. The pairs also share a small amount of memory,
+which can run out first. When there's no room for another pair, creating one
+throws `hal::device_or_resource_busy`.
+
 | Interface | What it does | Used for |
 | --- | --- | --- |
 | [`hal::usb::control_endpoint`][usb_control_endpoint] | Connects to the host and answers its setup requests | Every USB device |
@@ -109,9 +116,13 @@ endpoint sends data to the host, and an "out" endpoint receives data from it.
 | [`hal::usb::interrupt_out_endpoint`][usb_interrupt_out_endpoint] | Receives small amounts of data quickly | Keyboard lights |
 | [`hal::usb::interface`][usb_interface] | One thing the device can do. A device can have several. | A serial port, a keyboard |
 
-You'll rarely use these yourself. The
-[`libhal-usb`](https://libhal.github.io/api/libhal-usb/main/) library builds USB
-devices from them, such as a serial port.
+USB's "interrupt" endpoints aren't CPU [interrupts](#interrupts). It's the USB
+name for small transfers that the host checks for regularly.
+
+You'll rarely call these yourself. Your application creates the endpoints it
+needs, and gives them to the
+[`libhal-usb`](https://libhal.github.io/api/libhal-usb/main/) library, which
+builds USB devices from them, such as a serial port.
 
 ## ⏱️ Time
 
@@ -132,18 +143,32 @@ To wait, use [`hal::sleep_for()`](fundamentals.md#waiting) instead of a clock.
 
 ## ⚡ Interrupts
 
-An interrupt runs your code as soon as something happens, so you don't have to
-keep checking for it. These are all of libhal's interrupt interfaces:
+An interrupt is a signal from the hardware that something has happened, such as
+a pin changing or a timer running out. The CPU pauses the code that it's running
+and jumps to a function called the **interrupt handler**. When the handler
+returns, the CPU continues where it left off. This can happen at almost any
+point in your code.
 
-| Interface | Runs your code when | Callback | Subscribe with |
+The handler is part of the driver. It does what the hardware needs, such as
+clearing the interrupt's flag, and it calls your **callback** to notify you that
+the event has occurred. So your callback runs while the rest of your code is
+paused, even if that code was in the middle of something.
+
+These are all of the interrupts in libhal:
+
+| Interface | Calls your callback when | Callback | Subscribe with |
 | --- | --- | --- | --- |
 | [`hal::edge_triggered_interrupt`][edge_triggered_interrupt] | A pin goes high or low | [`hal::edge_triggered_callback`][edge_triggered_callback] | `on_trigger()` |
 | [`hal::timed_interrupt`][timed_interrupt] | A delay ends | [`hal::timed_callback`][timed_callback] | `on_expire()` |
 | [`hal::serial_interrupt`][serial_interrupt] | Bytes stop arriving, or the buffer is filling up | [`hal::serial_receive_callback`][serial_receive_callback] | `on_receive()` |
 | [`hal::can_interrupt`][can_interrupt] | A CAN message arrives | [`hal::can_receive_callback`][can_receive_callback] | `on_receive()` |
+| [`hal::can_bus_manager`][can_bus_manager] | The CAN bus disconnects after too many errors | [`hal::can_bus_off_callback`][can_bus_off_callback] | `on_bus_off()` |
+| [`hal::usb::control_endpoint`][usb_control_endpoint] | The USB host resets, sets up or suspends the device | [`hal::usb::bus_event_callback`][usb_bus_event_callback] | `on_bus_event()` |
+| [`hal::usb::bulk_out_endpoint`][usb_bulk_out_endpoint] | Data arrives from the USB host | [`hal::usb::receive_callback`][usb_receive_callback] | `on_receive()` |
+| [`hal::usb::interrupt_out_endpoint`][usb_interrupt_out_endpoint] | Data arrives from the USB host | [`hal::usb::receive_callback`][usb_receive_callback] | `on_receive()` |
 
-They all work in a similar way. You give them a callback, which is an object
-with the code to run. This one counts pulses from a water flow meter:
+They all work in a similar way. A callback is an object with a function for the
+handler to call. This one counts pulses from a water flow meter:
 
 ```cpp
 class pulse_counter final : public hal::edge_triggered_callback
@@ -164,22 +189,40 @@ private:
 };
 ```
 
-Subscribe to the interrupt to start it:
+Subscribe it to the interrupt:
 
 ```cpp
 pulse_counter pulses;
 auto const subscription = flow_meter.on_trigger(pulses);
 ```
 
-The callback runs on each pulse, until `subscription` is destroyed.
+The handler calls it on each pulse, until `subscription` is destroyed.
 
-A callback interrupts whatever the processor is doing, so keep it short. It must
-not wait or throw an exception. The usual way is to save what happened, as this
-one does, and let the rest of your application act on it.
+There are three rules for writing a callback:
 
-A few other interfaces can run a callback too. A `hal::can_bus_manager` has one
-for when the bus disconnects, and USB endpoints have them for received data and
-changes to the connection.
+- **Keep it short.** The code that was interrupted can't continue until your
+  callback returns. Don't do anything that waits, such as calling
+  `hal::sleep_for()` or reading a sensor over I2C.
+- **Avoid code that can fail.** This includes throwing exceptions, even ones
+  that you catch inside the callback, and calling driver functions that can
+  throw. An interrupt is a bad place to recover from an error, so leave that
+  work to your application.
+- **Never let an exception leave it.** Every callback function is `noexcept`. If
+  an exception tries to leave one, C++ calls `std::terminate()`, which ends your
+  application.
+
+If an event needs more work than that, split the work in two. The callback only
+records that the event happened, and your application does the rest when it's
+ready. `pulse_counter` works this way. Its callback adds one to a count, and the
+application reads that count later to do the slower work, such as updating a
+display:
+
+```cpp
+while (true) {
+  update_display(pulses.count());
+  hal::sleep_for(1s);
+}
+```
 
 ## 🌡️ Sensors
 
@@ -269,6 +312,7 @@ Most applications only pass these to drivers:
 [basic_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE
 [blocking_waiter]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE
 [can_bus_manager]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE
+[can_bus_off_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_bus_off_callbackE
 [can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
 [can_interrupt]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE
 [can_receive_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_receive_callbackE
@@ -311,10 +355,12 @@ Most applications only pass these to drivers:
 [upercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E
 [usb_bulk_in_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16bulk_in_endpointE
 [usb_bulk_out_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb17bulk_out_endpointE
+[usb_bus_event_callback]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb18bus_event_callbackE
 [usb_control_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16control_endpointE
 [usb_interface]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE
 [usb_interrupt_in_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb21interrupt_in_endpointE
 [usb_interrupt_out_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb22interrupt_out_endpointE
+[usb_receive_callback]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16receive_callbackE
 [velocity_motor]: https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal14velocity_motorE
 [velocity_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14velocity_servoE
 [veltor_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12veltor_servoE
