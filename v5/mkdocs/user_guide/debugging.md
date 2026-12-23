@@ -13,13 +13,18 @@ STM32F103C8.
 
 ## 🧰 What you need
 
-**A debug probe**, such as an ST-Link V2. Connect it to the board's `SWDIO`,
-`SWCLK`, `GND` and `3V3` pins.
+**A debugger**, which connects your computer to the chip:
+
+- The [HALbORD](https://oshwlab.com/libhal/halbord) carrier board for MicroMod
+  has one built in, so there's nothing to wire. Plug the board into your
+  computer.
+- For other boards, such as the Blue Pill, use a debug probe such as an
+  ST-Link V2. Connect it to the board's `SWDIO`, `SWCLK`, `GND` and `3V3` pins.
 
 !!! important
 
-    Check the wiring before you plug the probe in. Wrong wiring can damage the
-    board, the probe or your computer.
+    If you wire up a probe, check the wiring before you plug it in. Wrong
+    wiring can damage the board, the probe or your computer.
 
 **pyOCD** and its support for your chip:
 
@@ -193,7 +198,8 @@ the chip is held in reset:
 pyocd gdbserver -t stm32f103c8 --persist -M under-reset -f 1000000
 ```
 
-This needs the probe's reset pin connected to the board's reset pin.
+With a separate probe, this needs its reset pin connected to the board's reset
+pin.
 
 ### pyOCD doesn't know my chip
 
