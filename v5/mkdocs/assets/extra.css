@@ -36,3 +36,45 @@ a:visited code {
 .md-tabs__link {
     font-size: .8rem !important;
 }
+
+/* On a phone, show each table row as a card: its first cell is the title, and
+   the others are below it with their column's heading. phone-tables.js adds
+   data-cards and data-label. */
+@media screen and (max-width: 44.9375em) {
+    .md-typeset__table {
+        display: block;
+    }
+
+    .md-typeset table:not([class])[data-cards],
+    .md-typeset table:not([class])[data-cards] tbody,
+    .md-typeset table:not([class])[data-cards] tr,
+    .md-typeset table:not([class])[data-cards] td {
+        display: block;
+    }
+
+    .md-typeset table:not([class])[data-cards] thead {
+        display: none;
+    }
+
+    .md-typeset table:not([class])[data-cards] tr {
+        padding: .6rem .8rem;
+    }
+
+    .md-typeset table:not([class])[data-cards] tr + tr {
+        border-top: .05rem solid var(--md-typeset-table-color);
+    }
+
+    .md-typeset table:not([class])[data-cards] td {
+        border: 0;
+        padding: .1rem 0;
+    }
+
+    .md-typeset table:not([class])[data-cards] td:first-child {
+        font-weight: 700;
+    }
+
+    .md-typeset table:not([class])[data-cards] td:not(:first-child)::before {
+        color: var(--md-default-fg-color--light);
+        content: attr(data-label) ": ";
+    }
+}
