@@ -23,7 +23,7 @@
     
     
       
-        <title>🧑🏿‍💻 Setting up VSCode - libhal</title>
+        <title>🧑🏿‍💻 Setting up VS Code - libhal</title>
       
     
     
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#setting-up-vscode-w-clangd" class="md-skip">
+        <a href="#setting-up-vs-code" class="md-skip">
           Skip to content
         </a>
       
@@ -136,7 +136,7 @@ You're not viewing the latest version.
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🧑🏿‍💻 Setting up VSCode
+              🧑🏿‍💻 Setting up VS Code
             
           </span>
         </div>
@@ -568,7 +568,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    🧑🏿‍💻 Setting up VSCode
+    🧑🏿‍💻 Setting up VS Code
   
 
     
@@ -586,7 +586,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    🧑🏿‍💻 Setting up VSCode
+    🧑🏿‍💻 Setting up VS Code
   
 
     
@@ -612,77 +612,76 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#setup-steps" class="md-nav__link">
+  <a href="#1-install-the-extension" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Setup Steps
+        1. Install the extension
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Setup Steps">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#refreshing-the-language-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Refreshing the Language Server
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#enabling-clangd" class="md-nav__link">
+  <a href="#2-find-the-compilers-clangd" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enabling clangd
+        2. Find the compiler's clangd
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Enabling clangd">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#for-a-libhal-library-projects" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        For a libhal library projects
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#for-your-own-project" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        For your own project
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-clangd-works" class="md-nav__link">
+  <a href="#3-tell-vs-code-to-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How clangd works
+        3. Tell VS Code to use it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-restart-clangd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Restart clangd
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-build-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 When to build again
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-editors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🖊️ Other editors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🩹 Troubleshooting
       
     </span>
   </a>
@@ -1961,99 +1960,85 @@ You're not viewing the latest version.
   
 
 
-<h1 id="setting-up-vscode-w-clangd">Setting up VSCode w/ <code>clangd</code></h1>
-<p>Most of our users use VSCode so we made a guide for them. These guidelines
-should also work for non-vscode users as well.</p>
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>The default "C/C++" extension by VSCode is nice that it can figure a ton
-of things out about your system automatically. But the way we write code
-for <code>libhal</code> using <code>conan</code> makes the extension difficult and slow to use.
-This is due to the fact that we need to point the extension to the
-<code>.conan2/p/</code> (conan 2 package directory). Because that directory could
-have a large number of files and multiple version of the same project, it
-tends to get confused, stop working, or get very slow. We recommend
-<code>clangd</code> because it is fast, helpful, and easy to use.</p>
+<h1 id="setting-up-vs-code">🧑🏿‍💻 Setting up VS Code</h1>
+<p>On this page, you'll set up a <strong>language server</strong> for your libhal application in
+VS Code.</p>
+<p>A language server is a program that reads your code while you edit it and tells
+the editor what it means. It's what lets the editor complete your code,
+underline mistakes and jump to where something is defined. Editors talk to it
+using the Language Server Protocol, so people often just call it an <strong>LSP</strong>.</p>
+<p>The language server for C++ used here is <a href="https://clangd.llvm.org/">clangd</a>. It
+needs files that the build makes, so start with an application you have already
+built, such as <code>blink_led</code> from <a href="../../getting_started/">Getting Started</a>.</p>
+<div class="admonition important">
+<p class="admonition-title">Use the clangd that comes with the compiler</p>
+<p>libhal is made of C++ modules, and clangd can only read modules made by the
+same compiler. The clangd that VS Code, Homebrew or <code>apt</code> installs doesn't
+match, and reports errors such as <code>'cinttypes' file not found</code>. The steps
+below use the one that comes with libhal's compiler.</p>
 </div>
-<h2 id="setup-steps">Setup Steps</h2>
-<p>Make sure you have already installed clang via the
-<a href="../../getting_started/">🚀 Getting Started</a> guide.</p>
+<h2 id="1-install-the-extension">1. Install the extension</h2>
+<p>Install <a href="https://code.visualstudio.com/">VS Code</a>, then the
+<a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd">clangd extension</a>.
+If VS Code offers to download clangd, say no.</p>
+<h2 id="2-find-the-compilers-clangd">2. Find the compiler's clangd</h2>
+<p>Run this in your application's folder:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux and macOS</label><label for="__tabbed_1_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="o">(</span><span class="w"> </span>.<span class="w"> </span>build/stm32f103c8-clang-23/MinSizeRel/generators/conanbuild.sh<span class="p">;</span><span class="w"> </span>which<span class="w"> </span>clangd<span class="w"> </span><span class="o">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="n">cmd</span> <span class="p">/</span><span class="n">c</span> <span class="s2">"build\stm32f103c8-clang-23\MinSizeRel\generators\conanbuild.bat &amp;&amp; where clangd"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>This loads the build's settings in a temporary shell, so your terminal doesn't
+change, and prints where its <code>clangd</code> is. The path ends in <code>/bin/clangd</code>, or
+<code>\bin\clangd.exe</code> on Windows. If it prints more than one, use the first.</p>
+<h2 id="3-tell-vs-code-to-use-it">3. Tell VS Code to use it</h2>
+<p>Create the file <code>.vscode/settings.json</code> in your application's folder, with the
+path from the last step:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"clangd.path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/path/from/the/last/step/clangd"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"C_Cpp.intelliSenseEngine"</span><span class="p">:</span><span class="w"> </span><span class="s2">"disabled"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>On Windows, write each <code>\</code> in the path as <code>\\</code>.</p>
+<p>The second setting turns off the same features in Microsoft's C/C++ extension,
+if you have it, so that you don't see every message twice.</p>
+<p>The path only works on your computer, so the template's <code>.gitignore</code> leaves this
+file out of Git.</p>
+<h2 id="4-restart-clangd">4. Restart clangd</h2>
+<p>Open the command palette with <code>Ctrl+Shift+P</code>, or <code>⌘+Shift+P</code> on a Mac, and run
+<strong>clangd: Restart language server</strong>.</p>
+<p>Open <code>main.cpp</code> and hover over <code>status_led</code>. If you see its type, it works. 🎉</p>
+<h2 id="when-to-build-again">🔄 When to build again</h2>
+<p>clangd uses the files from your last build. Build again, then restart clangd,
+after you:</p>
+<ul>
+<li>change a module, which is a <code>.cppm</code> file, such as <code>resource_list.cppm</code>;</li>
+<li>add a file or a library;</li>
+<li>switch to another board or build type.</li>
+</ul>
+<h2 id="other-editors">🖊️ Other editors</h2>
+<p>Any editor that supports clangd works. Set its clangd path to the one from
+step 2.</p>
+<h2 id="troubleshooting">🩹 Troubleshooting</h2>
+<details class="failure">
+<summary>clangd can't find a header or a module</summary>
+<p>Check these in order:</p>
 <ol>
-<li>Install <a href="https://code.visualstudio.com/">VSCode</a> if you don't already have
-   it installed.</li>
-<li>Go the the "Extensions" section on the left side bar. It looks like 4 blocks
-   with the upper right hand block disconnected from the other 3.  Hover over
-   the icons to get their name.</li>
-<li>Search for "C/C++" and disable the Windows intellisense extension if it is
-   already installed and enabled.</li>
-<li>Search for the extension <code>clangd</code> and install the extension.</li>
-<li>Go the the <code>clangd</code> extension settings page. Find the clangd extension and
-   press the GEAR ⚙️ icon to open up it settings.</li>
-<li>Find the settings <code>clangd: Arguments</code> and add:<ol>
-<li>Linux &amp; Mac: <code>--query-driver=**/g++,**/*-g++</code></li>
-<li>Windows: <code>--query-driver=**/g++.exe,**/*-g++.exe</code></li>
+<li>The application builds without errors.</li>
+<li>The folder open in VS Code is the application's own folder. That's where
+   the build puts <code>compile_commands.json</code>, which tells clangd how each file
+   is compiled.</li>
+<li>The path in <code>.vscode/settings.json</code> still exists. It changes when the
+   compiler is updated, so repeat steps 2 to 4.</li>
 </ol>
-</li>
-<li>On Mac change <code>Clangd: Path</code> to:<ol>
-<li>Intel Mac 13: <code>/usr/local/opt/llvm@17/bin/clang++</code></li>
-<li>All other versions: <code>/opt/homebrew/opt/llvm@17/bin/clangd</code></li>
-</ol>
-</li>
-</ol>
-<p>Clangd arguments should look like this:</p>
-<p><img alt="clangd arguments" src="../../assets/clangd-arguments.png" title="Clangd Arguments" /></p>
-<h3 id="refreshing-the-language-server">Refreshing the Language Server</h3>
-<p>Now that you should have your <code>compile_commands.json</code> in the right location,
-you just need to refresh your LSP.</p>
-<ol>
-<li>In VSCode Press: <code>⌘+shift+P</code> on Mac or <code>Ctrl+Shift+P</code> on everything else.</li>
-<li>Select the following command: <code>clangd: restart language server</code></li>
-</ol>
-<p>Now your LSP should be active and your C++ files should be able to find your
-includes as well as infer the types of your objects.</p>
-<h2 id="enabling-clangd">Enabling <code>clangd</code></h2>
-<h3 id="for-a-libhal-library-projects">For a libhal library projects</h3>
-<p>If you are contributing to libhal project/repo, then those libraries and demos
-will already be using <code>libhal-cmake-util/[^4.0.5]</code> which will automatically enable the
-generation of a <code>compile_commands.json</code> file. To get this file, run:</p>
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.
-</code></pre></div>
-<p>And it will be generated.</p>
-<p>If you are attempting to do with is a demo or an application you will need to
-specify the platform and compiler like usual.</p>
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr<span class="w"> </span>lpc4078<span class="w"> </span>-pr<span class="w"> </span>arm-gcc-12.3
-</code></pre></div>
-<h3 id="for-your-own-project">For your own project</h3>
-<p>You can either add a <code>self.requires("libhal-cmake-util/[^4.0.5]")</code> to your
-project or add the following lines to your <code>CMakeLists.txt</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="c"># Generate compile commands for anyone using our libraries.</span>
-<span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_EXPORT_COMPILE_COMMANDS</span><span class="w"> </span><span class="s">ON</span><span class="p">)</span>
-
-<span class="c"># Always run this custom target by making it depend on ALL</span>
-<span class="nb">add_custom_target</span><span class="p">(</span><span class="s">copy_compile_commands</span><span class="w"> </span><span class="s">ALL</span>
-<span class="w">    </span><span class="s">COMMAND</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_COMMAND</span><span class="o">}</span><span class="w"> </span><span class="s">-E</span><span class="w"> </span><span class="s">copy_if_different</span>
-<span class="w">    </span><span class="o">${</span><span class="nv">CMAKE_BINARY_DIR</span><span class="o">}</span><span class="s">/compile_commands.json</span>
-<span class="w">    </span><span class="o">${</span><span class="nv">CMAKE_SOURCE_DIR</span><span class="o">}</span><span class="s">/compile_commands.json</span>
-<span class="w">    </span><span class="s">DEPENDS</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_BINARY_DIR</span><span class="o">}</span><span class="s">/compile_commands.json</span><span class="p">)</span>
-</code></pre></div>
-<p>Now run <code>conan build .</code> (where <code>.</code> is the path to your project or library) and
-it should generate the <code>compile_commands.json</code> file.</p>
-<p>Ensure that you include the necessary profiles added to the build.</p>
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr<span class="w"> </span>stm32f103<span class="w"> </span>-pr<span class="w"> </span>arm-gcc-12.3
-</code></pre></div>
-<h2 id="how-clangd-works">How <code>clangd</code> works</h2>
-<p>You are almost done, but we need to discuss what is needed to make <code>clangd</code>
-work. A workspace will need a <code>compile_commands.json</code> file to be present
-in your root directory or to use a <code>.clangd</code> file at the root of the repo
-that configures where to look for the <code>.json</code> file. <code>compile_commands.json</code>
-tells <code>clangd</code> what commands you are using in order to determine exactly how
-your files are built and what commands are used to build them, which provides
-the following benefits:</p>
-<ol>
-<li>More accurate warnings and error messages in the IDE</li>
-<li>Faster response time because only the necessary includes for the specific
-   version you are targeted will be used in the evaluation.</li>
-</ol>
+</details>
 
 
 

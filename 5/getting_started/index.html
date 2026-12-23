@@ -530,10 +530,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#install-prerequisites" class="md-nav__link">
+  <a href="#install-the-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧰 Install Prerequisites
+        🧰 Install the tools
       
     </span>
   </a>
@@ -541,10 +541,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#installing-conan" class="md-nav__link">
+  <a href="#create-an-application" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installing Conan
+        ✨ Create an application
       
     </span>
   </a>
@@ -552,10 +552,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#setting-up-conan" class="md-nav__link">
+  <a href="#build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🔧 Setting up Conan
+        🛠️ Build
       
     </span>
   </a>
@@ -563,10 +563,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#building-demos" class="md-nav__link">
+  <a href="#run-it-on-a-board" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🛠️ Building Demos
+        💾 Run it on a board
       
     </span>
   </a>
@@ -574,71 +574,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#uploading-demos-to-device" class="md-nav__link">
+  <a href="#see-the-output" class="md-nav__link">
     <span class="md-ellipsis">
       
-        💾 Uploading Demos to Device
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="💾 Uploading Demos to Device">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#on-linux" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On Linux
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#on-mac" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On Mac
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#on-windows" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On Windows
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#on-linux_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        On Linux
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#changing-built-type" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ⚡️ Changing Built Type
+        💬 See the output
       
     </span>
   </a>
@@ -646,10 +585,43 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#creating-a-new-project" class="md-nav__link">
+  <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🎉 Creating a new Project
+        👀 How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚡️ Build types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🩹 Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧭 Next steps
       
     </span>
   </a>
@@ -728,7 +700,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    🧑🏿‍💻 Setting up VSCode
+    🧑🏿‍💻 Setting up VS Code
   
 
     
@@ -2006,279 +1978,366 @@ You're not viewing the latest version.
 
 
 <h1 id="getting-started">🚀 Getting Started</h1>
-<h2 id="install-prerequisites">🧰 Install Prerequisites</h2>
-<p>What you will need in order to get started with libhal.</p>
-<ul>
-<li><code>pipx</code>: 1.5.0 or above</li>
-<li><code>git</code>: usually preinstalled on all operating systems except for Windows</li>
-</ul>
-<p>Skip these steps if you already have both of these installed</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Ubuntu 20.04+</label><label for="__tabbed_1_2">MacOS X</label><label for="__tabbed_1_3">Windows</label></div>
+<p>By the end of this page you'll have your own libhal application, running on a
+microcontroller, that blinks an LED and prints to your computer.</p>
+<p>If you don't have a board yet, you can still create and build the application.
+You only need a board to run it.</p>
+<div class="admonition warning">
+<p class="admonition-title">libhal 5 is in alpha</p>
+<p>Its APIs can still change between releases. For a stable release, use the
+<a href="https://libhal.github.io/4/getting_started/">libhal 4 docs</a>.</p>
+</div>
+<h2 id="install-the-tools">🧰 Install the tools</h2>
+<p>You need <code>git</code>, and <code>pipx</code> to install Conan. libhal uses
+<a href="https://conan.io/">Conan</a>, a C++ package manager, to download everything else,
+including the compiler.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Ubuntu</label><label for="__tabbed_1_2">macOS</label><label for="__tabbed_1_3">Windows</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>If you are using 20.04 you will need to upgrade Python to 3.10:</p>
+<p>Use Ubuntu 24.04 or newer.</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
-sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>software-properties-common<span class="w"> </span>-y
-sudo<span class="w"> </span>add-apt-repository<span class="w"> </span>ppa:deadsnakes/ppa
-sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>Python3.10
-</code></pre></div>
-</div>
-<p>Install <code>pipx</code> and set it up:</p>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>pipx
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>pipx
 pipx<span class="w"> </span>ensurepath
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Install Homebrew:</p>
-<div class="highlight"><pre><span></span><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-</code></pre></div>
-<p>Install latest version of Python, pipx:</p>
-<div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>python
-brew<span class="w"> </span>install<span class="w"> </span>pipx
+<p>Install <a href="https://brew.sh/">Homebrew</a> if you don't have it, then:</p>
+<div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>pipx
 pipx<span class="w"> </span>ensurepath
-</code></pre></div>
-<p>Install Rosetta (only required for M1 macs):</p>
-<div class="highlight"><pre><span></span><code>/usr/sbin/softwareupdate<span class="w"> </span>--install-rosetta<span class="w"> </span>--agree-to-license
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>We recommend using the <code>choco</code> package manager for windows as it allows
-easy installation of tools via the command line.</p>
-<p>To install <code>choco</code>, open PowerShell as an administrator and run the
-following command:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">Set-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-Force</span><span class="p">;</span> <span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">SecurityProtocol</span> <span class="p">=</span> <span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">SecurityProtocol</span> <span class="o">-bor</span> <span class="n">3072</span><span class="p">;</span> <span class="nb">iex </span><span class="p">((</span><span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Net</span><span class="p">.</span><span class="n">WebClient</span><span class="p">).</span><span class="n">DownloadString</span><span class="p">(</span><span class="s1">'https://community.chocolatey.org/install.ps1'</span><span class="p">))</span>
+<p>In PowerShell:</p>
+<div class="highlight"><pre><span></span><code><span class="n">winget</span> <span class="n">install</span> <span class="n">-e</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Git</span><span class="p">.</span><span class="n">Git</span>
+<span class="n">winget</span> <span class="n">install</span> <span class="n">-e</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Python</span><span class="p">.</span><span class="n">Python</span><span class="p">.</span><span class="n">3</span><span class="p">.</span><span class="n">13</span>
 </code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>If the <code>choco</code> command doesn't work after running this script try
-closing and opening again PowerShell.</p>
-</div>
-<p>When <code>choco</code> prompts you to run install scripts from the commands below
-enter <code>all</code> so it can install everything.</p>
-<p>Install <code>git</code>, <code>python</code> and <code>pipx</code> (must be in admin powershell):</p>
-<div class="highlight"><pre><span></span><code><span class="n">choco</span> <span class="n">install</span> <span class="n">git</span>
-<span class="n">choco</span> <span class="n">install</span> <span class="n">python</span> <span class="p">-</span><span class="n">-version</span><span class="p">=</span><span class="n">3</span><span class="p">.</span><span class="n">12</span><span class="p">.</span><span class="n">2</span>
-<span class="n">python</span> <span class="n">-m</span> <span class="n">pip</span> <span class="n">install</span> <span class="p">-</span><span class="n">-user</span> <span class="n">pipx</span>
-<span class="n">python</span> <span class="n">-m</span> <span class="n">pipx</span> <span class="n">ensurepath</span>
+<p>Open a new PowerShell window so that it finds Python, then:</p>
+<div class="highlight"><pre><span></span><code><span class="n">py</span> <span class="n">-m</span> <span class="n">pip</span> <span class="n">install</span> <span class="p">-</span><span class="n">-user</span> <span class="n">pipx</span>
+<span class="n">py</span> <span class="n">-m</span> <span class="n">pipx</span> <span class="n">ensurepath</span>
 </code></pre></div>
-<p>In order to build packages and applications targeting Windows you must
-install <strong>Visual Studio</strong>. You can install it using <code>winget</code> in an admin
-powershell:</p>
-<div class="highlight"><pre><span></span><code><span class="n">winget</span> <span class="n">install</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">VisualStudio</span><span class="p">.</span><span class="n">2022</span><span class="p">.</span><span class="n">BuildTools</span> <span class="p">-</span><span class="n">-override</span> <span class="s2">"--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended -p --installWhileDownloading"</span>
-</code></pre></div>
-<p>Or you can the install found on <a href="https://visualstudio.microsoft.com/">visualstudio.microsoft.com</a>.</p>
-<p>There is no more installation required at this point.
-Close and reopen powershell as a normal user now.</p>
+<p>The commands on the rest of this page work in PowerShell too.</p>
 </div>
 </div>
 </div>
-<hr />
-<h2 id="installing-conan">Installing Conan</h2>
-<p>To install conan, simply run the following pipx command:</p>
-<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span><span class="s2">"conan&gt;=2.18.0"</span>
+<p>Open a new terminal so that it finds <code>pipx</code>'s programs, then install Conan:</p>
+<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>conan
 </code></pre></div>
-<h2 id="setting-up-conan">🔧 Setting up Conan</h2>
-<p>First install the libhal's conan configuration which is done via the command below.</p>
+<p>If you already have Conan, update it with <code>pipx upgrade conan</code>.</p>
+<p>Then set Conan up for libhal:</p>
 <div class="highlight"><pre><span></span><code>conan<span class="w"> </span>config<span class="w"> </span>install<span class="w"> </span>https://github.com/libhal/conan-config2.git
+conan<span class="w"> </span>hal<span class="w"> </span>setup
 </code></pre></div>
-<p>This will install of the <code>conan hal</code> command and files needed to build for
-various target devices and platforms.</p>
-<p>Now run the conan hal setup command:</p>
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>hal<span class="w"> </span>setup
+<p>The first command adds libhal's build profiles, its application template and the
+<code>conan hal</code> command. The second tells Conan where to download libhal's packages.</p>
+<p>You only do this once. To get newer profiles and templates later, run
+<code>conan hal update</code>.</p>
+<h2 id="create-an-application">✨ Create an application</h2>
+<p>Create an application called <code>blink_led</code>, in a new folder with the same name:</p>
+<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>new<span class="w"> </span>libhal_app<span class="w"> </span>-d<span class="w"> </span><span class="nv">name</span><span class="o">=</span>blink_led<span class="w"> </span>-o<span class="w"> </span>blink_led
+<span class="nb">cd</span><span class="w"> </span>blink_led
 </code></pre></div>
-<p>This will add the libhal package repository to the list of remote repos to
-search for packages in. This will also generate a default conan profile if one
-does not already exist.</p>
-<p>Setup is now done. Its time to build an application.</p>
-<h2 id="building-demos">🛠️ Building Demos</h2>
-<p>Before start building demos, we have to consider on what device do we plan to
-run the demo on? ARM microcontrollers are quite common so lets use that as an
-example. Lets clone the <code>libhal-arm-mcu</code> repo.</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/libhal/libhal-arm-mcu.git
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.cpp</code></td>
+<td>Your application, starting at <code>main()</code>.</td>
+</tr>
+<tr>
+<td><code>resource_list.cppm</code></td>
+<td>The drivers your application uses.</td>
+</tr>
+<tr>
+<td><code>platforms/stm32f103c8.cpp</code></td>
+<td>How the board makes those drivers.</td>
+</tr>
+<tr>
+<td><code>runtime.cpp</code></td>
+<td>What happens when the program crashes.</td>
+</tr>
+<tr>
+<td><code>exception_allocation.cpp</code></td>
+<td>Memory for exceptions.</td>
+</tr>
+<tr>
+<td><code>conanfile.py</code>, <code>CMakeLists.txt</code></td>
+<td>How to build it, and what it needs.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="build">🛠️ Build</h2>
+<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/llvm-23<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/stm32f103c8
 </code></pre></div>
-<p>The repo holds two major versions of the library side by side: <code>v1/</code> is the
-current stable release and <code>v2/</code> is in development. This guide uses <code>v1</code>, so
-move into that directory:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>libhal-arm-mcu/v1
-</code></pre></div>
-<p>To build a libhal demo, you must first create the latest version of the library
-package like so:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">STM32F103</label><label for="__tabbed_2_2">LPC4078</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>create<span class="w"> </span>.<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/gcc<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/stm32f103c8
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>create<span class="w"> </span>.<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/gcc<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/lpc4078
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>With the latest package installed within your conan cache, you can now build
-the demo applications:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">STM32F103</label><label for="__tabbed_3_2">LPC4078</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>demos<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/gcc<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/stm32f103c8
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>demos<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/gcc<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/lpc4078
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>Binaries are placed in <code>demos/build/&lt;platform&gt;-&lt;compiler&gt;-&lt;version&gt;/&lt;build_type&gt;/</code>.
-With the commands above, that is <code>demos/build/stm32f103c8-gcc-14/MinSizeRel/</code>
-for the <code>stm32f103c8</code> and <code>demos/build/lpc4078-gcc-14/MinSizeRel/</code> for the
-<code>lpc4078</code>. Each demo produces a <code>.elf</code>, <code>.elf.bin</code>, and <code>.elf.hex</code> file.</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>To build with LLVM instead of GCC, replace <code>hal/tc/gcc</code> with
-<code>hal/tc/llvm</code> in both commands. The build directory name changes to
-match, e.g. <code>demos/build/stm32f103c8-clang-20/MinSizeRel/</code>.</p>
-</div>
-<div class="admonition error">
-<p class="admonition-title">Error</p>
-<p>The following error occurs when an application was built with a compiler that has since been deleted.</p>
-<div class="highlight"><pre><span></span><code>  The CMAKE_CXX_COMPILER:
-
-    /Users/user_name/.conan2/p/b/arm-ged7418b49387e/p/bin/bin/arm-none-eabi-g++
-
-  is not a full path to an existing compiler tool.
-</code></pre></div>
-<p>To fix this, simply delete your build directory and build again.</p>
-<div class="highlight"><pre><span></span><code>rm -r demos/build
-</code></pre></div>
-</div>
-<h2 id="uploading-demos-to-device">💾 Uploading Demos to Device</h2>
-<p>In order to complete this tutorial you'll one of these devices:</p>
 <ul>
-<li>LPC4078 MicroMod with SparkFun ATP board</li>
-<li>SJ2 Board</li>
-<li>STM32F103 MicroMod with SparkFun ATP board</li>
-<li>STM32 Blue Pill along with USB to serial adapter</li>
+<li><code>-pr:a hal/tc/llvm-23</code> picks the compiler, LLVM 23.</li>
+<li><code>-pr hal/mcu/stm32f103c8</code> picks the microcontroller, the STM32F103C8.</li>
 </ul>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">STM32F103</label><label for="__tabbed_4_2">LPC4078</label></div>
+<p>The first build downloads the compiler and libraries, which take about 3 GB of
+disk space. Later builds only take a few seconds.</p>
+<p>The build ends with the size of the program, in bytes. <code>text</code> is roughly how
+much flash memory it uses:</p>
+<div class="highlight"><pre><span></span><code>   text    data     bss     dec     hex filename
+  18744      24    2692   21460    53d4 .../MinSizeRel/blink_led
+</code></pre></div>
+<p>The files are in <code>build/stm32f103c8-clang-23/MinSizeRel/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blink_led.bin</code></td>
+<td>Putting the program on a board.</td>
+</tr>
+<tr>
+<td><code>blink_led.hex</code></td>
+<td>Tools that need a <code>.hex</code> file.</td>
+</tr>
+<tr>
+<td><code>blink_led</code></td>
+<td>Debugging.</td>
+</tr>
+<tr>
+<td><code>blink_led.S</code>, <code>blink_led.demangled.S</code></td>
+<td>Reading the assembly code.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="run-it-on-a-board">💾 Run it on a board</h2>
+<p>The template is for boards with an STM32F103C8 and an 8 MHz crystal. It blinks
+the LED on pin PC13 and prints on pin PA9. These boards work:</p>
+<ul>
+<li><strong>MicroMod STM32F103C8</strong> processor board, version 4.1 or newer, on any carrier
+  board with a USB connection. This is the easiest, since it only needs a USB
+  cable. The <a href="https://oshwlab.com/libhal/halbord">HALbORD</a> carrier board also
+  has a debugger built in.</li>
+<li><strong>Blue Pill</strong>, with a debug probe or a USB to serial adapter.</li>
+</ul>
+<p>With a debugger, you can also <a href="../user_guide/debugging/">debug your program</a>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">MicroMod over USB</label><label for="__tabbed_2_2">Debugger</label><label for="__tabbed_2_3">USB to serial adapter</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>Install the <code>stm32loader</code> flashing software for STM32 devices:</p>
+<p>The carrier board already makes all the connections, so there's nothing to
+wire. Plug it into your computer.</p>
+<p>Install <a href="https://pypi.org/project/stm32loader/">stm32loader</a> and load the
+program. Replace <code>&lt;port&gt;</code> with your board's serial port. The box below shows
+how to find it.</p>
 <div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>stm32loader
+stm32loader<span class="w"> </span>-e<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span>-B<span class="w"> </span>-p<span class="w"> </span>&lt;port&gt;<span class="w"> </span>build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
 </code></pre></div>
-<p>then</p>
-<div class="highlight"><pre><span></span><code>stm32loader<span class="w"> </span>-e<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span>-B<span class="w"> </span>-p<span class="w"> </span>/dev/tty.usbserial-10<span class="w"> </span>demos/build/stm32f103c8-gcc-14/MinSizeRel/uart.elf.bin
-</code></pre></div>
-<p>Replace <code>/dev/tty.usbserial-10</code> with the correct port
-name of the device plugged into your computer via USB.</p>
-<p>Replace <code>uart.elf.bin</code> with any other application found in the
-<code>demos/applications/</code> directory.</p>
+<p>If it can't connect to the chip, run it again. The first try often fails.</p>
 </div>
 <div class="tabbed-block">
-<p>Install the <a href="https://pypi.org/project/nxpprog/"><code>nxpprog</code></a> flashing software
-for LPC devices:</p>
-<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>nxpprog
-</code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>On Ubuntu 22.04 you will need to use the command <code>python3.10</code> because
-the default python is usually 3.8.</p>
-<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>nxpprog
-</code></pre></div>
-<p>On other systems you may have to just use <code>python</code> as the command.</p>
-</div>
-<div class="highlight"><pre><span></span><code>nxpprog<span class="w"> </span>--control<span class="w"> </span>--binary<span class="w"> </span>demos/build/lpc4078-gcc-14/MinSizeRel/uart.elf.bin<span class="w"> </span>--device<span class="w"> </span>/dev/tty.usbserial-140
-</code></pre></div>
 <ul>
-<li>Replace <code>/dev/tty.usbserial-140</code> with the correct port
-  name of the device plugged into your computer via USB.</li>
-<li>Replace <code>uart.elf.bin</code> with any other application found in the
-  <code>demos/applications/</code> directory.</li>
+<li><strong>HALbORD:</strong> the debugger is built in, so there's nothing to wire. Plug
+  the board into your computer.</li>
+<li><strong>Blue Pill:</strong> you need a debug probe, such as an ST-Link V2. Connect it
+  to the board's <code>SWDIO</code>, <code>SWCLK</code>, <code>GND</code> and <code>3V3</code> pins.</li>
 </ul>
+<p>Install <a href="https://pyocd.io/">pyOCD</a> and its support for this chip:</p>
+<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>pyocd
+pyocd<span class="w"> </span>pack<span class="w"> </span>install<span class="w"> </span>stm32f103c8
+</code></pre></div>
+<p>Then load the program, which starts right away:</p>
+<div class="highlight"><pre><span></span><code>pyocd<span class="w"> </span>flash<span class="w"> </span>-t<span class="w"> </span>stm32f103c8<span class="w"> </span>build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>You need an adapter that uses <strong>3.3 V</strong> signals. Connect it like this:</p>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Board</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TX</code></td>
+<td><code>PA10</code></td>
+</tr>
+<tr>
+<td><code>RX</code></td>
+<td><code>PA9</code></td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td><code>GND</code></td>
+</tr>
+<tr>
+<td><code>3V3</code></td>
+<td><code>3V3</code></td>
+</tr>
+</tbody>
+</table>
+<p>Leave <code>3V3</code> unconnected if the board gets its power from its own USB port.</p>
+<ol>
+<li>Move the <code>BOOT0</code> jumper to <code>1</code> and press the reset button. The chip now
+   waits for a program instead of running one.</li>
+<li>
+<p>Install <a href="https://pypi.org/project/stm32loader/">stm32loader</a> and load the
+   program. Replace <code>&lt;port&gt;</code> with your adapter's serial port. The box below
+   shows how to find it.</p>
+<div class="highlight"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>stm32loader
+stm32loader<span class="w"> </span>-e<span class="w"> </span>-w<span class="w"> </span>-v<span class="w"> </span>-p<span class="w"> </span>&lt;port&gt;<span class="w"> </span>build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
+</code></pre></div>
+</li>
+<li>
+<p>Move the <code>BOOT0</code> jumper back to <code>0</code> and press the reset button.</p>
+</li>
+</ol>
 </div>
 </div>
 </div>
-<div class="admonition question">
-<p class="admonition-title">Question</p>
-<p>Don't know which serial port to use?</p>
-<h3 id="on-linux">On Linux</h3>
-<p>With the device unplugged, run the below command</p>
-<div class="highlight"><pre><span></span><code>$ ls /dev/ttyUSB*
-ls: cannot access '/dev/ttyUSB*': No such file or directory
-</code></pre></div>
-<p>Plug the device into the USB port, then rerun the command, the device
-should appear in the result:</p>
-<div class="highlight"><pre><span></span><code>$ ls /dev/ttyUSB*
-/dev/ttyUSB0
-</code></pre></div>
-<p>The device may also be under the name <code>/dev/ttyACM*</code>, like below</p>
-<div class="highlight"><pre><span></span><code>$ ls /dev/ttyACM*
-/dev/ttyACM0
-</code></pre></div>
-<p>From the above 2 examples for device name, the port name in the
-<code>stm32loader</code> command would be replaced with <code>/dev/ttyUSB0</code> or
-<code>/dev/ttyACM0</code> respectively.</p>
-<h3 id="on-mac">On Mac</h3>
-<p>With the device unplugged, run the below command</p>
-<div class="highlight"><pre><span></span><code>$ ls /dev/tty.usbserial-*
-zsh: no matches found: /dev/tty.usbserial-*
-</code></pre></div>
-<p>Plug the device into the USB port, then rerun the command, the device
-should appear in the result:</p>
-<div class="highlight"><pre><span></span><code>$ ls /dev/tty.usbserial-*
-/dev/tty.usbserial-14240
-</code></pre></div>
-<p>From the above example for the device name, the port name in the
-<code>stm32loader</code> command would be replaced with <code>/dev/tty.usbserial-14240</code>.</p>
-<h3 id="on-windows">On Windows</h3>
-<p>Open Device Manager, by pressing the Windows key and typing
-"Device Manager", then pressing enter.</p>
-<p>Once the Device Manager window is open, plug the device in to your computer
-via USB and expand the <code>Ports (COM &amp; LPT)</code> menu. The device should be
-visible in the list with a COM port like below:</p>
-<p><img alt="image" src="../assets/device-manager.png" />
-From the above screenshot, the port name in the <code>stm32loader</code> command would
-be replaced with <code>COM3</code>.</p>
-</div>
-<div class="admonition question">
-<p class="admonition-title">Question</p>
-<p>stm32loader command failed because it doesn't have permission?</p>
-<h3 id="on-linux_1">On Linux</h3>
-<p>Add yourself to the dialout user group to give yourself the permission.
-This group has the permission to talk to serial ports.</p>
-<div class="highlight"><pre><span></span><code>$ usermod -a -G dialout $USER
+<details class="question">
+<summary>Which serial port do I use?</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Linux</label><label for="__tabbed_3_2">macOS</label><label for="__tabbed_3_3">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Run this with the board or adapter unplugged, and again with it plugged
+in. The new entry is your port, such as <code>/dev/ttyUSB0</code> or
+<code>/dev/ttyACM0</code>.</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>/dev/ttyUSB*<span class="w"> </span>/dev/ttyACM*
 </code></pre></div>
 </div>
-<h2 id="changing-built-type">⚡️ Changing Built Type</h2>
-<p>The build type determines the optimization level of the project. The libhal
-default for everything is <code>MinSizeRel</code> because code size is one of the most
-important aspects of the project.</p>
-<p>You can also change the <code>build_type</code> to following build types:</p>
+<div class="tabbed-block">
+<p>Run this with the board or adapter unplugged, and again with it plugged
+in. The new entry is your port, such as <code>/dev/tty.usbserial-14240</code>.</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>/dev/tty.usb*
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Open Device Manager and expand <strong>Ports (COM &amp; LPT)</strong>. The entry that
+appears when you plug in the board or adapter is your port, such as
+<code>COM3</code>.</p>
+<p><img alt="Device Manager with a serial adapter on COM3" src="../assets/device-manager.png" /></p>
+</div>
+</div>
+</div>
+</details>
+<p>The LED now changes every half second. 🎉</p>
+<h2 id="see-the-output">💬 See the output</h2>
+<p>The program prints at 115200 baud on pin PA9. A MicroMod carrier board sends
+that over its USB cable. A Blue Pill needs the USB to serial adapter, connected
+as above.</p>
+<p>Open <a href="https://libhal.github.io/web-serial/">Web Serial</a> in Chrome, Edge or
+Firefox (version 151 or newer). Choose 115200 baud and connect to your board or
+adapter. Press the board's reset button, and you'll see:</p>
+<p><img alt="Web Serial showing the program's output" src="../assets/web-serial.png" /></p>
+<h2 id="how-it-works">👀 How it works</h2>
+<p>This is all of <code>main()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// Set first, so that a failure while initializing the platform blinks the</span>
+<span class="w">  </span><span class="c1">// status LED too</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">set_terminate</span><span class="p">(</span><span class="n">terminate_handler</span><span class="p">);</span>
+<span class="w">  </span><span class="n">initialize_platform</span><span class="p">();</span>
+
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">status_led</span><span class="p">();</span>
+
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"Starting blink_led...</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// Toggle the status LED and print a count every half second</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">());</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"count = %"</span><span class="w"> </span><span class="n">PRIu32</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>main()</code> never mentions the STM32. It asks for <code>resources::status_led()</code>, and
+gets something that works like an output pin. Which pin that is gets decided in
+<code>platforms/stm32f103c8.cpp</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">static_ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status_led</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">led</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">led</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>That's the main idea of libhal. Your application uses interfaces, such as
+<code>hal::output_pin</code>, and each board decides which driver is behind them. To
+support another board, you add a file to <code>platforms/</code> and leave <code>main.cpp</code>
+alone.</p>
+<p>Try changing something. In <code>main.cpp</code>, change <code>500ms</code> to <code>100ms</code>. Build and
+load the program again, and the LED blinks faster.</p>
+<h2 id="build-types">⚡️ Build types</h2>
+<p>libhal builds the smallest program it can by default. For another build type,
+add <code>-s build_type=&lt;type&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/llvm-23<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/stm32f103c8<span class="w"> </span>-s<span class="w"> </span><span class="nv">build_type</span><span class="o">=</span>Debug
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Build type</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MinSizeRel</code></td>
+<td>The smallest program. This is the default.</td>
+</tr>
+<tr>
+<td><code>Release</code></td>
+<td>The fastest program.</td>
+</tr>
+<tr>
+<td><code>Debug</code></td>
+<td>Stepping through your code. The program is much bigger.</td>
+</tr>
+</tbody>
+</table>
+<p>Each build type gets its own folder, such as
+<code>build/stm32f103c8-clang-23/Debug/</code>.</p>
+<h2 id="troubleshooting">🩹 Troubleshooting</h2>
+<details class="failure">
+<summary>Conan says a prebuilt package is missing</summary>
+<div class="highlight"><pre><span></span><code>ERROR: Missing prebuilt package for 'libhal/5.0.0-alpha.42'
+</code></pre></div>
+<p>First check that the command has both <code>-pr:a hal/tc/llvm-23</code> and
+<code>-pr hal/mcu/stm32f103c8</code>. If it does, add <code>--build=missing</code> to build the
+package on your computer.</p>
+</details>
+<details class="failure">
+<summary>CMake says the compiler isn't a full path</summary>
+<div class="highlight"><pre><span></span><code>The CMAKE_CXX_COMPILER: ... is not a full path to an existing compiler tool.
+</code></pre></div>
+<p>The compiler this folder was built with is gone. Delete the <code>build</code> folder
+and build again.</p>
+</details>
+<details class="failure">
+<summary>The LED blinks twice, then pauses</summary>
+<p>The program crashed. <code>terminate_handler()</code> in <code>runtime.cpp</code> blinks the LED
+this way when an exception isn't caught.</p>
+</details>
+<details class="failure">
+<summary>Nothing prints on a MicroMod board</summary>
+<p>Connecting to the port can leave the chip waiting for a new program. In Web
+Serial, leave <strong>RTS</strong> off, then turn <strong>DTR</strong> on and off again to restart it.</p>
+</details>
+<details class="failure">
+<summary>I don't have permission to open the port</summary>
+<p>On Linux, add yourself to the group that can use serial ports, then log out
+and back in:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span>
+</code></pre></div>
+</details>
+<h2 id="next-steps">🧭 Next steps</h2>
 <ul>
-<li>🧪 <strong>Debug</strong>: Turn on some optimizations to reduce binary size and improve
-  performance while still maintaining the structure to make debugging easier.
-  Recommended for testing and prototyping.</li>
-<li>⚡️ <strong>Release</strong>: Turn on optimizations and favor higher performance
-  optimizations over space saving optimizations.</li>
-<li>🗜️ <strong>MinSizeRel</strong>: Turn on optimizations and favor higher space saving
-  optimizations over higher performance.</li>
+<li><a href="../user_guide/setup_vscode/">Set up VS Code</a> to get code completion.</li>
+<li><a href="../user_guide/debugging/">Debug your program</a> while it runs on the board.</li>
+<li><a href="https://libhal.github.io/api/">Browse the APIs</a> of every libhal library.</li>
 </ul>
-<p>To override the default and choose <code>Release</code> mode simply add the following to
-your conan command: <code>-s build_type=Release</code></p>
-<h2 id="creating-a-new-project">🎉 Creating a new Project</h2>
-<p>Start by cloning <code>libhal-starter</code>:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/libhal/libhal-starter.git
-</code></pre></div>
-<p>Take a look at the <code>README.md</code> of
-<a href="https://github.com/libhal/libhal-starter">libhal/libhal-starter</a> to get
-details about how to modify the starter project and make it work for your needs.</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>In the future we will provide this via the <code>conan new</code> command, using
-templates installed via <code>conan-config2</code>.</p>
-</div>
 
 
 
@@ -2327,13 +2386,13 @@ templates installed via <code>conan-config2</code>.</p>
         
         
           
-          <a href="../user_guide/setup_vscode/" class="md-footer__link md-footer__link--next" aria-label="Next: 🧑🏿‍💻 Setting up VSCode">
+          <a href="../user_guide/setup_vscode/" class="md-footer__link md-footer__link--next" aria-label="Next: 🧑🏿‍💻 Setting up VS Code">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🧑🏿‍💻 Setting up VSCode
+                🧑🏿‍💻 Setting up VS Code
               </div>
             </div>
             <div class="md-footer__button md-icon">
