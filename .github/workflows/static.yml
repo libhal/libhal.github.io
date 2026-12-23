@@ -50,4 +50,7 @@ jobs:
       # front page leads. See "Docs versions" in README.md.
       - run: mike deploy -b gh-pages -F v4/mkdocs.yml 4
       - run: mike deploy -b gh-pages -F v5/mkdocs.yml --title "5 (alpha)" --update-aliases 5 latest
-      - run: mike set-default -b gh-pages -F v5/mkdocs.yml --push 5
+      - run: mike set-default -b gh-pages -F v5/mkdocs.yml 5
+      # mike's --push option skips the push when its command changes nothing,
+      # even if the commands before it did, so push separately.
+      - run: git push origin gh-pages
