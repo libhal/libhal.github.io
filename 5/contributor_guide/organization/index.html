@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#organization" class="md-skip">
+        <a href="#ecosystem-organization" class="md-skip">
           Skip to content
         </a>
       
@@ -1594,10 +1594,43 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-it-fits-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗺️ How it fits together
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#foundation-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🪨 Foundation libraries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧱 Core libraries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#platform-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Platform Libraries
+        🧠 Platform libraries
       
     </span>
   </a>
@@ -1608,7 +1641,7 @@ You're not viewing the latest version.
   <a href="#device-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Device Libraries
+        🎛️ Device libraries
       
     </span>
   </a>
@@ -1616,10 +1649,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#typical-application" class="md-nav__link">
+  <a href="#usb-library" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Typical Application
+        🔌 USB library
       
     </span>
   </a>
@@ -1627,10 +1660,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#application-libraries" class="md-nav__link">
+  <a href="#concurrency-libraries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application Libraries
+        🧵 Concurrency libraries
       
     </span>
   </a>
@@ -1638,60 +1671,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-infrastructure" class="md-nav__link">
+  <a href="#where-a-new-driver-goes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build Infrastructure
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Build Infrastructure">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#toolchains" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Toolchains
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#conan-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Conan Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#build-helpers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build Helpers
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#foundation-libraries" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Foundation Libraries
+        📬 Where a new driver goes
       
     </span>
   </a>
@@ -1699,10 +1682,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#finding-drivers" class="md-nav__link">
+  <a href="#version-folders" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🔍 Finding Drivers
+        📁 Version folders
       
     </span>
   </a>
@@ -1710,10 +1693,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#reference-material" class="md-nav__link">
+  <a href="#build-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📑 Reference Material
+        🛠️ Build tools
       
     </span>
   </a>
@@ -2010,193 +1993,245 @@ You're not viewing the latest version.
   
 
 
-<h1 id="organization">🗃️ Organization</h1>
-<p>This section will explain the different parts/repos of libhal organization and
-ecosystem and how they are organized.</p>
-<h2 id="platform-libraries">Platform Libraries</h2>
-<p>Platform libraries provide platform-specific implementations of the libhal
-interfaces. Each target library directly depends on <code>libhal</code> and encapsulates
-everything needed for a given hardware platform — processor startup, peripheral
-drivers, and any board-level support — in a single package.</p>
-<pre class="mermaid"><code>flowchart LR
-    libhal
-    subgraph arm
-      libhal-arm-mcu
-    end
-    subgraph riscv
-      libhal-riscv-mcu
-    end
-    subgraph os
-      libhal-linux
-      libhal-mac
-    end
-    subgraph board
-      libhal-micromod
-      libhal-picosdk
-    end
-
-    libhal--&gt;libhal-arm-mcu
-    libhal--&gt;libhal-riscv-mcu
-    libhal--&gt;libhal-linux
-    libhal--&gt;libhal-mac
-    libhal--&gt;libhal-micromod
-    libhal--&gt;libhal-picosdk</code></pre>
-<p><code>libhal-arm-mcu</code> is a unified package that contains ARM Cortex-M core support
-along with drivers for all supported ARM MCU families:</p>
-<ul>
-<li><strong>cortex_m</strong> — Cortex-M core (SysTick, DWT, interrupts, startup)</li>
-<li><strong>lpc40</strong> — NXP LPC40xx series</li>
-<li><strong>stm32f1</strong> — STMicroelectronics STM32F1 series</li>
-<li><strong>stm32f40</strong> — STMicroelectronics STM32F40x series</li>
-<li><strong>stm32f411</strong> — STMicroelectronics STM32F411 series</li>
-</ul>
-<p><code>libhal-riscv-mcu</code> is planned as the RISC-V equivalent of <code>libhal-arm-mcu</code>.</p>
-<p><code>libhal-micromod</code> is a board abstraction library for the
-<a href="https://www.sparkfun.com/micromod">SparkFun MicroMod</a> pinout and protocol.
-Applications only need to require <code>libhal-micromod</code>; the correct underlying
-processor library is automatically brought in based on the target board profile.</p>
-<h2 id="device-libraries">Device Libraries</h2>
-<p>Device driver libraries depend only on the libhal interfaces. The
-implementations of those interfaces come from a target library in the
-application. Device libraries are organized by category:</p>
+<h1 id="ecosystem-organization">🗃️ Ecosystem Organization</h1>
+<p>libhal isn't one big library. It's split into many small ones, so that an
+application only has to download the parts that it uses. Each library has its
+own repo (short for repository, a project's folder on GitHub) in the
+<a href="https://github.com/libhal">libhal organization</a>.</p>
+<p>This page helps you find the right one, whether you're looking for a driver or
+want to add your own.</p>
+<h2 id="how-it-fits-together">🗺️ How it fits together</h2>
+<p>An application uses a platform library for the hardware it runs on, and device
+libraries for the parts that are connected to it:</p>
 <pre class="mermaid"><code>flowchart TD
-    libhal
-    libhal--&gt;libhal-sensor
-    libhal--&gt;libhal-actuator
-    libhal--&gt;libhal-display
-    libhal--&gt;libhal-expander
-    libhal--&gt;libhal-input
-    libhal--&gt;libhal-storage
-    libhal--&gt;libhal-iot</code></pre>
+  app["Your application"]
+  platform["Platform library&lt;br&gt;libhal-arm-mcu"]
+  device["Device libraries&lt;br&gt;libhal-sensor, libhal-display"]
+  core["libhal&lt;br&gt;The interfaces"]
+  app --&gt; platform &amp; device
+  platform --&gt; core
+  device --&gt; core</code></pre>
+<p>Both kinds use <code>libhal</code>, which has the interfaces, but they don't use each
+other. The application connects them, so any device driver works with any
+platform that has the implementations it needs.</p>
+<h2 id="foundation-libraries">🪨 Foundation libraries</h2>
+<p><code>libhal</code> itself is built on these two. They have nothing to do with hardware, so
+you can use them in other projects too:</p>
+<ul>
+<li><strong><a href="https://github.com/libhal/scatter_span">scatter_span</a></strong> lets a function
+  take data that's in several pieces of memory, without copying it into one
+  piece first. <code>libhal</code> uses it in interfaces such as <code>hal::i2c</code>.</li>
+<li><strong><a href="https://github.com/libhal/mp-units">mp-units</a></strong> adds units to numbers, such
+  as volts and hertz, so that the compiler can find mistakes with them. <code>libhal</code>
+  uses it for sensor readings and more. This is our copy of the
+  <a href="https://mpusz.github.io/mp-units/">mp-units</a> project.</li>
+</ul>
+<h2 id="core-libraries">🧱 Core libraries</h2>
+<p>Applications and the other libraries share these:</p>
+<ul>
+<li><strong><a href="https://github.com/libhal/libhal">libhal</a></strong> has the interfaces that every
+  driver implements or uses, and the exceptions that drivers throw when
+  something goes wrong.</li>
+<li><strong><a href="https://github.com/libhal/libhal-util">libhal-util</a></strong> has adapters, such as
+  <code>hal::bit_bang_i2c</code>, and functions that help you write drivers and
+  applications, such as <code>hal::divide()</code>.</li>
+<li><strong><a href="https://github.com/libhal/libexcept">libexcept</a></strong> is the code that runs
+  when an exception is thrown and caught on a microcontroller. It's built to be
+  fast, and an application can choose whether to use it.</li>
+</ul>
+<h2 id="platform-libraries">🧠 Platform libraries</h2>
+<p>A platform library has the drivers for one kind of hardware or operating system:</p>
 <table>
 <thead>
 <tr>
-<th>Package</th>
-<th>Description</th>
+<th>Library</th>
+<th>Platform</th>
+<th>Ready for libhal 5</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>libhal-sensor</code></td>
-<td>Sensors (IMUs, temperature, distance, etc.)</td>
+<td><a href="https://github.com/libhal/libhal-arm-mcu">libhal-arm-mcu</a></td>
+<td>Microcontrollers with an Arm Cortex-M processor</td>
+<td>STM32F1 only</td>
 </tr>
 <tr>
-<td><code>libhal-actuator</code></td>
-<td>Actuators (motors, servos, etc.)</td>
+<td><a href="https://github.com/libhal/libhal-micromod">libhal-micromod</a></td>
+<td><a href="https://www.sparkfun.com/micromod">MicroMod</a> boards. It uses the right platform library for your board.</td>
+<td>STM32F1 only</td>
 </tr>
 <tr>
-<td><code>libhal-display</code></td>
-<td>Display drivers (SSD, TFT, LED matrix, etc.)</td>
+<td><a href="https://github.com/libhal/libhal-mac">libhal-mac</a></td>
+<td>Computers with macOS</td>
+<td>In progress</td>
 </tr>
 <tr>
-<td><code>libhal-expander</code></td>
-<td>I/O expanders and multiplexers</td>
+<td><a href="https://github.com/libhal/libhal-linux">libhal-linux</a></td>
+<td>Computers with Linux</td>
+<td>Not yet</td>
 </tr>
 <tr>
-<td><code>libhal-input</code></td>
-<td>Input devices (controllers, encoders, etc.)</td>
-</tr>
-<tr>
-<td><code>libhal-storage</code></td>
-<td>Storage peripherals (flash, EEPROM, SD cards)</td>
-</tr>
-<tr>
-<td><code>libhal-iot</code></td>
-<td>IoT connectivity (WiFi modules, etc.)</td>
+<td><a href="https://github.com/libhal/libhal-picosdk">libhal-picosdk</a></td>
+<td>Raspberry Pi Pico</td>
+<td>Not yet</td>
 </tr>
 </tbody>
 </table>
-<h2 id="typical-application">Typical Application</h2>
-<p>Lets consider an application such as "Pong". A game of pong where we use a
-display and two controllers using the STM32F103 microcontroller.</p>
-<pre class="mermaid"><code>flowchart LR
-    libhal--&gt;libhal-display--&gt;app
-    libhal--&gt;libhal-arm-mcu--&gt;app
-    libhal--&gt;libhal-input--&gt;app</code></pre>
-<p>The <code>conanfile.py</code> requirements would look something like this:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">requirements</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-arm-mcu/[^1.0.0]"</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-display/[^1.0.0]"</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-input/[^1.0.0]"</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-util/[^5.4.0]"</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="application-libraries">Application Libraries</h2>
-<p>Application libraries are effectively applications with no specific dependency
-on a particular target. The point of a Application library is to deploy a fully
-fledged application, but with customizable drivers. For example, the pong game
-mentioned earlier doesn't require a specific controller or display. You could
-take a <code>hal::display</code> interface and some <code>pong::gamepad</code> interface defined by
-the Application library that the developer can implement themselves. Then the
-pong Application can take your display, gamepad and additional information like
-"paddle size" and "font size" and use it to generate a game of pong. The
-developer gets the opportunity to choose which parts they want for each. Maybe
-they want a very large TFT display or they want to use an LED matrix. The
-choices are endless.</p>
-<h2 id="build-infrastructure">Build Infrastructure</h2>
-<p>The libhal ecosystem has several infrastructure packages that handle toolchain
-selection, CMake integration, and Conan configuration.</p>
-<h3 id="toolchains">Toolchains</h3>
-<p>libhal supports two toolchain packages, both distributed as Conan tool
-requirements:</p>
+<p>Platform libraries are sorted by the kind of processor, not by the company that
+makes it. <code>libhal-arm-mcu</code> is for Arm Cortex-M microcontrollers from every
+company, and RISC-V microcontrollers will share one library in the same way.</p>
+<p>In rare cases, a platform gets its own library, because it has nothing to share
+with the others. The Raspberry Pi Pico has an Arm Cortex-M processor, but its
+drivers use Raspberry Pi's own library, the Pico SDK. So they're in
+<code>libhal-picosdk</code>, not in <code>libhal-arm-mcu</code>.</p>
+<h2 id="device-libraries">🎛️ Device libraries</h2>
+<p>Device libraries are sorted by what the device does:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Devices</th>
+<th>Ready for libhal 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/libhal/libhal-actuator">libhal-actuator</a></td>
+<td>Motors and servos</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-display">libhal-display</a></td>
+<td>Displays and LEDs</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-expander">libhal-expander</a></td>
+<td>Chips that add pins, buses or other peripherals</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-sensor">libhal-sensor</a></td>
+<td>Sensors</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-input">libhal-input</a></td>
+<td>Buttons, game controllers and other things that people control</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-iot">libhal-iot</a></td>
+<td>Wi-Fi and other network devices</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-storage">libhal-storage</a></td>
+<td>SD cards and memory chips</td>
+<td>Not yet</td>
+</tr>
+</tbody>
+</table>
+<p>"Yes" doesn't mean that every driver from libhal 4 is there. The
+<a href="https://libhal.github.io/api/">API docs</a> list the drivers that each library
+has.</p>
+<h2 id="usb-library">🔌 USB library</h2>
+<p><a href="https://github.com/libhal/libhal-usb">libhal-usb</a> has drivers that make your
+application act as a USB device, such as a serial port that a computer can
+connect to. Like a device library, it only uses interfaces, so it works on any
+platform that has implementations of libhal's USB interfaces. It's ready for
+libhal 5.</p>
+<h2 id="concurrency-libraries">🧵 Concurrency libraries</h2>
+<p>Concurrency means that an application works on several things at once, such as
+with the threads of an operating system. These libraries make waiting in libhal
+work with one way of doing that, so that other threads can run while a driver
+waits:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>What it's for</th>
+<th>Ready for libhal 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/libhal/libhal-freertos">libhal-freertos</a></td>
+<td>FreeRTOS, a real-time operating system for microcontrollers</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Libraries for other real-time operating systems, or for other kinds of threads,
+belong here too.</p>
+<h2 id="where-a-new-driver-goes">📬 Where a new driver goes</h2>
 <ul>
-<li><strong><code>multiarch-gnu-toolchain</code></strong> — GCC toolchain providing both native
-  compilation and ARM cross-compilation (<code>arm-none-eabi-gcc</code>). Support for
-  additional architectures (RISC-V, AVR, Xtensa) is planned.</li>
-<li><strong><code>llvm-toolchain</code></strong> — LLVM/Clang toolchain with full C++20 modules support,
-  targeting ARM Cortex-M and native platforms.</li>
+<li><strong>A device</strong> goes in the library for what it does, not for who makes it. The
+  TMP102 is made by Texas Instruments, and its driver is in <code>libhal-sensor</code>.</li>
+<li><strong>A microcontroller with an Arm Cortex-M processor</strong> goes in <code>libhal-arm-mcu</code>,
+  whichever company makes it. For any other kind of processor, ask first.</li>
+<li><strong>An adapter</strong> goes in <code>libhal-util</code>.</li>
 </ul>
-<p>Toolchain packages are referenced in Conan profiles rather than in application
-<code>conanfile.py</code> files directly.</p>
-<h3 id="conan-configuration">Conan Configuration</h3>
-<p><strong><code>conan-config2</code></strong> is the Conan 2.x configuration repository for libhal.
-Install it once with:</p>
-<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>config<span class="w"> </span>install<span class="w"> </span>https://github.com/libhal/conan-config2.git
-</code></pre></div>
-<p>It provides all libhal build profiles and the <code>conan hal</code> command extension,
-which includes <code>conan hal setup</code> for configuring remotes and profiles, and
-<code>conan hal docs</code> for generating API documentation.</p>
-<h3 id="build-helpers">Build Helpers</h3>
+<p>If nothing fits, open an <a href="https://github.com/libhal/libhal/issues">issue</a> and
+ask before you start. <a href="../writing_a_driver/">Writing a Driver</a> shows what to do
+next.</p>
+<h2 id="version-folders">📁 Version folders</h2>
+<p>Most repos have a folder for each major version, such as <code>v1/</code> and <code>v2/</code>. That
+way, we can still fix the old version while we work on the new one.</p>
+<p>Each library counts its own versions, so the folder for libhal 5 has a different
+number in each repo:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>libhal 4</th>
+<th>libhal 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libhal</code></td>
+<td><code>v4/</code></td>
+<td><code>v5/</code></td>
+</tr>
+<tr>
+<td><code>libhal-util</code></td>
+<td><code>v5/</code></td>
+<td><code>v6/</code></td>
+</tr>
+<tr>
+<td>Platform, device and concurrency libraries</td>
+<td><code>v1/</code></td>
+<td><code>v2/</code></td>
+</tr>
+<tr>
+<td><code>libhal-usb</code></td>
+<td>None</td>
+<td><code>v1/</code></td>
+</tr>
+</tbody>
+</table>
+<p>New drivers go in the folder for libhal 5.</p>
+<h2 id="build-tools">🛠️ Build tools</h2>
+<p>You don't need to know how these work to write a driver, but you may see their
+names:</p>
 <ul>
-<li><strong><code>libhal-bootstrap</code></strong> — A Conan <code>python-require</code> package that provides base
-  <code>ConanFile</code> classes (<code>demo</code>, <code>app</code>, <code>library</code>) shared across libhal projects.
-  Handles platform detection, CMake setup, and tool requirements automatically.</li>
-<li><strong><code>libhal-cmake-util</code></strong> — CMake helper functions and utilities for libhal
-  projects (v5 current; v4 is deprecated). Provides <code>libhal_project_init()</code>,
-  <code>libhal_add_library()</code>, and standard compiler option helpers.</li>
+<li><strong><a href="https://github.com/libhal/llvm-toolchain">llvm-toolchain</a></strong> is the
+  toolchain: the compiler and the other tools that turn your code into a
+  program, such as the linker and the C++ standard library. It also has the
+  tools that format your code and check it for mistakes. Conan downloads it the
+  first time you build something.</li>
+<li><strong><a href="https://github.com/libhal/conan-config2">conan-config2</a></strong> sets up Conan for
+  libhal. It has the application template, the <code>conan hal</code> command, and the
+  build profiles, which tell Conan which chip you have and which compiler to
+  use. You installed it in <a href="../../getting_started/">Getting Started</a>.</li>
+<li><strong><a href="https://github.com/libhal/libhal-cmake-util">libhal-cmake-util</a></strong> has the
+  CMake functions that our libraries use, such as <code>libhal_add_library()</code>. A
+  library only has to list its files.</li>
+<li><strong><a href="https://github.com/libhal/ci">ci</a></strong> has the scripts that GitHub runs for
+  our repos. They build and test every pull request, and publish new versions
+  and the API docs.</li>
 </ul>
-<h2 id="foundation-libraries">Foundation Libraries</h2>
-<p>Beyond the hardware interfaces, libhal ships several foundational C++23
-libraries useful in embedded contexts:</p>
-<ul>
-<li><strong><code>strong_ptr</code></strong> — A non-null, reference-counted smart pointer backed by
-  <code>std::pmr::memory_resource</code>. A safer alternative to <code>std::shared_ptr</code> for
-  memory-constrained systems.</li>
-<li><strong><code>async_context</code></strong> — A lightweight C++23 coroutine library using stack-based
-  allocation to avoid heap usage, designed for embedded schedulers.</li>
-<li><strong><code>libhal-util</code></strong> — Utility functions and helpers that extend the core libhal
-  interfaces (math, bit manipulation, timeout wrappers, etc.).</li>
-<li><strong><code>libexcept</code></strong> — Exception handling support for embedded targets.</li>
-<li><strong><code>libhal-freertos</code></strong> — FreeRTOS integration for libhal.</li>
-</ul>
-<h2 id="finding-drivers">🔍 Finding Drivers</h2>
-<p>To find drivers you can look in these locations:</p>
-<ul>
-<li><a href="https://github.com/libhal/libhal">libhal</a> organization on GitHub</li>
-<li><a href="https://conan.io/center/">conan center</a> index</li>
-<li><a href="">libhal driver index</a> ❌</li>
-</ul>
-<div class="admonition example">
-<p class="admonition-title">Example</p>
-<p>libhal driver index is not available currently and is key to finding
-drivers around the ecosystem.</p>
-</div>
-<p>Search for the name of the device or target you are interested in. For example,
-the <code>stm32f103</code> microcontroller drivers are in <code>libhal-arm-mcu</code>. Sensor drivers
-are in <code>libhal-sensor</code>.</p>
-<h2 id="reference-material">📑 Reference Material</h2>
-<p>Reference material can be found in the <code>datasheets/</code> and <code>schematic/</code> folders
-within target library repositories. These are updated with relevant documents
-for easy access for developers and contributors.</p>
 
 
 
