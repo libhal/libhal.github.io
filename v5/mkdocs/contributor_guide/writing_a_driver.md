@@ -148,7 +148,7 @@ private:
   pass in wouldn't live long enough. A function that uses something without
   storing it takes a plain reference instead, such as `hal::i2c&`.
 - **It only uses interfaces.** The driver takes any `hal::i2c`, so it works on
-  every platform that has one.
+  every platform that has an implementation of it.
 - **It implements `driver_read()`.** This is a virtual function of the
   interface. Applications call the interface's public `read()` function, which
   calls yours. Make your `driver_` functions private, as the interface does.
@@ -372,9 +372,9 @@ comment, so that people know:
 !!! tip "Don't write unit tests by hand"
 
     Unit tests are small programs that check your code on your computer. For a
-    driver, they need a mock, which is fake hardware. Mocks take a lot of time
-    to write. They're also hard to get right, because you have to check every
-    assumption against the datasheet.
+    driver, they need a mock, which is code that simulates how the hardware
+    behaves. Mocks take a lot of time to write. They're also hard to get right,
+    because you have to check every assumption against the datasheet.
 
     So either skip them and test on real hardware, or have a large language
     model (LLM) write them. An LLM can make mistakes too, but it's less likely
