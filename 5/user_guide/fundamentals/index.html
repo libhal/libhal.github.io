@@ -2091,8 +2091,8 @@ TMP102 is connected over I2C, so its driver takes a <a href="https://libhal.gith
 </tbody>
 </table>
 <p><strong>Peripheral drivers</strong> only work on their own platform. <strong>Device drivers</strong> and
-<strong>adapters</strong> only use interfaces, so they work on every platform that has the
-interfaces they need.</p>
+<strong>adapters</strong> only use interfaces, so they work on every platform that has
+implementations of the interfaces they need.</p>
 <p>An adapter helps when your hardware is limited in some way. If your platform has
 no I2C ports left, for example, <code>hal::bit_bang_i2c</code> makes one from two pins:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">bit_bang_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="n">scl_pin</span><span class="p">,</span><span class="w"> </span><span class="n">sda_pin</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>

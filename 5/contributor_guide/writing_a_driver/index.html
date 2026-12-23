@@ -2185,7 +2185,7 @@ says what each function does:</p>
   pass in wouldn't live long enough. A function that uses something without
   storing it takes a plain reference instead, such as <code>hal::i2c&amp;</code>.</li>
 <li><strong>It only uses interfaces.</strong> The driver takes any <code>hal::i2c</code>, so it works on
-  every platform that has one.</li>
+  every platform that has an implementation of it.</li>
 <li><strong>It implements <code>driver_read()</code>.</strong> This is a virtual function of the
   interface. Applications call the interface's public <code>read()</code> function, which
   calls yours. Make your <code>driver_</code> functions private, as the interface does.</li>
@@ -2396,9 +2396,9 @@ comment, so that people know:</p>
 <div class="admonition tip">
 <p class="admonition-title">Don't write unit tests by hand</p>
 <p>Unit tests are small programs that check your code on your computer. For a
-driver, they need a mock, which is fake hardware. Mocks take a lot of time
-to write. They're also hard to get right, because you have to check every
-assumption against the datasheet.</p>
+driver, they need a mock, which is code that simulates how the hardware
+behaves. Mocks take a lot of time to write. They're also hard to get right,
+because you have to check every assumption against the datasheet.</p>
 <p>So either skip them and test on real hardware, or have a large language
 model (LLM) write them. An LLM can make mistakes too, but it's less likely
 to when the driver is already written, and it's much faster. Tell it to read

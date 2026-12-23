@@ -2124,8 +2124,9 @@ outlive the buffer:</p>
 <h2 id="works-with-any-platform">🌍 Works with any platform</h2>
 <p><strong>A device driver or adapter only uses interfaces, never a platform's own
 drivers.</strong></p>
-<p>A driver that takes a <code>hal::i2c</code> works on every platform that has one. A driver
-that takes a <code>hal::stm32f1::polled_i2c</code> only works on the STM32F1.</p>
+<p>A driver that takes a <code>hal::i2c</code> works on every platform that has an
+implementation of it. A driver that takes a <code>hal::stm32f1::polled_i2c</code> only
+works on the STM32F1.</p>
 <h2 id="references">🔗 References</h2>
 <p><strong>Store a reference to an object that the driver doesn't own as a <code>hal::ref</code>.
 Store everything else directly.</strong></p>
