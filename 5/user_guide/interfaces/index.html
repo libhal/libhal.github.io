@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#interfaces-in-libhal" class="md-skip">
+        <a href="#interfaces-of-libhal" class="md-skip">
           Skip to content
         </a>
       
@@ -668,10 +668,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-are-interfaces" class="md-nav__link">
+  <a href="#pins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What are Interfaces?
+        🔘 Pins
       
     </span>
   </a>
@@ -679,96 +679,90 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#available-interfaces" class="md-nav__link">
+  <a href="#analog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Available Interfaces
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Available Interfaces">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#digital-io" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Digital I/O
+        📈 Analog
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#analog-interfaces" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#communication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Analog Interfaces
+        📡 Communication
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#time-management" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#usb" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Time Management
+        🔌 USB
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#communication-protocols" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Communication Protocols
+        ⏱️ Time
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#motion-control" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#interrupts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Motion Control
+        ⚡ Interrupts
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#sensors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sensors
+        🌡️ Sensors
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#coming-soon" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#motors-and-servos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ⏳ Coming Soon
+        🦾 Motors and servos
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧰 System
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1988,313 +1982,544 @@ You're not viewing the latest version.
   
 
 
-<h1 id="interfaces-in-libhal">🔗 Interfaces in libhal</h1>
-<h2 id="what-are-interfaces">What are Interfaces?</h2>
-<p>An interface is like a contract between different parts of your program. It
-defines what methods a class must implement, without specifying how they should
-work. This is powerful because it lets you:</p>
+<h1 id="interfaces-of-libhal">🔗 Interfaces of libhal</h1>
+<p>An interface says what a kind of hardware can do, and a driver does it.
+<a href="../fundamentals/">Fundamentals</a> explains how they work together. This page helps
+you find the interface you need.</p>
+<p>Each name links to its API docs, which describe every function. Some interfaces
+don't have a driver yet. The <a href="https://libhal.github.io/api/">API docs</a> of each
+library list the drivers it has.</p>
+<h2 id="pins">🔘 Pins</h2>
+<p>A pin is either high (on) or low (off).</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE"><code>hal::output_pin</code></a></td>
+<td>Sets a pin high or low</td>
+<td>LEDs, relays</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE"><code>hal::input_pin</code></a></td>
+<td>Reads if a pin is high or low</td>
+<td>Buttons, switches</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a></td>
+<td>Runs your code when a pin changes</td>
+<td>Buttons, "data ready" signals</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">// This button connects its pin to ground, so the pin is low when pressed</span>
+<span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">button</span><span class="p">.</span><span class="n">level</span><span class="p">());</span>
+</code></pre></div>
+<h2 id="analog">📈 Analog</h2>
+<p>A digital pin is only ever low or high, such as 0 V or 3.3 V. An analog signal
+can be any voltage in between, such as 1.2 V. That lets it carry a value, such
+as the position of a knob or how bright a room is.</p>
 <ul>
-<li>Write code that works with any hardware that follows the interface</li>
-<li>Switch hardware without changing your application code</li>
-<li>Test your code more easily</li>
+<li>An <strong>ADC</strong> (analog to digital converter) measures a voltage.</li>
+<li>A <strong>DAC</strong> (digital to analog converter) outputs a voltage.</li>
+<li><strong>PWM</strong> (pulse width modulation) switches a digital pin on and off so quickly
+  that it acts like something in between. An LED that's only on half of the time
+  looks dimmer, for example.</li>
 </ul>
-<p>For example, if you write code using the <code>hal::input_pin</code> interface, it will
-work with any microcontroller that provides an implementation of that interface.</p>
-<h2 id="available-interfaces">Available Interfaces</h2>
-<h3 id="digital-io">Digital I/O</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Input Pin</label><label for="__tabbed_1_2">Output Pin</label><label for="__tabbed_1_3">Awaitable Pin</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::input_pin</code></p>
-<p>Reads the state of a digital pin (HIGH or LOW). Used for:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E"><code>hal::adc16</code></a></td>
+<td>Measures a voltage, with up to 16 bits</td>
+<td>Knobs, light sensors</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E"><code>hal::adc24</code></a></td>
+<td>Measures a voltage, with 17 to 24 bits</td>
+<td>Weighing scales</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E"><code>hal::dac16</code></a></td>
+<td>Outputs a voltage</td>
+<td>Speed inputs of motor controllers</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a></td>
+<td>Switches pins on and off quickly</td>
+<td>LED brightness, motor speed</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E"><code>hal::stream_adc16</code></a></td>
+<td>Measures at a steady rate</td>
+<td>Recording audio</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_dac16E"><code>hal::stream_dac16</code></a></td>
+<td>Outputs voltages at a steady rate</td>
+<td>Playing audio</td>
+</tr>
+</tbody>
+</table>
+<p>An ADC reports where the voltage is in its range, not the voltage itself. A
+<code>hal::adc16</code> always reads from 0 to 65,535, even if its hardware has fewer bits,
+so code works with any of them.</p>
+<p>A <code>hal::pwm16</code> is a group of outputs that share one frequency. Each output is a
+<a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE"><code>hal::pwm16_channel</code></a> with its own duty cycle, which is how much
+of the time it's on:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Set an LED's brightness with a knob</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span>
+<span class="n">led</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">()));</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a> is a percentage from 0 to 65,535, where 65,535 is
+100%, so it matches what an ADC reads. You can also write a duty cycle as a
+fraction, such as <code>led.duty_cycle(0.25f)</code> for 25%.</p>
+<h2 id="communication">📡 Communication</h2>
+<p>You'll usually give these to a device driver instead of using them yourself.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE"><code>hal::i2c</code></a></td>
+<td>Talks to many chips over the same two wires</td>
+<td>Sensors, small displays</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE"><code>hal::spi_channel</code></a></td>
+<td>Talks to one chip on an SPI bus, usually faster than I2C</td>
+<td>Displays, flash memory</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11raw_spi_busE"><code>hal::raw_spi_bus</code></a></td>
+<td>Sends and receives bytes on a whole SPI bus</td>
+<td>Sharing the bus, LED strips</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE"><code>hal::serial</code></a></td>
+<td>Exchanges bytes with one other device</td>
+<td>Consoles, GPS modules</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE"><code>hal::serial_interrupt</code></a></td>
+<td>Runs your code when bytes arrive</td>
+<td>Replying quickly</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE"><code>hal::can_transceiver</code></a></td>
+<td>Exchanges messages with every device on a CAN bus</td>
+<td>Cars, robot motors</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE"><code>hal::can_interrupt</code></a></td>
+<td>Runs your code when a message arrives</td>
+<td>Replying quickly</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE"><code>hal::can_filter</code></a></td>
+<td>Picks the messages that the hardware keeps</td>
+<td>Ignoring messages for other devices</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE"><code>hal::can_bus_manager</code></a></td>
+<td>Sets the bus speed, and reconnects after too many errors</td>
+<td>Setting up a CAN bus</td>
+</tr>
+</tbody>
+</table>
+<p>Several chips can share one SPI bus. A <a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4I0EN3hal15spi_bus_managerE"><code>hal::spi_bus_manager</code></a>
+shares it, and each chip gets a <a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal15spi_bus_channelE"><code>hal::spi_bus_channel</code></a> with
+its own chip select pin:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_manager</span><span class="w"> </span><span class="nf">bus</span><span class="p">(</span><span class="n">spi</span><span class="p">,</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_channel</span><span class="w"> </span><span class="nf">display</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="n">display_select_pin</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_channel</span><span class="w"> </span><span class="nf">flash</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="n">flash_select_pin</span><span class="p">);</span>
+</code></pre></div>
+<p>The lock lets several threads share the bus. An application with one thread
+doesn't need that, so it uses a <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10no_op_lockE"><code>hal::no_op_lock</code></a>, which does
+nothing.</p>
+<h2 id="usb">🔌 USB</h2>
+<p>A USB device talks to a host, such as a computer, through endpoints. Most
+endpoints carry data in one direction, named from the host's side: an "in"
+endpoint sends data to the host, and an "out" endpoint receives data from it.</p>
+<p>Each microcontroller only has a certain number of endpoints, so your application
+has to decide how to share them out. For example, the STM32F103 has one control
+endpoint and up to 7 pairs of an "in" and an "out" endpoint, and a USB serial
+port uses two of those pairs. The pairs also share a small amount of memory,
+which can run out first. When there's no room for another pair, creating one
+throws <code>hal::device_or_resource_busy</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16control_endpointE"><code>hal::usb::control_endpoint</code></a></td>
+<td>Connects to the host and answers its setup requests</td>
+<td>Every USB device</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16bulk_in_endpointE"><code>hal::usb::bulk_in_endpoint</code></a></td>
+<td>Sends large amounts of data</td>
+<td>Serial ports, storage</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb17bulk_out_endpointE"><code>hal::usb::bulk_out_endpoint</code></a></td>
+<td>Receives large amounts of data</td>
+<td>Serial ports, storage</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb21interrupt_in_endpointE"><code>hal::usb::interrupt_in_endpoint</code></a></td>
+<td>Sends small amounts of data quickly</td>
+<td>Keyboards, mice, game controllers</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb22interrupt_out_endpointE"><code>hal::usb::interrupt_out_endpoint</code></a></td>
+<td>Receives small amounts of data quickly</td>
+<td>Keyboard lights</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE"><code>hal::usb::interface</code></a></td>
+<td>One thing the device can do. A device can have several.</td>
+<td>A serial port, a keyboard</td>
+</tr>
+</tbody>
+</table>
+<p>USB's "interrupt" endpoints aren't CPU <a href="#interrupts">interrupts</a>. It's the USB
+name for small transfers that the host checks for regularly.</p>
+<p>You'll rarely call these yourself. Your application creates the endpoints it
+needs, and gives them to the
+<a href="https://libhal.github.io/api/libhal-usb/main/"><code>libhal-usb</code></a> library, which
+builds USB devices from them, such as a serial port.</p>
+<h2 id="time">⏱️ Time</h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/steady_clock.html#_CPPv4N3hal12steady_clockE"><code>hal::steady_clock</code></a></td>
+<td>Counts up at a steady rate</td>
+<td>Measuring how long something takes</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE"><code>hal::timed_interrupt</code></a></td>
+<td>Runs your code after a delay, once or repeatedly</td>
+<td>Regular tasks</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
+<span class="n">draw_screen</span><span class="p">();</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ticks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">;</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">milliseconds</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="p">(</span><span class="n">ticks</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">frequency</span><span class="p">().</span><span class="n">numerical_value_in</span><span class="p">(</span><span class="n">Hz</span><span class="p">);</span>
+</code></pre></div>
+<p>To wait, use <a href="../fundamentals/#waiting"><code>hal::sleep_for()</code></a> instead of a clock.</p>
+<h2 id="interrupts">⚡ Interrupts</h2>
+<p>An interrupt is a signal from the hardware that something has happened, such as
+a pin changing or a timer running out. The CPU pauses the code that it's running
+and jumps to a function called the <strong>interrupt handler</strong>. When the handler
+returns, the CPU continues where it left off. This can happen at almost any
+point in your code.</p>
+<p>The handler is part of the driver. It does what the hardware needs, such as
+clearing the interrupt's flag, and it calls your <strong>callback</strong> to notify you that
+the event has occurred. So your callback runs while the rest of your code is
+paused, even if that code was in the middle of something.</p>
+<p>These are all of the interrupts in libhal:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Calls your callback when</th>
+<th>Callback</th>
+<th>Subscribe with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a></td>
+<td>A pin goes high or low</td>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal23edge_triggered_callbackE"><code>hal::edge_triggered_callback</code></a></td>
+<td><code>on_trigger()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE"><code>hal::timed_interrupt</code></a></td>
+<td>A delay ends</td>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal14timed_callbackE"><code>hal::timed_callback</code></a></td>
+<td><code>on_expire()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE"><code>hal::serial_interrupt</code></a></td>
+<td>Bytes stop arriving, or the buffer is filling up</td>
+<td><a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal23serial_receive_callbackE"><code>hal::serial_receive_callback</code></a></td>
+<td><code>on_receive()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE"><code>hal::can_interrupt</code></a></td>
+<td>A CAN message arrives</td>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_receive_callbackE"><code>hal::can_receive_callback</code></a></td>
+<td><code>on_receive()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE"><code>hal::can_bus_manager</code></a></td>
+<td>The CAN bus disconnects after too many errors</td>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_bus_off_callbackE"><code>hal::can_bus_off_callback</code></a></td>
+<td><code>on_bus_off()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16control_endpointE"><code>hal::usb::control_endpoint</code></a></td>
+<td>The USB host resets, sets up or suspends the device</td>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb18bus_event_callbackE"><code>hal::usb::bus_event_callback</code></a></td>
+<td><code>on_bus_event()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb17bulk_out_endpointE"><code>hal::usb::bulk_out_endpoint</code></a></td>
+<td>Data arrives from the USB host</td>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16receive_callbackE"><code>hal::usb::receive_callback</code></a></td>
+<td><code>on_receive()</code></td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb22interrupt_out_endpointE"><code>hal::usb::interrupt_out_endpoint</code></a></td>
+<td>Data arrives from the USB host</td>
+<td><a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16receive_callbackE"><code>hal::usb::receive_callback</code></a></td>
+<td><code>on_receive()</code></td>
+</tr>
+</tbody>
+</table>
+<p>They all work in a similar way. A callback is an object with a function for the
+handler to call. This one counts pulses from a water flow meter:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">pulse_counter</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">edge_triggered_callback</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">callback</span><span class="p">(</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">m_count</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">m_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Subscribe it to the interrupt:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pulse_counter</span><span class="w"> </span><span class="n">pulses</span><span class="p">;</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">subscription</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flow_meter</span><span class="p">.</span><span class="n">on_trigger</span><span class="p">(</span><span class="n">pulses</span><span class="p">);</span>
+</code></pre></div>
+<p>The handler calls it on each pulse, until <code>subscription</code> is destroyed.</p>
+<p>There are three rules for writing a callback:</p>
 <ul>
-<li>Reading button presses</li>
-<li>Detecting digital signals</li>
-<li>Reading logic levels</li>
+<li><strong>Keep it short.</strong> The code that was interrupted can't continue until your
+  callback returns. Don't do anything that waits, such as calling
+  <code>hal::sleep_for()</code> or reading a sensor over I2C.</li>
+<li><strong>Avoid code that can fail.</strong> This includes throwing exceptions, even ones
+  that you catch inside the callback, and calling driver functions that can
+  throw. An interrupt is a bad place to recover from an error, so leave that
+  work to your application.</li>
+<li><strong>Never let an exception leave it.</strong> Every callback function is <code>noexcept</code>. If
+  an exception tries to leave one, C++ calls <code>std::terminate()</code>, which ends your
+  application.</li>
 </ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::output_pin</code></p>
-<p>Controls digital outputs (HIGH or LOW). Used for:</p>
-<ul>
-<li>Controlling LEDs</li>
-<li>Sending digital signals</li>
-<li>Setting logic levels</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::awaitable_pin</code></p>
-<p>Waits for a pin's state to transition. Used for:</p>
-<ul>
-<li>Detecting button presses</li>
-<li>Responding to external signals</li>
-<li>Event-driven programming</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="analog-interfaces">Analog Interfaces</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:5"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">ADC 16-bit</label><label for="__tabbed_2_2">ADC 24-bit</label><label for="__tabbed_2_3">DAC 16-bit</label><label for="__tabbed_2_4">PWM Channel</label><label for="__tabbed_2_5">PWM Group Manager</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::adc16</code></p>
-<p>Converts analog signals to 16-bit digital values. Used for:</p>
-<ul>
-<li>Reading sensor values</li>
-<li>Measuring voltages</li>
-<li>Processing analog inputs</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::adc24</code></p>
-<p>Converts analog signals to 24-bit digital values. Used for:</p>
-<ul>
-<li>High-precision sensor readings</li>
-<li>Precise voltage measurement</li>
-<li>Processing high-resolution analog inputs</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::dac16</code></p>
-<p>Converts 16-bit digital values to analog signals. Used for:</p>
-<ul>
-<li>Generating analog voltages</li>
-<li>Controlling analog devices</li>
-<li>Audio output</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::pwm16_channel</code></p>
-<p>Generates square waves with controllable duty cycle. Used for:</p>
-<ul>
-<li>Motor speed control</li>
-<li>LED brightness control</li>
-<li>Signal generation</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::pwm_group_manager</code></p>
-<p>Manages frequency for multiple PWM channels. Used for:</p>
-<ul>
-<li>Controlling frequency of PWM groups</li>
-<li>Synchronizing multiple channels</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="time-management">Time Management</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:1"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Steady Clock</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::steady_clock</code></p>
-<p>Provides consistent time measurements. Used for:</p>
-<ul>
-<li>Measuring durations</li>
-<li>Timing operations</li>
-<li>Creating delays</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="communication-protocols">Communication Protocols</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:5"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><input id="__tabbed_4_3" name="__tabbed_4" type="radio" /><input id="__tabbed_4_4" name="__tabbed_4" type="radio" /><input id="__tabbed_4_5" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">SPI Channel</label><label for="__tabbed_4_2">I2C</label><label for="__tabbed_4_3">Serial</label><label for="__tabbed_4_4">Awaitable Serial</label><label for="__tabbed_4_5">CAN</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::spi_channel</code></p>
-<p>Fast, synchronous communication protocol with manual chip select. Used for:</p>
-<ul>
-<li>Communicating with displays</li>
-<li>Reading memory chips</li>
-<li>High-speed sensor data</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::i2c</code></p>
-<p>Two-wire communication protocol. Used for:</p>
-<ul>
-<li>Connecting multiple sensors</li>
-<li>Reading small devices</li>
-<li>Low-speed communication</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::serial</code></p>
-<p>Asynchronous serial communication with buffering. Used for:</p>
-<ul>
-<li>Bi-directional communication with a single device</li>
-<li>Communication with computers</li>
-<li>UART, RS232, RS485 protocols</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::awaitable_serial</code></p>
-<p>Serial communication with RX event notifications. Used for:</p>
-<ul>
-<li>Awaiting receive events</li>
-<li>Idle detection on RX line</li>
-<li>Coroutine-based serial handling</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::can</code> with <code>hal::can_message</code></p>
-<p>Robust communication bus protocol. Used for:</p>
-<ul>
-<li>Automotive systems</li>
-<li>Industrial networks</li>
-<li>Multi-device communication</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="motion-control">Motion Control</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="5:6"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><input id="__tabbed_5_3" name="__tabbed_5" type="radio" /><input id="__tabbed_5_4" name="__tabbed_5" type="radio" /><input id="__tabbed_5_5" name="__tabbed_5" type="radio" /><input id="__tabbed_5_6" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Motor</label><label for="__tabbed_5_2">Basic Servo</label><label for="__tabbed_5_3">Feedback Servo</label><label for="__tabbed_5_4">Velocity Servo</label><label for="__tabbed_5_5">Torque Servo</label><label for="__tabbed_5_6">Veltor Servo</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::motor</code></p>
-<p>Controls open-loop rotational actuators. Used for:</p>
-<ul>
-<li>Basic motor control</li>
-<li>Fan control</li>
-<li>Simple actuators</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::basic_servo</code></p>
-<p>Controls servo position without feedback. Used for:</p>
-<ul>
-<li>Simple positional control</li>
-<li>Basic servo applications</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::feedback_servo</code></p>
-<p>Controls servo with position and motion feedback. Used for:</p>
-<ul>
-<li>Precise positioning with feedback</li>
-<li>Detecting motion status</li>
-<li>Position-aware servo control</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::velocity_servo</code></p>
-<p>Controls servo with variable velocity. Used for:</p>
-<ul>
-<li>Speed-controlled positioning</li>
-<li>Velocity-based servo applications</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::torque_servo</code></p>
-<p>Controls servo with torque feedback. Used for:</p>
-<ul>
-<li>Force-sensitive applications</li>
-<li>Load-aware servo control</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::veltor_servo</code></p>
-<p>Controls servo with velocity and torque feedback. Used for:</p>
-<ul>
-<li>Advanced servo control</li>
-<li>Force and speed-aware applications</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="sensors">Sensors</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="6:9"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><input id="__tabbed_6_2" name="__tabbed_6" type="radio" /><input id="__tabbed_6_3" name="__tabbed_6" type="radio" /><input id="__tabbed_6_4" name="__tabbed_6" type="radio" /><input id="__tabbed_6_5" name="__tabbed_6" type="radio" /><input id="__tabbed_6_6" name="__tabbed_6" type="radio" /><input id="__tabbed_6_7" name="__tabbed_6" type="radio" /><input id="__tabbed_6_8" name="__tabbed_6" type="radio" /><input id="__tabbed_6_9" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">Temperature Sensor</label><label for="__tabbed_6_2">Accelerometer</label><label for="__tabbed_6_3">Gyroscope</label><label for="__tabbed_6_4">Magnetometer</label><label for="__tabbed_6_5">Distance Sensor</label><label for="__tabbed_6_6">Rotation Sensor</label><label for="__tabbed_6_7">Current Sensor</label><label for="__tabbed_6_8">Voltage Sensor</label><label for="__tabbed_6_9">Angular Velocity Sensor</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><code>hal::temperature_sensor</code></p>
-<p>Measures temperature. Used for:</p>
-<ul>
-<li>Environmental monitoring</li>
-<li>System protection</li>
-<li>Process control</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::accelerometer</code></p>
-<p>Measures acceleration in X, Y, Z axes. Used for:</p>
-<ul>
-<li>Motion detection</li>
-<li>Orientation sensing</li>
-<li>Vibration monitoring</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::gyroscope</code></p>
-<p>Measures angular velocity in X, Y, Z axes. Used for:</p>
-<ul>
-<li>Navigation</li>
-<li>Stabilization</li>
-<li>Motion tracking</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::magnetometer</code></p>
-<p>Measures magnetic field strength in X, Y, Z axes. Used for:</p>
-<ul>
-<li>Compass heading</li>
-<li>Position detection</li>
-<li>Metal detection</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::distance_sensor</code></p>
-<p>Measures linear distance. Used for:</p>
-<ul>
-<li>Object detection</li>
-<li>Range finding</li>
-<li>Proximity sensing</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::rotation_sensor</code></p>
-<p>Measures angular position (revolutions). Used for:</p>
-<ul>
-<li>Motor position feedback</li>
-<li>Device orientation tracking</li>
-<li>Angle measurement</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::current_sensor</code></p>
-<p>Measures electrical current flow in circuits. Used for:</p>
-<ul>
-<li>Calculating battery state of charge</li>
-<li>Measuring system power consumption</li>
-<li>Motor force/torque estimation</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::volt_sensor</code></p>
-<p>Measures voltage differences in circuits. Used for:</p>
-<ul>
-<li>Battery voltage monitoring</li>
-<li>Supply voltage measurement</li>
-<li>Power supply diagnostics</li>
-</ul>
-</div>
-<div class="tabbed-block">
-<p><code>hal::angular_velocity_sensor</code></p>
-<p>Measures angular velocity (degrees per second). Used for:</p>
-<ul>
-<li>Rotational speed measurement</li>
-<li>Rotation rate sensing</li>
-</ul>
-</div>
-</div>
-</div>
-<h3 id="coming-soon">⏳ Coming Soon</h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="7:1"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">GPS</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><strong>Interface not yet available</strong></p>
-<p>Will provide location, time, and velocity data from GPS signals.</p>
-</div>
-</div>
-</div>
+<p>If an event needs more work than that, split the work in two. The callback only
+records that the event happened, and your application does the rest when it's
+ready. <code>pulse_counter</code> works this way. Its callback adds one to a count, and the
+application reads that count later to do the slower work, such as updating a
+display:</p>
+<div class="highlight"><pre><span></span><code><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">update_display</span><span class="p">(</span><span class="n">pulses</span><span class="p">.</span><span class="n">count</span><span class="p">());</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">1</span><span class="n">s</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="sensors">🌡️ Sensors</h2>
+<p>Every sensor has a <code>read()</code> function that returns its latest reading, as a whole
+number in a small unit:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Measures</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE"><code>hal::temperature_sensor</code></a></td>
+<td>Temperature</td>
+<td>Nanokelvin</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15pressure_sensorE"><code>hal::pressure_sensor</code></a></td>
+<td>Pressure, compared to a vacuum</td>
+<td>Micropascals</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal11volt_sensorE"><code>hal::volt_sensor</code></a></td>
+<td>Voltage</td>
+<td>Microvolts</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal14current_sensorE"><code>hal::current_sensor</code></a></td>
+<td>Electrical current</td>
+<td>Microamperes</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15distance_sensorE"><code>hal::distance_sensor</code></a></td>
+<td>Distance</td>
+<td>Micrometers</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15rotation_sensorE"><code>hal::rotation_sensor</code></a></td>
+<td>How far something has turned</td>
+<td>Counts</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal23angular_velocity_sensorE"><code>hal::angular_velocity_sensor</code></a></td>
+<td>How fast something turns</td>
+<td>Microdegrees per second</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE"><code>hal::accelerometer</code></a></td>
+<td>Acceleration, on 3 axes</td>
+<td>Millionths of a g</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal9gyroscopeE"><code>hal::gyroscope</code></a></td>
+<td>How fast it's being turned, on 3 axes</td>
+<td>Microdegrees per second</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal12magnetometerE"><code>hal::magnetometer</code></a></td>
+<td>Magnetic field, on 3 axes</td>
+<td>Nanoteslas</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://libhal.github.io/api/libhal/main/units.html"><code>hal::to_</code> functions</a> convert a reading to a more familiar
+unit. A rotation sensor also needs its scale, because each one has a different
+number of counts per turn:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">milliamps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_milliamperes</span><span class="p">(</span><span class="n">current_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">tilt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_milli_gravity</span><span class="p">(</span><span class="n">accelerometer</span><span class="p">.</span><span class="n">read</span><span class="p">().</span><span class="n">x</span><span class="p">);</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">turns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_revolutions</span><span class="p">(</span><span class="n">encoder</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="n">encoder</span><span class="p">.</span><span class="n">scale</span><span class="p">());</span>
+</code></pre></div>
+<h2 id="motors-and-servos">🦾 Motors and servos</h2>
+<p>A <strong>motor</strong> rotates a shaft continuously, to spin something such as a fan or a
+wheel. A <strong>servo</strong> rotates its shaft to an angle and holds it there, to position
+something such as the joint of a robot arm.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE"><code>hal::motor</code></a></td>
+<td>Sets how much power a motor gets. Its speed depends on the load.</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal14velocity_motorE"><code>hal::velocity_motor</code></a></td>
+<td>Keeps a motor at the speed you set</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE"><code>hal::basic_servo</code></a></td>
+<td>Moves to an angle</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14feedback_servoE"><code>hal::feedback_servo</code></a></td>
+<td>Also reports its angle, and whether it's moving</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14velocity_servoE"><code>hal::velocity_servo</code></a></td>
+<td>Also sets how fast it moves</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12torque_servoE"><code>hal::torque_servo</code></a></td>
+<td>Also sets how hard it pushes</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12veltor_servoE"><code>hal::veltor_servo</code></a></td>
+<td>Also sets both velocity and torque</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">fan_motor</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="mf">0.5f</span><span class="p">);</span><span class="w">                </span><span class="c1">// 50% power</span>
+<span class="n">wheel_motor</span><span class="p">.</span><span class="n">velocity</span><span class="p">(</span><span class="mi">120</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">min</span><span class="p">);</span>
+<span class="n">arm_servo</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="mi">90</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span>
+</code></pre></div>
+<p>The servo interfaces build on each other. Each one can be used as any interface
+that its arrows lead to:</p>
+<pre class="mermaid"><code>flowchart BT
+  velocity(["hal::velocity_servo"]) --&gt; feedback(["hal::feedback_servo"])
+  torque(["hal::torque_servo"]) --&gt; feedback
+  veltor(["hal::veltor_servo"]) --&gt; feedback
+  feedback --&gt; basic(["hal::basic_servo"])</code></pre>
+<p>For example, you can pass a <code>hal::velocity_servo</code> to a function that takes a
+<code>hal::basic_servo</code>. When you write a function, ask for the simplest interface
+that does the job, so that it works with the most hardware.</p>
+<p>The two motor interfaces are separate, so a <code>hal::velocity_motor</code> can't be used
+as a <code>hal::motor</code>.</p>
+<h2 id="system">🧰 System</h2>
+<p>Most applications only pass these to drivers:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE"><code>hal::basic_lock</code></a></td>
+<td>Lets one thread at a time use something</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal13pollable_lockE"><code>hal::pollable_lock</code></a></td>
+<td>A <code>basic_lock</code> that can also try once and give up</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE"><code>hal::timed_lock</code></a></td>
+<td>A <code>pollable_lock</code> that can also give up after a set time</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/memory_copier.html#_CPPv4N3hal13memory_copierE"><code>hal::memory_copier</code></a></td>
+<td>Copies memory, usually without the processor's help</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE"><code>hal::blocking_waiter</code></a></td>
+<td>Makes <code>hal::sleep_for()</code> and drivers wait. Your platform or operating system provides it.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -2390,6 +2615,8 @@ work with any microcontroller that provides an implementation of that interface.
     
     
       <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
       
     
   </body>
