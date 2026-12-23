@@ -373,8 +373,9 @@ A **peripheral driver** goes in a platform library, such as
   another driver already has them, it throws `hal::device_or_resource_busy`. The
   destructor turns the peripheral off and releases them.
 - It can't be copied or moved.
-- While the hardware works, it waits with a [`hal::notifier`][notifier] that an
-  interrupt wakes up.
+- It waits for the hardware with a [`hal::notifier`][notifier]. When the work is
+  done, the interrupt handler clears the interrupt's flag and calls `notify()`,
+  which wakes the driver.
 
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It
 takes interfaces in its constructor, and implements another one.
