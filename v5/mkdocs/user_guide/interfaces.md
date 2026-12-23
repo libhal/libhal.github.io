@@ -25,20 +25,28 @@ led.level(not button.level());
 
 ## 📈 Analog
 
-Analog signals can be anywhere between off and on.
+A digital pin is only ever low or high, such as 0 V or 3.3 V. An analog signal
+can be any voltage in between, such as 1.2 V. That lets it carry a value, such
+as the position of a knob or how bright a room is.
+
+- An **ADC** (analog to digital converter) measures a voltage.
+- A **DAC** (digital to analog converter) outputs a voltage.
+- **PWM** (pulse width modulation) switches a digital pin on and off so quickly
+  that it acts like something in between. An LED that's only on half of the time
+  looks dimmer, for example.
 
 | Interface | What it does | Used for |
 | --- | --- | --- |
 | [`hal::adc16`][adc16] | Measures a voltage, with up to 16 bits | Knobs, light sensors |
 | [`hal::adc24`][adc24] | Measures a voltage, with 17 to 24 bits | Weighing scales |
-| [`hal::dac16`][dac16] | Outputs a voltage | Reference voltages |
+| [`hal::dac16`][dac16] | Outputs a voltage | Speed inputs of motor controllers |
 | [`hal::pwm16`][pwm16] | Switches pins on and off quickly | LED brightness, motor speed |
 | [`hal::stream_adc16`][stream_adc16] | Measures at a steady rate | Recording audio |
 | [`hal::stream_dac16`][stream_dac16] | Outputs voltages at a steady rate | Playing audio |
 
 An ADC reports where the voltage is in its range, not the voltage itself. A
 `hal::adc16` always reads from 0 to 65,535, even if its hardware has fewer bits,
-so your code works with any of them.
+so code works with any of them.
 
 A `hal::pwm16` is a group of outputs that share one frequency. Each output is a
 [`hal::pwm16_channel`][pwm16_channel] with its own duty cycle, which is how much
@@ -49,6 +57,10 @@ of the time it's on:
 hal::pwm16_channel led = pwm.channels()[0];
 led.duty_cycle(hal::upercent16(knob.read()));
 ```
+
+[`hal::upercent16`][upercent16] is a percentage from 0 to 65,535, where 65,535 is
+100%, so it matches what an ADC reads. You can also write a duty cycle as a
+fraction, such as `led.duty_cycle(0.25f)` for 25%.
 
 ## 📡 Communication
 
@@ -82,9 +94,24 @@ The lock lets several threads share the bus. An application with one thread
 doesn't need that, so it uses a [`hal::no_op_lock`][no_op_lock], which does
 nothing.
 
-[USB][usb] has an interface for each type of endpoint. The
-[`libhal-usb`](https://libhal.github.io/api/libhal-usb/main/) library builds
-devices from them, such as a USB serial port.
+## 🔌 USB
+
+A USB device talks to a host, such as a computer, through endpoints. Most
+endpoints carry data in one direction, named from the host's side: an "in"
+endpoint sends data to the host, and an "out" endpoint receives data from it.
+
+| Interface | What it does | Used for |
+| --- | --- | --- |
+| [`hal::usb::control_endpoint`][usb_control_endpoint] | Connects to the host and answers its setup requests | Every USB device |
+| [`hal::usb::bulk_in_endpoint`][usb_bulk_in_endpoint] | Sends large amounts of data | Serial ports, storage |
+| [`hal::usb::bulk_out_endpoint`][usb_bulk_out_endpoint] | Receives large amounts of data | Serial ports, storage |
+| [`hal::usb::interrupt_in_endpoint`][usb_interrupt_in_endpoint] | Sends small amounts of data quickly | Keyboards, mice, game controllers |
+| [`hal::usb::interrupt_out_endpoint`][usb_interrupt_out_endpoint] | Receives small amounts of data quickly | Keyboard lights |
+| [`hal::usb::interface`][usb_interface] | One thing the device can do. A device can have several. | A serial port, a keyboard |
+
+You'll rarely use these yourself. The
+[`libhal-usb`](https://libhal.github.io/api/libhal-usb/main/) library builds USB
+devices from them, such as a serial port.
 
 ## ⏱️ Time
 
@@ -105,9 +132,18 @@ To wait, use [`hal::sleep_for()`](fundamentals.md#waiting) instead of a clock.
 
 ## ⚡ Interrupts
 
-The interfaces whose names end in `interrupt` all work in a similar way. You
-give them a callback, which is an object with the code to run. This one counts
-pulses from a water flow meter:
+An interrupt runs your code as soon as something happens, so you don't have to
+keep checking for it. These are all of libhal's interrupt interfaces:
+
+| Interface | Runs your code when | Callback | Subscribe with |
+| --- | --- | --- | --- |
+| [`hal::edge_triggered_interrupt`][edge_triggered_interrupt] | A pin goes high or low | [`hal::edge_triggered_callback`][edge_triggered_callback] | `on_trigger()` |
+| [`hal::timed_interrupt`][timed_interrupt] | A delay ends | [`hal::timed_callback`][timed_callback] | `on_expire()` |
+| [`hal::serial_interrupt`][serial_interrupt] | Bytes stop arriving, or the buffer is filling up | [`hal::serial_receive_callback`][serial_receive_callback] | `on_receive()` |
+| [`hal::can_interrupt`][can_interrupt] | A CAN message arrives | [`hal::can_receive_callback`][can_receive_callback] | `on_receive()` |
+
+They all work in a similar way. You give them a callback, which is an object
+with the code to run. This one counts pulses from a water flow meter:
 
 ```cpp
 class pulse_counter final : public hal::edge_triggered_callback
@@ -141,6 +177,10 @@ A callback interrupts whatever the processor is doing, so keep it short. It must
 not wait or throw an exception. The usual way is to save what happened, as this
 one does, and let the rest of your application act on it.
 
+A few other interfaces can run a callback too. A `hal::can_bus_manager` has one
+for when the bus disconnects, and USB endpoints have them for received data and
+changes to the connection.
+
 ## 🌡️ Sensors
 
 Every sensor has a `read()` function that returns its latest reading, as a whole
@@ -171,7 +211,9 @@ auto const turns = hal::to_revolutions(encoder.read(), encoder.scale());
 
 ## 🦾 Motors and servos
 
-A motor keeps turning. A servo moves to an angle and stays there.
+A **motor** rotates a shaft continuously, to spin something such as a fan or a
+wheel. A **servo** rotates its shaft to an angle and holds it there, to position
+something such as the joint of a robot arm.
 
 | Interface | What it does |
 | --- | --- |
@@ -189,9 +231,23 @@ wheel_motor.velocity(120 * rev / min);
 arm_servo.position(90 * deg);
 ```
 
-Every servo is also a `hal::basic_servo`, and the last three are also a
-`hal::feedback_servo`. When you write a function, ask for the simplest interface
+The servo interfaces build on each other. Each one can be used as any interface
+that its arrows lead to:
+
+```mermaid
+flowchart BT
+  velocity(["hal::velocity_servo"]) --> feedback(["hal::feedback_servo"])
+  torque(["hal::torque_servo"]) --> feedback
+  veltor(["hal::veltor_servo"]) --> feedback
+  feedback --> basic(["hal::basic_servo"])
+```
+
+For example, you can pass a `hal::velocity_servo` to a function that takes a
+`hal::basic_servo`. When you write a function, ask for the simplest interface
 that does the job, so that it works with the most hardware.
+
+The two motor interfaces are separate, so a `hal::velocity_motor` can't be used
+as a `hal::motor`.
 
 ## 🧰 System
 
@@ -215,10 +271,12 @@ Most applications only pass these to drivers:
 [can_bus_manager]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE
 [can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
 [can_interrupt]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE
+[can_receive_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_receive_callbackE
 [can_transceiver]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE
 [current_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal14current_sensorE
 [dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E
 [distance_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15distance_sensorE
+[edge_triggered_callback]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal23edge_triggered_callbackE
 [edge_triggered_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE
 [feedback_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14feedback_servoE
 [gyroscope]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal9gyroscopeE
@@ -237,6 +295,7 @@ Most applications only pass these to drivers:
 [rotation_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15rotation_sensorE
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
 [serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
+[serial_receive_callback]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal23serial_receive_callbackE
 [spi_bus_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal15spi_bus_channelE
 [spi_bus_manager]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4I0EN3hal15spi_bus_managerE
 [spi_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE
@@ -244,11 +303,18 @@ Most applications only pass these to drivers:
 [stream_adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E
 [stream_dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_dac16E
 [temperature_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE
+[timed_callback]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal14timed_callbackE
 [timed_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
 [to_functions]: https://libhal.github.io/api/libhal/main/units.html
 [torque_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12torque_servoE
-[usb]: https://libhal.github.io/api/libhal/main/usb.html
+[upercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E
+[usb_bulk_in_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16bulk_in_endpointE
+[usb_bulk_out_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb17bulk_out_endpointE
+[usb_control_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb16control_endpointE
+[usb_interface]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE
+[usb_interrupt_in_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb21interrupt_in_endpointE
+[usb_interrupt_out_endpoint]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb22interrupt_out_endpointE
 [velocity_motor]: https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal14velocity_motorE
 [velocity_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14velocity_servoE
 [veltor_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12veltor_servoE
