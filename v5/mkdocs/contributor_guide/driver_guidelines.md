@@ -56,8 +56,9 @@ explicit my_driver(std::span<hal::byte> p_buffer [[clang::lifetimebound]]);
 **A device driver or adapter only uses interfaces, never a platform's own
 drivers.**
 
-A driver that takes a `hal::i2c` works on every platform that has one. A driver
-that takes a `hal::stm32f1::polled_i2c` only works on the STM32F1.
+A driver that takes a `hal::i2c` works on every platform that has an
+implementation of it. A driver that takes a `hal::stm32f1::polled_i2c` only
+works on the STM32F1.
 
 ## 🔗 References
 

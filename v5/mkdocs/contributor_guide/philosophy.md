@@ -18,7 +18,7 @@ microcontroller, or with a computer. They shouldn't have to write the driver
 again.
 
 That's why device drivers and adapters only use interfaces, such as `hal::i2c`.
-They work on any platform that has those interfaces.
+They work on any platform that has implementations of those interfaces.
 
 Platform libraries are different, because each one controls the hardware of a
 single platform. But they should still compile on a computer, so that we can
@@ -44,10 +44,9 @@ interfaces don't have that setting.
 find.**
 
 People use libhal to build things that can hurt someone when they go wrong, such
-as robots with strong motors. So the best API is one that can't be used the
-wrong way. For example, a motor's power is a `hal::spercent16`, which can't hold
-a value above 100%. The next best is one where the compiler finds the mistake,
-before the program ever runs.
+as robots with strong motors. The best API is one where an invalid input is
+impossible. For example, a motor's power is a `hal::spercent16`, which can only
+hold values from -100% to 100%, so nobody can ask for 500%.
 
 In the long term, we want libhal to be ready for functional safety
 certification. That's an official check that a system stays safe when something
@@ -63,10 +62,10 @@ mistakes, and it's easy to misunderstand them. So the most important test for a
 driver is to run it on real hardware.
 
 Unit tests are small programs that check code on your computer. They're best for
-code that doesn't need hardware, such as math. A driver's unit tests need fake
-hardware, which takes a lot of time to write by hand.
-[Writing a Driver](writing_a_driver.md#test-it) explains what we do
-instead.
+code that doesn't need hardware, such as math. To test a driver this way, you
+need code that simulates how the hardware behaves, and that takes a lot of time
+to write by hand. [Writing a Driver](writing_a_driver.md#test-it) explains what
+we do instead.
 
 If something is hard to test, its API may have a problem. Look at the design
 again before you work around it.
@@ -81,9 +80,6 @@ When a build takes several minutes, people test their changes less often, and
 mistakes are harder to find. So we publish our libraries already compiled for
 the toolchains that we support, and most of the time, an application only has to
 compile its own code.
-
-If you want your library to use another library, check how much longer the build
-takes with it. Explain in your pull request why it's worth that time.
 
 ## D.6 Portable
 
@@ -115,10 +111,10 @@ hal::stm32f1::dma_i2c i2c(hal::stm32f1::peripheral::i2c1, clock);
 hal::sensor::tmp102 sensor(i2c);
 ```
 
-These two lines tell you that the sensor is on the `i2c1` bus. Imagine that the
-sensor's driver found a bus by itself instead, through a global variable. You'd
-have to read the driver's source code to know which bus it uses, and you
-couldn't put a second sensor on a different bus.
+These two lines tell you that the sensor is on the `i2c1` bus. The alternative
+is that the driver has to discover which bus its sensor is on. That would make
+the driver much more complex. It would also mean more global variables and less
+local state, which is harder to reason about.
 
 Waiting is the one exception. An application chooses how to wait once, when it
 starts, and `hal::sleep_for()` uses that choice everywhere. If it had to be a

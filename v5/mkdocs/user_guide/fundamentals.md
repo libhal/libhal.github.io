@@ -111,8 +111,8 @@ There are three kinds of driver:
 | **Adapter** | Other drivers, to act as a new one | [`hal::bit_bang_i2c`][bit_bang_i2c] |
 
 **Peripheral drivers** only work on their own platform. **Device drivers** and
-**adapters** only use interfaces, so they work on every platform that has the
-interfaces they need.
+**adapters** only use interfaces, so they work on every platform that has
+implementations of the interfaces they need.
 
 An adapter helps when your hardware is limited in some way. If your platform has
 no I2C ports left, for example, `hal::bit_bang_i2c` makes one from two pins:
