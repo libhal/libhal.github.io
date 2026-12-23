@@ -1,290 +1,255 @@
-# 🔗 Interfaces in libhal
-
-## What are Interfaces?
-
-An interface is like a contract between different parts of your program. It
-defines what methods a class must implement, without specifying how they should
-work. This is powerful because it lets you:
-
-- Write code that works with any hardware that follows the interface
-- Switch hardware without changing your application code
-- Test your code more easily
-
-For example, if you write code using the `hal::input_pin` interface, it will
-work with any microcontroller that provides an implementation of that interface.
-
-## Available Interfaces
-
-### Digital I/O
-
-=== "Input Pin"
-    `hal::input_pin`
-
-    Reads the state of a digital pin (HIGH or LOW). Used for:
-
-    - Reading button presses
-    - Detecting digital signals
-    - Reading logic levels
-
-=== "Output Pin"
-    `hal::output_pin`
-
-    Controls digital outputs (HIGH or LOW). Used for:
-
-    - Controlling LEDs
-    - Sending digital signals
-    - Setting logic levels
-
-=== "Awaitable Pin"
-    `hal::awaitable_pin`
-
-    Waits for a pin's state to transition. Used for:
-
-    - Detecting button presses
-    - Responding to external signals
-    - Event-driven programming
-
-### Analog Interfaces
-
-=== "ADC 16-bit"
-    `hal::adc16`
-
-    Converts analog signals to 16-bit digital values. Used for:
-
-    - Reading sensor values
-    - Measuring voltages
-    - Processing analog inputs
-
-=== "ADC 24-bit"
-    `hal::adc24`
-
-    Converts analog signals to 24-bit digital values. Used for:
-
-    - High-precision sensor readings
-    - Precise voltage measurement
-    - Processing high-resolution analog inputs
-
-=== "DAC 16-bit"
-    `hal::dac16`
-
-    Converts 16-bit digital values to analog signals. Used for:
-
-    - Generating analog voltages
-    - Controlling analog devices
-    - Audio output
-
-=== "PWM Channel"
-    `hal::pwm16_channel`
-
-    Generates square waves with controllable duty cycle. Used for:
-
-    - Motor speed control
-    - LED brightness control
-    - Signal generation
-
-=== "PWM Group Manager"
-    `hal::pwm_group_manager`
-
-    Manages frequency for multiple PWM channels. Used for:
-
-    - Controlling frequency of PWM groups
-    - Synchronizing multiple channels
-
-### Time Management
-
-=== "Steady Clock"
-    `hal::steady_clock`
-
-    Provides consistent time measurements. Used for:
-
-    - Measuring durations
-    - Timing operations
-    - Creating delays
-
-### Communication Protocols
-
-=== "SPI Channel"
-    `hal::spi_channel`
-
-    Fast, synchronous communication protocol with manual chip select. Used for:
-
-    - Communicating with displays
-    - Reading memory chips
-    - High-speed sensor data
-
-=== "I2C"
-    `hal::i2c`
-
-    Two-wire communication protocol. Used for:
-
-    - Connecting multiple sensors
-    - Reading small devices
-    - Low-speed communication
-
-=== "Serial"
-    `hal::serial`
-
-    Asynchronous serial communication with buffering. Used for:
-
-    - Bi-directional communication with a single device
-    - Communication with computers
-    - UART, RS232, RS485 protocols
-
-=== "Awaitable Serial"
-    `hal::awaitable_serial`
-
-    Serial communication with RX event notifications. Used for:
-
-    - Awaiting receive events
-    - Idle detection on RX line
-    - Coroutine-based serial handling
-
-=== "CAN"
-    `hal::can` with `hal::can_message`
-
-    Robust communication bus protocol. Used for:
-
-    - Automotive systems
-    - Industrial networks
-    - Multi-device communication
-
-### Motion Control
-
-=== "Motor"
-    `hal::motor`
-
-    Controls open-loop rotational actuators. Used for:
-
-    - Basic motor control
-    - Fan control
-    - Simple actuators
-
-=== "Basic Servo"
-    `hal::basic_servo`
-
-    Controls servo position without feedback. Used for:
-
-    - Simple positional control
-    - Basic servo applications
-
-=== "Feedback Servo"
-    `hal::feedback_servo`
-
-    Controls servo with position and motion feedback. Used for:
-
-    - Precise positioning with feedback
-    - Detecting motion status
-    - Position-aware servo control
-
-=== "Velocity Servo"
-    `hal::velocity_servo`
-
-    Controls servo with variable velocity. Used for:
-
-    - Speed-controlled positioning
-    - Velocity-based servo applications
-
-=== "Torque Servo"
-    `hal::torque_servo`
-
-    Controls servo with torque feedback. Used for:
-
-    - Force-sensitive applications
-    - Load-aware servo control
-
-=== "Veltor Servo"
-    `hal::veltor_servo`
-
-    Controls servo with velocity and torque feedback. Used for:
-
-    - Advanced servo control
-    - Force and speed-aware applications
-
-### Sensors
-
-=== "Temperature Sensor"
-    `hal::temperature_sensor`
-
-    Measures temperature. Used for:
-
-    - Environmental monitoring
-    - System protection
-    - Process control
-
-=== "Accelerometer"
-    `hal::accelerometer`
-
-    Measures acceleration in X, Y, Z axes. Used for:
-
-    - Motion detection
-    - Orientation sensing
-    - Vibration monitoring
-
-=== "Gyroscope"
-    `hal::gyroscope`
-
-    Measures angular velocity in X, Y, Z axes. Used for:
-
-    - Navigation
-    - Stabilization
-    - Motion tracking
-
-=== "Magnetometer"
-    `hal::magnetometer`
-
-    Measures magnetic field strength in X, Y, Z axes. Used for:
-
-    - Compass heading
-    - Position detection
-    - Metal detection
-
-=== "Distance Sensor"
-    `hal::distance_sensor`
-
-    Measures linear distance. Used for:
-
-    - Object detection
-    - Range finding
-    - Proximity sensing
-
-=== "Rotation Sensor"
-    `hal::rotation_sensor`
-
-    Measures angular position (revolutions). Used for:
-
-    - Motor position feedback
-    - Device orientation tracking
-    - Angle measurement
-
-=== "Current Sensor"
-    `hal::current_sensor`
-
-    Measures electrical current flow in circuits. Used for:
-
-    - Calculating battery state of charge
-    - Measuring system power consumption
-    - Motor force/torque estimation
-
-=== "Voltage Sensor"
-    `hal::volt_sensor`
-
-    Measures voltage differences in circuits. Used for:
-
-    - Battery voltage monitoring
-    - Supply voltage measurement
-    - Power supply diagnostics
-
-=== "Angular Velocity Sensor"
-    `hal::angular_velocity_sensor`
-
-    Measures angular velocity (degrees per second). Used for:
-
-    - Rotational speed measurement
-    - Rotation rate sensing
-
-### ⏳ Coming Soon
-
-=== "GPS"
-    **Interface not yet available**
-
-    Will provide location, time, and velocity data from GPS signals.
+# 🔗 Interfaces of libhal
+
+An interface says what a kind of hardware can do, and a driver does it.
+[Fundamentals](fundamentals.md) explains how they work together. This page helps
+you find the interface you need.
+
+Each name links to its API docs, which describe every function. Some interfaces
+don't have a driver yet. The [API docs](https://libhal.github.io/api/) of each
+library list the drivers it has.
+
+## 🔘 Pins
+
+A pin is either high (on) or low (off).
+
+| Interface | What it does | Used for |
+| --- | --- | --- |
+| [`hal::output_pin`][output_pin] | Sets a pin high or low | LEDs, relays |
+| [`hal::input_pin`][input_pin] | Reads if a pin is high or low | Buttons, switches |
+| [`hal::edge_triggered_interrupt`][edge_triggered_interrupt] | Runs your code when a pin changes | Buttons, "data ready" signals |
+
+```cpp
+// This button connects its pin to ground, so the pin is low when pressed
+led.level(not button.level());
+```
+
+## 📈 Analog
+
+Analog signals can be anywhere between off and on.
+
+| Interface | What it does | Used for |
+| --- | --- | --- |
+| [`hal::adc16`][adc16] | Measures a voltage, with up to 16 bits | Knobs, light sensors |
+| [`hal::adc24`][adc24] | Measures a voltage, with 17 to 24 bits | Weighing scales |
+| [`hal::dac16`][dac16] | Outputs a voltage | Reference voltages |
+| [`hal::pwm16`][pwm16] | Switches pins on and off quickly | LED brightness, motor speed |
+| [`hal::stream_adc16`][stream_adc16] | Measures at a steady rate | Recording audio |
+| [`hal::stream_dac16`][stream_dac16] | Outputs voltages at a steady rate | Playing audio |
+
+An ADC reports where the voltage is in its range, not the voltage itself. A
+`hal::adc16` always reads from 0 to 65,535, even if its hardware has fewer bits,
+so your code works with any of them.
+
+A `hal::pwm16` is a group of outputs that share one frequency. Each output is a
+[`hal::pwm16_channel`][pwm16_channel] with its own duty cycle, which is how much
+of the time it's on:
+
+```cpp
+// Set an LED's brightness with a knob
+hal::pwm16_channel led = pwm.channels()[0];
+led.duty_cycle(hal::upercent16(knob.read()));
+```
+
+## 📡 Communication
+
+You'll usually give these to a device driver instead of using them yourself.
+
+| Interface | What it does | Used for |
+| --- | --- | --- |
+| [`hal::i2c`][i2c] | Talks to many chips over the same two wires | Sensors, small displays |
+| [`hal::spi_channel`][spi_channel] | Talks to one chip on an SPI bus, usually faster than I2C | Displays, flash memory |
+| [`hal::raw_spi_bus`][raw_spi_bus] | Sends and receives bytes on a whole SPI bus | Sharing the bus, LED strips |
+| [`hal::serial`][serial] | Exchanges bytes with one other device | Consoles, GPS modules |
+| [`hal::serial_interrupt`][serial_interrupt] | Runs your code when bytes arrive | Replying quickly |
+| [`hal::can_transceiver`][can_transceiver] | Exchanges messages with every device on a CAN bus | Cars, robot motors |
+| [`hal::can_interrupt`][can_interrupt] | Runs your code when a message arrives | Replying quickly |
+| [`hal::can_filter`][can_filter] | Picks the messages that the hardware keeps | Ignoring messages for other devices |
+| [`hal::can_bus_manager`][can_bus_manager] | Sets the bus speed, and reconnects after too many errors | Setting up a CAN bus |
+
+Several chips can share one SPI bus. A [`hal::spi_bus_manager`][spi_bus_manager]
+shares it, and each chip gets a [`hal::spi_bus_channel`][spi_bus_channel] with
+its own chip select pin:
+
+```cpp
+hal::no_op_lock lock;
+hal::spi_bus_manager bus(spi, lock);
+
+hal::spi_bus_channel display(bus, display_select_pin);
+hal::spi_bus_channel flash(bus, flash_select_pin);
+```
+
+The lock lets several threads share the bus. An application with one thread
+doesn't need that, so it uses a [`hal::no_op_lock`][no_op_lock], which does
+nothing.
+
+[USB][usb] has an interface for each type of endpoint. The
+[`libhal-usb`](https://libhal.github.io/api/libhal-usb/main/) library builds
+devices from them, such as a USB serial port.
+
+## ⏱️ Time
+
+| Interface | What it does | Used for |
+| --- | --- | --- |
+| [`hal::steady_clock`][steady_clock] | Counts up at a steady rate | Measuring how long something takes |
+| [`hal::timed_interrupt`][timed_interrupt] | Runs your code after a delay, once or repeatedly | Regular tasks |
+
+```cpp
+auto const start = clock.uptime();
+draw_screen();
+auto const ticks = clock.uptime() - start;
+auto const milliseconds =
+  (ticks * 1000) / clock.frequency().numerical_value_in(Hz);
+```
+
+To wait, use [`hal::sleep_for()`](fundamentals.md#waiting) instead of a clock.
+
+## ⚡ Interrupts
+
+The interfaces whose names end in `interrupt` all work in a similar way. You
+give them a callback, which is an object with the code to run. This one counts
+pulses from a water flow meter:
+
+```cpp
+class pulse_counter final : public hal::edge_triggered_callback
+{
+public:
+  void callback(bool) noexcept override
+  {
+    m_count = m_count + 1;
+  }
+
+  int count() const
+  {
+    return m_count;
+  }
+
+private:
+  int volatile m_count = 0;
+};
+```
+
+Subscribe to the interrupt to start it:
+
+```cpp
+pulse_counter pulses;
+auto const subscription = flow_meter.on_trigger(pulses);
+```
+
+The callback runs on each pulse, until `subscription` is destroyed.
+
+A callback interrupts whatever the processor is doing, so keep it short. It must
+not wait or throw an exception. The usual way is to save what happened, as this
+one does, and let the rest of your application act on it.
+
+## 🌡️ Sensors
+
+Every sensor has a `read()` function that returns its latest reading, as a whole
+number in a small unit:
+
+| Interface | Measures | Unit |
+| --- | --- | --- |
+| [`hal::temperature_sensor`][temperature_sensor] | Temperature | Nanokelvin |
+| [`hal::pressure_sensor`][pressure_sensor] | Pressure, compared to a vacuum | Micropascals |
+| [`hal::volt_sensor`][volt_sensor] | Voltage | Microvolts |
+| [`hal::current_sensor`][current_sensor] | Electrical current | Microamperes |
+| [`hal::distance_sensor`][distance_sensor] | Distance | Micrometers |
+| [`hal::rotation_sensor`][rotation_sensor] | How far something has turned | Counts |
+| [`hal::angular_velocity_sensor`][angular_velocity_sensor] | How fast something turns | Microdegrees per second |
+| [`hal::accelerometer`][accelerometer] | Acceleration, on 3 axes | Millionths of a g |
+| [`hal::gyroscope`][gyroscope] | How fast it's being turned, on 3 axes | Microdegrees per second |
+| [`hal::magnetometer`][magnetometer] | Magnetic field, on 3 axes | Nanoteslas |
+
+The [`hal::to_` functions][to_functions] convert a reading to a more familiar
+unit. A rotation sensor also needs its scale, because each one has a different
+number of counts per turn:
+
+```cpp
+auto const milliamps = hal::to_milliamperes(current_sensor.read());
+auto const tilt = hal::to_milli_gravity(accelerometer.read().x);
+auto const turns = hal::to_revolutions(encoder.read(), encoder.scale());
+```
+
+## 🦾 Motors and servos
+
+A motor keeps turning. A servo moves to an angle and stays there.
+
+| Interface | What it does |
+| --- | --- |
+| [`hal::motor`][motor] | Sets how much power a motor gets. Its speed depends on the load. |
+| [`hal::velocity_motor`][velocity_motor] | Keeps a motor at the speed you set |
+| [`hal::basic_servo`][basic_servo] | Moves to an angle |
+| [`hal::feedback_servo`][feedback_servo] | Also reports its angle, and whether it's moving |
+| [`hal::velocity_servo`][velocity_servo] | Also sets how fast it moves |
+| [`hal::torque_servo`][torque_servo] | Also sets how hard it pushes |
+| [`hal::veltor_servo`][veltor_servo] | Also sets both velocity and torque |
+
+```cpp
+fan_motor.power(0.5f);                // 50% power
+wheel_motor.velocity(120 * rev / min);
+arm_servo.position(90 * deg);
+```
+
+Every servo is also a `hal::basic_servo`, and the last three are also a
+`hal::feedback_servo`. When you write a function, ask for the simplest interface
+that does the job, so that it works with the most hardware.
+
+## 🧰 System
+
+Most applications only pass these to drivers:
+
+| Interface | What it does |
+| --- | --- |
+| [`hal::basic_lock`][basic_lock] | Lets one thread at a time use something |
+| [`hal::pollable_lock`][pollable_lock] | A `basic_lock` that can also try once and give up |
+| [`hal::timed_lock`][timed_lock] | A `pollable_lock` that can also give up after a set time |
+| [`hal::memory_copier`][memory_copier] | Copies memory, usually without the processor's help |
+| [`hal::blocking_waiter`][blocking_waiter] | Makes `hal::sleep_for()` and drivers wait. Your platform or operating system provides it. |
+
+[accelerometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE
+[adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
+[adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
+[angular_velocity_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal23angular_velocity_sensorE
+[basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
+[basic_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE
+[blocking_waiter]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE
+[can_bus_manager]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE
+[can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
+[can_interrupt]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE
+[can_transceiver]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE
+[current_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal14current_sensorE
+[dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E
+[distance_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15distance_sensorE
+[edge_triggered_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE
+[feedback_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14feedback_servoE
+[gyroscope]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal9gyroscopeE
+[i2c]: https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE
+[input_pin]: https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE
+[magnetometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal12magnetometerE
+[memory_copier]: https://libhal.github.io/api/libhal/main/memory_copier.html#_CPPv4N3hal13memory_copierE
+[motor]: https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE
+[no_op_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10no_op_lockE
+[output_pin]: https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE
+[pollable_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal13pollable_lockE
+[pressure_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15pressure_sensorE
+[pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
+[pwm16_channel]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE
+[raw_spi_bus]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11raw_spi_busE
+[rotation_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15rotation_sensorE
+[serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
+[serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
+[spi_bus_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal15spi_bus_channelE
+[spi_bus_manager]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4I0EN3hal15spi_bus_managerE
+[spi_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE
+[steady_clock]: https://libhal.github.io/api/libhal/main/steady_clock.html#_CPPv4N3hal12steady_clockE
+[stream_adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E
+[stream_dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_dac16E
+[temperature_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE
+[timed_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE
+[timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
+[to_functions]: https://libhal.github.io/api/libhal/main/units.html
+[torque_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12torque_servoE
+[usb]: https://libhal.github.io/api/libhal/main/usb.html
+[velocity_motor]: https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal14velocity_motorE
+[velocity_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14velocity_servoE
+[veltor_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12veltor_servoE
+[volt_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal11volt_sensorE
