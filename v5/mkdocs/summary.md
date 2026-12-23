@@ -29,7 +29,6 @@
   - [📜 Design Philosophy](contributor_guide/philosophy.md)
   - [🎨 Style Guide](contributor_guide/style.md)
   - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
-  - [⚡ Async Policy & Coroutines](contributor_guide/async_policy.md)
   - [📦 C++ Conan Library Guide](contributor_guide/cpp_library.md)
   - [‼️ Error Handling Philosophy](contributor_guide/error_handling.md)
   - [📦 Conan Board Library Guide](contributor_guide/board_library.md)
