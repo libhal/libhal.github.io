@@ -242,7 +242,8 @@ hal::nanokelvin tmp102::driver_read()
 - **Comments say where numbers come from.** Name the section of the datasheet,
   so that a reviewer can check each register, bit and delay.
 
-The [style guide](style.md) has the rest of the rules for names and code.
+The [driver guidelines](driver_guidelines.md) give the reason for each of these
+rules, and the [style guide](style.md) has the rules for names and code.
 
 ## 🚨 Handle errors
 
