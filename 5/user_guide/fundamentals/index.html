@@ -1540,34 +1540,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../contributor_guide/async_policy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ⚡ Async Policy & Coroutines
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../contributor_guide/cpp_library/" class="md-nav__link">
         
   
@@ -1747,10 +1719,10 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
         
           
-          <label class="md-nav__link" for="__nav_5_11" id="__nav_5_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
             
   
   
@@ -1768,8 +1740,8 @@ You're not viewing the latest version.
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2091,7 +2063,8 @@ TMP102 is connected over I2C, so its driver takes a <a href="https://libhal.gith
 </tbody>
 </table>
 <p><strong>Peripheral drivers</strong> only work on their own platform. <strong>Device drivers</strong> and
-<strong>adapters</strong> only use interfaces, so they work on all of them.</p>
+<strong>adapters</strong> only use interfaces, so they work on every platform that has the
+interfaces they need.</p>
 <p>An adapter helps when your hardware is limited in some way. If your platform has
 no I2C ports left, for example, <code>hal::bit_bang_i2c</code> makes one from two pins:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">bit_bang_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="n">scl_pin</span><span class="p">,</span><span class="w"> </span><span class="n">sda_pin</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>
@@ -2145,8 +2118,10 @@ buffer for received data, takes it from you when you create it.</p>
 <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10microvoltsE"><code>hal::microvolts</code></a>, so mixing them up doesn't compile:</p>
 <div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">volt_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// ❌ Doesn't compile</span>
 </code></pre></div>
-<p>Readings are whole numbers in small units, because many microcontrollers are
-slow with fractions. Convert them when you want to show them to someone:</p>
+<p>Readings are integers (whole numbers) in small units, not floating-point numbers
+(numbers with a fraction, such as a <code>float</code>). Many microcontrollers have to do
+floating-point math in software, which is slow. Convert a reading when you want
+to show it to someone:</p>
 <div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">celsius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_celsius</span><span class="p">(</span><span class="n">sensor</span><span class="p">.</span><span class="n">read</span><span class="p">())</span>
 <span class="w">                       </span><span class="p">.</span><span class="n">quantity_from</span><span class="p">(</span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">ice_point</span><span class="p">)</span>
 <span class="w">                       </span><span class="p">.</span><span class="n">numerical_value_in</span><span class="p">(</span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">degree_Celsius</span><span class="p">);</span>

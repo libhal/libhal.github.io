@@ -1615,10 +1615,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#s45-do-not-use-import-std" class="md-nav__link">
+  <a href="#s45-use-import-std" class="md-nav__link">
     <span class="md-ellipsis">
       
-        S.4.5 Do not use import std
+        S.4.5 Use import std
       
     </span>
   </a>
@@ -1748,10 +1748,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#s62-storing-dependencies" class="md-nav__link">
+  <a href="#s62-storing-references" class="md-nav__link">
     <span class="md-ellipsis">
       
-        S.6.2 Storing dependencies
+        S.6.2 Storing references
       
     </span>
   </a>
@@ -2167,34 +2167,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../async_policy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ⚡ Async Policy & Coroutines
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../cpp_library/" class="md-nav__link">
         
   
@@ -2374,10 +2346,10 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
         
           
-          <label class="md-nav__link" for="__nav_5_11" id="__nav_5_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
             
   
   
@@ -2395,8 +2367,8 @@ You're not viewing the latest version.
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_11">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2962,33 +2934,37 @@ be part of the public API.</p>
 <span class="p">}</span>
 </code></pre></div>
 <h3 id="s44-global-module-fragment">S.4.4 Global module fragment</h3>
-<p>Standard library headers and third-party C and C++ headers do not have module
-interfaces. Include them in the <strong>global module fragment</strong>, which appears before
-the <code>export module</code> declaration and is separated by a bare <code>module;</code> line.</p>
+<p>Some C and C++ headers don't have a module. Include them in the <strong>global module
+fragment</strong>, which starts with a bare <code>module;</code> line and ends at the module
+declaration.</p>
 <div class="highlight"><pre><span></span><code><span class="k">module</span><span class="p">;</span><span class="w">  </span><span class="c1">// ← begins the global module fragment</span>
 
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;chrono&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cinttypes&gt;</span>
 
 <span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">units</span><span class="p">;</span><span class="w">  </span><span class="c1">// ← global fragment ends here, module begins</span>
 </code></pre></div>
-<p>Do not <code>#include</code> headers below the <code>export module</code> line. That is only valid
+<p>Do not <code>#include</code> headers below the module declaration. That is only valid
 inside the global module fragment.</p>
-<h3 id="s45-do-not-use-import-std">S.4.5 Do not use <code>import std</code></h3>
-<p><code>import std</code> is not yet supported reliably across all compilers and toolchain
-versions that libhal targets. Use individual standard library headers in the
-global module fragment instead.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Not yet supported reliably</span>
-<span class="k">import</span><span class="w"> </span><span class="n">std</span><span class="p">;</span>
-
-<span class="c1">// ✅ Include individual headers in the global module fragment</span>
+<h3 id="s45-use-import-std">S.4.5 Use <code>import std</code></h3>
+<p>Use <code>import std;</code> instead of including standard library headers.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Includes a header for each part of the standard library</span>
 <span class="k">module</span><span class="p">;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
 <span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">example</span><span class="p">;</span>
+
+<span class="c1">// ✅ Imports all of it</span>
+<span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">example</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="n">std</span><span class="p">;</span>
 </code></pre></div>
+<p>Include a standard header in the global module fragment only for what
+<code>import std</code> leaves out:</p>
+<ul>
+<li><strong>Macros</strong>, such as <code>PRIu32</code> from <code>&lt;cinttypes&gt;</code>.</li>
+<li><strong><code>std::lock_guard</code> and <code>std::unique_lock</code></strong>, from <code>&lt;mutex&gt;</code>. The standard
+  library for microcontrollers has no threads, so its module leaves them out.</li>
+</ul>
 <h3 id="s46-versioned-inline-namespaces">S.4.6 Versioned inline namespaces</h3>
 <p>All libhal ecosystem libraries use an inline versioned namespace for ABI
 stability. The <code>inline</code> keyword makes the version suffix transparent to
@@ -3104,70 +3080,90 @@ Omit any section that would be empty.</p>
 <ol>
 <li>Types and type aliases (<code>using</code>, <code>enum class</code>, nested structs and classes)</li>
 <li>Static constants</li>
-<li>Factory functions</li>
 <li>Constructors and assignment operators</li>
 <li>Destructor</li>
 <li>All other member functions</li>
 <li>All other data members</li>
 </ol>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span>
+<span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
 <span class="w">  </span><span class="c1">// 1. Types</span>
-<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">settings</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">hertz</span><span class="w"> </span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100'000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">hertz</span><span class="p">;</span>
+<span class="w">  </span><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">resolution</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">bits9</span><span class="p">,</span>
+<span class="w">    </span><span class="n">bits12</span><span class="p">,</span>
 <span class="w">  </span><span class="p">};</span>
 
-<span class="w">  </span><span class="c1">// 3. Factory</span>
-<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">deferred_ptr</span><span class="o">&lt;</span><span class="n">my_driver</span><span class="o">&gt;</span><span class="w"> </span><span class="n">create</span><span class="p">(</span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_context</span><span class="p">,</span>
-<span class="w">                                              </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">,</span>
-<span class="w">                                              </span><span class="n">settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">);</span>
-<span class="w">  </span><span class="c1">// 4. Constructors</span>
-<span class="w">  </span><span class="n">my_driver</span><span class="p">(</span><span class="n">private_key</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// 2. Static constants</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">default_address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x48</span><span class="p">;</span>
 
-<span class="w">  </span><span class="c1">// 5. Destructor</span>
-<span class="w">  </span><span class="o">~</span><span class="n">my_driver</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// 3. Constructors</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">my_driver</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">                     </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">p_address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">default_address</span><span class="p">);</span>
 
-<span class="w">  </span><span class="c1">// 6. Member functions</span>
-<span class="w">  </span><span class="n">async</span><span class="o">::</span><span class="n">future</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="o">&gt;</span><span class="w"> </span><span class="n">read_temperature</span><span class="p">(</span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_context</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// 5. Member functions</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">configure</span><span class="p">(</span><span class="n">resolution</span><span class="w"> </span><span class="n">p_resolution</span><span class="p">);</span>
 
 <span class="k">private</span><span class="o">:</span>
-<span class="w">  </span><span class="c1">// 7. Data members</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// 5. Member functions</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">driver_read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="p">;</span>
+
+<span class="w">  </span><span class="c1">// 6. Data members</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">m_address</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
 <p>Do not define large method bodies inline within the class definition. Only
 trivial or performance-critical methods that are very short may be defined
 inline. Template classes are an exception as they must be defined within a
 module interface file.</p>
-<h3 id="s62-storing-dependencies">S.6.2 Storing dependencies</h3>
-<p>Any dependency captured as a class member must be stored as <code>hal::ptr&lt;T&gt;</code>.
-<code>hal::ptr&lt;T&gt;</code> is a non-nullable reference-counted smart pointer that keeps
-the dependency alive for at least as long as the object holding it.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Raw pointer gives no ownership or lifetime guarantee</span>
+<h3 id="s62-storing-references">S.6.2 Storing references</h3>
+<p>Sometimes a class uses an object that it doesn't own. For example, a sensor
+driver uses a <code>hal::i2c</code> that the application created. The class stores a
+reference to that object, so that every driver on the bus can share it.</p>
+<p>Store the reference as a <code>hal::ref&lt;T&gt;</code> member:</p>
+<ul>
+<li>A <code>hal::ref</code> is never null.</li>
+<li>A class with a <code>hal::ref</code> member can still be copied, moved and assigned. A
+  class with a plain reference member (<code>T&amp;</code>) can't be assigned.</li>
+</ul>
+<p>The object must exist for as long as the class that refers to it. Take it as a
+<code>hal::ref&lt;T&gt;</code> in the constructor, marked with <code>[[clang::lifetimebound]]</code>. Clang
+then warns about many of the cases where the object wouldn't live long enough.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ A raw pointer can be null</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">*</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
 <span class="p">};</span>
 
-<span class="c1">// ❌ Reference member deletes copy and move constructors</span>
+<span class="c1">// ❌ A reference member can't be assigned</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
 <span class="p">};</span>
 
-<span class="c1">// ✅ hal::ptr expresses ownership and prevents use-after-free</span>
+<span class="c1">// ✅ hal::ref is never null, and the compiler checks its lifetime</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">my_driver</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">                     </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">p_address</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="n">p_i2c</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_address</span><span class="p">(</span><span class="n">p_address</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span><span class="w">  </span><span class="c1">// The application owns the bus</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">m_address</span><span class="p">;</span><span class="w">       </span><span class="c1">// The driver owns its own copy</span>
 <span class="p">};</span>
 </code></pre></div>
-<p>Raw references remain correct for parameters that are consumed within the
-current call and not retained. The rule is strictly about what gets stored
-in a member variable.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// ✅ Reference is fine here - p_settings is consumed and not stored</span>
-<span class="kt">void</span><span class="w"> </span><span class="nf">configure</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_bus</span><span class="p">,</span><span class="w"> </span><span class="n">settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">);</span>
-
-<span class="c1">// ✅ hal::ptr required here - p_i2c is stored as m_i2c</span>
-<span class="n">my_driver</span><span class="p">(</span><span class="n">private_key</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">)</span>
-<span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="n">p_i2c</span><span class="p">)</span>
-<span class="p">{}</span>
+<p>This is only for objects that the class doesn't own. Store everything else
+directly as a member, such as the address above.</p>
+<p>A buffer that the application owns works the same way. Store it as a
+<code>std::span</code>, and mark its constructor parameter with <code>[[clang::lifetimebound]]</code>
+too.</p>
+<p>If a function only uses an object during the call, take a plain reference:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ✅ p_settings isn't stored</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">configure</span><span class="p">(</span><span class="n">settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">);</span>
 </code></pre></div>
 <h3 id="s63-avoid-bool-as-a-member">S.6.3 Avoid <code>bool</code> as a member</h3>
 <p><code>bool</code> has poor information density as it occupies a full byte per entry. A
