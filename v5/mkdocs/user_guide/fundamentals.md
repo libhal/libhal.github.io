@@ -113,8 +113,8 @@ There are three kinds of driver:
 **Peripheral drivers** only work on their own platform. **Device drivers** and
 **adapters** only use interfaces, so they work on all of them.
 
-An adapter helps when you have the wrong hardware for the job. If your platform
-has no I2C ports left, `hal::bit_bang_i2c` makes one from two pins:
+An adapter helps when your hardware is limited in some way. If your platform has
+no I2C ports left, for example, `hal::bit_bang_i2c` makes one from two pins:
 
 ```cpp
 hal::bit_bang_i2c i2c(scl_pin, sda_pin, clock);
