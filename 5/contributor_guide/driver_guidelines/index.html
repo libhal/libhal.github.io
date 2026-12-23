@@ -1,0 +1,2649 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../writing_a_driver/">
+      
+      
+        <link rel="next" href="../cpp_library/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>📐 Driver Guidelines - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#driver-guidelines" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              📐 Driver Guidelines
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/setup_vscode/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../education/embedded_systems/" class="md-tabs__link">
+          
+  
+  
+  🏫 Education
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../philosophy/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributor Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling in libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏫 Education
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🏫 Education
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Purpose I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/canbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN BUS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics of Sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/actuators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics of Actuators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/rtos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RTOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../education/tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TBD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributor Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributor Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ready-when-created" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ Ready when created
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#created-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Created directly
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#works-with-any-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌍 Works with any platform
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔗 References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧩 Several interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔒 Shared state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#claimed-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚩 Claimed hardware
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-stale-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🪞 No stale copies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#let-the-hardware-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚡ Let the hardware work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-you-have-to-wait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔔 When you have to wait
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#time-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⏳ Time limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#short-interrupt-handlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏃 Short interrupt handlers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-when-asked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📥 Convert when asked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔢 Integers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#division" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧮 Division
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚨 Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#familiar-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏷️ Familiar names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breaking-a-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔓 Breaking a rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cpp_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📦 C++ Conan Library Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../board_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📦 Conan Board Library Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interface_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Architectural Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_11" id="__nav_5_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ARM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ARM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arm/arm_cortex_m_bringup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧠 ARM Cortex-M Bring Up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="driver-guidelines">📐 Driver Guidelines</h1>
+<p>These are the rules for designing a libhal driver, and the reason for each one.
+<a href="../writing_a_driver/">Writing a Driver</a> shows how to put them into practice,
+step by step.</p>
+<h2 id="ready-when-created">✅ Ready when created</h2>
+<p><strong>A driver must work as soon as its constructor returns. If the constructor
+fails for any reason, it must throw an exception.</strong></p>
+<p>An invalid object must never exist. If one could, every function that takes a
+driver would have to check whether it works, and code like that is hard to
+reason about.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ This driver can exist without working</span>
+<span class="n">my_sensor</span><span class="w"> </span><span class="nf">sensor</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">sensor</span><span class="p">.</span><span class="n">initialize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ If the program gets past this line, the driver works</span>
+<span class="n">my_sensor</span><span class="w"> </span><span class="n">sensor</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>Don't add functions such as <code>initialize()</code> or <code>is_valid()</code>.</li>
+<li>Contact the device in the constructor, so that a missing one is found there.</li>
+<li>Take the starting settings as constructor parameters, with defaults that work
+  for most people.</li>
+</ul>
+<h2 id="created-directly">📦 Created directly</h2>
+<p><strong>Applications create a driver by calling its constructor. Don't add factory
+functions (functions that create the object for you), and don't use the heap.</strong></p>
+<p>This lets the application decide where the driver is stored, and its lifetime
+(when it's created and destroyed). Drivers also work on systems that have no
+heap.</p>
+<p>A driver's lifetime must end before the lifetime of anything it uses, such as
+its bus. When the application creates both directly, the compiler can see both
+lifetimes, and warn when the driver would outlive the bus (exist longer than
+it).</p>
+<p>If a driver needs a buffer, take it from the application as a <code>std::span</code> marked
+<code>[[clang::lifetimebound]]</code>. The compiler can then warn when the driver would
+outlive the buffer:</p>
+<div class="highlight"><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">my_driver</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_buffer</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]]);</span>
+</code></pre></div>
+<h2 id="works-with-any-platform">🌍 Works with any platform</h2>
+<p><strong>A device driver or adapter only uses interfaces, never a platform's own
+drivers.</strong></p>
+<p>A driver that takes a <code>hal::i2c</code> works on every platform that has one. A driver
+that takes a <code>hal::stm32f1::polled_i2c</code> only works on the STM32F1.</p>
+<h2 id="references">🔗 References</h2>
+<p><strong>Store a reference to an object that the driver doesn't own as a <code>hal::ref</code>.
+Store everything else directly.</strong></p>
+<p>Several drivers often share one bus, so the application owns it. A <code>hal::ref</code> is
+never null. Mark its constructor parameter with <code>[[clang::lifetimebound]]</code> too,
+so that the compiler can warn when the driver would outlive the bus. The style
+guide has the <a href="../style/#s62-storing-references">details</a>.</p>
+<h2 id="several-interfaces">🧩 Several interfaces</h2>
+<p><strong>If a device implements more than one interface, give each one its own nested
+class. The main class doesn't implement any of them.</strong></p>
+<p>Creating an object adds all of its class's virtual functions to the program,
+even if nothing calls them. With one nested class for each interface, an
+application only pays for the ones it uses.</p>
+<p>The STM32F103 CAN driver implements three interfaces. We measured the size of
+two programs, with the driver written both ways:</p>
+<table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>Program that uses one interface</th>
+<th>Program that uses all three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nested classes</td>
+<td>12,704 bytes</td>
+<td>14,544 bytes</td>
+</tr>
+<tr>
+<td>Multiple inheritance</td>
+<td>13,284 bytes</td>
+<td>14,368 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>Nested classes save 580 bytes when an application uses one interface, and cost
+176 bytes when it uses all three. Most applications don't use them all. The
+<a href="https://github.com/libhal/libhal.github.io/issues/106">full measurements</a>
+include other ways to write it.</p>
+<p><a href="../writing_a_driver/#implement-several-interfaces">Implement several interfaces</a>
+has an example, and more reasons to avoid multiple inheritance.</p>
+<h2 id="shared-state">🔒 Shared state</h2>
+<p><strong>If a driver's objects share state, take a <code>hal::ref&lt;hal::basic_lock&gt;</code> right
+after the bus, and hold the lock for each whole operation.</strong></p>
+<p>Some devices need a driver with several objects. For example, the TCA9548A
+connects one I2C bus to eight others, so its driver has an <code>i2c</code> object for each
+of those buses. An application can then use two of those objects from two
+threads at the same time.</p>
+<p>That causes problems if the objects share state, which is anything that the
+driver or the device remembers. The TCA9548A remembers which bus is selected, so
+using it takes two steps: select a bus, then talk to the device on it. If
+another thread selects a different bus between those steps, the message goes to
+the wrong device, and nothing reports an error.</p>
+<p>A lock prevents this, because only one thread can hold it at a time. Take one in
+your constructor, and hold it until both steps are done:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_mux::i2c::driver_transaction</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">hold</span><span class="p">(</span><span class="o">*</span><span class="n">m_mux</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// 1. Select the bus</span>
+<span class="w">  </span><span class="c1">// 2. Talk to the device</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>An application with one thread passes a <code>hal::no_op_lock</code>, which does nothing.</li>
+<li>The lock must not be the one that protects the bus itself. The driver would
+  wait for a lock that it already holds, and freeze.</li>
+</ul>
+<p>A driver with only one object doesn't need a lock. If several threads use that
+object, it's the application's responsibility to protect it, such as by holding
+its own lock during each call.</p>
+<h2 id="claimed-hardware">🚩 Claimed hardware</h2>
+<p><strong>A peripheral driver claims its peripheral and pins when it's created, and
+releases them when it's destroyed. If something else has claimed one of them, it
+throws <code>hal::device_or_resource_busy</code>.</strong></p>
+<p>Imagine an application that uses pin PA2 for a serial port. Later, someone adds
+a motor, and uses the same pin to control it. The code compiles, but both
+drivers now try to control PA2, and the serial port stops working. Nothing says
+why, so it can take hours to find the mistake.</p>
+<p>Your driver can prevent this by claiming its hardware, which means marking it as
+in use. When a second driver tries to claim the same pin, its constructor throws
+an exception, and the mistake shows up the first time the program runs.</p>
+<h2 id="no-stale-copies">🪞 No stale copies</h2>
+<p><strong>Read the hardware's settings from the hardware. Don't store a copy of them in
+the driver.</strong></p>
+<p>A copy goes stale (out of date) when something else changes the hardware. That
+could be a reset, a short loss of power, or another chip on the same bus.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ This is what was asked for, and it may not be true anymore</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">hertz</span><span class="w"> </span><span class="nf">driver_frequency</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_last_frequency</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ This is what the hardware is doing now</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">hertz</span><span class="w"> </span><span class="nf">driver_frequency</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">frequency_from</span><span class="p">(</span><span class="n">m_registers</span><span class="o">-&gt;</span><span class="n">prescaler</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Store a value only if the hardware can't give it back, or if working it out
+again costs too much. For example, the STM32F1 PWM driver stores its duty
+cycles. That takes 20 bytes of RAM, but it saves 120 bytes of flash memory and
+keeps them exact when the frequency changes.</p>
+<h2 id="let-the-hardware-work">⚡ Let the hardware work</h2>
+<p><strong>Use what the hardware can do by itself, such as DMA (direct memory access,
+which moves data without the CPU), and don't copy data more than needed.</strong></p>
+<p>Microcontrollers have little speed and memory to spare. Each thing the hardware
+does by itself is time that the CPU can spend on the application, or asleep.</p>
+<p>Our STM32F1 drivers do this:</p>
+<ul>
+<li><strong>Serial:</strong> DMA puts each received byte into the buffer.</li>
+<li><strong>Encoder:</strong> a timer counts the pulses.</li>
+<li><strong>CAN:</strong> filters drop the messages that the application doesn't want.</li>
+</ul>
+<h2 id="when-you-have-to-wait">🔔 When you have to wait</h2>
+<p><strong>When your driver has to wait, use <code>hal::sleep_for()</code> or a <code>hal::notifier</code>.
+They let the application choose what the CPU does in the meantime.</strong></p>
+<p>At some point, your driver will have to wait for something. A temperature sensor
+needs a few milliseconds to take a measurement, and an SPI peripheral needs time
+to send its data. A libhal function only returns when its work is done, so yours
+can't return until the wait is over.</p>
+<p>There are many ways to wait. The CPU could check over and over until the work is
+done, which is called a busy wait. It could sleep to save power, or run another
+thread. Your driver can't know which one is best, because that depends on the
+application. So the application chooses, and your driver only says what it's
+waiting for.</p>
+<p><strong>If you're waiting for an amount of time</strong>, use
+<a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration"><code>hal::sleep_for()</code></a>. For example, a sensor's datasheet may say that
+a measurement takes up to 15 ms:</p>
+<div class="highlight"><pre><span></span><code><span class="n">start_measurement</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">15</span><span class="n">ms</span><span class="p">);</span>
+<span class="k">return</span><span class="w"> </span><span class="n">read_measurement</span><span class="p">();</span>
+</code></pre></div>
+<p><strong>If you're waiting for an interrupt</strong>, use a <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE"><code>hal::notifier</code></a>. This
+is common in peripheral drivers, because most peripherals can trigger an
+interrupt when they finish their work. There are two sides to it:</p>
+<ol>
+<li>Your driver's function starts the work, and then waits on the notifier.</li>
+<li>When the work is done, the interrupt handler calls <code>notify()</code>. That wakes up
+   the function, so that it can return.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_spi::driver_transfer</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// Disarms the operation when this object is destroyed</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">notifier</span><span class="o">::</span><span class="n">scope</span><span class="w"> </span><span class="n">operation</span><span class="p">(</span><span class="n">m_notifier</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">disable_interrupt</span><span class="p">();</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="n">start_transfer</span><span class="p">();</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_finished</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Wait for notify(), but give up after 10 ms</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_spi::interrupt_handler</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">clear_flag</span><span class="p">();</span>
+<span class="w">  </span><span class="n">m_notifier</span><span class="p">.</span><span class="n">notify</span><span class="p">();</span><span class="w">  </span><span class="c1">// Wakes up driver_transfer()</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The <code>operation</code> object shows that an operation is armed (its interrupt can wake
+up the function). When the object is destroyed, it calls the lambda to disarm
+the operation, which here means turning off the interrupt. That happens if the
+function returns and also if it throws an exception, so the interrupt is never
+left on by accident.</p>
+<p>The wait is in a loop because a function can sometimes wake up before its work
+is done. Always check the hardware again after waking up.</p>
+<p><strong>If the device can't tell you when it's done</strong>, check it in a loop, and call
+<code>hal::sleep_for()</code> between the checks. The next section has an example.</p>
+<h2 id="time-limits">⏳ Time limits</h2>
+<p><strong>Every wait has a timeout (a time limit).</strong></p>
+<p>A device can stop answering at any time, because it was damaged by too much
+voltage, for example, or because one of its wires was pulled out. If your driver
+waits forever for that device, the whole application freezes, including the
+parts that could have dealt with the problem safely.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Freezes if the device never answers</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_ready</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ Gives up after 100 ms</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">tries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">is_ready</span><span class="p">();</span><span class="w"> </span><span class="n">tries</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tries</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A <code>hal::i2c</code> already has a time limit for each transaction, so an I2C driver
+only needs its own when it waits for the device between them.</p>
+<h2 id="short-interrupt-handlers">🏃 Short interrupt handlers</h2>
+<p><strong>An interrupt handler clears the interrupt's flag, then notifies the code
+that's waiting or calls a callback. Do everything else outside of the handler.</strong></p>
+<p>An interrupt can happen at any moment, even in the middle of another function.
+The CPU stops what it's doing and runs your handler, and the code that was
+interrupted can't continue until your handler returns. If that takes too long,
+the application can miss something important, such as the next interrupt.</p>
+<p>So your handler should only do what can't wait. For most peripherals, that's
+very little. This is the handler that runs when the STM32F1 has sent a CAN
+message:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">can::transmit_isr</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// Clear the flags, so that the interrupt stops firing</span>
+<span class="w">  </span><span class="n">can1_reg</span><span class="o">-&gt;</span><span class="n">tsr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">transmit_status</span><span class="o">::</span><span class="n">requests_completed</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// Wake up the code that's waiting to send</span>
+<span class="w">  </span><span class="n">s_can</span><span class="o">-&gt;</span><span class="n">m_transmit_notifier</span><span class="p">.</span><span class="n">notify</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Only copy data in a handler if it could be lost otherwise. The CAN driver copies
+each message it receives into a circular buffer, because the hardware only has
+room for a few.</p>
+<h2 id="convert-when-asked">📥 Convert when asked</h2>
+<p><strong>Keep data as the device sent it, and convert a value when the application asks
+for it.</strong></p>
+<p>Store the raw bytes, and give each value a function that converts it. This is a
+short version of <code>hal::usb::setup_packet</code>, the request that a computer sends to
+a USB device:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">setup_packet</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="c1">// Nothing is converted until one of these is called</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="n">request</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">m_bytes</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">value</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="p">((</span><span class="n">m_bytes</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8U</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">m_bytes</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// index() and length() work the same way</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_bytes</span><span class="p">;</span><span class="w">  </span><span class="c1">// Exactly what the computer sent</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>The application only pays for the values it asks for. The packet also stays
+small: it's 8 bytes, and a struct with every value already converted would be
+10.</p>
+<h2 id="integers">🔢 Integers</h2>
+<p><strong>Use integers (whole numbers) in small units, not floating-point numbers
+(numbers with a fraction, such as a <code>float</code>).</strong></p>
+<p>Many microcontrollers have no hardware for floating-point math, so they do it in
+software. We measured how many clock cycles each reading takes on an STM32F103:</p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>64-bit integer</th>
+<th><code>float</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiply current by voltage to get power</td>
+<td>32</td>
+<td>58</td>
+</tr>
+<tr>
+<td>Multiply by time and add to a total</td>
+<td>24</td>
+<td>127</td>
+</tr>
+<tr>
+<td>Square and add to a total</td>
+<td>22</td>
+<td>117</td>
+</tr>
+<tr>
+<td>Add up readings for an average</td>
+<td>18</td>
+<td>69</td>
+</tr>
+</tbody>
+</table>
+<p>Floating-point math also adds up to 1,000 bytes of code to the program.</p>
+<p>Our sensor readings are 64-bit, because 32-bit integers overflow (go past the
+largest number they can hold) too easily. In microvolts and microamperes, 5 V
+times 100 mA is 500 billion. A 32-bit integer only goes up to about 2 billion.</p>
+<p><a href="https://github.com/libhal/libhal/pull/290">More measurements</a></p>
+<h2 id="division">🧮 Division</h2>
+<p><strong>Divide a 64-bit integer by a constant, with <a href="https://libhal.github.io/api/libhal-util/main/math.html#_CPPv4I_8rounding_Da_NSt8integralEEN3hal6divideE1T1T"><code>hal::divide()</code></a>. Don't
+divide it with <code>/</code>, or by a value that's only known when the program runs.</strong></p>
+<p>A 32-bit CPU can't divide a 64-bit integer by itself, so <code>/</code> runs a slow
+function, even if you divide by a constant. <code>hal::divide()</code> replaces the
+division with multiplication, which is much faster. It also lets you choose how
+to round:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Runs the slow function</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">microdegrees</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10'000</span><span class="p">;</span>
+
+<span class="c1">// ✅ Multiplies instead, and rounds to the nearest step</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">divide</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">rounding</span><span class="o">::</span><span class="n">round</span><span class="p">,</span><span class="w"> </span><span class="mi">10'000</span><span class="o">&gt;</span><span class="p">(</span><span class="n">microdegrees</span><span class="p">);</span>
+</code></pre></div>
+<p>These are the clock cycles it takes to divide by 10,000 on an STM32F103:</p>
+<table>
+<thead>
+<tr>
+<th>Division</th>
+<th>Value fits in 32 bits</th>
+<th>Larger value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64-bit, with <code>/</code></td>
+<td>149</td>
+<td>1,117</td>
+</tr>
+<tr>
+<td>64-bit, with <code>hal::divide()</code></td>
+<td>80</td>
+<td>126</td>
+</tr>
+<tr>
+<td>32-bit, with <code>hal::divide()</code></td>
+<td>38</td>
+<td>Not possible</td>
+</tr>
+</tbody>
+</table>
+<p>There are two ways to make it even faster:</p>
+<ul>
+<li><strong>Divide by a power of two, if you can choose.</strong> <code>hal::divide()</code> then only has
+  to shift the bits. For example, average 8 readings instead of 10.</li>
+<li><strong>Convert the value to 32 bits first, if it always fits.</strong> The STM32F103 can
+  divide those by itself, in about 20 cycles, even if the divisor (the number
+  you divide by) isn't a constant.</li>
+</ul>
+<p><a href="https://github.com/libhal/libhal-util/pull/147">More measurements</a></p>
+<h2 id="errors">🚨 Errors</h2>
+<p><strong>Drivers report errors by throwing. They never print, log or stop the
+program.</strong></p>
+<p>A driver doesn't know what it's part of, so only the application can decide what
+to do about an error. For example, imagine that an IMU (the sensor that measures
+motion and tilt) stops working. On a phone, the screen doesn't rotate anymore.
+That's annoying, but you can still use the phone. A quadcopter needs its IMU to
+stay level, so it has to switch to a backup plan right away, such as a second
+IMU. The driver throws the same exception in both.</p>
+<p>Before you throw an exception, see if you can avoid the error. Try these in
+order:</p>
+<ol>
+<li><strong>Make it impossible.</strong> Choose a parameter type that can't hold a bad value.</li>
+<li><strong>Clamp it.</strong> Use the closest valid value, but only if that's still what the
+   caller wants. That works for a motor's power, but not for choosing a device.</li>
+</ol>
+<p>If you can't avoid the error, throw the <code>hal::exception</code> type that fits it best,
+and document it with <code>@throws</code>.</p>
+<p><a href="../error_handling/">Error Handling Philosophy</a> explains these in depth.</p>
+<h2 id="familiar-names">🏷️ Familiar names</h2>
+<p><strong>If the C++ standard library has a name for something, use that name.</strong></p>
+<p>People who know C++ then already know what it does. Our locks are a good
+example. The standard describes a <code>BasicLockable</code> type, which has <code>lock()</code> and
+<code>unlock()</code>, and a <code>TimedLockable</code> type, which adds <code>try_lock()</code> and
+<code>try_lock_for()</code>. <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE"><code>hal::basic_lock</code></a> and
+<a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE"><code>hal::timed_lock</code></a> have the same names and the same functions, so
+the standard's own tools work with them:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">timed_lock</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_lock</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// Waits up to 10 ms for the lock, and unlocks it at the end of the function</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">hold</span><span class="p">(</span><span class="n">p_lock</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">hold</span><span class="p">.</span><span class="n">owns_lock</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span><span class="w">  </span><span class="c1">// Something else still has the lock</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>These names come from the standard too:</p>
+<table>
+<thead>
+<tr>
+<th>libhal</th>
+<th>Standard</th>
+<th>What the name tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mem::scatter_span</code></td>
+<td><code>std::span</code></td>
+<td>It refers to memory that it doesn't own. "Scatter" means the memory can be in several pieces.</td>
+</tr>
+<tr>
+<td><code>hal::ref</code></td>
+<td><code>std::ref</code></td>
+<td>It refers to an object that it doesn't own.</td>
+</tr>
+<tr>
+<td><code>hal::sleep_for()</code></td>
+<td><code>std::this_thread::sleep_for()</code></td>
+<td>It waits for an amount of time.</td>
+</tr>
+<tr>
+<td><code>hal::timed_out</code></td>
+<td><code>std::errc::timed_out</code></td>
+<td>It's the same error, as an exception.</td>
+</tr>
+</tbody>
+</table>
+<p>There are a few more rules for names:</p>
+<ul>
+<li><strong>A getter and a setter share one name.</strong> <code>frequency(1 * kHz)</code> sets the
+  frequency, and <code>frequency()</code> returns it. Don't add <code>get_</code> or <code>set_</code>.</li>
+<li><strong>Settings and enums go inside the driver's class</strong>, such as
+  <code>hal::stm32f1::usb::packet_size</code>, so that it's clear which driver they're for.</li>
+<li><strong>Names mean the same thing everywhere.</strong> The TCA9548A driver calls each of
+  its buses an <code>i2c</code>, not a <code>channel</code>, because a channel already means something
+  else for an ADC.</li>
+</ul>
+<h2 id="breaking-a-rule">🔓 Breaking a rule</h2>
+<div class="admonition note">
+<p class="admonition-title">You can break any of these rules, if you have a good reason</p>
+<p>Sometimes a rule doesn't fit your driver, and that's OK. But you must have a
+reason, and you must explain it. Write it in a comment next to the code, and
+in the description of your pull request, so that everyone knows you did it
+on purpose.</p>
+<p>For example, the STM32F1 PWM driver breaks the rule about
+<a href="#no-stale-copies">stale copies</a>, because storing the duty cycles makes the
+program smaller and keeps them exact.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../writing_a_driver/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ✍️ Writing a Driver">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ✍️ Writing a Driver
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../cpp_library/" class="md-footer__link md-footer__link--next" aria-label="Next: 📦 C++ Conan Library Guide">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                📦 C++ Conan Library Guide
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
