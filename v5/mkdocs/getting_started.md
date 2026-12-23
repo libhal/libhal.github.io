@@ -290,10 +290,10 @@ load the program again, and the LED blinks faster.
 ## ⚡️ Build types
 
 libhal builds the smallest program it can by default. For another build type,
-add `-s build_type=<type>` and `--build=missing`:
+add `-s build_type=<type>`:
 
 ```bash
-conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug --build=missing
+conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug
 ```
 
 | Build type   | Use it for                                              |
@@ -302,9 +302,8 @@ conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug -
 | `Release`    | The fastest program.                                    |
 | `Debug`      | Stepping through your code. The program is much bigger. |
 
-`--build=missing` builds the libraries on your computer, since libhal only
-provides them ready-made for `MinSizeRel`. Each build type gets its own folder,
-such as `build/stm32f103c8-clang-23/Debug/`.
+Each build type gets its own folder, such as
+`build/stm32f103c8-clang-23/Debug/`.
 
 ## 🩹 Troubleshooting
 
