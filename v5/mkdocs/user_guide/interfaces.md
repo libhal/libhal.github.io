@@ -60,7 +60,7 @@ led.duty_cycle(hal::upercent16(knob.read()));
 
 [`hal::upercent16`][upercent16] is a percentage from 0 to 65,535, where 65,535 is
 100%, so it matches what an ADC reads. You can also write a duty cycle as a
-fraction, such as `led.duty_cycle(0.25f)` for 25%.
+floating-point number from 0 to 1, such as `led.duty_cycle(0.25f)` for 25%.
 
 ## 📡 Communication
 

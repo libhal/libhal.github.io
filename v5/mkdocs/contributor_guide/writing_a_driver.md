@@ -12,11 +12,13 @@ interfaces and drivers are, and how an application uses them.
 Start with the device's datasheet, and find out:
 
 - **What it does.** This tells you which
-  [interface](../user_guide/interfaces.md) to use. The TMP102 measures
-  temperature, so it's a [`hal::temperature_sensor`][temperature_sensor].
-- **How it's connected.** The TMP102 uses I2C, and has one of four addresses.
-- **How to use it.** Look for the registers to read and write, and how long to
-  wait between steps.
+  [interface](../user_guide/interfaces.md) your driver should implement. The
+  TMP102 measures temperature, so its driver implements
+  [`hal::temperature_sensor`][temperature_sensor].
+- **How it's connected.** The TMP102 uses an I2C bus. It has one of four
+  addresses, depending on how its ADD0 pin is wired.
+- **How to control it.** Look for its registers (the numbered places in a device
+  that you read and write), and how long each operation takes.
 
 Then choose the library that your driver belongs in:
 
@@ -32,11 +34,12 @@ If no interface fits, or you aren't sure which library to use, open an issue in
 
 ## 🏷️ Name it
 
-The name of a driver says where it belongs:
+A driver's full name, which is its namespace and class name, says where it
+belongs:
 
 | Kind | Name | Example |
 | --- | --- | --- |
-| **Peripheral** | Chip family, then the name in its datasheet | `hal::stm32f1::usart` |
+| **Peripheral** | Chip family, then the peripheral's name in the datasheet | `hal::stm32f1::usart` |
 | **Device** | Category, then the part number | `hal::sensor::tmp102` |
 | **Adapter** | How it works, then the interface | `hal::bit_bang_i2c` |
 
@@ -45,24 +48,31 @@ The name of a driver says where it belongs:
 Each driver has its own files. Library code for libhal 5 is in the newest
 version folder, which is `v2/` in `libhal-sensor`:
 
-| File | What's in it |
-| --- | --- |
-| `v2/modules/tmp102.cppm` | What an application can use |
-| `v2/src/tmp102.cpp` | How it works |
-| `v2/tests/tmp102.test.cpp` | Its tests |
-| `v2/docs/tmp102.md` | Its page in the API docs |
+| File | Kind | What it's for |
+| --- | --- | --- |
+| `v2/modules/tmp102.cppm` | Module file: the API | What the driver can do |
+| `v2/src/tmp102.cpp` | Source file: the implementation | How the driver does it |
+| `v2/tests/tmp102.test.cpp` | Test file (optional) | Checks the driver on your computer. See [Test it](#test-it). |
+| `v2/docs/tmp102.md` | Docs file | The driver's page on the API docs website |
 
-Every C++ file starts with the license comment. Copy it from another file, and
-put your name and the current year in it.
+**API** is short for "application programming interface". It's the part of your
+driver that other people's code can use. The **implementation** is the code that
+makes it work, which they don't need to see.
+
+Every C++ file starts with the license header, a comment that says how people
+may use the code. Copy it from another file, and put your name and the current
+year in it.
 
 Then add the driver to two files that already exist. In
-`v2/modules/hal.sensor.cppm`, export it with the others:
+`v2/modules/hal.sensor.cppm`, export the driver's module, so that applications
+get it from `import hal.sensor;`:
 
 ```cpp
 export import :tmp102;
 ```
 
-In `v2/CMakeLists.txt`, add each file to its list:
+In `v2/CMakeLists.txt`, add each file to its list, so that it gets compiled.
+Keep the files that are already there. This only shows the new ones:
 
 ```cmake
 libhal_add_library(sensor
@@ -72,6 +82,7 @@ libhal_add_library(sensor
         src/tmp102.cpp
 )
 
+# Only if you have a test file
 libhal_add_tests(sensor
     TEST_NAMES
         tmp102
@@ -80,7 +91,8 @@ libhal_add_tests(sensor
 
 ## 📐 Declare it
 
-The `.cppm` file has the class that applications use:
+The module file is the driver's API. It has the class that applications use, and
+says what each function does:
 
 ```cpp title="v2/modules/tmp102.cppm"
 export module hal.sensor:tmp102;
@@ -130,27 +142,29 @@ private:
 }  // namespace hal::sensor
 ```
 
-- **It takes what it needs in its constructor.** The driver keeps the I2C bus,
-  so it takes a [`hal::ref`][ref]. `[[clang::lifetimebound]]` lets the compiler
-  warn when the bus wouldn't live long enough. A function that uses something
-  without keeping it takes a plain reference instead.
-- **It only uses interfaces.** `hal::i2c` works on every platform, so the driver
-  does too.
-- **It implements `driver_read()`.** Applications call `read()`, which is part
-  of the interface and calls your function. Each interface's `driver_` functions
-  are private, and yours should be too.
-- **It's `final`**, because nothing should inherit from it.
-- **Its comments become the API docs.** Show how to use the driver, link to the
-  datasheet, and list what each function can throw.
+- **It takes what it needs in its constructor.** The driver stores the I2C bus
+  for later, so it takes a [`hal::ref`][ref], which is a reference that can be
+  stored. `[[clang::lifetimebound]]` lets the compiler warn when the driver you
+  pass in wouldn't live long enough. A function that uses something without
+  storing it takes a plain reference instead, such as `hal::i2c&`.
+- **It only uses interfaces.** The driver takes any `hal::i2c`, so it works on
+  every platform that has one.
+- **It implements `driver_read()`.** This is a virtual function of the
+  interface. Applications call the interface's public `read()` function, which
+  calls yours. Make your `driver_` functions private, as the interface does.
+- **It's `final`**, so no other class can inherit from it.
+- **Its doc comments become the API docs.** These are the comments that start
+  with `/**` or `///`. Show how to use the driver, link to the datasheet, and
+  list the exceptions that each function can throw.
 
-If your driver needs a buffer, take a `std::span` in the constructor and mark it
-`[[clang::lifetimebound]]` too. The application decides how large it is and
-where it goes.
+If your driver needs a buffer (memory for data, such as received bytes), take a
+`std::span` in the constructor and mark it `[[clang::lifetimebound]]` too. The
+application decides how large the buffer is and where in memory it goes.
 
 ## ⚙️ Make it work
 
-The `.cpp` file has the code. Registers and other details go here, where
-applications can't see them:
+The source file is the driver's implementation. It has the code inside each
+function, and details such as registers, which applications can't see:
 
 ```cpp title="v2/src/tmp102.cpp"
 module hal.sensor;
@@ -208,17 +222,25 @@ hal::nanokelvin tmp102::driver_read()
 }  // namespace hal::sensor
 ```
 
-- **The constructor gets the device ready.** Once it returns, the driver works.
-  If the sensor isn't there, the constructor throws.
+- **The constructor gets the device ready, or it throws.** If it fails for any
+  reason, such as the sensor not being there, it must throw an exception. libhal
+  doesn't allow invalid objects to exist. If you have a driver, you know that it
+  was set up correctly, so you never have to check before you use it.
 - **[`libhal-util`](https://libhal.github.io/api/libhal-util/main/) has
-  helpers.** `hal::write()` and `hal::write_then_read()` cover most I2C devices,
-  and there are more for SPI, serial, CAN and bits.
-- **It waits with [`hal::sleep_for()`][sleep_for]**, so other tasks can run in
-  the meantime. Never wait in a loop without a time limit.
-- **It returns the interface's unit.** The whole conversion uses whole numbers,
-  because many microcontrollers are slow with fractions.
-- **Comments say where numbers come from.** Name the datasheet's section, so
-  that a reviewer can check it.
+  helpers.** `hal::write()` and `hal::write_then_read()` cover most I2C devices.
+  There are also helpers for SPI, serial and CAN, and for changing the bits in a
+  register.
+- **It waits with [`hal::sleep_for()`][sleep_for]**, so the CPU can run other
+  tasks or save power in the meantime. If you have to check the hardware in a
+  loop, always give it a timeout (a time limit). Otherwise a broken device could
+  freeze the whole application.
+- **It uses integers (whole numbers).** Every sensor interface returns integers,
+  and the temperature is in nanokelvin. Avoid floating-point numbers (numbers
+  with a fraction, such as a `float`), even in the middle of a calculation. Many
+  microcontrollers don't have a floating-point unit (FPU), the part of a CPU
+  that does this math, so they do it in software, which is slow.
+- **Comments say where numbers come from.** Name the section of the datasheet,
+  so that a reviewer can check each register, bit and delay.
 
 The [style guide](style.md) has the rest of the rules for names and code.
 
@@ -228,13 +250,14 @@ Pick the first one that fits:
 
 | When | Do this | Example |
 | --- | --- | --- |
-| A caller could pass something that never makes sense | Use a type that doesn't allow it | An `enum class` of the ranges that a sensor supports |
-| A value is too high or low, but the closest one is what the caller wants | Use the closest one | 120% motor power becomes 100% |
-| Something goes wrong while the program runs | Throw a [`hal::exception`][exception] | The device was unplugged |
+| A caller could pass a value that's never valid | Choose a parameter type that can't hold it | An `enum class` of the ranges that a sensor supports |
+| A value is out of range, but the closest valid one is what the caller wants | Clamp it: use the closest valid value | 120% motor power becomes 100% |
+| Something fails while the program runs | Throw an exception that inherits from [`hal::exception`][exception] | The device doesn't respond |
 
-The TMP102 driver never throws by itself, because `hal::i2c` already does. If
-your device has an ID register, check it in the constructor, in case a different
-device has the same address:
+The TMP102 driver has no `throw` of its own, because `hal::i2c` already throws
+when the sensor doesn't respond or the bus fails. If your device has an ID
+register, which says what model it is, check it in the constructor. A different
+device could have the same address:
 
 ```cpp
 if (device_id != expected_device_id) {
@@ -242,20 +265,45 @@ if (device_id != expected_device_id) {
 }
 ```
 
-Drivers never print, log or stop the program. The application decides what to do
-about an error. See [Error Handling](../user_guide/error_handling.md) for the
-types of exceptions.
+Drivers never print, log or terminate the program. They only throw, and the
+application decides what to do about it. See [Error
+Handling](../user_guide/error_handling.md) for the types of exceptions.
 
-## 🧩 Offer several interfaces
+## 🧩 Implement several interfaces
 
-If a device does more than one thing, its own class doesn't implement an
-interface. Instead, it has a small class inside it for each one:
+If a device needs to implement more than one interface, don't inherit from all
+of them in one class. That's called multiple inheritance:
 
 ```cpp
+// ❌ One class that implements every interface
+export class icm20948 final
+  : public hal::accelerometer
+  , public hal::gyroscope
+```
+
+It causes three problems:
+
+- **Functions clash.** Both of these interfaces have a `driver_read()` function,
+  but with different return types, so this doesn't compile.
+- **You only get one of each.** A device with three temperature sensors can't
+  inherit from `hal::temperature_sensor` three times.
+- **It wastes flash memory.** Every interface's virtual functions end up in the
+  program, even if nothing calls them.
+
+Instead, the main class doesn't implement any interface. Each one gets its own
+nested class (a class inside a class):
+
+```cpp
+// ✅ A nested class for each interface. This only shows the accelerometer.
 export class icm20948 final
 {
 public:
   explicit icm20948(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]]);
+
+  icm20948(icm20948 const&) = delete;
+  icm20948& operator=(icm20948 const&) = delete;
+  icm20948(icm20948&&) = delete;
+  icm20948& operator=(icm20948&&) = delete;
 
   [[nodiscard]] hal::accelerometer::read_t acceleration();
 
@@ -272,93 +320,93 @@ public:
 };
 ```
 
-An application only pays for the interfaces that it creates. The other objects
-refer to the main one, so delete its copy and move constructors and assignment
-operators.
+An application then creates an object for each interface it needs. It can create
+several from the same nested class, such as one for each of the three
+temperature sensors.
 
-If those objects share something, such as a setting that one of them changes and
-another needs, take a `hal::ref<hal::basic_lock>` right after the bus. Hold it
-for each whole operation, so that threads can't get in each other's way.
+The main class also has to:
+
+- **Stay in one place.** The nested objects store a reference to it, so the
+  `= delete` lines stop it from being copied or moved.
+- **Lock shared state.** If one object can change something that another one
+  needs, such as a selected channel, take a `hal::ref<hal::basic_lock>` in the
+  constructor, right after the bus. Hold it for each whole operation, so that
+  only one thread uses the device at a time.
 
 ## 🧪 Test it
 
-Tests run on your computer, with a fake bus in place of the real one. Each test
-sets something up, uses the driver, and checks what happened:
-
-```cpp title="v2/tests/tmp102.test.cpp"
-#include <boost/ut.hpp>
-
-import std;
-
-import hal;
-import hal.sensor;
-import test_sensor;
-
-int main()
-{
-  using namespace boost::ut;
-  test::waiter_guard const waiter;
-
-  "constructor throws when no sensor answers"_test = []() {
-    // Setup
-    test::fake_i2c i2c;
-    i2c.missing_address = hal::sensor::tmp102::address_ground;
-
-    // Exercise + Verify
-    expect(throws<hal::no_such_device>(
-      [&i2c]() { hal::sensor::tmp102 sensor(i2c); }));
-  };
-
-  "read converts the register to nanokelvin"_test = []() {
-    // Setup
-    test::fake_i2c i2c;
-    hal::sensor::tmp102 sensor(i2c);
-    // 25 °C, from the datasheet's examples
-    i2c.read_queue = { 0x19, 0x00 };
-
-    // Exercise
-    auto const temperature = sensor.read();
-
-    // Verify
-    expect(that % 298'150'000'000 ==
-           temperature.numerical_value_in(temperature.unit));
-  };
-}
-```
-
-`test::fake_i2c` and `test::waiter_guard` come from the library's
-`v2/tests/fake_i2c.cppm`. Test what your driver sends too, and use the
-datasheet's own examples when it has them.
-
-Build the library and run all of its tests from the root of the repository:
+First, build the library on your computer, from the root of the repository:
 
 ```bash
 conan build v2 -pr:a hal/tc/llvm-23
 ```
 
-This also runs clang-tidy, which checks the code for common mistakes.
+This also runs clang-tidy, a linter (a tool that finds mistakes in code without
+running it), and the library's unit tests.
 
-Then try it on real hardware, if you have it. Package your version of the
-library for your board:
+Then test the driver on real hardware. Nothing else shows that it really works.
+This command compiles your version of the library for the microcontroller on
+your board, and saves it on your computer as version `latest`:
 
 ```bash
 conan create v2 -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 --version latest \
   --build=missing
 ```
 
-In an application from [Getting Started](../getting_started.md), use that
-version in `conanfile.py`:
+To use that version in an application from
+[Getting Started](../getting_started.md), add this to `requirements()` in its
+`conanfile.py`:
 
 ```python
 self.requires("libhal-sensor/latest")
 ```
 
-If you don't have the hardware, that's fine. Add a warning to the class comment,
-so that people know:
+If you don't have the hardware, that's fine. Add a warning to the class's doc
+comment, so that people know:
 
 ```cpp
  * @warning Not tested on hardware yet.
 ```
+
+!!! tip "Don't write unit tests by hand"
+
+    Unit tests are small programs that check your code on your computer. For a
+    driver, they need a mock, which is fake hardware. Mocks take a lot of time
+    to write. They're also hard to get right, because you have to check every
+    assumption against the datasheet.
+
+    So either skip them and test on real hardware, or have a large language
+    model (LLM) write them. An LLM can make mistakes too, but it's less likely
+    to when the driver is already written, and it's much faster. Tell it to read
+    the [style guide](style.md) and the library's [other
+    tests](https://github.com/libhal/libhal-sensor/tree/main/v2/tests) first. A
+    test looks like this:
+
+    ```cpp
+    "read converts the register to nanokelvin"_test = []() {
+      // Setup
+      test::fake_i2c i2c;
+      hal::sensor::tmp102 sensor(i2c);
+      i2c.read_queue = { 0x19, 0x00 };  // 25 °C
+
+      // Exercise
+      auto const temperature = sensor.read();
+
+      // Verify
+      expect(that % 298'150'000'000 ==
+             temperature.numerical_value_in(temperature.unit));
+    };
+    ```
+
+    Then check what it wrote:
+
+    - **Understand at least one test completely.**
+    - **Read a few more**, from the beginning, the middle and the end.
+    - **Skim the rest**, to make sure that they look sane.
+
+    Look for anything that seems wrong, or harder than it should be. A test
+    that's awkward to write can mean that your driver's API has a problem, and
+    the LLM may not tell you.
 
 ## 🔌 Peripherals and adapters
 
@@ -367,23 +415,31 @@ These follow the same steps, with a few differences.
 A **peripheral driver** goes in a platform library, such as
 [libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu):
 
-- It uses registers instead of an interface. The
-  [style guide](style.md#s11-memory-mapped-io) shows how to describe them.
-- Its constructor claims the peripheral and its pins, and turns it on. If
-  another driver already has them, it throws `hal::device_or_resource_busy`. The
-  destructor turns the peripheral off and releases them.
-- It can't be copied or moved.
-- It waits for the hardware with a [`hal::notifier`][notifier]. When the work is
-  done, the interrupt handler clears the interrupt's flag and calls `notify()`,
-  which wakes the driver.
+- It only runs on its own platform. It controls the hardware by reading and
+  writing registers directly, or by calling APIs that only exist on that
+  platform, such as an operating system's serial port functions. The
+  [style guide](style.md#s11-memory-mapped-io) shows how to describe registers
+  in code.
+- On a microcontroller, its constructor claims the peripheral and its pins, so
+  that no other driver can use them, and then powers the peripheral on. If
+  something else has already claimed one of them, it throws
+  `hal::device_or_resource_busy`. The destructor powers the peripheral off and
+  releases everything.
+- It can't be copied or moved, because it controls one specific piece of
+  hardware.
+- To wait for an interrupt, it uses a [`hal::notifier`][notifier]. When the work
+  is done, the interrupt handler clears the interrupt's flag and calls
+  `notify()`, which wakes the driver.
 
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It
-takes interfaces in its constructor, and implements another one.
+takes one or more interfaces in its constructor, and uses them to implement
+another interface. For example, `hal::bit_bang_i2c` takes two `hal::output_pin`
+objects and a clock, and implements `hal::i2c`.
 
 To see a whole driver of each kind, look at these:
 
 - **Device:** [`hal::sensor::tmp102`](https://github.com/libhal/libhal-sensor/blob/main/v2/src/tmp102.cpp)
-- **Device with several interfaces:** [`hal::sensor::icm20948`](https://github.com/libhal/libhal-sensor/blob/main/v2/src/icm20948.cpp)
+- **Device that implements several interfaces:** [`hal::sensor::icm20948`](https://github.com/libhal/libhal-sensor/blob/main/v2/src/icm20948.cpp)
 - **Peripheral:** [`hal::stm32f1::polled_i2c`](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp)
 - **Adapter:** [`hal::bit_bang_i2c`](https://github.com/libhal/libhal-util/blob/main/v6/src/bit_bang_i2c.cpp)
 
@@ -394,6 +450,12 @@ To see a whole driver of each kind, look at these:
    in the API docs.
 3. Open a pull request with only this driver in it. Say what you tested, and if
    you tested it on hardware.
+
+!!! tip "Have an LLM update the docs"
+
+    It's less likely than a person to forget an API that changed. It doesn't
+    have to come up with anything new. It only reads your diff (the list of what
+    you changed) and puts each change in the right place.
 
 Each repository's `CONTRIBUTING.md` has the rest of the steps.
 

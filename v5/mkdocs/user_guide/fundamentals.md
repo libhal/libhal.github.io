@@ -111,7 +111,8 @@ There are three kinds of driver:
 | **Adapter** | Other drivers, to act as a new one | [`hal::bit_bang_i2c`][bit_bang_i2c] |
 
 **Peripheral drivers** only work on their own platform. **Device drivers** and
-**adapters** only use interfaces, so they work on all of them.
+**adapters** only use interfaces, so they work on every platform that has the
+interfaces they need.
 
 An adapter helps when your hardware is limited in some way. If your platform has
 no I2C ports left, for example, `hal::bit_bang_i2c` makes one from two pins:
@@ -191,8 +192,10 @@ Values from drivers carry their unit. A temperature is a
 if (temperature_sensor.read() > volt_sensor.read()) {  // ❌ Doesn't compile
 ```
 
-Readings are whole numbers in small units, because many microcontrollers are
-slow with fractions. Convert them when you want to show them to someone:
+Readings are integers (whole numbers) in small units, not floating-point numbers
+(numbers with a fraction, such as a `float`). Many microcontrollers have to do
+floating-point math in software, which is slow. Convert a reading when you want
+to show it to someone:
 
 ```cpp
 auto const celsius = hal::to_celsius(sensor.read())
