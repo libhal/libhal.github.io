@@ -629,9 +629,13 @@ module interface file.
 
 ### S.6.2 Storing dependencies
 
-Any dependency that a class keeps must be stored as a `hal::ref<T>`. It can't be
-null, and the class can still be copied and moved. The object it refers to must
-exist for as long as the class does.
+Any dependency that a class keeps must be stored as a `hal::ref<T>` member:
+
+- A `hal::ref` is never null.
+- A class with a `hal::ref` member can still be copied, moved and assigned. A
+  class with a plain reference member (`T&`) can't be assigned.
+
+The dependency must exist for as long as the object that stores the `hal::ref`.
 
 Take the dependency as a `hal::ref<T>` in the constructor, marked with
 `[[clang::lifetimebound]]`. Clang then warns about many of the cases where the
