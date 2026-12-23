@@ -111,7 +111,16 @@ starts.
     Don't use GDB's `run` command. The program is already on the chip, so use
     `continue`.
 
-## ⌨️ Commands you'll use
+After you change your code, build it in another terminal, then type these in
+GDB:
+
+```text
+load
+monitor reset halt
+continue
+```
+
+## ⌨️ Commands
 
 Most commands have a short form, shown second.
 
@@ -129,16 +138,16 @@ Most commands have a short form, shown second.
 | `delete 1` | Remove breakpoint 1. |
 | `monitor reset halt` | Restart the chip and pause it. |
 
-### Set a breakpoint
+## 📍 Breakpoints
 
-By file and line, which always works:
+Set one by file and line, which always works:
 
 ```text
 break main.cpp:25
 ```
 
-By name, which needs the module's name too if the function is in a module. Put
-it after an `@`:
+Or set one by the function's name. If the function is in a module, add the
+module's name after an `@`:
 
 ```text
 break resources::status_led@resource_list
@@ -151,7 +160,7 @@ function's full name, search for part of it:
 info functions status_led
 ```
 
-### Look at a peripheral
+## 🔬 Peripheral registers
 
 Peripheral registers are at fixed memory addresses, which the chip's reference
 manual lists. This shows the first four registers of GPIO port C:
@@ -163,17 +172,7 @@ x/4xw 0x40011000
 If GDB refuses to read the address, run `set mem inaccessible-by-default off`
 first.
 
-### Try a change
-
-Build in another terminal, then type these in GDB:
-
-```text
-load
-monitor reset halt
-continue
-```
-
-## 💥 Find out why it crashed
+## 💥 Crashes
 
 If the status LED blinks twice and then pauses, over and over, the program
 crashed. Stop at the moment it happens:
@@ -187,29 +186,29 @@ backtrace
 
 `backtrace` lists the functions that led to the crash, newest first.
 
-## 🩹 If something goes wrong
+## 🩹 Troubleshooting
 
-### pyOCD says "No cores were discovered"
+??? failure "pyOCD says 'No cores were discovered'"
 
-The program on the chip may be sleeping or using the debug pins. Connect while
-the chip is held in reset:
+    The program on the chip may be sleeping or using the debug pins. Connect
+    while the chip is held in reset:
 
-```bash
-pyocd gdbserver -t stm32f103c8 --persist -M under-reset -f 1000000
-```
+    ```bash
+    pyocd gdbserver -t stm32f103c8 --persist -M under-reset -f 1000000
+    ```
 
-With a separate probe, this needs its reset pin connected to the board's reset
-pin.
+    With a separate probe, this needs its reset pin connected to the board's
+    reset pin.
 
-### pyOCD doesn't know my chip
+??? failure "pyOCD doesn't know my chip"
 
-Search for it, then install the result with `pyocd pack install`:
+    Search for it, then install the result with `pyocd pack install`:
 
-```bash
-pyocd pack find stm32f411
-```
+    ```bash
+    pyocd pack find stm32f411
+    ```
 
-### GDB doesn't show my code
+??? failure "GDB doesn't show my code"
 
-Check that you opened the file from the `Debug` folder, and that you ran `load`
-after the last build.
+    Check that you opened the file from the `Debug` folder, and that you ran
+    `load` after the last build.

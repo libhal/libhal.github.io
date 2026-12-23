@@ -67,7 +67,7 @@ Open the command palette with `Ctrl+Shift+P`, or `⌘+Shift+P` on a Mac, and run
 
 Open `main.cpp` and hover over `status_led`. If you see its type, it works. 🎉
 
-## 🔄 Build again after some changes
+## 🔄 When to build again
 
 clangd uses the files from your last build. Build again, then restart clangd,
 after you:
@@ -76,20 +76,20 @@ after you:
 - add a file or a library;
 - switch to another board or build type.
 
-## 🩹 If something goes wrong
-
-### clangd can't find a header or a module
-
-Check these in order:
-
-1. The application builds without errors.
-2. The folder open in VS Code is the application's own folder. That's where
-   the build puts `compile_commands.json`, which tells clangd how each file is
-   compiled.
-3. The path in `.vscode/settings.json` still exists. It changes when the
-   compiler is updated, so repeat steps 2 to 4.
-
-### I use another editor
+## 🖊️ Other editors
 
 Any editor that supports clangd works. Set its clangd path to the one from
 step 2.
+
+## 🩹 Troubleshooting
+
+??? failure "clangd can't find a header or a module"
+
+    Check these in order:
+
+    1. The application builds without errors.
+    2. The folder open in VS Code is the application's own folder. That's where
+       the build puts `compile_commands.json`, which tells clangd how each file
+       is compiled.
+    3. The path in `.vscode/settings.json` still exists. It changes when the
+       compiler is updated, so repeat steps 2 to 4.
