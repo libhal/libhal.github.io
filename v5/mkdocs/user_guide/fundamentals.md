@@ -38,8 +38,8 @@ flowchart TD
 ```
 
 The rounded boxes are interfaces, and the square ones are code that uses them or
-sits behind them. If you change the sensor or the microcontroller, only the
-drivers need to change. The application stays the same.
+sits behind them. If you change the sensor or the platform, only the drivers
+need to change. The application stays the same.
 
 ## 🔌 Interfaces
 
@@ -103,16 +103,18 @@ There are three kinds of driver:
 
 | Kind | What it controls | Example |
 | --- | --- | --- |
-| **Peripheral** | A part of the microcontroller | [`hal::stm32f1::polled_i2c`][polled_i2c] |
+| **Peripheral** | A part of the platform | [`hal::stm32f1::polled_i2c`][polled_i2c] |
 | **Device** | A chip you connect to it | [`hal::sensor::tmp102`][tmp102] |
 | **Adapter** | Other drivers, to act as a new one | [`hal::bit_bang_i2c`][bit_bang_i2c] |
 
-**Peripheral drivers** only work on their own microcontroller. **Device
-drivers** and **adapters** only use interfaces, so they work on all of them.
+A **platform** is what your application runs on. It's usually a microcontroller,
+but it can also be a computer running macOS or Linux.
 
-An adapter helps when you have the wrong hardware for the job. If your
-microcontroller has no I2C ports left, `hal::bit_bang_i2c` makes one from two
-pins:
+**Peripheral drivers** only work on their own platform. **Device drivers** and
+**adapters** only use interfaces, so they work on all of them.
+
+An adapter helps when you have the wrong hardware for the job. If your platform
+has no I2C ports left, `hal::bit_bang_i2c` makes one from two pins:
 
 ```cpp
 hal::bit_bang_i2c i2c(scl_pin, sda_pin, clock);
@@ -273,7 +275,7 @@ libhal is split into libraries, so you only add what you use:
 | --- | --- | --- |
 | **Core** | The interfaces | `libhal` |
 | **Utility** | Adapters and helpers | `libhal-util` |
-| **Platform** | Peripheral drivers for a family of chips | `libhal-arm-mcu` |
+| **Platform** | Peripheral drivers for a platform | `libhal-arm-mcu` |
 | **Device** | Drivers for chips you connect | `libhal-sensor` |
 | **Board** | Ready-made drivers for a whole board | `libhal-micromod` |
 
