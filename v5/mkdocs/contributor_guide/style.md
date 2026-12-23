@@ -394,40 +394,44 @@ namespace hal::inline v5 {
 
 ### S.4.4 Global module fragment
 
-Standard library headers and third-party C and C++ headers do not have module
-interfaces. Include them in the **global module fragment**, which appears before
-the `export module` declaration and is separated by a bare `module;` line.
+Some C and C++ headers don't have a module. Include them in the **global module
+fragment**, which starts with a bare `module;` line and ends at the module
+declaration.
 
 ```cpp
 module;  // ← begins the global module fragment
 
-#include <cstdint>
-#include <chrono>
-#include <span>
+#include <cinttypes>
 
 export module hal:units;  // ← global fragment ends here, module begins
 ```
 
-Do not `#include` headers below the `export module` line. That is only valid
+Do not `#include` headers below the module declaration. That is only valid
 inside the global module fragment.
 
-### S.4.5 Do not use `import std`
+### S.4.5 Use `import std`
 
-`import std` is not yet supported reliably across all compilers and toolchain
-versions that libhal targets. Use individual standard library headers in the
-global module fragment instead.
+Use `import std;` instead of including standard library headers.
 
 ```cpp
-// ❌ Not yet supported reliably
-import std;
-
-// ✅ Include individual headers in the global module fragment
+// ❌ Includes a header for each part of the standard library
 module;
-#include <cstdint>
-#include <span>
 #include <array>
+#include <span>
 export module hal:example;
+
+// ✅ Imports all of it
+export module hal:example;
+
+import std;
 ```
+
+Include a standard header in the global module fragment only for what
+`import std` leaves out:
+
+- **Macros**, such as `PRIu32` from `<cinttypes>`.
+- **`std::lock_guard` and `std::unique_lock`**, from `<mutex>`. The standard
+  library for microcontrollers has no threads, so its module leaves them out.
 
 ### S.4.6 Versioned inline namespaces
 
@@ -582,36 +586,39 @@ Within each section, follow this order:
 
 1. Types and type aliases (`using`, `enum class`, nested structs and classes)
 2. Static constants
-3. Factory functions
-4. Constructors and assignment operators
-5. Destructor
-6. All other member functions
-7. All other data members
+3. Constructors and assignment operators
+4. Destructor
+5. All other member functions
+6. All other data members
 
 ```cpp
-class my_driver {
+export class my_driver final : public hal::temperature_sensor
+{
 public:
   // 1. Types
-  struct settings {
-    hal::hertz frequency = 100'000 * mp_units::si::hertz;
+  enum class resolution : hal::u8
+  {
+    bits9,
+    bits12,
   };
 
-  // 3. Factory
-  static hal::deferred_ptr<my_driver> create(async::context& p_context,
-                                              hal::ptr<hal::i2c> p_i2c,
-                                              settings const& p_settings);
-  // 4. Constructors
-  my_driver(private_key, hal::ptr<hal::i2c> p_i2c);
+  // 2. Static constants
+  static constexpr hal::byte default_address = 0x48;
 
-  // 5. Destructor
-  ~my_driver() override = default;
+  // 3. Constructors
+  explicit my_driver(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]],
+                     hal::byte p_address = default_address);
 
-  // 6. Member functions
-  async::future<hal::celsius> read_temperature(async::context& p_context);
+  // 5. Member functions
+  void configure(resolution p_resolution);
 
 private:
-  // 7. Data members
-  hal::ptr<hal::i2c> m_i2c;
+  // 5. Member functions
+  hal::nanokelvin driver_read() override;
+
+  // 6. Data members
+  hal::ref<hal::i2c> m_i2c;
+  hal::byte m_address;
 };
 ```
 
@@ -622,39 +629,46 @@ module interface file.
 
 ### S.6.2 Storing dependencies
 
-Any dependency captured as a class member must be stored as `hal::ptr<T>`.
-`hal::ptr<T>` is a non-nullable reference-counted smart pointer that keeps
-the dependency alive for at least as long as the object holding it.
+Any dependency that a class keeps must be stored as a `hal::ref<T>`. It can't be
+null, and the class can still be copied and moved. The object it refers to must
+exist for as long as the class does.
+
+Take the dependency as a `hal::ref<T>` in the constructor, marked with
+`[[clang::lifetimebound]]`. Clang then warns about many of the cases where the
+dependency wouldn't live long enough.
 
 ```cpp
-// ❌ Raw pointer gives no ownership or lifetime guarantee
+// ❌ A raw pointer can be null
 class my_driver {
   hal::i2c* m_i2c;
 };
 
-// ❌ Reference member deletes copy and move constructors
+// ❌ A reference member can't be assigned
 class my_driver {
   hal::i2c& m_i2c;
 };
 
-// ✅ hal::ptr expresses ownership and prevents use-after-free
+// ✅ hal::ref is never null, and the compiler checks its lifetime
 class my_driver {
-  hal::ptr<hal::i2c> m_i2c;
+public:
+  explicit my_driver(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]])
+    : m_i2c(p_i2c)
+  {
+  }
+
+private:
+  hal::ref<hal::i2c> m_i2c;
 };
 ```
 
-Raw references remain correct for parameters that are consumed within the
-current call and not retained. The rule is strictly about what gets stored
-in a member variable.
+Store a buffer that the class keeps as a `std::span`, and mark its constructor
+parameter with `[[clang::lifetimebound]]` too.
+
+Use a plain reference for a parameter that is only used during the call:
 
 ```cpp
-// ✅ Reference is fine here - p_settings is consumed and not stored
-void configure(hal::i2c& p_bus, settings const& p_settings);
-
-// ✅ hal::ptr required here - p_i2c is stored as m_i2c
-my_driver(private_key, hal::ptr<hal::i2c> p_i2c)
-  : m_i2c(p_i2c)
-{}
+// ✅ p_settings isn't kept
+void configure(settings const& p_settings);
 ```
 
 ### S.6.3 Avoid `bool` as a member
