@@ -77,7 +77,7 @@ To step through the libraries too, build everything for debugging. This makes a
 much bigger program, about 48 KB for `blink_led`, and the chip only has 64 KB:
 
 ```bash
-conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug --build=missing
+conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug
 ```
 
 ## 🔌 Start debugging
