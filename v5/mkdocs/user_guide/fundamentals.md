@@ -123,6 +123,10 @@ hal::sensor::tmp102 sensor(i2c);
 
 The `tmp102` driver can't tell the difference.
 
+Using an adapter can have a cost. It's usually lower performance, but not
+always. For example, `hal::bit_bang_i2c` can't run as fast as a real I2C port,
+because the processor has to switch the pins itself.
+
 ## 🧩 Chips with several jobs
 
 Some chips do more than one thing. An ICM-20948 measures acceleration, rotation
