@@ -3,8 +3,8 @@
 By the end of this page you'll have your own libhal application, running on a
 microcontroller, that blinks an LED and prints to your computer.
 
-You don't need a board to begin. Everything up to
-[Put it on a board](#put-it-on-a-board) only needs your computer.
+If you don't have a board yet, you can still create and build the application.
+You only need a board to run it.
 
 !!! warning "libhal 5 is in alpha"
 
@@ -62,7 +62,7 @@ pipx install conan
 
 If you already have Conan, update it with `pipx upgrade conan`.
 
-## 🔧 Set up Conan for libhal
+Then set Conan up for libhal:
 
 ```bash
 conan config install https://github.com/libhal/conan-config2.git
@@ -77,24 +77,23 @@ You only do this once. To get newer profiles and templates later, run
 
 ## ✨ Create an application
 
-Make a folder for the application and fill it from the template:
+Create an application called `blink_led`, in a new folder with the same name:
 
 ```bash
-mkdir blinky
-cd blinky
-conan new libhal_app -d name=blinky
+conan new libhal_app -d name=blink_led -o blink_led
+cd blink_led
 ```
 
-| File | What it holds |
-| --- | --- |
-| `main.cpp` | Your application, starting at `main()`. |
-| `resource_list.cppm` | The drivers your application uses. |
-| `platforms/stm32f103c8.cpp` | How the board makes those drivers. |
-| `runtime.cpp` | What happens when the program crashes. |
-| `exception_allocation.cpp` | Memory for exceptions. |
-| `conanfile.py`, `CMakeLists.txt` | How to build it, and the libraries it needs. |
+| File                             | What it holds                           |
+| -------------------------------- | --------------------------------------- |
+| `main.cpp`                       | Your application, starting at `main()`. |
+| `resource_list.cppm`             | The drivers your application uses.      |
+| `platforms/stm32f103c8.cpp`      | How the board makes those drivers.      |
+| `runtime.cpp`                    | What happens when the program crashes.  |
+| `exception_allocation.cpp`       | Memory for exceptions.                  |
+| `conanfile.py`, `CMakeLists.txt` | How to build it, and what it needs.     |
 
-## 🛠️ Build it
+## 🛠️ Build
 
 ```bash
 conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8
@@ -111,16 +110,135 @@ much flash memory it uses:
 
 ```text
    text    data     bss     dec     hex filename
-  18744      24    2692   21460    53d4 .../MinSizeRel/blinky
+  18744      24    2692   21460    53d4 .../MinSizeRel/blink_led
 ```
 
 The files are in `build/stm32f103c8-clang-23/MinSizeRel/`:
 
-| File | What it's for |
-| --- | --- |
-| `blinky.hex`, `blinky.bin` | Putting the program on a board. |
-| `blinky` | Debugging. |
-| `blinky.S`, `blinky.demangled.S` | Reading the assembly code. |
+| File                                   | What it's for                   |
+| -------------------------------------- | ------------------------------- |
+| `blink_led.bin`                        | Putting the program on a board. |
+| `blink_led.hex`                        | Tools that need a `.hex` file.  |
+| `blink_led`                            | Debugging.                      |
+| `blink_led.S`, `blink_led.demangled.S` | Reading the assembly code.      |
+
+## 💾 Run it on a board
+
+The template is for boards with an STM32F103C8 and an 8 MHz crystal. It blinks
+the LED on pin PC13 and prints on pin PA9. These boards work:
+
+- **MicroMod STM32F103C8** processor board, version 4.1 or newer, on any carrier
+  board with a USB connection. This is the easiest, since it only needs a USB
+  cable. The [HALbORD](https://oshwlab.com/libhal/halbord) carrier board also
+  has a debugger built in.
+- **Blue Pill**, with a debug probe or a USB to serial adapter.
+
+With a debugger, you can also [debug your program](user_guide/debugging.md).
+
+=== "MicroMod over USB"
+
+    The carrier board already makes all the connections, so there's nothing to
+    wire. Plug it into your computer.
+
+    Install [stm32loader](https://pypi.org/project/stm32loader/) and load the
+    program. Replace `<port>` with your board's serial port. The box below shows
+    how to find it.
+
+    ```bash
+    pipx install stm32loader
+    stm32loader -e -w -v -B -p <port> build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
+    ```
+
+    If it can't connect to the chip, run it again. The first try often fails.
+
+=== "Debugger"
+
+    - **HALbORD:** the debugger is built in, so there's nothing to wire. Plug
+      the board into your computer.
+    - **Blue Pill:** you need a debug probe, such as an ST-Link V2. Connect it
+      to the board's `SWDIO`, `SWCLK`, `GND` and `3V3` pins.
+
+    Install [pyOCD](https://pyocd.io/) and its support for this chip:
+
+    ```bash
+    pipx install pyocd
+    pyocd pack install stm32f103c8
+    ```
+
+    Then load the program, which starts right away:
+
+    ```bash
+    pyocd flash -t stm32f103c8 build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
+    ```
+
+=== "USB to serial adapter"
+
+    You need an adapter that uses **3.3 V** signals. Connect it like this:
+
+    | Adapter | Board  |
+    | ------- | ------ |
+    | `TX`    | `PA10` |
+    | `RX`    | `PA9`  |
+    | `GND`   | `GND`  |
+    | `3V3`   | `3V3`  |
+
+    Leave `3V3` unconnected if the board gets its power from its own USB port.
+
+    1. Move the `BOOT0` jumper to `1` and press the reset button. The chip now
+       waits for a program instead of running one.
+    2. Install [stm32loader](https://pypi.org/project/stm32loader/) and load the
+       program. Replace `<port>` with your adapter's serial port. The box below
+       shows how to find it.
+
+        ```bash
+        pipx install stm32loader
+        stm32loader -e -w -v -p <port> build/stm32f103c8-clang-23/MinSizeRel/blink_led.bin
+        ```
+
+    3. Move the `BOOT0` jumper back to `0` and press the reset button.
+
+??? question "Which serial port do I use?"
+
+    === "Linux"
+
+        Run this with the board or adapter unplugged, and again with it plugged
+        in. The new entry is your port, such as `/dev/ttyUSB0` or
+        `/dev/ttyACM0`.
+
+        ```bash
+        ls /dev/ttyUSB* /dev/ttyACM*
+        ```
+
+    === "macOS"
+
+        Run this with the board or adapter unplugged, and again with it plugged
+        in. The new entry is your port, such as `/dev/tty.usbserial-14240`.
+
+        ```bash
+        ls /dev/tty.usb*
+        ```
+
+    === "Windows"
+
+        Open Device Manager and expand **Ports (COM & LPT)**. The entry that
+        appears when you plug in the board or adapter is your port, such as
+        `COM3`.
+
+        ![Device Manager with a serial adapter on COM3](./assets/device-manager.png)
+
+The LED now changes every half second. 🎉
+
+## 💬 See the output
+
+The program prints at 115200 baud on pin PA9. A MicroMod carrier board sends
+that over its USB cable. A Blue Pill needs the USB to serial adapter, connected
+as above.
+
+Open [Web Serial](https://libhal.github.io/web-serial/) in Chrome, Edge or
+Firefox (version 151 or newer). Choose 115200 baud and connect to your board or
+adapter. Press the board's reset button, and you'll see:
+
+![Web Serial showing the program's output](./assets/web-serial.png)
 
 ## 👀 How it works
 
@@ -138,7 +256,7 @@ int main()
 
   auto led = resources::status_led();
 
-  std::printf("Starting blinky...\n");
+  std::printf("Starting blink_led...\n");
 
   // Toggle the status LED and print a count every half second
   for (hal::u32 count = 0; true; count++) {
@@ -166,163 +284,68 @@ That's the main idea of libhal. Your application uses interfaces, such as
 support another board, you add a file to `platforms/` and leave `main.cpp`
 alone.
 
-## 💾 Put it on a board
-
-The template is for boards with an STM32F103C8 and an 8 MHz crystal, such as
-the **Blue Pill**. It blinks the LED on pin PC13 and prints on pin PA9.
-
-You can load the program in two ways. A debug probe is easier, and also lets you
-[debug your program](user_guide/debugging.md).
-
-=== "Debug probe"
-
-    You need a probe such as an ST-Link V2. Connect it to the board's `SWDIO`,
-    `SWCLK`, `GND` and `3V3` pins.
-
-    Install [pyOCD](https://pyocd.io/) and its support for this chip:
-
-    ```bash
-    pipx install pyocd
-    pyocd pack install stm32f103c8
-    ```
-
-    Then load the program, which starts right away:
-
-    ```bash
-    pyocd flash -t stm32f103c8 build/stm32f103c8-clang-23/MinSizeRel/blinky.hex
-    ```
-
-=== "USB to serial adapter"
-
-    You need an adapter that uses **3.3 V** signals. Connect it like this:
-
-    | Adapter | Board |
-    | --- | --- |
-    | `TX` | `PA10` |
-    | `RX` | `PA9` |
-    | `GND` | `GND` |
-    | `3V3` | `3V3` |
-
-    Leave `3V3` unconnected if the board gets its power from its own USB port.
-
-    1. Move the `BOOT0` jumper to `1` and press the reset button. The chip now
-       waits for a program instead of running one.
-    2. Install [stm32loader](https://pypi.org/project/stm32loader/) and load the
-       program. Replace `<port>` with
-       [your adapter's port](#which-serial-port-do-i-use).
-
-        ```bash
-        pipx install stm32loader
-        stm32loader -e -w -v -p <port> build/stm32f103c8-clang-23/MinSizeRel/blinky.bin
-        ```
-
-    3. Move the `BOOT0` jumper back to `0` and press the reset button.
-
-The LED now changes every half second. 🎉
-
-## 💬 See what it prints
-
-The program prints at 115200 baud on pin PA9, so this needs the USB to serial
-adapter, connected as above.
-
-Open [Web Serial](https://libhal.github.io/web-serial/) in Chrome or Edge,
-choose 115200 baud and connect to your adapter. Press the board's reset button,
-and you'll see:
-
-```text
-Starting blinky...
-count = 0
-count = 1
-count = 2
-```
-
-## ✏️ Change something
-
-In `main.cpp`, change `500ms` to `100ms`. Build and load the program again, and
-the LED blinks faster.
+Try changing something. In `main.cpp`, change `500ms` to `100ms`. Build and
+load the program again, and the LED blinks faster.
 
 ## ⚡️ Build types
 
 libhal builds the smallest program it can by default. For another build type,
-add `-s build_type=<type>` and `--build=missing`:
+add `-s build_type=<type>`:
 
 ```bash
-conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug --build=missing
+conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 -s build_type=Debug
 ```
 
-| Build type | Use it for |
-| --- | --- |
-| `MinSizeRel` | The smallest program. This is the default. |
-| `Release` | The fastest program. |
-| `Debug` | Stepping through your code. The program is much bigger. |
+| Build type   | Use it for                                              |
+| ------------ | ------------------------------------------------------- |
+| `MinSizeRel` | The smallest program. This is the default.              |
+| `Release`    | The fastest program.                                    |
+| `Debug`      | Stepping through your code. The program is much bigger. |
 
-`--build=missing` builds the libraries on your computer, since libhal only
-provides them ready-made for `MinSizeRel`. Each build type gets its own folder,
-such as `build/stm32f103c8-clang-23/Debug/`.
+Each build type gets its own folder, such as
+`build/stm32f103c8-clang-23/Debug/`.
 
-## 🩹 If something goes wrong
+## 🩹 Troubleshooting
 
-### Conan says a prebuilt package is missing
+??? failure "Conan says a prebuilt package is missing"
 
-```text
-ERROR: Missing prebuilt package for 'libhal/5.0.0-alpha.42'
-```
-
-First check that the command has both `-pr:a hal/tc/llvm-23` and
-`-pr hal/mcu/stm32f103c8`. If it does, add `--build=missing` to build the
-package on your computer.
-
-### CMake says the compiler isn't a full path
-
-```text
-The CMAKE_CXX_COMPILER: ... is not a full path to an existing compiler tool.
-```
-
-The compiler this folder was built with is gone. Delete the `build` folder and
-build again.
-
-### The LED blinks twice, then pauses
-
-The program crashed. `terminate_handler()` in `runtime.cpp` blinks the LED this
-way when an exception isn't caught.
-
-### Which serial port do I use?
-
-=== "Linux"
-
-    Run this with the adapter unplugged and again with it plugged in. The new
-    entry is your port, such as `/dev/ttyUSB0` or `/dev/ttyACM0`.
-
-    ```bash
-    ls /dev/ttyUSB* /dev/ttyACM*
+    ```text
+    ERROR: Missing prebuilt package for 'libhal/5.0.0-alpha.42'
     ```
 
-=== "macOS"
+    First check that the command has both `-pr:a hal/tc/llvm-23` and
+    `-pr hal/mcu/stm32f103c8`. If it does, add `--build=missing` to build the
+    package on your computer.
 
-    Run this with the adapter unplugged and again with it plugged in. The new
-    entry is your port, such as `/dev/tty.usbserial-14240`.
+??? failure "CMake says the compiler isn't a full path"
 
-    ```bash
-    ls /dev/tty.usb*
+    ```text
+    The CMAKE_CXX_COMPILER: ... is not a full path to an existing compiler tool.
     ```
 
-=== "Windows"
+    The compiler this folder was built with is gone. Delete the `build` folder
+    and build again.
 
-    Open Device Manager and expand **Ports (COM & LPT)**. The entry that appears
-    when you plug the adapter in is your port, such as `COM3`.
+??? failure "The LED blinks twice, then pauses"
 
-    ![Device Manager with a serial adapter on COM3](./assets/device-manager.png)
+    The program crashed. `terminate_handler()` in `runtime.cpp` blinks the LED
+    this way when an exception isn't caught.
 
-### I don't have permission to open the port
+??? failure "Nothing prints on a MicroMod board"
 
-On Linux, add yourself to the group that can use serial ports, then log out and
-back in:
+    Connecting to the port can leave the chip waiting for a new program. In Web
+    Serial, leave **RTS** off, then turn **DTR** on and off again to restart it.
 
-```bash
-sudo usermod -a -G dialout $USER
-```
+??? failure "I don't have permission to open the port"
 
-## 🧭 Where to go next
+    On Linux, add yourself to the group that can use serial ports, then log out
+    and back in:
+
+    ```bash
+    sudo usermod -a -G dialout $USER
+    ```
+
+## 🧭 Next steps
 
 - [Set up VS Code](user_guide/setup_vscode.md) to get code completion.
 - [Debug your program](user_guide/debugging.md) while it runs on the board.

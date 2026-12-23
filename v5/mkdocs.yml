@@ -66,6 +66,7 @@ plugins:
 
 markdown_extensions:
   - admonition
+  - pymdownx.details # collapsible admonitions
   - pymdownx.mark # highlighting
   - pymdownx.superfences # nest code
   - codehilite # code syntax coding

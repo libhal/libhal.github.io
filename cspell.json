@@ -35,7 +35,6 @@
     "uart",
     "baremetal",
     "bkpt",
-    "blinky",
     "bootloaders",
     "bringup",
     "choco",
