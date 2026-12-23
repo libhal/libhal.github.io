@@ -1,7 +1,7 @@
 - [🏡 Home](index.md)
 - [🚀 Getting Started](getting_started.md)
 - 📖 User Guide
-  - [🧑🏿‍💻 Setting up VSCode](user_guide/setup_vscode.md)
+  - [🧑🏿‍💻 Setting up VS Code](user_guide/setup_vscode.md)
   - [🧱 Fundamentals of libhal](user_guide/fundamentals.md)
   - [🔗 Interfaces of libhal](user_guide/interfaces.md)
   - [🎯 Debugging Firmware](user_guide/debugging.md)
