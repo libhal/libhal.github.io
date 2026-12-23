@@ -9,6 +9,7 @@
     "cppm",
     "libhal",
     "decltype",
+    "demangled",
     "typename",
     "uintptr",
     "intptr",
