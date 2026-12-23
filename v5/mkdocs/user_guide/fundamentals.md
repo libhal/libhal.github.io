@@ -38,8 +38,11 @@ flowchart TD
 ```
 
 The rounded boxes are interfaces, and the square ones are code that uses them or
-sits behind them. If you change the sensor or the platform, only the drivers
-need to change. The application stays the same.
+sits behind them.
+
+A **platform** is what your application runs on. It's usually a microcontroller,
+but it can also be a computer running macOS or Linux. If you change the platform
+or the sensor, only the drivers need to change. The application stays the same.
 
 ## 🔌 Interfaces
 
@@ -106,9 +109,6 @@ There are three kinds of driver:
 | **Peripheral** | A part of the platform | [`hal::stm32f1::polled_i2c`][polled_i2c] |
 | **Device** | A chip you connect to it | [`hal::sensor::tmp102`][tmp102] |
 | **Adapter** | Other drivers, to act as a new one | [`hal::bit_bang_i2c`][bit_bang_i2c] |
-
-A **platform** is what your application runs on. It's usually a microcontroller,
-but it can also be a computer running macOS or Linux.
 
 **Peripheral drivers** only work on their own platform. **Device drivers** and
 **adapters** only use interfaces, so they work on all of them.
