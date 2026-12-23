@@ -34,11 +34,22 @@ my_sensor sensor(i2c);
 **Applications create a driver by calling its constructor. Don't add factory
 functions (functions that create the object for you), and don't use the heap.**
 
-This lets the application decide where the driver is stored and how long it
-exists. Drivers also work on systems that have no heap, and the compiler can
-check that they aren't used for too long.
+This lets the application decide where the driver is stored, and its lifetime
+(when it's created and destroyed). Drivers also work on systems that have no
+heap.
 
-If a driver needs a buffer, take it from the application as a `std::span`.
+A driver's lifetime must end before the lifetime of anything it uses, such as
+its bus. When the application creates both directly, the compiler can see both
+lifetimes, and warn when the driver would outlive the bus (exist longer than
+it).
+
+If a driver needs a buffer, take it from the application as a `std::span` marked
+`[[clang::lifetimebound]]`. The compiler can then warn when the driver would
+outlive the buffer:
+
+```cpp
+explicit my_driver(std::span<hal::byte> p_buffer [[clang::lifetimebound]]);
+```
 
 ## 🌍 Works with any platform
 
@@ -54,8 +65,9 @@ that takes a `hal::stm32f1::polled_i2c` only works on the STM32F1.
 Store everything else directly.**
 
 Several drivers often share one bus, so the application owns it. A `hal::ref` is
-never null, and it lets the compiler warn when the bus wouldn't live long
-enough. The style guide has the [details](style.md#s62-storing-references).
+never null. Mark its constructor parameter with `[[clang::lifetimebound]]` too,
+so that the compiler can warn when the driver would outlive the bus. The style
+guide has the [details](style.md#s62-storing-references).
 
 ## 🧩 Several interfaces
 
@@ -87,11 +99,19 @@ has an example, and more reasons to avoid multiple inheritance.
 **If a driver's objects share state, take a `hal::ref<hal::basic_lock>` right
 after the bus, and hold the lock for each whole operation.**
 
-State is anything the driver or device remembers. For example, the TCA9548A
-connects one I2C bus to eight others, and remembers which one is selected. Using
-it takes two steps: select a bus, then talk to the device on it. If another
-thread selects a different bus between those steps, the message goes to the
-wrong device, and nothing reports an error.
+Some devices need a driver with several objects. For example, the TCA9548A
+connects one I2C bus to eight others, so its driver has an `i2c` object for each
+of those buses. An application can then use two of those objects from two
+threads at the same time.
+
+That causes problems if the objects share state, which is anything that the
+driver or the device remembers. The TCA9548A remembers which bus is selected, so
+using it takes two steps: select a bus, then talk to the device on it. If
+another thread selects a different bus between those steps, the message goes to
+the wrong device, and nothing reports an error.
+
+A lock prevents this, because only one thread can hold it at a time. Take one in
+your constructor, and hold it until both steps are done:
 
 ```cpp
 void my_mux::i2c::driver_transaction(/* ... */)
@@ -107,7 +127,8 @@ void my_mux::i2c::driver_transaction(/* ... */)
   wait for a lock that it already holds, and freeze.
 
 A driver with only one object doesn't need a lock. If several threads use that
-object, the application protects it.
+object, it's the application's responsibility to protect it, such as by holding
+its own lock during each call.
 
 ## 🚩 Claimed hardware
 
@@ -115,8 +136,14 @@ object, the application protects it.
 releases them when it's destroyed. If something else has claimed one of them, it
 throws `hal::device_or_resource_busy`.**
 
-Two drivers that control the same pin would break each other, and it's hard to
-find out why. An exception shows the problem right away.
+Imagine an application that uses pin PA2 for a serial port. Later, someone adds
+a motor, and uses the same pin to control it. The code compiles, but both
+drivers now try to control PA2, and the serial port stops working. Nothing says
+why, so it can take hours to find the mistake.
+
+Your driver can prevent this by claiming its hardware, which means marking it as
+in use. When a second driver tries to claim the same pin, its constructor throws
+an exception, and the mistake shows up the first time the program runs.
 
 ## 🪞 No stale copies
 
@@ -148,26 +175,95 @@ keeps them exact when the frequency changes.
 ## ⚡ Let the hardware work
 
 **Use what the hardware can do by itself, such as DMA (direct memory access,
-which moves data without the CPU), and don't copy or convert data more than
-needed.**
+which moves data without the CPU), and don't copy data more than needed.**
 
 Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.
 
-- **Interrupt handlers only store data.** Convert it later, outside of the
-  handler, because the code that was interrupted waits until the handler
-  returns.
-- **Convert a value when someone asks for it.** If a device sends seven values
-  and the application reads one, only that one needs converting.
+Our STM32F1 drivers do this:
+
+- **Serial:** DMA puts each received byte into the buffer.
+- **Encoder:** a timer counts the pulses.
+- **CAN:** filters drop the messages that the application doesn't want.
+
+## 🔔 When you have to wait
+
+**When your driver has to wait, use `hal::sleep_for()` or a `hal::notifier`.
+They let the application choose what the CPU does in the meantime.**
+
+At some point, your driver will have to wait for something. A temperature sensor
+needs a few milliseconds to take a measurement, and an SPI peripheral needs time
+to send its data. A libhal function only returns when its work is done, so yours
+can't return until the wait is over.
+
+There are many ways to wait. The CPU could check over and over until the work is
+done, which is called a busy wait. It could sleep to save power, or run another
+thread. Your driver can't know which one is best, because that depends on the
+application. So the application chooses, and your driver only says what it's
+waiting for.
+
+**If you're waiting for an amount of time**, use
+[`hal::sleep_for()`][sleep_for]. For example, a sensor's datasheet may say that
+a measurement takes up to 15 ms:
+
+```cpp
+start_measurement();
+hal::sleep_for(15ms);
+return read_measurement();
+```
+
+**If you're waiting for an interrupt**, use a [`hal::notifier`][notifier]. This
+is common in peripheral drivers, because most peripherals can trigger an
+interrupt when they finish their work. There are two sides to it:
+
+1. Your driver's function starts the work, and then waits on the notifier.
+2. When the work is done, the interrupt handler calls `notify()`. That wakes up
+   the function, so that it can return.
+
+```cpp
+void my_spi::driver_transfer(/* ... */)
+{
+  // Disarms the operation when this object is destroyed
+  hal::notifier::scope operation(m_notifier, [this]() noexcept {
+    disable_interrupt();
+  });
+
+  start_transfer();
+  while (not is_finished()) {
+    // Wait for notify(), but give up after 10 ms
+    if (not operation.block_for(10ms)) {
+      throw hal::timed_out(this);
+    }
+  }
+}
+
+void my_spi::interrupt_handler()
+{
+  clear_flag();
+  m_notifier.notify();  // Wakes up driver_transfer()
+}
+```
+
+The `operation` object shows that an operation is armed (its interrupt can wake
+up the function). When the object is destroyed, it calls the lambda to disarm
+the operation, which here means turning off the interrupt. That happens if the
+function returns and also if it throws an exception, so the interrupt is never
+left on by accident.
+
+The wait is in a loop because a function can sometimes wake up before its work
+is done. Always check the hardware again after waking up.
+
+**If the device can't tell you when it's done**, check it in a loop, and call
+`hal::sleep_for()` between the checks. The next section has an example.
 
 ## ⏳ Time limits
 
-**Every wait has a timeout (a time limit). Wait with `hal::sleep_for()` or a
-`hal::notifier`, so that other tasks can run.**
+**Every wait has a timeout (a time limit).**
 
-Hardware breaks and wires come loose. A driver that waits forever for a broken
-device freezes the whole application, even the parts that could have made it
-safe.
+A device can stop answering at any time, because it was damaged by too much
+voltage, for example, or because one of its wires was pulled out. If your driver
+waits forever for that device, the whole application freezes, including the
+parts that could have dealt with the problem safely.
 
 ```cpp
 // ❌ Freezes if the device never answers
@@ -186,35 +282,147 @@ for (int tries = 0; not is_ready(); tries++) {
 A `hal::i2c` already has a time limit for each transaction, so an I2C driver
 only needs its own when it waits for the device between them.
 
+## 🏃 Short interrupt handlers
+
+**An interrupt handler clears the interrupt's flag, then notifies the code
+that's waiting or calls a callback. Do everything else outside of the handler.**
+
+An interrupt can happen at any moment, even in the middle of another function.
+The CPU stops what it's doing and runs your handler, and the code that was
+interrupted can't continue until your handler returns. If that takes too long,
+the application can miss something important, such as the next interrupt.
+
+So your handler should only do what can't wait. For most peripherals, that's
+very little. This is the handler that runs when the STM32F1 has sent a CAN
+message:
+
+```cpp
+void can::transmit_isr()
+{
+  // Clear the flags, so that the interrupt stops firing
+  can1_reg->tsr = transmit_status::requests_completed;
+  // Wake up the code that's waiting to send
+  s_can->m_transmit_notifier.notify();
+}
+```
+
+Only copy data in a handler if it could be lost otherwise. The CAN driver copies
+each message it receives into a circular buffer, because the hardware only has
+room for a few.
+
+## 📥 Convert when asked
+
+**Keep data as the device sent it, and convert a value when the application asks
+for it.**
+
+Store the raw bytes, and give each value a function that converts it. This is a
+short version of `hal::usb::setup_packet`, the request that a computer sends to
+a USB device:
+
+```cpp
+class setup_packet
+{
+public:
+  // Nothing is converted until one of these is called
+  hal::u8 request() const
+  {
+    return m_bytes[1];
+  }
+  hal::u16 value() const
+  {
+    return static_cast<hal::u16>((m_bytes[3] << 8U) | m_bytes[2]);
+  }
+  // index() and length() work the same way
+
+private:
+  std::array<hal::byte, 8> m_bytes;  // Exactly what the computer sent
+};
+```
+
+The application only pays for the values it asks for. The packet also stays
+small: it's 8 bytes, and a struct with every value already converted would be
+10.
+
 ## 🔢 Integers
 
 **Use integers (whole numbers) in small units, not floating-point numbers
 (numbers with a fraction, such as a `float`).**
 
 Many microcontrollers have no hardware for floating-point math, so they do it in
-software. On an STM32F103, adding a reading to a running total takes about 24
-clock cycles with a 64-bit integer, and 127 with a `float`. Floating-point math
-also adds up to 1,000 bytes of code to the program.
+software. We measured how many clock cycles each reading takes on an STM32F103:
 
-Avoid dividing 64-bit integers too. That's also slow, unless you divide by a
-power of two.
+| Work | 64-bit integer | `float` |
+| --- | --- | --- |
+| Multiply current by voltage to get power | 32 | 58 |
+| Multiply by time and add to a total | 24 | 127 |
+| Square and add to a total | 22 | 117 |
+| Add up readings for an average | 18 | 69 |
+
+Floating-point math also adds up to 1,000 bytes of code to the program.
+
+Our sensor readings are 64-bit, because 32-bit integers overflow (go past the
+largest number they can hold) too easily. In microvolts and microamperes, 5 V
+times 100 mA is 500 billion. A 32-bit integer only goes up to about 2 billion.
+
+[More measurements](https://github.com/libhal/libhal/pull/290)
+
+## 🧮 Division
+
+**Divide a 64-bit integer by a constant, with [`hal::divide()`][divide]. Don't
+divide it with `/`, or by a value that's only known when the program runs.**
+
+A 32-bit CPU can't divide a 64-bit integer by itself, so `/` runs a slow
+function, even if you divide by a constant. `hal::divide()` replaces the
+division with multiplication, which is much faster. It also lets you choose how
+to round:
+
+```cpp
+// ❌ Runs the slow function
+auto const steps = microdegrees / 10'000;
+
+// ✅ Multiplies instead, and rounds to the nearest step
+auto const steps = hal::divide<hal::rounding::round, 10'000>(microdegrees);
+```
+
+These are the clock cycles it takes to divide by 10,000 on an STM32F103:
+
+| Division | Value fits in 32 bits | Larger value |
+| --- | --- | --- |
+| 64-bit, with `/` | 149 | 1,117 |
+| 64-bit, with `hal::divide()` | 80 | 126 |
+| 32-bit, with `hal::divide()` | 38 | Not possible |
+
+There are two ways to make it even faster:
+
+- **Divide by a power of two, if you can choose.** `hal::divide()` then only has
+  to shift the bits. For example, average 8 readings instead of 10.
+- **Convert the value to 32 bits first, if it always fits.** The STM32F103 can
+  divide those by itself, in about 20 cycles, even if the divisor (the number
+  you divide by) isn't a constant.
+
+[More measurements](https://github.com/libhal/libhal-util/pull/147)
 
 ## 🚨 Errors
 
 **Drivers report errors by throwing. They never print, log or stop the
 program.**
 
-A driver doesn't know what it's part of. An error that doesn't matter in a
-weather station could be dangerous in an oven, so only the application can
-decide what to do.
+A driver doesn't know what it's part of, so only the application can decide what
+to do about an error. For example, imagine that an IMU (the sensor that measures
+motion and tilt) stops working. On a phone, the screen doesn't rotate anymore.
+That's annoying, but you can still use the phone. A quadcopter needs its IMU to
+stay level, so it has to switch to a backup plan right away, such as a second
+IMU. The driver throws the same exception in both.
 
-Before you throw, check whether the error can be avoided. In this order:
+Before you throw an exception, see if you can avoid the error. Try these in
+order:
 
 1. **Make it impossible.** Choose a parameter type that can't hold a bad value.
 2. **Clamp it.** Use the closest valid value, but only if that's still what the
    caller wants. That works for a motor's power, but not for choosing a device.
-3. **Throw it.** Use the `hal::exception` type that fits best, and document it
-   with `@throws`.
+
+If you can't avoid the error, throw the `hal::exception` type that fits it best,
+and document it with `@throws`.
 
 [Error Handling Philosophy](error_handling.md) explains these in depth.
 
@@ -222,7 +430,35 @@ Before you throw, check whether the error can be avoided. In this order:
 
 **If the C++ standard library has a name for something, use that name.**
 
-People who know C++ then already know what it does.
+People who know C++ then already know what it does. Our locks are a good
+example. The standard describes a `BasicLockable` type, which has `lock()` and
+`unlock()`, and a `TimedLockable` type, which adds `try_lock()` and
+`try_lock_for()`. [`hal::basic_lock`][basic_lock] and
+[`hal::timed_lock`][timed_lock] have the same names and the same functions, so
+the standard's own tools work with them:
+
+```cpp
+void update(hal::timed_lock& p_lock)
+{
+  // Waits up to 10 ms for the lock, and unlocks it at the end of the function
+  std::unique_lock const hold(p_lock, 10ms);
+  if (not hold.owns_lock()) {
+    return;  // Something else still has the lock
+  }
+  // ...
+}
+```
+
+These names come from the standard too:
+
+| libhal | Standard | What the name tells you |
+| --- | --- | --- |
+| `mem::scatter_span` | `std::span` | It refers to memory that it doesn't own. "Scatter" means the memory can be in several pieces. |
+| `hal::ref` | `std::ref` | It refers to an object that it doesn't own. |
+| `hal::sleep_for()` | `std::this_thread::sleep_for()` | It waits for an amount of time. |
+| `hal::timed_out` | `std::errc::timed_out` | It's the same error, as an exception. |
+
+There are a few more rules for names:
 
 - **A getter and a setter share one name.** `frequency(1 * kHz)` sets the
   frequency, and `frequency()` returns it. Don't add `get_` or `set_`.
@@ -231,3 +467,22 @@ People who know C++ then already know what it does.
 - **Names mean the same thing everywhere.** The TCA9548A driver calls each of
   its buses an `i2c`, not a `channel`, because a channel already means something
   else for an ADC.
+
+## 🔓 Breaking a rule
+
+!!! note "You can break any of these rules, if you have a good reason"
+
+    Sometimes a rule doesn't fit your driver, and that's OK. But you must have a
+    reason, and you must explain it. Write it in a comment next to the code, and
+    in the description of your pull request, so that everyone knows you did it
+    on purpose.
+
+    For example, the STM32F1 PWM driver breaks the rule about
+    [stale copies](#no-stale-copies), because storing the duty cycles makes the
+    program smaller and keeps them exact.
+
+[notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
+[basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
+[timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
+[divide]: https://libhal.github.io/api/libhal-util/main/math.html#_CPPv4I_8rounding_Da_NSt8integralEEN3hal6divideE1T1T
+[sleep_for]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration
