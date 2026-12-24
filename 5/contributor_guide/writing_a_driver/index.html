@@ -2394,8 +2394,14 @@ your board, and saves it on your computer as version <code>latest</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-sensor/latest"</span><span class="p">)</span>
 </code></pre></div>
 <p>If you don't have the hardware, that's fine. Add a warning to the class's doc
-comment, so that people know:</p>
-<div class="highlight"><pre><span></span><code><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="err">@</span><span class="n">warning</span><span class="w"> </span><span class="n">Not</span><span class="w"> </span><span class="n">tested</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="n">hardware</span><span class="w"> </span><span class="n">yet</span><span class="p">.</span>
+comment, so that people know. Then open an issue for testing it, so that it
+isn't forgotten, and put the issue's number in a <code>TODO</code> comment:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// TODO(#68): Remove the warning below once this is tested on hardware.</span>
+<span class="cm">/**</span>
+<span class="cm"> * @brief Driver for your chip</span>
+<span class="cm"> *</span>
+<span class="cm"> * @warning Not tested on hardware yet.</span>
+<span class="cm"> */</span>
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Don't write unit tests by hand</p>

@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#i2c-inter-integrated-circuit" class="md-skip">
+        <a href="#i2c" class="md-skip">
           Skip to content
         </a>
       
@@ -1117,33 +1117,22 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-is-i2c" class="md-nav__link">
+  <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is i2c?
+        🔌 How it works
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#hali2c-interface-and-how-to-use-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        hal::i2c interface and how to use it
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="hal::i2c interface and how to use it">
+    <nav class="md-nav" aria-label="🔌 How it works">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#creating-an-i2c-object" class="md-nav__link">
+  <a href="#transactions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating an i2c object
+        Transactions
       
     </span>
   </a>
@@ -1151,10 +1140,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#using-hali2cconfigure" class="md-nav__link">
+  <a href="#see-it-on-the-wires" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using hal::i2c::configure
+        See it on the wires
       
     </span>
   </a>
@@ -1162,10 +1151,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#using-hali2ctransaction" class="md-nav__link">
+  <a href="#learn-more-about-i2c" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using hal::i2c::transaction
+        Learn more about I2C
       
     </span>
   </a>
@@ -1178,77 +1167,22 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#using-libhal-util" class="md-nav__link">
+  <a href="#create-the-bus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using libhal-util
+        🧱 Create the bus
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#using-libraries-that-use-i2c" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using libraries that use i2c
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Using libraries that use i2c">
+    <nav class="md-nav" aria-label="🧱 Create the bus">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#how-do-i-know-if-a-library-needs-i2c" class="md-nav__link">
+  <a href="#choose-the-clock-rate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How do I know if a library needs i2c?
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#constructing-a-driver-that-needs-i2c" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Constructing a driver that needs i2c
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ensuring-the-correct-clock-rate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Ensuring the correct clock rate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#thread-safety" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Thread safety
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#dealing-with-multi-controllers-on-the-bus" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dealing with multi controllers on the bus
+        Choose the clock rate
       
     </span>
   </a>
@@ -1261,10 +1195,38 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#writing-an-i2c-device-driver" class="md-nav__link">
+  <a href="#find-the-devices" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing an i2c device driver
+        🔍 Find the devices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔍 Find the devices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-devices-with-the-same-address" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two devices with the same address
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#talk-to-a-device-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💬 Talk to a device yourself
       
     </span>
   </a>
@@ -1272,10 +1234,60 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#implementing-an-i2c-driver-on-bare-metal" class="md-nav__link">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Implementing an i2c driver on bare metal
+        🚨 When something goes wrong
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🚨 When something goes wrong">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#devices-that-hold-the-clock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Devices that hold the clock
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#share-a-bus-between-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧵 Share a bus between threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#share-a-bus-with-another-controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        👥 Share a bus with another controller
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-your-own-i2c-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Write your own I2C driver
       
     </span>
   </a>
@@ -2049,390 +2061,418 @@ You're not viewing the latest version.
   
 
 
-<h1 id="i2c-inter-integrated-circuit">I2C: Inter-Integrated Circuit</h1>
-<p>Welcome to the libhal i2c tutorial. This article will go over:</p>
+<h1 id="i2c">I2C</h1>
+<p>I2C is a way for a platform to talk to many chips over the same two wires. Most
+small sensors use it, and so do many small displays and memory chips.</p>
+<p>This page explains how I2C works, how to use it with libhal, and what to check
+when a chip doesn't answer. It helps to read
+<a href="../../user_guide/fundamentals/">Fundamentals of libhal</a> first.</p>
+<h2 id="how-it-works">🔌 How it works</h2>
+<p>Every chip connects to the same two wires, called a <strong>bus</strong>:</p>
 <ul>
-<li>What i2c is</li>
-<li>libhal's i2c interface &amp; basic usage</li>
-<li>Utility functions for i2c</li>
-<li>How to use drivers that use i2c</li>
-<li>How to write an i2c device driver</li>
-<li>High level steps to write an i2c peripheral driver</li>
+<li><strong>SDA</strong> (serial data) carries the data, one bit at a time.</li>
+<li><strong>SCL</strong> (serial clock) switches between low and high to say when to read each
+  bit.</li>
 </ul>
-<p>This tutorial only works with i2c controllers (also known as masters). Target (or slave) i2c will not be discussed here.</p>
-<h2 id="what-is-i2c">What is i2c?</h2>
-<p>In order to proceed to the rest of this article, you must understand the
-fundamentals of i2c and how it works. Rather than rehash what is already out
-there, please read one of the following:</p>
-<ul>
-<li><a href="https://www.youtube.com/watch?v=CAvawEcxoPU">🎥 Understanding I2C by Rohde Schwarz</a>: 10min 57sec A great video describing how I2C works.</li>
-<li><a href="https://learn.sparkfun.com/tutorials/i2c/all">📄 Sparkfun I2C</a>: A quick and
-  concise article that provides enough information to be ready for the rest of
-  this tutorial.</li>
-<li><a href="https://www.i2c-bus.org/">🌐 i2c-bus.org</a>: Website dedicated to documenting
-  how i2c works. If you want to get into the depths of I2C, this website does a
-  great job of going into how the I2C protocol works as well as some of its
-  other less known features such as multi-controller and clock stretching.</li>
-<li><a href="https://www.ti.com/lit/an/sbaa565/sbaa565.pdf">📄 TI's A Basic Guide to I2C</a>:
-  Detailed and contains examples of how an i2c transaction works with concrete
-  examples with actual i2c device register maps.</li>
-</ul>
-<h2 id="hali2c-interface-and-how-to-use-it"><code>hal::i2c</code> interface and how to use it</h2>
-<p>The interface that provides APIs for i2c communication is
-<a href="https://github.com/libhal/libhal/blob/main/include/libhal/i2c.hpp"><code>hal::i2c</code></a>.
-It provides two APIs <code>configure</code> and <code>transaction</code>.</p>
-<h3 id="creating-an-i2c-object">Creating an i2c object</h3>
-<p>Each platform that supports i2c will have their own i2c driver. Typically the name goes like: <code>hal::&lt;platform_name&gt;::i2c</code> or <code>hal::&lt;platform_name&gt;::dma_i2c</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// LPC40xx i2c driver for i2c bus 2</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">lpc40</span><span class="o">::</span><span class="n">i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
-<span class="c1">// stm32f1xx i2c driver for i2c bus 1</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
-</code></pre></div>
-<p>To know what your platform has available you'll need to look at the API docs and search for <code>i2c</code> or look at what inherits <code>hal::i2c</code>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The API docs are not available currently. Consider looking at the source code of the libraries for files with the name <code>i2c.hpp</code> or <code>dma_i2c.hpp</code> to find your platform's i2c drivers.</p>
-</div>
-<h3 id="using-hali2cconfigure">Using <code>hal::i2c::configure</code></h3>
-<p>This API takes a const reference to the <code>hal::i2c::settings</code> structure as an input. It currently only contains a single field which is the <code>clock_rate</code>. This field allows the application developer or drivers to change the frequency that the i2c peripheral communicates at.</p>
-<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">settings</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="cm">/**</span>
-<span class="cm">   * @brief The serial clock rate in hertz.</span>
-<span class="cm">   *</span>
-<span class="cm">   */</span>
-<span class="w">  </span><span class="n">hertz</span><span class="w"> </span><span class="n">clock_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">100.0</span><span class="n">_kHz</span><span class="p">;</span>
-<span class="p">};</span>
-</code></pre></div>
-<p>The <code>clock_rate</code> field defaults to 100kHz which is the standard frequency for
-i2c. The majority of i2c devices will support 100kHz which makes it a decent
-default. Fast mode i2c can operate at 400kHz. Fast mode plus can operate at
-1MHz. High speed mode can go up to 3.4MHz. 100kHz to 1MHz are the most common
-frequency ranges.</p>
-<p><strong>What value should you set this to?</strong> In general, you want your communication
-to be as fast as possible so your code isn't stuck waiting for the transfer to
-happen. The higher the frequency the less time it takes to transmit or receive
-data. But if your bus has multiple devices with different max frequencies, you
-MUST choose the frequency of the device with the lowest frequency. This is due
-to how all devices must look at the same i2c bus lines to determine if they
-have been selected for a transaction, and if the frequency is too fast for them
-to sample, then they will either not respond or potentially respond
-incorrectly, leading to errors such as "device not found" or I/O errors.</p>
-<h3 id="using-hali2ctransaction">Using <code>hal::i2c::transaction</code></h3>
-<p>In order to communicate with an i2c you must perform an i2c transaction where you specify the device you want to talk to, the data you want to send to it and the amount of data you want back from it. There are 3 types of transactions:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" role="img" aria-labelledby="i2c-bus-title" class="i2c-bus">
+  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to the supply voltage.</title>
+  <style>
+    .i2c-bus { display: block; width: 100%; max-width: 640px; margin: auto; font: 14px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .i2c-bus .box { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .i2c-bus .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-bus .name { font-weight: bold; }
+    .i2c-bus .small { font-size: 12.5px; }
+    .i2c-bus .middle { text-anchor: middle; }
+    .i2c-bus .end { text-anchor: end; }
+    .i2c-bus .sda { stroke: #1e88e5; }
+    .i2c-bus .scl { stroke: #f57c00; }
+    .i2c-bus .supply { stroke: var(--md-default-fg-color--light, #777); }
+    .i2c-bus .sda-dot { fill: #1e88e5; }
+    .i2c-bus .scl-dot { fill: #f57c00; }
+  </style>
+  <!-- Supply voltage and pull-up resistors -->
+  <path class="wire supply" d="M140 22H190"/>
+  <text x="200" y="27">Supply voltage</text>
+  <path class="wire sda" d="M150 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V128"/>
+  <path class="wire scl" d="M180 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V156"/>
+  <text x="200" y="64">Pull-up resistors</text>
+  <!-- The bus -->
+  <path class="wire sda" d="M126 128H418"/>
+  <path class="wire scl" d="M126 156H418"/>
+  <path class="wire sda" d="M424 128h14" stroke-dasharray="1 6"/>
+  <path class="wire scl" d="M424 156h14" stroke-dasharray="1 6"/>
+  <!-- Taps to each device -->
+  <path class="wire sda" d="M228 128V206"/>
+  <path class="wire scl" d="M282 156V206"/>
+  <path class="wire sda" d="M346 128V206"/>
+  <path class="wire scl" d="M400 156V206"/>
+  <!-- A dot marks where two wires connect -->
+  <circle class="sda-dot" cx="150" cy="128" r="5"/>
+  <circle class="scl-dot" cx="180" cy="156" r="5"/>
+  <circle class="sda-dot" cx="228" cy="128" r="5"/>
+  <circle class="scl-dot" cx="282" cy="156" r="5"/>
+  <circle class="sda-dot" cx="346" cy="128" r="5"/>
+  <circle class="scl-dot" cx="400" cy="156" r="5"/>
+  <!-- Controller -->
+  <rect class="box" x="2" y="68" width="124" height="106" rx="8"/>
+  <text class="name" x="12" y="90">Your platform</text>
+  <text class="small" x="12" y="107">Controller</text>
+  <text class="small end" x="118" y="132">SDA</text>
+  <text class="small end" x="118" y="160">SCL</text>
+  <!-- Devices -->
+  <rect class="box" x="202" y="206" width="106" height="78" rx="8"/>
+  <text class="small middle" x="228" y="222">SDA</text>
+  <text class="small middle" x="282" y="222">SCL</text>
+  <text class="name middle" x="255" y="246">TMP102</text>
+  <text class="small middle" x="255" y="268">Address 0x48</text>
+  <rect class="box" x="320" y="206" width="106" height="78" rx="8"/>
+  <text class="small middle" x="346" y="222">SDA</text>
+  <text class="small middle" x="400" y="222">SCL</text>
+  <text class="name middle" x="373" y="246">ICM-20948</text>
+  <text class="small middle" x="373" y="268">Address 0x69</text>
+</svg>
+
+</figure>
+
+<p>The bus runs past every chip, and each chip connects to both wires. To add
+another chip, you connect it to the same two wires. (Chips also need power and
+ground, which the picture leaves out.)</p>
+<p>Your platform is the <strong>controller</strong>. It starts every conversation and drives the
+clock. The chips are <strong>devices</strong>, and they only answer when the controller calls
+them. Older documents say "master" and "slave" instead.</p>
+<p>The controller calls a device by its <strong>address</strong>, a number from 0 to 127. Every
+device on a bus needs a different one. You can find a chip's address in its
+datasheet, the document where its manufacturer explains how to use it.</p>
+<p>Both wires also need a <strong>pull-up resistor</strong>, which connects the wire to the
+supply voltage. Devices can only pull a wire low, so without these resistors
+nothing brings it back up to high, and the bus doesn't work. Most sensor boards
+already have them. If yours doesn't, 4.7 kΩ on each wire is a common choice.</p>
+<h3 id="transactions">Transactions</h3>
+<p>One conversation on the bus is called a <strong>transaction</strong>. The controller sends an
+address, and the device with that address answers with an <strong>acknowledgement</strong>
+(ACK). Then the bytes follow, and whoever receives a byte acknowledges it.</p>
+<p>Most chips keep their settings and results in numbered bytes called
+<strong>registers</strong>. To change one, the controller writes the register's number, then
+its new value. This transaction puts a TMP102 to sleep by writing <code>0x01</code> to
+register 1:</p>
+<pre class="mermaid"><code>sequenceDiagram
+  participant C as Controller
+  participant T as TMP102
+  C-&gt;&gt;T: Address 0x48, to write
+  T--&gt;&gt;C: ACK
+  C-&gt;&gt;T: 0x01 (the register)
+  T--&gt;&gt;C: ACK
+  C-&gt;&gt;T: 0x01 (the new value)
+  T--&gt;&gt;C: ACK</code></pre>
+<p>To read a register, the controller writes its number, then calls the device
+again to read the value. This transaction reads the temperature, which is in
+register 0:</p>
+<pre class="mermaid"><code>sequenceDiagram
+  participant C as Controller
+  participant T as TMP102
+  C-&gt;&gt;T: Address 0x48, to write
+  T--&gt;&gt;C: ACK
+  C-&gt;&gt;T: 0x00 (the register)
+  T--&gt;&gt;C: ACK
+  C-&gt;&gt;T: Address 0x48, to read
+  T--&gt;&gt;C: ACK
+  T-&gt;&gt;C: 0x19
+  C--&gt;&gt;T: ACK
+  T-&gt;&gt;C: 0x00 (the last byte)</code></pre>
+<p>The controller doesn't acknowledge the last byte. That's how the device knows to
+stop.</p>
+<h3 id="see-it-on-the-wires">See it on the wires</h3>
+<div class="admonition example">
+<p class="admonition-title">Try it: the I2C Bus Visualizer</p>
+<p>Watch what SDA and SCL do during each transaction, one bit at a time. The
+visualizer runs in your browser and simulates a light sensor and an
+accelerometer, so you don't need any hardware.</p>
+<p><a class="md-button md-button--primary" href="../../visualizations/i2c.html" target="_blank">🎛️ Open the visualizer</a></p>
+<p>Try these:</p>
 <ol>
-<li><code>Write</code>: Where the controller writes to the device and get nothing back in return.</li>
-<li><code>Read</code>: Where the controller reads from a device.</li>
-<li><code>Write-then-Read</code>: Where the controller performs a write operation then performs a read operation.</li>
+<li>Under <strong>Quick Fill</strong>, choose <strong>Light Sensor: Write CONFIG = 0x01 (power
+   on)</strong>, then press <strong>Write</strong>. The green marks are the ACKs.</li>
+<li>Press <strong>Read Register</strong> to read the light level. This is a write, then a
+   read, like the second transaction above.</li>
+<li>Under <strong>Quick Fill</strong>, choose <strong>No Device: Probe 0x10</strong>, then press
+   <strong>Write</strong>. No chip has that address, so nothing answers.</li>
 </ol>
-<div class="admonition info">
-<p class="admonition-title">Info</p>
-<p>Most i2c devices will use <code>Write</code> and <code>Write-then-Read</code> operations. A lone <code>Read</code> operation is very rare. Typically write operations are used to write data or configuration settings to a device. <code>Write-then-read</code> operations are used for reading data from most devices. The write phase of the operation <code>Write-then-read</code> is used to tell the device "what" data you want to read, then performing a read operation to read the data back out. The "what" for most devices is usually an address of a register you want to read. Most i2c devices are memory mapped in this way.</p>
-<p>Some devices cannot support <code>Write-then-Read</code> and thus they need the <code>Write</code> and <code>Read</code> operations to be separate.</p>
-<p>An example of a device with a <code>Read</code> operation without a <code>Write</code> would be the i2c mux <a href="https://cdn-shop.adafruit.com/datasheets/tca9548a.pdf">tca9548a</a>. In this case, there is only 1 register you can write to or read from, thus the "what" for each transaction is just that register.</p>
 </div>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">transaction</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">p_address</span><span class="p">,</span>
-<span class="w">                 </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_data_out</span><span class="p">,</span>
-<span class="w">                 </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_data_in</span><span class="p">,</span>
-<span class="w">                 </span><span class="n">hal</span><span class="o">::</span><span class="n">function_ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">timeout_function</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_timeout</span><span class="p">)</span>
-</code></pre></div>
-<p>Lets break down each of the input parameters:</p>
-<ul>
-<li><strong>p_address</strong>: is a byte sized parameter that represents the 7-bit i2c
-  address of the device you want to communicate with. To perform a transaction
-  with a 10-bit address, this parameter must be the address upper byte of the
-  10-bit address OR'd with <code>0b1111'0000</code> (the 10-bit address indicator). The
-  lower byte of the address must be contained in the first byte of the
-  <code>p_data_out</code> span buffer.</li>
-<li><strong>p_data_out</strong>: data to be written to the addressed device. Set this to a
-  span with <code>size() == 0</code> in order to skip writing.</li>
-<li><strong>p_data_in</strong>: buffer to store read data from the addressed device. Set
-  this to a span with <code>size() == 0</code> in order to skip reading.</li>
-<li><strong>p_timeout</strong>: A function that must throw the type <code>hal::timed_out</code> or a
-  derivation of <code>hal::timed_out</code> when the deadline for this operation has
-  exceeded its time. The i2c driver implementation must poll this function to
-  ensure it is within the function's deadline.</li>
-</ul>
-<div class="admonition question">
-<p class="admonition-title">Question</p>
-<p>Unfamiliar with C++'s <code>std::span</code> standard library? Read the article
-<a href="https://www.cppstories.com/2023/span-cpp20/">How to use std::span from C++20</a> to learn!</p>
+<h3 id="learn-more-about-i2c">Learn more about I2C</h3>
+<p><strong>🎥 Watch:</strong> this 11 minute video by Rohde &amp; Schwarz explains the signals on
+the wires.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/CAvawEcxoPU" title="Understanding I2C, a video by Rohde &amp; Schwarz" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
-<p>Here is what a <code>Write-then-Read</code> transaction looks like:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/i2c.hpp&gt;</span>
 
-<span class="kt">void</span><span class="w"> </span><span class="nf">write_then_read</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status_register_address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status_register_contents</span><span class="p">{};</span>
-<span class="w">  </span><span class="n">i2c</span><span class="p">.</span><span class="n">transaction</span><span class="p">(</span><span class="mh">0x14</span><span class="p">,</span>
-<span class="w">                  </span><span class="n">status_register_address</span><span class="p">,</span>
-<span class="w">                  </span><span class="n">status_register_contents</span><span class="p">,</span>
-<span class="w">                  </span><span class="n">hal</span><span class="o">::</span><span class="n">never_timeout</span><span class="p">());</span>
-<span class="p">}</span>
+<p><strong>📖 Read:</strong> SparkFun's tutorial goes into more detail.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/i2c/all" target="_blank">Open SparkFun's I2C tutorial</a></p>
+<h2 id="create-the-bus">🧱 Create the bus</h2>
+<p>In libhal, an I2C bus is a <a href="https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE"><code>hal::i2c</code></a>. Your platform's library has a
+driver for its I2C hardware, and you give that to the drivers of the chips on
+the bus. This connects two sensors to an STM32F103:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">temperature</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">icm20948</span><span class="w"> </span><span class="nf">imu</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
 </code></pre></div>
-<p>In this scenario we want to talk to the device with address <code>0x14</code>, the first
-parameter. We pass the array <code>status_register_address</code> which implicitly
-converts into a <code>std::span</code> as the second parameter. In this case the value of
-<code>0x01</code> is the address of the register we want to read from. Next is the
-<code>status_register_contents</code> array which has size 1. This will cause the i2c read
-to read back a single byte from this register. If multiple bytes are needed for
-the read operation, then the size of the array can be increased to read
-additional bytes. Finally, the last argument for the timeout function is
-<code>hal::never_timeout()</code> which returns a timeout function that never throws
-<code>hal::timed_out</code>. This is useful for devices that do not perform clock
-stretching. For <code>Write-then-Read</code> transactions, the i2c implementation must handle automatically performing the write operation first, then performing a restart-read operation.</p>
-<p>The purpose of <code>p_timeout</code> is to be used when a target device supports clock
-stretching. In these situations, it may not be well defined how long the device
-will hold the clock lines down for, which can stall a controller if its waiting
-for the i2c bus to come back online before the code can proceed. This argument
-function allows an escape hatch to return control from the i2c implementation
-back to the application or driver code.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>NOTE from Khalil: The <code>p_timeout</code> approach is silly. Yes, its helpful for clock stretching case, but its very rare to find devices that use clock stretching. If most devices supported clock stretching, then having the API take a timeout callback would be acceptable. But its so rare that most code is just passing <code>hal::never_timeout()</code>. <code>p_timeout</code> is also problematic for i2c devices that use DMA. Because this has to be polled, when should the DMA code be running? It could just spin while it waits for DMA to finish processing, but we loose out on the capability to put the device to sleep or switch tasks by using the polling option. Overall, it is likely in the future that we will either make <code>hal::i2c_v2</code> with an <code>hal::io_waiter</code> in place of the <code>p_timeout</code> or eliminate the parameter all together and recommend that i2c implementations accept an <code>io_waiter</code> as an input parameter. The outcome has yet to be decided.</p>
-</div>
-<p>Here is what a <code>Write</code> transaction looks like:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/i2c.hpp&gt;</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">write_then_read</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="w"> </span><span class="n">config_register_payload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x02</span><span class="p">,</span><span class="w"> </span><span class="mh">0xA2</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="n">i2c</span><span class="p">.</span><span class="n">transaction</span><span class="p">(</span><span class="mh">0x14</span><span class="p">,</span>
-<span class="w">                  </span><span class="n">config_register_payload</span><span class="p">,</span>
-<span class="w">                  </span><span class="p">{},</span>
-<span class="w">                  </span><span class="n">hal</span><span class="o">::</span><span class="n">never_timeout</span><span class="p">());</span>
-<span class="p">}</span>
+<p>That's often all of the I2C code that an application needs. The device drivers
+do the talking.</p>
+<p>There are three drivers for an I2C bus today:</p>
+<table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>How it works</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/i2c.html#_CPPv4N3hal7stm32f110polled_i2cE"><code>hal::stm32f1::polled_i2c</code></a></td>
+<td>The processor handles every byte</td>
+<td>Short transactions, such as reading a sensor</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/i2c.html#_CPPv4N3hal7stm32f17dma_i2cE"><code>hal::stm32f1::dma_i2c</code></a></td>
+<td>The hardware moves the bytes by <a href="../dma/">DMA</a> while the processor sleeps or runs other code</td>
+<td>Long transactions, such as updating a display</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12bit_bang_i2cE"><code>hal::bit_bang_i2c</code></a></td>
+<td>The processor switches two ordinary pins</td>
+<td>Platforms with no I2C hardware left</td>
+</tr>
+</tbody>
+</table>
+<h3 id="choose-the-clock-rate">Choose the clock rate</h3>
+<p>The clock rate sets how fast the bus runs. It's 100 kHz unless you change it,
+and every I2C device supports that. Many support 400 kHz, and some support
+1 MHz.</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">clock_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p>You can replace the span with just <code>{}</code> and C++ will deduce and brace
-initialize the span using its default constructor, which is a span of size 0
-and pointer addressed to <code>nullptr</code>. By setting the <code>p_data_in</code> to an empty span, the transaction will only perform a write operation.</p>
-<p>Here is what a <code>Read</code> transaction looks like:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/i2c.hpp&gt;</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">write_then_read</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">buffer</span><span class="p">{};</span>
-<span class="w">  </span><span class="n">i2c</span><span class="p">.</span><span class="n">transaction</span><span class="p">(</span><span class="mh">0x14</span><span class="p">,</span>
-<span class="w">                  </span><span class="p">{},</span>
-<span class="w">                  </span><span class="n">buffer</span><span class="p">,</span>
-<span class="w">                  </span><span class="n">hal</span><span class="o">::</span><span class="n">never_timeout</span><span class="p">());</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>By setting the <code>p_data_out</code> with an empty span, the transaction will only perform a write operation.</p>
-<h2 id="using-libhal-util">Using <code>libhal-util</code></h2>
-<p>Writing <code>i2c.transaction(0x14, {}, buffer, hal::never_timeout());</code> can be long.
-A shorter option is to use the utilities from <code>libhal-util/i2c.hpp</code>. Take a look at the following code:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/i2c.hpp&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-util/i2c.hpp&gt;</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">testing_libhal_util</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// These are stand ins</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="w"> </span><span class="n">payload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0xA2</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="w"> </span><span class="n">buffer</span><span class="p">{};</span>
-
-<span class="w">  </span><span class="c1">// Write `payload` to [the device with the] address 0x23</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">write</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x23</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Fill `buffer` with data read from address 0x33</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">read</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x33</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Return a buffer of 4 bytes with 4 bytes of data read from address 0x33</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">response0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">read</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x33</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// You can also use the "auto" keyword to shorten the line. The type will be a</span>
-<span class="w">  </span><span class="c1">// hal::array&lt;hal::byte, N&gt; where N is the integral template (the &lt;4&gt;)</span>
-<span class="w">  </span><span class="c1">// argument.</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">response0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">read</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x33</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Two ways to write `payload` to address 0x23 and fill `buffer` with the</span>
-<span class="w">  </span><span class="c1">// response.</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x23</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="n">buffer</span><span class="p">);</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">response1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">4</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x33</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Check if the device responds on the bus. Returns true if the device</span>
-<span class="w">  </span><span class="c1">// acknowledges the address 0x10.</span>
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">probe</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x10</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Device did acknowledge</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Device did NOT acknowledge</span>
+<p><strong>Don't go faster than the slowest device on the bus.</strong> Every device sees every
+transaction, even the ones for other devices. A device that can't keep up can
+misread one, think it's being called, and answer at the wrong time. Look up the
+highest rate of each device in its datasheet, and use the lowest of them.</p>
+<p>This is why a <code>hal::i2c</code> has no function to change the rate. A device driver
+only knows its own chip. Only your application knows every chip on the bus.</p>
+<h2 id="find-the-devices">🔍 Find the devices</h2>
+<p><a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal5probeERN3hal3i2cEN3hal4byteE"><code>hal::probe()</code></a> checks whether a device answers at an address. Trying
+every address shows you what's on the bus, which is a good first test of your
+wiring:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x08</span><span class="p">;</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x78</span><span class="p">;</span><span class="w"> </span><span class="n">address</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">probe</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"Found 0x%02"</span><span class="w"> </span><span class="n">PRIX8</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="using-libraries-that-use-i2c">Using libraries that use i2c</h2>
-<h3 id="how-do-i-know-if-a-library-needs-i2c">How do I know if a library needs i2c?</h3>
-<p>If the library's constructor requires a <code>hal::i2c&amp;</code>, then that library needs i2c to operate. This goes for any other libhal interface as well.</p>
-<h3 id="constructing-a-driver-that-needs-i2c">Constructing a driver that needs i2c</h3>
-<p>In this example, we will be creating a driver for the very popular, albeit
-obsolete, MPU6050 inertial measurement unit (IMU) and the PWM generator
-pca9685. IMUs have the capability to measure acceleration and rotational
-velocity. The pca9685 can be instructed via the i2c to generate PWM signals.</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-sensor/mpu6050.hpp&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-extender/pca9685.hpp&gt;</span>
+<p>The loop skips the addresses below <code>0x08</code> and from <code>0x78</code> up, because the I2C
+standard reserves them for other uses.</p>
+<details class="failure">
+<summary>The address isn't the one in the datasheet</summary>
+<p>Some datasheets put the read or write bit in the address, which gives you
+two numbers that are twice as large, such as <code>0x90</code> to write and <code>0x91</code> to
+read. libhal adds that bit for you. Divide the smaller number by 2 to get
+the address to use, <code>0x48</code>.</p>
+</details>
+<details class="failure">
+<summary>No device is found</summary>
+<p>Check these in order:</p>
+<ol>
+<li>The device has power, and its ground is connected to your platform's
+   ground.</li>
+<li>SDA goes to SDA, and SCL goes to SCL. Unlike a serial port's wires, they
+   don't cross.</li>
+<li>The wires are on the pins that the driver uses. For
+   <code>hal::stm32f1::peripheral::i2c1</code>, SCL is PB6 and SDA is PB7.</li>
+<li>Both wires have a pull-up resistor.</li>
+</ol>
+</details>
+<h3 id="two-devices-with-the-same-address">Two devices with the same address</h3>
+<p>Two devices can't share an address, because both would answer at once. You have
+three options:</p>
+<ul>
+<li>
+<p><strong>Change one of the addresses.</strong> Many chips have a pin for this. A TMP102 has
+  four addresses, depending on what its ADD0 pin is connected to:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="p">;</span>
 
-<span class="kt">void</span><span class="w"> </span><span class="nf">application</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="w">  </span><span class="c1">// Use default address</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="n">mpu0</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
-<span class="w">  </span><span class="c1">// Provide your own address if your MPU6050 model has a different address</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="n">mpu1</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x69</span><span class="p">);</span>
-<span class="w">  </span><span class="c1">// Use default address for the pca9685</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">extender</span><span class="o">::</span><span class="n">pca9685</span><span class="w"> </span><span class="n">pca</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
-<span class="p">}</span>
+<span class="c1">// ADD0 connected to ground</span>
+<span class="n">tmp102</span><span class="w"> </span><span class="nf">indoor</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="c1">// ADD0 connected to power</span>
+<span class="n">tmp102</span><span class="w"> </span><span class="nf">outdoor</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">tmp102</span><span class="o">::</span><span class="n">address_voltage_high</span><span class="p">);</span>
 </code></pre></div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Many i2c devices will have multiple optional address that you can configure
-them to use. Address configuration can come in many ways. Some devices use
-a digital lines to set the bits of the i2c address. Some use a single pin
-that can sense the voltage on the line and depending on where it is between
-0V and the device's VCC, will change its address. There probably exists i2c
-devices with addresses that can be configured using i2c transactions. I2c
-has only 112 address. 26 of the 128 address in the 7-bit address space are
-reserved. Having so few addresses means that its not uncommon to have to
-deal with address conflicts.</p>
-</div>
-<p>In the example application, there are two MPU6050 IMUs used. Each needs access
-to the i2c driver to operate. References to i2c objects can be shared between
-multiple device drivers but there are rules.</p>
-<h3 id="ensuring-the-correct-clock-rate">Ensuring the correct clock rate</h3>
-<p>Drivers that use i2c are mandated to configure i2c to the highest possible
-clock rate that their device can support. But what if devices sharing the i2c resource have different max clock rates? In that case, a solution would be to use the <code>hal::soft::minimum_speed_i2c</code> wrapper provided by <code>libhal-soft</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-soft/i2c_minimum_speed.hpp&gt;</span>
+</li>
+<li>
+<p><strong>Use another bus.</strong> An STM32F103 has two, and <code>hal::bit_bang_i2c</code> can make
+  more from ordinary pins.</p>
+</li>
+<li>
+<p><strong>Add a multiplexer.</strong> This is a chip that connects one bus to several others.
+  With a TCA9548A, each of its eight buses is a <code>hal::i2c</code> of its own:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">expander</span><span class="o">::</span><span class="n">tca9548a</span><span class="p">;</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">soft</span><span class="o">::</span><span class="n">minimum_speed_i2c</span><span class="w"> </span><span class="nf">min_speed_i2c</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="n">tca9548a</span><span class="w"> </span><span class="nf">mux</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="n">tca9548a</span><span class="o">::</span><span class="n">i2c</span><span class="w"> </span><span class="n">bus0</span><span class="p">(</span><span class="n">mux</span><span class="p">,</span><span class="w"> </span><span class="mb">0b0000'0001</span><span class="p">);</span>
+<span class="n">tca9548a</span><span class="o">::</span><span class="n">i2c</span><span class="w"> </span><span class="n">bus1</span><span class="p">(</span><span class="n">mux</span><span class="p">,</span><span class="w"> </span><span class="mb">0b0000'0010</span><span class="p">);</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu0</span><span class="p">(</span><span class="n">min_speed_i2c</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu1</span><span class="p">(</span><span class="n">min_speed_i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x69</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">extender</span><span class="o">::</span><span class="n">pca9685</span><span class="w"> </span><span class="nf">pca</span><span class="p">(</span><span class="n">min_speed_i2c</span><span class="p">);</span>
-
-<span class="c1">// This will set the</span>
-<span class="n">min_speed_i2c</span><span class="p">.</span><span class="n">set_clock_rate_to_max_common</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">indoor</span><span class="p">(</span><span class="n">bus0</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">outdoor</span><span class="p">(</span><span class="n">bus1</span><span class="p">);</span>
 </code></pre></div>
-<p><code>hal::soft::minimum_speed_i2c</code> requires an <code>hal::i2c</code> to construct. After
-creating the <code>minimum_speed_i2c</code>, use it instead of the original
-driver for all of your i2c needs. <code>minimum_speed_i2c</code> will set the clock rate
-of the i2c driver to <code>100kHz</code>, which is a safe default for i2c. When
-<code>configure</code> is called on <code>minimum_speed_i2c</code>, it caches the lowest frequency
-its seen and returns. It will NOT reconfigure the passed in i2c driver. To set
-the i2c driver to the max common rate across all of the drivers that use the
-shared i2c object, call <code>set_clock_rate_to_max_common()</code>.</p>
-<div class="admonition critical">
-<p class="admonition-title">Critical</p>
-<p>The current <code>hal::soft::minimum_speed_i2c</code> does not behave is this way. It
-reconfigures to the lowest speed its seen after each <code>configure</code> call. This
-is problematic because it won't work on an I2C bus unless the i2c objects
-are constructed in a particular order. To show the issue consider passing
-an i2c to drivers A, B, and C. A has a max clock rate of 1MHz, B 400kHz and
-C 100kHz. If A's constructor sets the clock rate to 1MHz and attempts talk
-to the device, this could result in device B or C responding because they
-misinterpreted the information in the bus.</p>
+<p>The <code>tca9548a</code> driver is in <code>libhal-expander</code>.</p>
+<!-- TODO(libhal/libhal-expander#68): Remove this warning once the driver
+     has been tested on hardware. -->
+<div class="admonition warning">
+<p class="admonition-title">Not tested on hardware yet</p>
+<p>The <code>tca9548a</code> driver passes its unit tests, but nobody has run it on a
+real chip.
+<a href="https://github.com/libhal/libhal-expander/issues/68">libhal-expander#68</a>
+tracks this.</p>
 </div>
-<h3 id="thread-safety">Thread safety</h3>
-<div class="admonition critical">
-<p class="admonition-title">Critical</p>
-<p>Thread safe i2c is not currently supported. When it is added, the following
-will become relevant. Its still a good read if you want to see how we
-handle thread safety for i2c.</p>
-</div>
-<p>I2c drivers implementations do not need to consider thread safety. The
-rationale for this is that thread safety is not always needed for an i2c
-driver. If the application is written as a super-loop application or only one
-thread uses the i2c driver, then there is no thread safety issue and thus no
-need to support thread safety.</p>
-<p>What happens when an application does need to use an i2c driver between threads?
-One option is to use wrap anything that may use the i2c driver between threads with a mutex/lock guard:</p>
-<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="n">thread_safe_mpu_read</span><span class="p">(</span><span class="n">mpu6050</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_mpu</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="w"> </span><span class="nf">guard</span><span class="p">(</span><span class="n">my_os_mutex</span><span class="p">);</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">p_mpu</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="p">}</span>
+</li>
+</ul>
+<h2 id="talk-to-a-device-yourself">💬 Talk to a device yourself</h2>
+<p>If libhal has no driver for your chip, you can talk to it directly. These three
+functions from <code>libhal-util</code> cover almost every device:</p>
+<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x48</span><span class="p">;</span>
 
-<span class="c1">// my_display also has the shared i2c with the mpu6050 driver</span>
-<span class="k">auto</span><span class="w"> </span><span class="n">thread_safe_clear_display</span><span class="p">(</span><span class="n">my_display</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_display</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="w"> </span><span class="nf">guard</span><span class="p">(</span><span class="n">my_os_mutex</span><span class="p">);</span>
-<span class="w">  </span><span class="n">p_display</span><span class="p">.</span><span class="n">clear_screen</span><span class="p">();</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>This can be very error prone, especially if its not obvious that a particular
-driver uses the shared i2c. What we really want is access to the i2c driver to
-be thread safe so drivers and application writers can focus on writing code
-that works.</p>
-<p><code>libhal-soft</code> provides the <code>hal::soft::thread_safe_i2c</code> wrapper which does what
-it says on the tin. This is how it works:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">basic_lock</span><span class="o">&amp;</span><span class="w"> </span><span class="n">i2c_lock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">soft</span><span class="o">::</span><span class="n">thread_safe_i2c</span><span class="w"> </span><span class="nf">thread_safe_i2c</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">i2c_lock</span><span class="p">);</span>
+<span class="c1">// Write: set register 1 to 0x01</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">write</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">{</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu0</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu1</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x69</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">extender</span><span class="o">::</span><span class="n">pca9685</span><span class="w"> </span><span class="nf">pca</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">);</span>
-</code></pre></div>
-<p><code>hal::soft::thread_safe_i2c</code> requires an <code>hal::i2c</code> and a <code>hal::basic_lock</code> to
-construct. After creating the <code>thread_safe_i2c</code>, use it instead of the original
-driver for all of your i2c needs. When <code>configure</code> or <code>transaction</code> is called
-on <code>thread_safe_i2c</code>, it will first acquires the lock for <code>i2c_lock</code>, and after
-it has acquired the lock, it dispatches the call to the original i2c driver.
-Using the thread_safe_i2c ensures that all accesses to that resource are thread
-safe.</p>
-<p>There is one some safety issues with the code above. You can still access the original <code>i2c</code>. One could accidentally use that rather than the appropriate <code>thread_safe_i2c</code> causing a race condition. A way to get around this, is to pass the i2c and basic lock to the driver as a temporary:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">soft</span><span class="o">::</span><span class="n">thread_safe_i2c</span><span class="w"> </span><span class="nf">thread_safe_i2c</span><span class="p">(</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">lpc40</span><span class="o">::</span><span class="n">i2c</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">basic_lock</span><span class="p">()</span>
-<span class="p">);</span>
+<span class="c1">// Write, then read: 2 bytes, register 0</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">{</span><span class="w"> </span><span class="mh">0x00</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu0</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">mpu6050</span><span class="w"> </span><span class="nf">mpu1</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x69</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">extender</span><span class="o">::</span><span class="n">pca9685</span><span class="w"> </span><span class="nf">pca</span><span class="p">(</span><span class="n">thread_safe_i2c</span><span class="p">);</span>
+<span class="c1">// Read: 2 bytes, without a register</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">read</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
 </code></pre></div>
-<p>As you can see above, there is no longer an i2c instance that is accessible by
-the code to call, preventing accidental use and making race conditions
-impossible.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This usage of <code>hal::soft::thread_safe_i2c</code> also devirtualizes calls to
-<code>hal::lpc40::i2c</code> and <code>hal::freertos::basic_lock</code>. This comes from the way
-that <code>hal::soft::thread_safe_i2c</code> works. <code>hal::soft::thread_safe_i2c</code> is a
-template and it captures the concrete type of the i2c and basic locks
-passed to it. By knowing the concrete type, the compiler can skip the
-indirection of a virtual call and call the underlying functions for the i2c
-driver. Same goes for the basic_lock. This provides a slight performance
-improvement. If your application has multiple <code>thread_safe_i2c</code> objects
-where the input types are not all the same type, then for each unique type
-combinations you get a new instance of <code>thread_safe_i2c</code>. This is typical
-of class templates. Read this article to learn more:
-<a href="shttps://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#t5-combine-generic-and-oo-techniques-to-amplify-their-strengths-not-their-costs">C++ Core Guidelines T.5: Combine generic and OO techniques to amplify their strengths, not their cost</a></p>
-</div>
-<h3 id="dealing-with-multi-controllers-on-the-bus">Dealing with multi controllers on the bus</h3>
-<div class="admonition critical">
-<p class="admonition-title">Critical</p>
-<p>The wrappers explained here are not currently supported but will in the
-future. When it is added, the following will become relevant. Its still a
-good read if you want to see how we handle multiple controllers on the bus
-for i2c.</p>
-</div>
-<p>In general, it is bad practice to have multiple controllers on the i2c bus. I2c
-supports this architecture, but only one device can communicate at a time. If
-another controller is using the bus, then all other controllers must wait until
-that transaction is over before any other controller can use the bus.</p>
-<p>But if you are in a position where you have to share an i2c bus with multiple
-devices, this is how you manage that.</p>
-<p>TBD</p>
-<h2 id="writing-an-i2c-device-driver">Writing an i2c device driver</h2>
-<p>I2c device drivers are drivers that require i2c to communicate with a chip or
-system.</p>
-<p>TBD</p>
-<h2 id="implementing-an-i2c-driver-on-bare-metal">Implementing an i2c driver on bare metal</h2>
-<p>Implementing i2c can be a bit of a process. Implementing i2c is a platform
-specific bit of work, but many i2c peripherals have similar implementations.
-Modern microcontrollers and system-on-chips will implement i2c in the form of a
-state machine, using interrupts to notify the system that the i2c peripheral
-has moved from one state to another. If the i2c implementation you are working
-with does not follow the patterns described in the guide below, then you will
-need to figure out how to implement the <code>hal::i2c</code> based on the data sheet
-you've been provided.</p>
-<p>Coming soon...</p>
+<ul>
+<li><a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal5writeERN3hal3i2cEN3hal4byteEN3mem12scatter_spanIKN3hal4byteEEE"><code>hal::write()</code></a> sends bytes. The first one is usually the number of
+  the register, and the rest are its new value.</li>
+<li><a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt6size_tEEN3hal15write_then_readENSt5arrayIN3hal4byteE13bytes_to_readEERN3hal3i2cEN3hal4byteEN3mem12scatter_spanIKN3hal4byteEEE"><code>hal::write_then_read()</code></a> sends the number of a register,
+  then reads from it. The <code>&lt;2&gt;</code> is how many bytes to read.</li>
+<li><a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt6size_tEEN3hal4readENSt5arrayIN3hal4byteE13bytes_to_readEERN3hal3i2cEN3hal4byteE"><code>hal::read()</code></a> only reads. Few chips need it. Some have just one
+  register, and some, such as the TMP102, read the last register you chose
+  again.</li>
+</ul>
+<p>They all call <code>transaction()</code>, the only function of a <code>hal::i2c</code>. Each returns
+once its transaction is finished.</p>
+<p>The datasheet tells you what the bytes mean. The two bytes from a TMP102 are one
+number that counts in steps of 0.0625 °C, for example.</p>
+<p>If you want to use the chip in more than one project, turn this code into a
+driver. <a href="../../contributor_guide/writing_a_driver/">Writing a Driver</a> does that
+for the TMP102, step by step.</p>
+<h2 id="when-something-goes-wrong">🚨 When something goes wrong</h2>
+<p>A transaction that fails throws an exception. Its type tells you where to look:</p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>What happened</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal14no_such_deviceE"><code>hal::no_such_device</code></a></td>
+<td>No device answered at that address</td>
+<td>The device's power, wiring and address</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal11broken_pipeE"><code>hal::broken_pipe</code></a></td>
+<td>The device answered, then refused a byte</td>
+<td>Whether it's busy, and whether the bytes match its datasheet</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9timed_outE"><code>hal::timed_out</code></a></td>
+<td>The transaction took too long</td>
+<td>Whether the device holds the clock. See below.</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal8io_errorE"><code>hal::io_error</code></a></td>
+<td>The hardware saw a signal that isn't valid I2C</td>
+<td>Loose or long wires, and electrical noise</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal30resource_unavailable_try_againE"><code>hal::resource_unavailable_try_again</code></a></td>
+<td>The bus was already in use, or a wire was stuck low</td>
+<td>The pull-up resistors, and whether another controller is on the bus</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal23device_or_resource_busyE"><code>hal::device_or_resource_busy</code></a></td>
+<td>Your code was already using the bus</td>
+<td>Whether <a href="#share-a-bus-between-threads">two threads</a> use it at once</td>
+</tr>
+</tbody>
+</table>
+<p>A bus doesn't retry a failed transaction by itself. Your application decides
+whether to try again, use a backup or stop. See
+<a href="../../user_guide/error_handling/">Error Handling</a>.</p>
+<h3 id="devices-that-hold-the-clock">Devices that hold the clock</h3>
+<p>A device that needs more time can hold SCL low, and the controller has to wait
+until it lets go. This is called <strong>clock stretching</strong>. If a device never lets
+go, your application gets stuck, so every transaction has a time limit. It's
+twice the time that the bytes take at the bus's clock rate, plus some extra time
+called the <strong>slack</strong>. The slack is 1 ms unless you change it.</p>
+<p>Most devices never need more than that. If the datasheet of yours says that it
+stretches the clock for longer, raise the slack. An SHT21, for example, can hold
+the clock for 85 ms while it measures, so its bus needs 86 ms:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">slack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">86</span><span class="n">ms</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p>With an operating system, another task can also run in the middle of a
+transaction. Make the slack longer than the longest time that this can take.</p>
+<h2 id="share-a-bus-between-threads">🧵 Share a bus between threads</h2>
+<p>If one thread uses the bus, its drivers can share it with nothing extra. If two
+threads use it, one could start a transaction in the middle of the other's, and
+both would fail or return wrong data.</p>
+<p>A <a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I0EN3hal15thread_safe_i2cE"><code>hal::thread_safe_i2c</code></a> prevents this. It's a <code>hal::i2c</code>
+that makes each transaction wait for the one before it. Give it a function that
+creates the bus, and a lock. Then give it to your drivers:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">thread_safe_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span>
+<span class="w">  </span><span class="p">[</span><span class="o">&amp;</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="n">mutex</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">temperature</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">icm20948</span><span class="w"> </span><span class="nf">imu</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+</code></pre></div>
+<p>The bus is created inside <code>i2c</code>, and nothing else can reach it. So no thread can
+use it by mistake without waiting for its turn.</p>
+<p><code>mutex</code> is a <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE"><code>hal::basic_lock</code></a>, which lets one thread in at a
+time. It comes from your operating system's library. With FreeRTOS, use
+<a href="https://github.com/libhal/libhal-freertos/blob/main/v2/modules/mutex.cppm"><code>hal::freertos::mutex</code></a> from <code>libhal-freertos</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">mutex</span><span class="p">;</span>
+</code></pre></div>
+<p>A <code>hal::thread_safe_i2c</code> protects the bus, not the drivers. If two threads use
+the same <code>temperature</code> object, they need a lock around it too.</p>
+<h2 id="share-a-bus-with-another-controller">👥 Share a bus with another controller</h2>
+<p>I2C allows more than one controller on a bus, such as two microcontrollers that
+read the same sensor. Only one of them can use the bus at a time. When it's
+taken, a transaction throws <code>hal::resource_unavailable_try_again</code>.</p>
+<p>A <a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12retrying_i2cE"><code>hal::retrying_i2c</code></a>, from <code>libhal-util</code>, tries again for you:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">bus</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">retrying_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">temperature</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+</code></pre></div>
+<p>It waits 1 ms between tries. If the bus is still taken after 25 ms, it throws
+<code>hal::io_error</code>, because a wire is probably stuck. You can change both times.</p>
+<p>Avoid a second controller when you can. A bus with one controller is simpler,
+and problems on it are easier to find.</p>
+<h2 id="write-your-own-i2c-driver">🛠️ Write your own I2C driver</h2>
+<ul>
+<li><strong>For a chip on the bus:</strong> follow
+  <a href="../../contributor_guide/writing_a_driver/">Writing a Driver</a>, which writes a
+  driver for the TMP102 from this page.</li>
+<li><strong>For a new platform:</strong> write a class that implements <a href="https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE"><code>hal::i2c</code></a>. Its
+  API docs list the rules, such as the time limit and when to throw each
+  exception. The <a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp">STM32F1 driver</a> is an example to start from.</li>
+</ul>
 
 
 
