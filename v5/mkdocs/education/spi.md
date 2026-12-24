@@ -1,404 +1,245 @@
 # SPI: Serial Peripheral Interface
 
-!!! warning
-    This document describes the CAN for libhal 5.0.0 which is not available yet.
+SPI is a fast way to connect chips to your platform. SD cards, displays, flash
+memory and many sensors use it.
 
-Welcome to the libhal Serial Peripheral Interface (SPI) tutorial. SPI is a
-commonly used medium speed communication protocol used for things such as SD
-cards, sensors, and displays.
+## ⚙️ **Controller and Devices:** How SPI works
 
-## Learning about SPI
+One **controller**, which is usually your platform, talks to one or more
+**devices**. They all share three wires, and each device has a fourth one of its
+own:
 
-Here are some resources for learning SPI:
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/spi-bus.svg"
+</figure>
 
-- [🎥 Understanding SPI by Rohde Schwarz](https://www.youtube.com/watch?v=0nVNwozXsIc):
-    - **Runtime:** 12min
-    - **Description:** This video goes over much of theory and use cases for SPI. After watching this you should have all of the knowledge necessary to continue this tutorial.
-- [🎛️ SPI Bus Visualizer](../visualizations/spi.html){ target=_blank }: choose
-  a command, send it to one of two simulated devices, and watch every wire, one
-  bit at a time.
+| Wire | What it does | Also called |
+| --- | --- | --- |
+| **SCK** | The controller's clock. One bit moves with each pulse. | SCLK, CLK |
+| **COPI** | Controller out, peripheral in | MOSI, SDI, DIN |
+| **CIPO** | Controller in, peripheral out | MISO, SDO, DOUT |
+| **CS** | Chip select. It's low for the device that the controller talks to. | SS, NSS |
 
-## SPI interfaces and how to use them
+A device ignores the bus while its CS wire is high. So only one device talks at
+a time, and they don't need addresses.
 
-In libhal there is a single interface for SPI: `hal::spi_channel`. It provides
-a means to communicate over the SPI bus and control the chip select for a
-device.
+**Data moves both ways at once.** For each bit that the controller sends, it
+also receives one. If you only want to read, the controller still has to send
+something, usually `0xFF`. If you only want to write, you ignore what comes
+back.
 
-### Public APIs
+!!! example "Try it: the SPI Bus Visualizer"
 
-```C++
-class spi_channel {
-  struct settings
-  {
-    enum class mode : u8
-    {
-      m0, // SPI mode 0
-      m1, // SPI mode 1
-      m2, // SPI mode 2
-      m3, // SPI mode 3
-    };
-    u32 clock_rate = 100_kHz;
-    mode select = mode::m0;
-  };
+    Choose a command, send it to one of two simulated devices, and watch every
+    wire, one bit at a time. It runs in your browser, so you don't need any
+    hardware.
 
-  void configure(settings const& p_settings);
-  u32 clock_rate();
+    [🎛️ Open the visualizer](../visualizations/spi.html){ .md-button .md-button--primary target=_blank }
 
-  void transfer(std::span<hal::byte const> p_data_out,
-                std::span<hal::byte> p_data_in = {},
-                hal::byte p_filler = default_filler);
+### Learn more about SPI
 
-  void chip_select(bool p_select);
-  void lock() { chip_select(true); }
-  void unlock() { chip_select(false); }
-};
+**🎥 Watch:** this 12 minute video by Rohde & Schwarz explains the signals on the
+wires.
+
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/0nVNwozXsIc" title="Understanding SPI, a video by Rohde &amp; Schwarz" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+**📖 Read:** SparkFun's tutorial goes into more detail.
+
+[Open SparkFun's SPI tutorial](https://learn.sparkfun.com/tutorials/serial-peripheral-interface-spi/all){ .md-button .md-button--primary target=_blank }
+
+## 🧱 **Channels:** Connecting devices to the bus
+
+You need three things: a bus, a CS pin for each device, and a **channel** for
+each device. A channel is a [`hal::spi_channel`][spi_channel], and it's what
+drivers use. For example, this connects a flash memory and a display to an
+STM32F103. On another chip, only the drivers for the bus and the pins change:
+
+```cpp
+hal::no_op_lock lock;
+hal::spi_bus_manager bus(
+  [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); }, lock);
+
+hal::stm32f1::output_pin flash_select({ .port = 'A', .pin = 4 });
+hal::stm32f1::output_pin display_select({ .port = 'B', .pin = 0 });
+
+hal::spi_bus_channel flash(bus, flash_select, { .clock_rate = 10 * MHz });
+hal::spi_bus_channel display(bus, display_select, { .clock_rate = 4 * MHz });
 ```
 
-!!! note
-    "channel" terminology for a spi driver may be a bit foreign to typical
-    users of SPI. Why a "channel"? Channel implies a dedicated communication
-    path. It can also imply that there is some sharing between other such
-    channels utilizing the same bus resource but in a controlled way.
+- **`hal::stm32f1::spi`** is the driver for the chip's SPI hardware. The pins
+  depend on the chip. Here, `spi1` uses PA5 for SCK, PA6 for CIPO and PA7 for
+  COPI.
+- **[`hal::spi_bus_manager`][spi_bus_manager]** makes sure that only one device
+  uses the bus at a time. It creates the bus itself, so that nothing else can
+  use it by mistake.
+- **[`hal::spi_bus_channel`][spi_bus_channel]** controls the CS pin of one
+  device, and remembers its settings.
 
-Use the comments labeled below to explain how you'd use `hal::spi_channel`:
+Now give each channel to a driver.
 
-```C++
-void spi_channel_usage(hal::spi_channel& spi) {
-  // Set the settings for this channel. Note that this does not apply the
-  // settings to the SPI bus immediately. Instead it caches the configuration
-  // settings and applies them to the SPI bus after bus acquisition via the
-  // `chip_select()` or `transfer()` APIs.
-  spi.configure({
-    .clock_rate = 250_kHz,
-    .mode = hal::spi_channel::mode::m0, // select SPI MODE 0
-  });
+There are two kinds of drivers for an SPI bus:
 
-  // Acquires exclusive control over the spi bus and applies configuration
-  // settings to the bus. If the bus is currently busy, this call will block
-  // until control over the bus is available.
-  spi.chip_select(true);
-  // After this point, the settings passed into configure will be applied to
-  // the SPI bus.
+| Driver | How it works | Good for |
+| --- | --- | --- |
+| One for your chip's SPI hardware, such as `hal::stm32f1::spi` | The hardware moves the bytes. If it uses [DMA](dma.md), the processor can sleep or run other code. | Almost everything |
+| [`hal::bit_bang_spi`][bit_bang_spi] | The processor switches ordinary pins. This is much slower, for example about 180 kHz on an STM32F103. | Platforms with no SPI hardware left |
 
-  // Write `device_config_payload` to the device selected on the bus
-  constexpr std::array<hal::byte, 2> device_config_payload = { 0x02, 0x4A };
-  spi.transfer(device_config_payload);
+### **Clock Rate and Mode:** Choosing the settings
 
-  // Read 2 bytes from the bus into the response buffer.
-  std::array<hal::byte, 2> response = {};
-  spi.transfer({}, response);
+Each device has its own settings, so a slow one doesn't slow down the others:
 
-  // Releases control over the spi bus
-  spi.chip_select(false);
+- **`clock_rate`** is the fastest that the device can go, from its datasheet.
+  The bus uses the closest rate that isn't faster. The default is 1 MHz.
+- **`bus_mode`** says when bits are read. There are four modes, `m0` to `m3`,
+  and most devices use `m0`, the default. The datasheet may call them **CPOL**
+  and **CPHA** instead:
 
-  // Now use the data in `response`.
-}
-```
+| Mode | CPOL | CPHA |
+| --- | --- | --- |
+| `hal::spi_mode::m0` | 0 | 0 |
+| `hal::spi_mode::m1` | 0 | 1 |
+| `hal::spi_mode::m2` | 1 | 0 |
+| `hal::spi_mode::m3` | 1 | 1 |
 
-The above works but in general, direct control over the chip select should be
-avoided and `std::lock_guard` should be used instead.
+`flash.clock_rate()` tells you the exact rate that you got.
 
-```C++
-float read_sensor_data(hal::spi_channel& p_spi)
+## 💬 **Chip Select:** Talking to a device yourself
+
+If libhal has no driver for your chip, you can talk to it directly. Most devices
+expect a command first, and then answer. Command `0x9F` asks a flash memory who
+made it:
+
+```cpp
+std::array<hal::byte, 3> read_id(hal::spi_channel& p_flash)
 {
-  // Prefer to use `std::lock_guard` as an automatic way to acquire and release
-  // the spi bus at the end of the scope. Also ensures the bus is released in
-  // the event of an exception.
-  std::lock_guard access_bus(p_spi);
-
-  // Perform a write transfer then a read
-  constexpr std::array<hal::byte, 1> sensor_register = { 0x03 };
-  p_spi.transfer(sensor_register);
-
-  std::array<hal::byte, 2> sensor_data{};
-  // Passing an empty span for the `p_data_out` will cause the SPI bus to
-  // transfer the default filler byte 0xFF. Data will be read from the bus into
-  // the `sensor_data` array.
-  p_spi.transfer({}, sensor_data);
-
-  // Use the data to compute the sensor reading. Note this is all made up for
-  // demonstration purposes.
-  return (sensor_data[1] << 8 | sensor_data[0]) / 12.0f;
-} // After the return, access_bus is destroyed and the bus is released!
-```
-
-### Clock Rate Settings
-
-Setting the clock rate for SPI is a "best effort" approach following this expression:
-
-```C++
-spi.clock_rate() <= settings.clock_rate; // this always evaluates to TRUE.
-```
-
-The actual clock rate of the SPI bus will be equal to or less than the
-`settings.clock_rate` passed to the `configure` API. We make these assumptions
-about how SPI will be used:
-
-- Devices that communicate over SPI have a maximum clock rate they can tolerate.
-- Devices that communicate over SPI can talk at frequencies below their maximum
-  without issue.
-- Any call to `configure` could be a request to set the clock rate to the
-  maximum a device can support.
-
-With these assumptions, a reasonable approach to clock rate setup would be to allow the bus frequency to be equal to or below the selected clock rate. If you have an application where the clock rate has to meet a very tight tolerance, you can use the `clock_rate()` function to return the integer value of the frequency in hertz.
-
-We choose this over throwing an exception if they do not match, because we believe that most users will be okay with "fastest possible" vs "exactly the number I specified". And if they really need the second one, they can check themselves.
-
-## SPI Device Manager
-
-In order to acquire spi_channels you will need an spi device manager. SPI
-channels are acquired from a platform's SPI manager object like so:
-
-```C++
-#include <libhal-arm-mcu/stm32f1/output_pin.hpp>
-#include <libhal-arm-mcu/stm32f1/spi.hpp>
-#include <libhal-util/atomic_spin_lock.hpp>
-
-void initialize_platform() {
-  // do stuff ...
-
-  static hal::atomic_spin_lock spi_bus_lock;
-  static hal::stm32f1::output_pin cs1('A', 5);
-  static hal::stm32f1::output_pin cs2('A', 6);
-
-  // Select SPI bus 1, and pass it the
-  static hal::stm32f1::spi spi_manager(hal::port<1>, spi_bus_lock);
-
-  static auto spi_channel1 = spi_manager.acquire_channel(cs1);
-  static auto spi_channel2 = spi_manager.acquire_channel(cs2);
-
-  // do other stuff ...
+  std::lock_guard const selected(p_flash);
+  return hal::write_then_read<3>(p_flash, { 0x9F });
 }
 ```
 
-The code provides a chip select output pin to the spi manager and it returns
-a `hal::spi_channel` with access to the SPI bus. Each spi manager object
-controls a single bus so creating a channel results in multiple objects that
-have access to a single bus. Because of this, the spi channel objects must
-ensure that only one chip select out of the set of spi channel's corresponding
-to a single spi bus is active at a time AND that only one channel gets access
-to the spi bus at a time.
+`std::lock_guard` needs `#include <mutex>` at the top of your file. It selects
+the device by pulling its CS wire low, and lets it go at the end of the
+function. **You need this whenever one message has several parts.** Without it,
+the CS wire goes high after each part, and the device forgets the command before
+you read the answer.
 
-## SPI Utility Libraries
+If everything is in one `transfer()`, you don't need it, because a channel
+selects its device by itself:
 
-`libhal-util` provides a couple of helpful APIs for using SPI.
-
-Each of the APIs below automatically asserts the chip select so it is not
-necessary to do so outside. If you need to perform multiple writes, read, or
-write-then-read operations without asserting and de-asserting the chip select
-each time, add the `hal::no_cs` token as the first parameter of the utility
-APIs.
-
-### `hal::write()`
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_write_spi_example(hal::spi_channel& p_spi) {
-  constexpr std::array<hal::byte, 2> payload = {0x04, 0x22};
-  // Performs chip select, writes `payload` on the spi bus, ignore bytes on the
-  // receive line.
-  hal::write(p_spi, payload);
-}
+```cpp
+flash.transfer({ 0x06 });  // One command, with no answer
 ```
 
-Or you can use `std::to_array` to create a temporary array inline.
+These are the functions that you can use:
 
-```C++
-#include <mutex>
+| Function | What it does |
+| --- | --- |
+| `transfer(out, in)` | Sends and receives at the same time. If one buffer is shorter, it sends `0xFF` or ignores the rest. |
+| `hal::write(channel, out)` | Only sends |
+| `hal::read<2>(channel)` | Only receives, here 2 bytes |
+| `hal::write_then_read<3>(channel, out)` | Sends first, and then receives 3 bytes |
 
-#include <libhal-util/spi.hpp>
+## 🧵 **Locks:** Sharing a bus between threads
 
-void hal_write_spi_example(hal::spi_channel& p_spi) {
-  // Performs chip select, writes array { 0x04, 0x22 } on the spi bus, ignore
-  // bytes on the receive line.
-  hal::write(p_spi, std::to_array<hal::byte>({0x04, 0x22}));
-}
+`hal::no_op_lock` does nothing, so it's only right if one thread uses the bus.
+If several do, give the manager a real lock, such as a FreeRTOS mutex. A thread
+that selects a device then waits until the others are done:
+
+```cpp
+hal::freertos::mutex lock;
+hal::spi_bus_manager bus(
+  [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); }, lock);
 ```
 
-And here is how you use `hal::no_cs` with the `write` API.
+**Never select two devices at once in the same thread.** Both would answer on
+the CIPO wire. If one pulls it high while the other pulls it low, that's a short
+circuit: a large current flows from one chip through the other, and can destroy
+them. The manager doesn't let that happen. With a `hal::no_op_lock`, it throws
+`hal::device_or_resource_busy`. With a real lock, the thread waits for itself
+forever.
 
-```C++
-#include <mutex>
+## 🛠️ **Using a Channel:** Writing a class that needs one
 
-#include <libhal-util/spi.hpp>
+To use a device in several places, put its commands in a class. The class knows
+the clock rate and the mode that the device needs, so it sets them itself with
+`configure()`:
 
-void hal_write_spi_example(hal::spi_channel& p_spi,
-                           std::span<hal::byte const> p_ssid,
-                           std::span<hal::byte const> p_password) {
-  constexpr auto header = std::to_array<hal::byte>({0xAA, 0xBB, 0x00, 0x7F});
-  constexpr auto spacer = std::to_array<hal::byte>({0x00});
-
-  // Select the chip via std::lock_guard
-  std::lock_guard select_device(p_spi);
-  // Write the following sets of data without asserting and de-asserting for
-  // reach write operation.
-  hal::write(hal::no_cs, p_spi, header);
-  hal::write(hal::no_cs, p_spi, p_ssid);
-  hal::write(hal::no_cs, p_spi, spacer); // lets assume this is necessary
-  hal::write(hal::no_cs, p_spi, p_password);
-}
-```
-
-### `hal::read()`
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_read_spi_example(hal::spi_channel& p_spi) {
-  std::array<hal::byte, 2> buffer{};
-
-  // Perform an SPI read, ignore bytes on the receive line.
-  hal::read(p_spi, buffer);
-
-  // Buffer contains 2 bytes read from the SPI bus
-}
-```
-
-If you you want to read a fixed number of bytes, you can set the template
-parameter to an unsigned number and that amount of bytes will be read and
-returned as an `std::array<hal::byte, N>`:
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_read_spi_example(hal::spi_channel& p_spi) {
-  // Perform an SPI read of 4 bytes and return the array
-  auto const response = hal::read<4>(p_spi, buffer);
-
-  // response contains 4 bytes read from the SPI bus
-}
-```
-
-And here is how you use `hal::no_cs` with the `read` API.
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_read_spi_example(hal::spi_channel& p_spi) {
-  // Select the chip via std::lock_guard
-  std::lock_guard select_device(p_spi);
-  // Read 4 bytes without changing the chip select state.
-  auto const response = hal::read<4>(hal::no_cs, p_spi);
-  // Use `response` ...
-}
-```
-
-### `hal::write_then_read()`
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_read_spi_example(hal::spi_channel& p_spi) {
-  constexpr std::array<hal::byte, 1> payload = { 0x10 };
-  std::array<hal::byte, 3> buffer{};
-
-  // Perform an SPI write operation, ignoring the bytes received during the
-  // write operation, then perform a read operation, filling the write bytes
-  // with the filler bytes.
-  hal::write_then_read(p_spi, payload, buffer);
-
-  // Buffer contains 3 bytes of data read from the SPI bus
-}
-```
-
-If you you want to read back a fixed number of bytes, you can set the template
-parameter to an unsigned number and that amount of bytes will be read and
-returned as an `std::array<hal::byte, N>`:
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_write_then_read_spi_example(hal::spi_channel& p_spi) {
-  // Select the chip via std::lock_guard
-  std::lock_guard select_device(p_spi);
-
-  constexpr std::array<hal::byte, 1> payload = { 0x10 };
-  // Perform an SPI write operation, ignoring the bytes received during the
-  // write operation, then perform a read operation, filling the write bytes
-  // with the filler bytes.
-  auto const response = hal::write_then_read<3>(p_spi, payload);
-
-  // Response contains 3 bytes of data read from the SPI bus
-}
-```
-
-And here is how you use `hal::no_cs` with the `hal::write_then_read` API.
-
-```C++
-#include <mutex>
-
-#include <libhal-util/spi.hpp>
-
-void hal_write_then_read_spi_example(hal::spi_channel& p_spi) {
-  constexpr std::array<hal::byte, 1> data_reg = { 0x10 };
-  // Select the chip via std::lock_guard
-  std::lock_guard select_device(p_spi);
-  // Write `data_reg` address then read 4 bytes without changing the chip
-  // select state.
-  auto const response = hal::write_then_read<3>(hal::no_cs, p_spi, data_reg);
-}
-```
-
-## Usage in device drivers
-
-A typical device driver class that requires an spi channel would look like this:
-
-```C++
-class pseudo_temperature_sensor : public hal::temperature_sensor {
+```cpp
+class flash_memory final
+{
 public:
-  /// Accept a `hal::spi_channel` by reference, and capture it's address
-  pseudo_temperature_sensor(hal::spi_channel& p_spi): m_spi(&p_spi) {
-    constexpr auto config_address = std::to_array({ 0x01 });
+  explicit flash_memory(
+    hal::ref<hal::spi_channel> p_channel [[clang::lifetimebound]])
+    : m_channel(p_channel)
+  {
+    m_channel->configure({ .clock_rate = 10 * MHz });
+  }
 
-    // Set the bus settings
-    m_spi->configure(settings);
-    // Write configuration register address to bus and then read back an array
-    // with length 1, and access byte [0].
-    hal::u8 config = hal::write_then_read<1>(*m_spi, config_address)[0];
-    // Set enable bit (5) in config register
-    config |= 1 << 5;
-    // Write back configuration with enable bit set to the configuration
-    // register.
-    hal::write(*m_spi, std::to_array({ config_address[0], config }));
+  std::array<hal::byte, 3> read_id()
+  {
+    std::lock_guard const selected(*m_channel);
+    return hal::write_then_read<3>(*m_channel, { 0x9F });
   }
 
 private:
-  constexpr hal::spi_channel::settings settings = {
-    .clock_rate = 10_MHz,
-    .select = hal::spi_channel::mode::m0,
-  };
-
-  float driver_read() override {
-    // Made up ration to convert binary i16 value to celsius
-    constexpr float bin_to_celsius = 0.025f;
-    // Made up address of the temperature data
-    constexpr auto temperature_address = std::to_array({ 0x02 });
-    // We write the address and read back 2 bytes of data
-    auto const data = hal::write_then_read<2>(*m_spi, temperature_address);
-    // Combine the data bytes into an i16 value.
-    hal::i16 temperature = data[0] << 8 | data[1];
-    // Calculate the temperature and return it.
-    return temperature * bin_to_celsius;
-  }
-
-  // Store hal::spi_channel as a pointer (never a reference)
-  hal::spi_channel* m_spi;
+  hal::ref<hal::spi_channel> m_channel;
 };
 ```
 
-## Writing your own SPI driver
+[`hal::ref`][ref] is a reference that a class can store. The class doesn't own
+the channel, it only uses it. `[[clang::lifetimebound]]` lets the compiler warn
+you if the channel is destroyed before the class.
 
-TBD
+Create the channel first, and then pass it in:
+
+```cpp
+hal::spi_bus_channel flash(bus, flash_select);
+flash_memory memory(flash);
+
+auto const id = memory.read_id();
+```
+
+To turn a class like this into a driver that everyone can use, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). If you want to support new
+hardware, see [Peripherals and
+adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
+
+## 🔧 **Troubleshooting:** When something goes wrong
+
+SPI has no way to say that a device isn't there. If a wire is loose, you get
+wrong data instead of an exception. That's why many drivers first read a chip's
+ID.
+
+??? failure "Every byte is 0xFF or 0x00"
+
+    The device isn't answering. Check these in order:
+
+    1. It has power, and its ground is connected to your platform's ground.
+    2. COPI goes to the device's data **input**, and CIPO comes from its data
+       **output**. The names on the device can be confusing, such as SDI and
+       SDO.
+    3. The right CS pin is connected, and goes low during the transfer.
+
+??? failure "The bytes are wrong, or shifted by one bit"
+
+    Try another `bus_mode`. If that doesn't help, use a lower `clock_rate`, such
+    as 500 kHz. If it works then, your wires may be too long.
+
+??? failure "The first answer is wrong, but the others are right"
+
+    The CS wire probably goes high between the command and the answer. Use one
+    `std::lock_guard` for both.
+
+??? failure "The constructor throws hal::operation_not_supported"
+
+    The bus can't go as slowly as you asked. The limit depends on your chip and
+    its clocks. For example, `spi1` of an STM32F103 can't go below about 281 kHz
+    when the chip runs at 72 MHz.
+
+[bit_bang_spi]: https://libhal.github.io/api/libhal-util/main/spi.html#_CPPv4N3hal12bit_bang_spiE
+[ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
+[spi_bus_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal15spi_bus_channelE
+[spi_bus_manager]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4I0EN3hal15spi_bus_managerE
+[spi_channel]: https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE
