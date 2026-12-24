@@ -9,10 +9,10 @@
       
       
       
-        <link rel="prev" href="../board_library/">
+        <link rel="prev" href="../driver_guidelines/">
       
       
-        <link rel="next" href="../organization/">
+        <link rel="next" href="../cpp_library/">
       
       
         
@@ -23,7 +23,7 @@
     
     
       
-        <title>🔗 Interface Design Philosophy - libhal</title>
+        <title>🔗 Interface Guidelines - libhal</title>
       
     
     
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#interface-design-philosophy" class="md-skip">
+        <a href="#interface-guidelines" class="md-skip">
           Skip to content
         </a>
       
@@ -136,7 +136,7 @@ You're not viewing the latest version.
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🔗 Interface Design Philosophy
+              🔗 Interface Guidelines
             
           </span>
         </div>
@@ -1447,6 +1447,257 @@ You're not viewing the latest version.
                 
   
   
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-virtual-functions-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗂️ How virtual functions work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#do-you-need-a-new-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🤔 Do you need a new one?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#only-what-most-devices-can-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌍 Only what most devices can do
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔁 One meaning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#few-virtual-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🪶 Few virtual functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#private-virtual-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔒 Private virtual functions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-default-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚪ No default behavior
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-data-members" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚫 No data members
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-input-is-valid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 Every input is valid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types-with-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📏 Types with units
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-big-buffers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 No big buffers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧩 Independent interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#document-the-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📝 Document the contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dont-break-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧱 Don't break drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-it-to-libhal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📁 Add it to libhal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breaking-a-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔓 Breaking a rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -1522,180 +1773,6 @@ You're not viewing the latest version.
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    🔗 Interface Design Philosophy
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    🔗 Interface Design Philosophy
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#smallest-possible-v-table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Smallest Possible v-table
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#make-virtual-functions-pure-virtual" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Make virtual functions pure virtual
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#eliminate-viral-behavior" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Eliminate viral behavior
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#private-virtual-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Private virtual functions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#consider-the-stack-ram-and-rom-requirements-of-an-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Consider the stack, ram and rom requirements of an API
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#should-contain-no-member" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Should contain no member
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#prefer-wide-api-contracts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prefer wide API contracts
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#do-not-break-abi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Do NOT break ABI
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#interface-independence-principle" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Interface Independence Principle
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
     </li>
   
 
@@ -2010,253 +2087,547 @@ You're not viewing the latest version.
   
 
 
-<h1 id="interface-design-philosophy">🔗 Interface Design Philosophy</h1>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These docs use libhal v4 and do not represent v5.</p>
-</div>
-<p>Interfaces are the foundation and building blocks of libhal. They are the "A"
-and "L" in HAL: hardware abstraction layer. They present a generalized ideal of
-a particular aspect of hardware or computing. For example and output pin
-represents a pin that can have its output voltage level state changed from a
-logical true or false value, which may be represented as a LOW voltage or HIGH
-voltage depending on the device.</p>
-<p>The following guidelines describe what should be kept in mind when creating an
-interface.</p>
-<p>Here is an example of some interfaces in libhal. It is recommended to take a
-look at these to get an idea of how the interfaces are written.</p>
+<h1 id="interface-guidelines">🔗 Interface Guidelines</h1>
+<p>An interface is a contract (an agreement that both sides have to follow). It
+tells an application what a kind of hardware can do, and every driver that
+implements it has to do exactly that. These are the rules for designing one for
+libhal, and the reason for each rule.</p>
+<p>Read <a href="../../user_guide/fundamentals/">Fundamentals</a> first if you haven't used
+interfaces before. If you want to add support for a device, you probably need
+<a href="../writing_a_driver/">Writing a Driver</a> instead.</p>
+<h2 id="how-virtual-functions-work">🗂️ How virtual functions work</h2>
+<p>An interface is a class with virtual functions, which are functions that each
+driver writes its own version of. Several rules on this page come from what the
+compiler does with them, so it helps to see that first.</p>
+<p>For each driver class, the compiler makes a list with the address of each of its
+virtual functions. This list is called a <strong>vtable</strong>. The first thing in every
+object of that class is a pointer to it. These are two objects of
+<code>hal::stm32f1::output_pin</code>, the STM32F1's driver for <code>hal::output_pin</code>. One
+turns on an LED, and the other turns on a water pump:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 288" role="img" aria-labelledby="vtable-title" class="vtable">
+  <title id="vtable-title">Two driver objects, led and water_pump. The first thing in each is a pointer to the same vtable. It points at a list with the address of each virtual function: driver_configure, driver_level, and driver_level with a bool. Two entries come before the list: the offset to top, which is 0, and the RTTI pointer, which is nullptr. A new virtual function, driver_toggle, adds a row at the end.</title>
+  <style>
+    .vtable { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .vtable .name { font-size: 14px; font-weight: bold; }
+    .vtable .code { font: 12px var(--md-code-font-family, monospace); }
+    .vtable .box { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .vtable .extra { stroke-dasharray: 5 4; }
+    .vtable .pointer { fill: #1565c0; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .vtable .on { fill: #fff; }
+    .vtable .line { fill: none; stroke: #1e88e5; stroke-width: 2; }
+    .vtable .head { fill: #1e88e5; }
+    .vtable .new { fill: #2e7d32; }
+    .vtable .light { fill: var(--md-default-fg-color--light, #777); }
+  </style>
+  <text class="name" x="4" y="16">Objects (RAM)</text>
+  <text class="name" x="206" y="16">Vtable (flash memory)</text>
+  <text class="code" x="4" y="44">led</text>
+  <rect class="pointer" x="4" y="52" width="136" height="30"/>
+  <text class="on" x="14" y="72">vtable pointer</text>
+  <rect class="box" x="4" y="82" width="136" height="30"/>
+  <text class="code" x="14" y="101">m_pin</text>
+  <rect class="box" x="4" y="112" width="136" height="30"/>
+  <text class="code" x="14" y="131">m_speed</text>
+  <text class="code" x="4" y="168">water_pump</text>
+  <rect class="pointer" x="4" y="176" width="136" height="30"/>
+  <text class="on" x="14" y="196">vtable pointer</text>
+  <rect class="box" x="4" y="206" width="136" height="30"/>
+  <text class="code" x="14" y="225">m_pin</text>
+  <rect class="box" x="4" y="236" width="136" height="30"/>
+  <text class="code" x="14" y="255">m_speed</text>
+  <path class="line" d="M140 67H168V191H140M168 127H196"/>
+  <path class="head" d="M206 127l-12 -6v12z"/>
+  <text class="code" x="206" y="44">hal::stm32f1::output_pin</text>
+  <rect class="box extra" x="206" y="52" width="230" height="30"/>
+  <text class="light" x="212" y="72">-2</text>
+  <text x="236" y="72">Offset to top: 0</text>
+  <rect class="box extra" x="206" y="82" width="230" height="30"/>
+  <text class="light" x="212" y="102">-1</text>
+  <text x="236" y="102">RTTI pointer: nullptr</text>
+  <rect class="box" x="206" y="112" width="230" height="30"/>
+  <text class="light" x="216" y="132">0</text>
+  <text class="code" x="236" y="131">driver_configure(...)</text>
+  <rect class="box" x="206" y="142" width="230" height="30"/>
+  <text class="light" x="216" y="162">1</text>
+  <text class="code" x="236" y="161">driver_level()</text>
+  <rect class="box" x="206" y="172" width="230" height="30"/>
+  <text class="light" x="216" y="192">2</text>
+  <text class="code" x="236" y="191">driver_level(bool)</text>
+  <rect class="new" x="206" y="210" width="230" height="30"/>
+  <text class="on" x="216" y="230">3</text>
+  <text class="code on" x="236" y="229">driver_toggle()</text>
+  <text x="206" y="262">A new virtual function adds a row</text>
+  <text x="206" y="280">to the vtable of every driver</text>
+</svg>
+
+</figure>
+
+<p>All objects of a class share one vtable. Its layout comes from the
+<a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable">Itanium C++ ABI</a>, a set of rules that GCC and Clang follow.
+They put two entries before the functions, and the pointer in each object skips
+them:</p>
 <ul>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/adc.hpp">hal::adc</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/serial.hpp">hal::serial</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/i2c.hpp">hal::i2c</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/spi.hpp">hal::spi</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/can.hpp">hal::can</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/dac.hpp">hal::dac</a></li>
-<li><a href="https://github.com/libhal/libhal/blob/main/include/libhal/stream_dac.hpp">hal::stream_dac</a></li>
+<li><strong>Offset to top</strong> is how far this part of the object is from its start. It's 0
+  unless a class inherits from more than one class with virtual functions, which
+  libhal's drivers avoid.</li>
+<li><strong>The RTTI pointer</strong> is for run-time type information, which describes the
+  class. It's always <code>nullptr</code> in libhal, because we turn that feature off with
+  <code>-fno-rtti</code> to save space. Exception types still have type information,
+  because <code>catch</code> needs it, but <code>throw</code> passes it along directly instead of
+  through the vtable.</li>
 </ul>
-<h2 id="smallest-possible-v-table">Smallest Possible v-table</h2>
-<p>When designing an interface aim to have the least number of virtual functions
-as possible.</p>
-<p><strong>Why?</strong></p>
-<p>Each virtual function in the interface will require a v-table entry (a pointer)
-in the v-table of each implementation of an interface. Each entry takes up
-space in the <code>.text</code> or <code>.rodata</code> sections of the binary. The more you have the
-more space is taken up.</p>
-<p><strong>Consider:</strong></p>
-<p>Combining APIs if it is possible. For example, lets consider <code>hal::output_pin</code>
-and <code>hal::i2c</code>.</p>
-<p><code>hal::output_pin</code> could have had a <code>::high()</code> and <code>::low()</code> API for setting the
-pins state. But these could easily be combined into a single API such as
-<code>::level(bool)</code> which accepts the state as an input parameter.</p>
-<p><code>hal::i2c</code> could have had <code>::write(...)</code>, <code>::read(...)</code>, and
-<code>::write_then_read(...)</code>. Instead, we have <code>transaction()</code> which can determine
-which of the 3 communication methods to use depending on whether or not the
-write and read buffers are supplied. If only one is available, then it will
-perform the respective <code>write</code> or <code>read</code> operation.</p>
-<h2 id="make-virtual-functions-pure-virtual">Make virtual functions pure virtual</h2>
-<p>Interface API implementations are the responsibility of the implementer to be
-implemented.</p>
-<p><strong>Why?</strong></p>
-<p>In almost all cases, default behavior does not make sense.</p>
-<p><strong>Consider:</strong></p>
-<p>The exception to this rule is when a new virtual API is added to the end of the
-virtual API list. In order to be backwards compatible, the new API MUST be
-implemented with default behavior. Adding a new virtual API is a last resort
-and adding a new interface or an additional public class function should be
-preferred if it can solve the issue.</p>
-<h2 id="eliminate-viral-behavior">Eliminate viral behavior</h2>
-<p>Another way to say this is, "consider the overhead by the developer."
-This can be space &amp; time overhead in the program or simply the overhead
-required by the developer in order to use your API correctly.</p>
-<p><strong>Why?</strong></p>
-<p>Consider the following example of viral behavior through narrow contracts.</p>
-<p>Consider this line of code <code>dac.write(value)</code>. The input to the <code>write</code> function
-only accepts values from <code>0.0f</code> to <code>1.0f</code>. If value is greater or smaller than
-this then it is undefined behavior. The developer, to eliminate this undefined
-behavior they must do the following: <code>dac.write(std::clamp(value, 0.0f, 1.0f))</code>.
-This works. The concern here is that now all code that calls this function
-MUST add this clamp to ensure that the behavior is well defined OR have some
-other mechanism in place to ensure that value does no exceed the narrow
-contract of the <code>write</code> function. This becomes a vector for bugs and issues in
-the code. This viral behavior also leads to duplication of the same clamp code
-throughout the application developer's code as well as the interface
-implementation code. A well designed implementation would either check that the
-input is within the bounds allowed and potentially emit an error or clamp the
-value for the user. Now the clamp code is performed at the call site as well as
-the implementation. This is a waste of cycles and space.</p>
-<p><strong>Consider:</strong></p>
-<p>Consider what the caller of API will have to do in order to use your API
-correctly as well as the implementor of the API. In the example above, the
-solution to this viral behavior is to make the narrow contract into a wide
-contract where the public API clamps the input for the user, making all input
-(besides <code>NaN</code>), valid input. That way, the caller can be assured that their
-input will be clamped and the implementor can be assured that the value they
-get will ALWAYS be the expected values.</p>
-<p>Viral behavior can come in different forms that narrow and wide contracts, so
-great consideration must be taken when writing an API to eliminate such viral
-behavior.</p>
-<h2 id="private-virtual-functions">Private virtual functions</h2>
-<p>Make virtual functions private. Make them callable via a public interface. Like
-so:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">my_interface</span><span class="w"> </span><span class="p">{</span>
-<span class="k">public</span><span class="o">:</span>
-<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">driver_foo</span><span class="p">();</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">bar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">driver_bar</span><span class="p">();</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="k">private</span><span class="o">:</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">driver_foo</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">driver_bar</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<p>When your code calls <code>led.level(true)</code>, it doesn't know which driver it has. It
+follows the pointer to the vtable, and calls the function at position 2.</p>
+<details class="example">
+<summary>What the compiler writes for you</summary>
+<p>A virtual function is a function pointer that the compiler manages for you.
+If you write the pointers yourself, the driver in the picture looks like
+this:</p>
+<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">output_pin</span><span class="p">;</span>
+
+<span class="c1">// The virtual functions: each one is a pointer</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">output_pin_functions</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">configure</span><span class="p">)(</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_self</span><span class="p">,</span><span class="w"> </span><span class="n">pin_settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">get_level</span><span class="p">)(</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_self</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">set_level</span><span class="p">)(</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_self</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">p_high</span><span class="p">);</span>
+<span class="p">};</span>
+
+<span class="c1">// The vtable: two entries, then the functions</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">output_pin_vtable</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">ptrdiff_t</span><span class="w"> </span><span class="n">offset_to_top</span><span class="p">;</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="k">const</span><span class="o">*</span><span class="w"> </span><span class="n">rtti</span><span class="p">;</span>
+<span class="w">  </span><span class="n">output_pin_functions</span><span class="w"> </span><span class="n">functions</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="c1">// The interface: only a pointer to the functions</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">output_pin</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">output_pin_functions</span><span class="w"> </span><span class="k">const</span><span class="o">*</span><span class="w"> </span><span class="n">vtable</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="c1">// The driver: the interface comes first</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">stm32f1_output_pin</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">output_pin</span><span class="w"> </span><span class="n">base</span><span class="p">;</span>
+<span class="w">  </span><span class="n">pin</span><span class="w"> </span><span class="n">m_pin</span><span class="p">;</span>
+<span class="w">  </span><span class="n">output_speed</span><span class="w"> </span><span class="n">m_speed</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="c1">// The driver's vtable</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">output_pin_vtable</span><span class="w"> </span><span class="n">stm32f1_vtable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">.</span><span class="n">offset_to_top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="p">.</span><span class="n">rtti</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">,</span>
+<span class="w">  </span><span class="p">.</span><span class="n">functions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">.</span><span class="n">configure</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stm32f1_configure</span><span class="p">,</span>
+<span class="w">    </span><span class="p">.</span><span class="n">get_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stm32f1_get_level</span><span class="p">,</span>
+<span class="w">    </span><span class="p">.</span><span class="n">set_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stm32f1_set_level</span><span class="p">,</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="c1">// An object, which its constructor sets up</span>
+<span class="n">stm32f1_output_pin</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">.</span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">vtable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">stm32f1_vtable</span><span class="p">.</span><span class="n">functions</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">.</span><span class="n">m_pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">.</span><span class="n">m_speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">output_speed</span><span class="o">::</span><span class="n">max_50_mhz</span><span class="p">,</span>
 <span class="p">};</span>
 </code></pre></div>
-<p><strong>Why?</strong></p>
-<p>If, in the event we need to modify the calling convention of a virtual API, we
-can do so by altering the public API.</p>
-<p><strong>Consider:</strong></p>
-<p><code>hal::motor</code> and <code>hal::dac</code> originally had narrow contracts which were widened
-to remove eliminate viral behavior. Previously <code>hal::motor</code> could only accept
-values from <code>-1.0f</code> to <code>+1.0f</code>. Anything beyond that would result in undefined
-behavior. This resulting in two large issues, viral behavior and undefined
-behavior. The first causes code bloat in terms of code size, and visual noise
-to the reader due to the code needed to clamp the input to motor's <code>power()</code>
-API. The second will cause potentially severe and hard to find bugs in the code
-which is unacceptable. To resolve this issue, the public API was updated to
-clamp the input from the caller before passing the info to the virtual API.
-This eliminates the need for the calling code to bounds check the value as well
-as eliminates the need for the virtual function implementation to bounds check
-the input value. This allows for backwards compatible updates to how a virtual
-API is called.</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">motor</span>
+<p>Calling <code>level(true)</code> on any output pin then becomes:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">turn_on</span><span class="p">(</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_pin</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">p_pin</span><span class="p">.</span><span class="n">vtable</span><span class="o">-&gt;</span><span class="n">set_level</span><span class="p">(</span><span class="n">p_pin</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><a href="https://godbolt.org/z/ohWM8s5jo">Compare this with real virtual functions</a> on Compiler
+Explorer, a website that shows what a compiler makes from your code. For a
+Cortex-M3, both versions have the same vtable layout, and <code>turn_on()</code> has
+exactly the same instructions.</p>
+<p>Other languages work in a similar way. Rust's <code>dyn</code> traits and Zig's
+<code>std.mem.Allocator</code> use a table of function pointers too. The difference is
+that they keep the pointer to the table next to the pointer to the object,
+instead of inside the object.</p>
+</details>
+<h2 id="do-you-need-a-new-one">🤔 Do you need a new one?</h2>
+<p><strong>Look for an existing interface first. Add a new one only when several devices
+need it and nothing fits.</strong></p>
+<p>An interface is much harder to change than a driver. If a driver's API changes,
+that only affects the applications that use the driver. If an interface changes,
+it affects every driver that implements it, in every library, and all of the
+code that uses those drivers.</p>
+<p>So before you write one:</p>
+<ol>
+<li>Check the <a href="../../user_guide/interfaces/">list of interfaces</a>.</li>
+<li>Open an issue in <a href="https://github.com/libhal/libhal/issues">libhal</a>, and
+   describe what you want to do. Someone may know an interface that fits.</li>
+<li>Read the datasheets of many devices from different companies, and write down
+   what they have in common.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Let an AI agent help with the research</p>
+<p>Comparing many devices by hand can take days. An LLM agent, such as Claude,
+ChatGPT or DeepSeek, can do much of that work. Use its research mode if it
+has one, or turn on web search, so that it reads the datasheets for you. Ask
+it for a table of the devices with the features and limits that matter for
+your interface, and a link to the datasheet for each value.</p>
+<p>You can also use a local model, which runs on your own computer. For
+example, <a href="https://unsloth.ai/docs/new/studio">Unsloth Studio</a> is an
+open-source app for running them, with web search and deep research built
+in.</p>
+<p>Agents make mistakes, so check the values that your design depends on in the
+datasheets yourself.</p>
+</div>
+<p>We compared 43 sensors before we added
+<a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15pressure_sensorE"><code>hal::pressure_sensor</code></a>. The <a href="https://github.com/libhal/libhal/blob/main/v5/design/pressure_sensor.md">design
+document</a> has the results, and explains each decision.</p>
+<h2 id="only-what-most-devices-can-do">🌍 Only what most devices can do</h2>
+<p><strong>An interface only has the features that almost every device of its kind has.</strong></p>
+<p>An accelerometer measures how something moves. Some of them can also count your
+steps by themselves, like the one in a fitness watch. Suppose that we added a
+<code>steps()</code> function to <a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE"><code>hal::accelerometer</code></a>. Many accelerometers
+can't count steps, so their drivers could only throw an exception. An
+application that calls it would then work with some of them and fail with
+others, even though the code compiles with all of them.</p>
+<p>There are better places for a feature like that:</p>
+<ul>
+<li><strong>If only a few devices have it,</strong> add it to their driver classes, as a public
+  function that isn't virtual. For example, the driver for an accelerometer that
+  counts steps can have its own <code>steps()</code> function. An application that needs it
+  uses that driver directly, instead of the interface.</li>
+<li><strong>If many devices have it, but not most,</strong> make a second interface for it. For
+  example, any serial port can be a <a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE"><code>hal::serial</code></a>. One that can also
+  run your code when data arrives implements
+  <a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE"><code>hal::serial_interrupt</code></a> too.</li>
+<li><strong>If another interface already fits,</strong> use that one. For example, many
+  temperature sensors have an alarm pin, which changes when it gets too hot. The
+  sensor's interface doesn't need an alarm, because an application can connect
+  that pin to a <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a>.</li>
+</ul>
+<h2 id="one-meaning">🔁 One meaning</h2>
+<p><strong>An application must be able to replace one implementation with any other, and
+still work.</strong></p>
+<p>It's not enough that the functions have the same types. They also have to mean
+the same thing. Pressure sensors are a good example, because there are two
+common kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it measures from</th>
+<th>Reading in open air</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absolute</td>
+<td>A vacuum</td>
+<td>About 101,325 Pa</td>
+</tr>
+<tr>
+<td>Gauge</td>
+<td>The air around it</td>
+<td>0 Pa</td>
+</tr>
+</tbody>
+</table>
+<p>A drone can use an absolute sensor to work out how high it is. If both kinds
+used the same interface, you could give it a gauge sensor instead, and the code
+would compile. But the reading would stay close to 0 Pa at any height.</p>
+<p>So <code>hal::pressure_sensor</code> is only for absolute sensors, and its documentation
+says so. A gauge sensor needs its own interface, and then the compiler finds the
+mistake.</p>
+<h2 id="few-virtual-functions">🪶 Few virtual functions</h2>
+<p><strong>Use as few virtual functions as you can. If one function can do the work of
+several, combine them.</strong></p>
+<p>Suppose that we added a <code>toggle()</code> function to <code>hal::output_pin</code>, which turns an
+LED off if it's on, and on if it's off. Every driver would pay for it:</p>
+<ul>
+<li><strong>Its <a href="#how-virtual-functions-work">vtable</a> gets a new row.</strong> On a 32-bit
+  processor, that's 4 bytes for each driver class that the program uses.</li>
+<li><strong>The function itself takes up space.</strong> The vtable refers to it, so it becomes
+  part of the program even if nothing calls it. That's usually much more than 4
+  bytes.</li>
+<li><strong>Someone has to write and test it</strong>, for every driver.</li>
+</ul>
+<p>It isn't worth it, because <code>led.level(not led.level())</code> already does the same
+thing.</p>
+<p>Here are two more examples:</p>
+<table>
+<thead>
+<tr>
+<th>Instead of</th>
+<th>Use</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>high()</code> and <code>low()</code></td>
+<td><code>level(bool)</code></td>
+<td>They only differ by a value</td>
+</tr>
+<tr>
+<td><code>write()</code>, <code>read()</code> and <code>write_then_read()</code></td>
+<td><code>transaction(address, out, in)</code></td>
+<td>An empty buffer says which one you want</td>
+</tr>
+</tbody>
+</table>
+<p>The second one is <a href="https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE"><code>hal::i2c</code></a>. It has a single virtual function. The
+easier functions, such as <code>hal::write()</code> and <code>hal::read()</code>, are normal functions
+in <code>libhal-util</code> that call it. They work with every I2C driver, and a program
+only contains the ones it uses.</p>
+<h2 id="private-virtual-functions">🔒 Private virtual functions</h2>
+<p><strong>Make the virtual functions private, and start their names with <code>driver_</code>. Add
+a public function that calls each one.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">pressure_sensor</span>
 <span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
-<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">power</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">p_power</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// Applications call this one</span>
+<span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">micropascals</span><span class="w"> </span><span class="n">read</span><span class="p">()</span>
 <span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">clamped_power</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">clamp</span><span class="p">(</span><span class="n">p_power</span><span class="p">,</span><span class="w"> </span><span class="mf">-1.0f</span><span class="p">,</span><span class="w"> </span><span class="o">+</span><span class="mf">1.0f</span><span class="p">);</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">driver_power</span><span class="p">(</span><span class="n">clamped_power</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">driver_read</span><span class="p">();</span>
 <span class="w">  </span><span class="p">}</span>
 
+<span class="k">protected</span><span class="o">:</span>
+<span class="w">  </span><span class="o">~</span><span class="n">pressure_sensor</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
+
 <span class="k">private</span><span class="o">:</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">driver_power</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">p_power</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// Drivers implement this one</span>
+<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">micropascals</span><span class="w"> </span><span class="n">driver_read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
+<p>This separates what applications call from what drivers implement, so one can
+change without the other. For example, <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE"><code>hal::timed_interrupt</code></a>
+has two public <code>on_expire()</code> functions. One subscribes a callback for the rest
+of the program, and the other until its subscription is destroyed. Both call the
+same virtual function, so a driver only has to implement one.</p>
+<p>The <strong>destructor</strong>, the function that runs when an object is destroyed, is
+<code>protected</code> and isn't virtual. Code that only has a reference to the interface
+can't destroy the driver, because the application owns it. It also keeps the
+destructor out of the vtable.</p>
+<h2 id="no-default-behavior">⚪ No default behavior</h2>
+<p><strong>Make every virtual function pure virtual, by ending it with <code>= 0</code>. Then a
+driver doesn't compile until it implements all of them.</strong></p>
+<p>A default would usually have to do nothing, or throw an exception. If someone
+forgot to implement that function, their driver would still compile, and the
+mistake would only show up when an application calls it.</p>
+<p>There are two good reasons to have a default:</p>
+<ul>
+<li><strong>It's correct for every driver, only slower.</strong> <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a> has a
+  function that sets several channels together. By default, it sets them one at
+  a time. A driver can replace it if its hardware can do better.</li>
+<li><strong>You're adding a function to an interface that's already released.</strong> The
+  drivers that exist don't have it yet, so a default lets them keep working. See
+  <a href="#dont-break-drivers">Don't break drivers</a>.</li>
+</ul>
+<h2 id="no-data-members">🚫 No data members</h2>
+<p><strong>An interface only has functions. It never stores anything.</strong></p>
+<p>An interface says what a driver does, not how. A data member would decide part
+of the "how" for every driver, and each one would pay for it with memory, even
+if it doesn't need it.</p>
+<p>For example, suppose that <code>hal::pwm16</code> stored the last frequency that was set.
+Drivers that can read the frequency from the hardware would have a second copy
+of it, and that copy could be wrong.</p>
+<h2 id="every-input-is-valid">🎯 Every input is valid</h2>
+<p><strong>A function must do something sensible for every value that its parameters can
+hold.</strong></p>
+<p>This is called a <strong>wide contract</strong>. The opposite is a <strong>narrow contract</strong>, where
+some values aren't allowed, and nobody knows what happens if you use one.</p>
+<p>Our first motor interface had a narrow contract. A motor's power was a <code>float</code>
+from -1.0 to 1.0, but a <code>float</code> can also hold 5.0. So every application had to
+check the value before each call, and it was easy to forget.</p>
+<p>Try these in order:</p>
+<ol>
+<li><strong>Choose a type that can't hold a bad value.</strong> In libhal 5, the power of a
+   <a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE"><code>hal::motor</code></a> is a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10spercent16E"><code>hal::spercent16</code></a>. It stores an
+   <code>i16</code> (a 16-bit integer), where -32,767 means -100% and 32,767 means 100%.
+   The only other value that an <code>i16</code> can hold is -32,768, and that becomes
+   -100% too. So the power is always in range, and no code has to check it.</li>
+<li><strong>Clamp it.</strong> Use the closest valid value, if that's still what the caller
+   wants. Do this in the public function, so that no driver has to.</li>
+<li><strong>Throw an exception.</strong> Use this when only the driver knows what its hardware
+   can do. For example, a pin that has no pull-up resistor throws
+   <code>hal::operation_not_supported</code> if you ask for one.</li>
+</ol>
+<h2 id="types-with-units">📏 Types with units</h2>
+<p><strong>Use a type that includes the unit, such as <code>hal::hertz</code> or
+<code>hal::micropascals</code>, instead of a plain number.</strong></p>
+<p>If a function takes an <code>int</code>, you have to read its documentation to find out
+whether 100 means hertz or kilohertz. If it takes a <code>hal::hertz</code>, the code says
+so, and the compiler converts it or reports a mistake:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mi">25</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span><span class="w">  </span><span class="c1">// ✅ 25,000 Hz</span>
+<span class="n">pwm</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mi">25</span><span class="p">);</span><span class="w">        </span><span class="c1">// ❌ Doesn't compile</span>
+</code></pre></div>
+<p>Use integers in small units for measurements. The driver guidelines
+<a href="../driver_guidelines/#integers">explain why</a>.</p>
+<h2 id="no-big-buffers">🧠 No big buffers</h2>
+<p><strong>Let the caller choose how much memory to use.</strong></p>
+<p>A display with 320 × 240 pixels needs 153,600 bytes for one full picture, at 2
+bytes for each pixel. An STM32F103C8 has 20,480 bytes of RAM. If an interface
+only accepted full pictures, that chip could never use it, even to draw one
+letter.</p>
+<p>So take a <code>std::span</code> or a <code>mem::scatter_span</code>, which can have any length, and
+let the caller send the data in pieces. <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E"><code>hal::stream_adc16</code></a>
+records audio for as long as you want this way. The application gives it small
+blocks of memory to fill, one after another, and can use the same few blocks
+again and again.</p>
+<h2 id="independent-interfaces">🧩 Independent interfaces</h2>
+<p><strong>An interface doesn't return another interface, or take one as a parameter.</strong></p>
+<p>Imagine a <code>wifi</code> interface with a function that returns a <code>socket</code>, another
+interface, for sending data over the network. Every <code>wifi</code> driver would then
+also need a <code>socket</code> driver. It would have to decide how many sockets there can
+be, where to store them, and what happens to them when the connection is lost.
+An application that brings its own network code couldn't use the <code>wifi</code> driver
+without all of that.</p>
+<p>Keep the interfaces separate, and let a normal class connect them. That class
+can take both in its constructor.</p>
+<p>These are fine:</p>
+<ul>
+<li><strong>Inheritance, when it's always true.</strong> Every
+  <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE"><code>hal::timed_lock</code></a> is also a <code>hal::basic_lock</code>, so it inherits
+  from it.</li>
+<li><strong>Callbacks.</strong> An interrupt interface takes an object with a function to call,
+  such as a <code>hal::timed_callback</code>. That object only exists for the interface
+  that calls it.</li>
+<li><strong>Small helper objects that aren't interfaces.</strong> <code>hal::pwm16</code> returns
+  <code>hal::pwm16_channel</code> objects. They only store which PWM and which channel they
+  are, and call the PWM's functions.</li>
+</ul>
+<h2 id="document-the-contract">📝 Document the contract</h2>
+<p><strong>Write down everything that an application can rely on, and that a driver has
+to do.</strong></p>
+<p>The compiler only checks that the types match. Everything else that a driver
+author and an application developer have to agree on must be in the
+documentation. Answer these questions in the doc comments:</p>
+<ul>
+<li><strong>What does each value mean?</strong> Include its unit, its range and what it's
+  measured from.</li>
+<li><strong>What can go wrong?</strong> List every exception with <code>@throws</code>, and say what it
+  tells the caller. Every driver must throw the same one for the same problem.</li>
+<li><strong>How long can it take?</strong> Say if the function can wait, and what limits that
+  time. Every wait needs a limit.</li>
+<li><strong>What must not happen at the same time?</strong> Say if it can be called from an
+  interrupt, or from several threads.</li>
+</ul>
+<p><a href="https://libhal.github.io/api/libhal/main/i2c.html#_CPPv4N3hal3i2cE"><code>hal::i2c</code></a> is a good example to follow. It explains how long a
+transaction may take, down to how to calculate it, and what a driver has to do
+when another controller is using the bus.</p>
+<h2 id="dont-break-drivers">🧱 Don't break drivers</h2>
+<p><strong>After an interface is released, don't change its virtual functions.</strong></p>
+<p>libhal's libraries are published already compiled, so that applications build
+quickly. Compiled code doesn't know the names of virtual functions, only their
+<a href="#how-virtual-functions-work">positions in the vtable</a>. For example, setting a
+pin means "call the function at position 2".</p>
+<p>Suppose that someone adds <code>toggle()</code> at the start of <code>hal::output_pin</code> instead
+of the end. Every other function moves down by one, so position 2 is now the
+function that reads the pin. Code that was compiled earlier still calls position
+2 to turn on an LED. The LED stays off, and nothing reports an error.</p>
+<p>These details that compiled code depends on are called the <strong>ABI</strong>, short for
+"application binary interface".</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Allowed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a public function that isn't virtual</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Improve the documentation, without changing the contract</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Add a virtual function at the end, with a default</td>
+<td>⚠️ Only if there's no other way</td>
+</tr>
+<tr>
+<td>Add, remove or reorder virtual functions anywhere else</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td>Change a virtual function's parameters or what it returns</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td>Change the members of a <code>struct</code> that the functions use</td>
+<td>❌ No</td>
+</tr>
+</tbody>
+</table>
+<p>The third one needs care. A driver that was compiled before the change doesn't
+have the new function at all, so calling it is a serious mistake. Drivers have
+to be released again before anything uses it.</p>
+<p>If you need a change that isn't allowed, make a new interface, or save it for
+the next major version of libhal.</p>
 <div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This change is backwards API compatible and ABI compatible but may not be
-link time compatible, since there may be two definitions of the same class
-function between statically linked binaries.</p>
+<p class="admonition-title">libhal 5 is still in alpha</p>
+<p>Its interfaces can still change until 5.0.0 is released. But the libraries
+that are already published can break in the same way, so discuss a change
+like this in an issue first.</p>
 </div>
-<h2 id="consider-the-stack-ram-and-rom-requirements-of-an-api">Consider the stack, ram and rom requirements of an API</h2>
-<p>Some API designs have the unwanted side effect of causing the user to provide
-or allocate a large buffer in order to operate. For example:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">big_buffer</span><span class="w"> </span><span class="p">{</span>
-<span class="k">public</span><span class="o">:</span>
-<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">big_struct</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="n">_kB</span><span class="o">&gt;</span><span class="w"> </span><span class="n">buffer</span><span class="p">{};</span>
-<span class="w">  </span><span class="p">};</span>
-<span class="k">private</span><span class="o">:</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">driver_update</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">big_struct</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_buffer</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-</code></pre></div>
-<p><strong>Why?</strong></p>
-<p>This can make interfaces and APIs hard to use in resource constrained systems.
-In the example above, in order to call the <code>driver_update</code> function, you need
-to pass it a buffer that takes up 10kB of ram. If this is allocated on the
-stack, it could easily overrun a thread's stack. If a device doesn't even have
-10kB of ram then this API can never be called on the system. An example of this
-would be a display driver where an entire frame buffer is required in order to
-update the display.</p>
-<p><strong>Consider:</strong></p>
-<p>Consider if the input value needs to be so large? Can it be broken up into
-pieces? Can it implemented in another way that doesn't require a large amount
-of memory?</p>
-<h2 id="should-contain-no-member">Should contain no member</h2>
-<p>Interfaces should only have public member functions and private virtual member
-functions. Nothing more.</p>
-<p><strong>Why?</strong></p>
-<p>The primary purpose of an interface is to define an abstract layer of
-communication between different parts of a program. Interfaces should ideally
-be agnostic of how their contracts are fulfilled. Including member fields
-implies a certain level of implementation detail that detracts from the
-abstraction.</p>
-<p>Adding fields to an interface can lead to tighter coupling between the
-interface and its implementations. This can complicate the design and increase
-the difficulty of changes in the future. Implementations are forced to manage
-state in a specific way, which can reduce flexibility in how they manage their
-internal states and behaviors.</p>
-<p><strong>Consider:</strong></p>
-<p>That you do not actually need to add a data member to the interface.</p>
-<h2 id="prefer-wide-api-contracts">Prefer wide API contracts</h2>
-<p>A wide contract for an API means that an API can take any type of input for all
-of the input parameters sent to the API. Meaning that the API is well defined
-for all possible inputs that could be passed. That does not mean that the
-implementation of an API will accept all possible inputs. The API could throw
-an error if the input is beyond what it is capable of working with. But simply
-means that the API is well defined for the whole range of the inputs.</p>
-<p><strong>Why?</strong></p>
-<p>It helps eliminate viral behavior and tends to eliminate undefined behavior.</p>
-<p><strong>Consider:</strong></p>
-<p>The cost of an API having a wide contract? Would this result in viral behavior
-or eliminate it? Would it result in worse performance? Would it result in
-increased ram or increased rom utilization? Would it potentially save in all of
-these. If possible try and guarantee a wide contract if possible and only
-consider a narrow contract as a last resort. Explain in detail why a narrow
-contract was chosen, as those are vectors for bugs and undefined behavior.</p>
-<h2 id="do-not-break-abi">Do NOT break ABI</h2>
-<p>ABI stands for Application Binary Interface. A breakage to an ABI is not easy
-for C++ or other languages to determine. A ABI break can come in many forms
-but it usually comes as a change between a version of code compiled previously
-and a version of code compiled now. Such a break can result in memory
-corruption, invalid input to a function and overall undefined behavior.</p>
-<p><strong>Why?</strong></p>
-<p>Don't do it! Its bad. But in all honesty, all hell breaks loose if we allow ABI
-breaks. If we MUST break ABI we MUST update the major version number of the
-library.</p>
-<p><strong>Consider:</strong></p>
-<p>With regards to interfaces, given the other rules, there is really only the
-following possible ABI breaking changes that can occur:</p>
-<ol>
-<li>Changing the return value of a virtual function</li>
-<li>Changing function calling convention.</li>
-<li>Reordering of virtual API within an interface.</li>
-<li>Reordering of members within a returned <code>struct</code> or <code>class</code>.</li>
-</ol>
-<p>These are not allowed due to how they affect how programs generate assembly for
-each function call. What we are allowed to do is the following:</p>
-<ol>
-<li>Add additional non-virtual public functions.</li>
-<li>Add additional overloads for public functions (we should <code>[[deprecate]]</code> old
-   APIs we know to be harmful).</li>
-<li>Add additional non-pure virtual APIs below the current set of virtual APIs
-   (should avoid this).</li>
-<li>Add additional fields to a settings <code>struct</code> that is passed by reference.</li>
-</ol>
-<h2 id="interface-independence-principle">Interface Independence Principle</h2>
-<p>Interfaces should not be designed to have a relationship with each other
-outside of an IS-A or inheritance relationship. An allowable relationship is
-one where an interface inherits from another, such as <code>hal::advanced_can</code>
-inheriting from <code>hal::can</code> because it has all the same requirements and some
-additional ones.</p>
-<p>An example of a relationship that is not acceptable would be if there existed a
-<code>wifi</code> interface and a network <code>socket</code> interface. Technically, there is a
-relationship between these two interfaces. One could even consider that
-the wifi interface could be a "producer" or "provider" of sockets once a wifi
-connection is established. An API from the <code>wifi</code> interface could be added that
-returns a reference to an available <code>socket</code>. This couples <code>socket</code> to <code>wifi</code>
-and complicates the implementation of wifi, ensuring that sockets can be
-returned. The memory and lifetime of that socket then becomes a concern of
-<code>wifi</code> as well as any of its users. Overall, this results in more complex code
-and more coupling than necessary. A better option is to keep everything
-independent from each other.</p>
-<p>To follow this rule, refrain from:</p>
-<ol>
-<li>Returning an interface from a function in any way</li>
-<li>Taking another interface as an input parameter</li>
-</ol>
-<p>Instead, if there needs to be some sort of relationship between interfaces,
-then this type of relationship should be managed by concrete classes that can
-take dependent objects with a relationship and manage that relationship.</p>
+<h2 id="add-it-to-libhal">📁 Add it to libhal</h2>
+<p>These are the files for an interface called <code>my_interface</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v5/modules/my_interface.cppm</code></td>
+<td>Write the interface here</td>
+</tr>
+<tr>
+<td><code>v5/modules/hal.cppm</code></td>
+<td>Add <code>export import :my_interface;</code></td>
+</tr>
+<tr>
+<td><code>v5/tests/my_interface.test.cpp</code></td>
+<td>Check that each public function passes its values on to the driver, and returns the result</td>
+</tr>
+<tr>
+<td><code>v5/docs/my_interface.md</code></td>
+<td>Add its page on the API docs website</td>
+</tr>
+<tr>
+<td><code>v5/docs/index.rst</code></td>
+<td>Add that page to the list</td>
+</tr>
+<tr>
+<td><code>v5/CMakeLists.txt</code></td>
+<td>Add the module and the test to their lists</td>
+</tr>
+</tbody>
+</table>
+<p>If it's similar to one that exists, add it to that one's files instead. For
+example, every sensor is in <code>sensors.cppm</code>. The
+<a href="https://github.com/libhal/libhal/pull/310">pull request for <code>hal::pressure_sensor</code></a> is a good example
+to follow. It adds the interface, its tests, its docs, and a new unit for
+pressure.</p>
+<p>Write at least one driver before you ask for a review, and use it on real
+hardware. That's the best way to find out what the interface is missing. Two
+drivers for very different devices are even better.</p>
+<p>Then explain your decisions in the pull request. If there were many, write a
+document like the <a href="https://github.com/libhal/libhal/blob/main/v5/design/pressure_sensor.md">one for the pressure sensor</a>, and put
+it in <code>v5/design/</code>.</p>
+<h2 id="breaking-a-rule">🔓 Breaking a rule</h2>
+<div class="admonition note">
+<p class="admonition-title">You can break most of these rules, if you have a good reason</p>
+<p>Explain the reason in a comment next to the code, and in the description of
+your pull request. For example, the functions of
+<a href="https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE"><code>hal::usb::interface</code></a> take a <code>hal::usb::endpoint_io</code>, which
+is another interface. They use it to answer the computer while it waits.</p>
+<p>The exception is <a href="#dont-break-drivers">Don't break drivers</a>. Programs that
+already exist depend on that one.</p>
+</div>
 
 
 
@@ -2288,7 +2659,7 @@ take dependent objects with a relationship and manage that relationship.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../board_library/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 📦 Conan Board Library Guide">
+          <a href="../driver_guidelines/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 📐 Driver Guidelines">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2298,20 +2669,20 @@ take dependent objects with a relationship and manage that relationship.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                📦 Conan Board Library Guide
+                📐 Driver Guidelines
               </div>
             </div>
           </a>
         
         
           
-          <a href="../organization/" class="md-footer__link md-footer__link--next" aria-label="Next: 🗃️ Ecosystem Organization">
+          <a href="../cpp_library/" class="md-footer__link md-footer__link--next" aria-label="Next: 📦 C++ Conan Library Guide">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🗃️ Ecosystem Organization
+                📦 C++ Conan Library Guide
               </div>
             </div>
             <div class="md-footer__button md-icon">
