@@ -99,7 +99,7 @@ export module hal.sensor:tmp102;
 
 import hal;
 
-namespace hal::sensor {
+namespace hal::sensor::inline v2 {
 /**
  * @brief TMP102 driver: digital temperature sensor on I2C
  *
@@ -139,9 +139,13 @@ private:
   hal::ref<hal::i2c> m_i2c;
   hal::byte m_address;
 };
-}  // namespace hal::sensor
+}  // namespace hal::sensor::inline v2
 ```
 
+- **Its namespace has the library's version.** Applications never write the `v2`.
+  They write `hal::sensor::tmp102`, because the version is `inline`. The style
+  guide explains
+  [what the version is for](style.md#s46-versioned-inline-namespaces).
 - **It takes what it needs in its constructor.** The driver stores the I2C bus
   for later, so it takes a [`hal::ref`][ref], which is a reference that can be
   stored. `[[clang::lifetimebound]]` lets the compiler warn when the driver you
@@ -177,7 +181,7 @@ import scatter_span;
 
 import :tmp102;
 
-namespace hal::sensor {
+namespace hal::sensor::inline v2 {
 namespace {
 // Register addresses, section 6.5.1 of the datasheet:
 // https://www.ti.com/lit/ds/symlink/tmp102.pdf#page=16
@@ -219,7 +223,7 @@ hal::nanokelvin tmp102::driver_read()
     mp_units::si::ice_point + mp_units::delta<sixteenth_celsius>(steps);
   return celsius.quantity_from(mp_units::si::absolute_zero);
 }
-}  // namespace hal::sensor
+}  // namespace hal::sensor::inline v2
 ```
 
 - **The constructor gets the device ready, or it throws.** If it fails for any

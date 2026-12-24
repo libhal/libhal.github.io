@@ -347,12 +347,12 @@ export module hal.sensor:tmp102;
 
 import hal;
 
-namespace hal::sensor {
+namespace hal::sensor::inline v2 {
 export class tmp102 final : public hal::temperature_sensor
 {
   // ...
 };
-}  // namespace hal::sensor
+}  // namespace hal::sensor::inline v2
 ```
 
 **Module implementation** (`src/tmp102.cpp`):
@@ -435,11 +435,13 @@ Include a standard header in the global module fragment only for what
 
 ### S.4.6 Versioned inline namespaces
 
-Libraries whose types appear in the APIs of other libraries use an inline
-versioned namespace for ABI stability. These are `libhal`, `libhal-util` and
-`libhal-usb`. The `inline` keyword makes the version suffix transparent to
-consumers. See [S.2 Naming Conventions](#s2-naming-conventions) for the full
-namespace naming rules.
+Every libhal library puts its major version in its namespace. This gives each
+major version of a class its own name in the compiled code, so two versions of
+a library can be in one application without being mixed up. Without it, code
+built for one version could call a function from the other, and nothing would
+report an error.
+
+The version is always the last part of the namespace:
 
 ```cpp
 // In libhal
@@ -447,18 +449,28 @@ namespace hal::inline v5 {
 export class output_pin { ... };
 }
 
+namespace hal::usb::inline v5 {
+export class control_endpoint { ... };
+}
+
 // In libhal-util
 namespace hal::inline v6 {
 export class bit_bang_i2c final : public hal::i2c { ... };
 }
+
+// In libhal-sensor
+namespace hal::sensor::inline v2 {
+export class tmp102 final : public hal::temperature_sensor { ... };
+}
 ```
 
-Consumers always write `hal::output_pin` and `hal::bit_bang_i2c`. The version
-suffix is never written externally and contributors should never need to
-reference it directly.
+Because the namespace is `inline`, nobody has to write the version. Code that
+uses these classes writes `hal::output_pin`, `hal::bit_bang_i2c` and
+`hal::sensor::tmp102`.
 
-Device and platform libraries don't need a version in their namespace, such as
-`hal::sensor` or `hal::stm32f1`, because other libraries don't use their types.
+Don't put the version in the middle, as in `hal::inline v5::usb`. `libhal` and
+`libhal-usb` both use `hal::usb`. If each put its own version in the middle,
+`hal::usb` could mean either one, and code that uses it wouldn't compile.
 
 ### S.4.7 Registering modules in CMake
 
@@ -1007,7 +1019,7 @@ export void configure_pin(output_pin& p_pin);
 export void configure_pin_mux(pin_t p_pin, u8 p_value);
 
 // ✅ Scoped to the library namespace
-namespace hal::lpc40 {
+namespace hal::stm32f1::inline v2 {
   export class output_pin { ... };
   export void configure_pin_mux(pin_t p_pin, u8 p_value);
 }
