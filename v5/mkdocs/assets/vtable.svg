@@ -6,7 +6,7 @@
     .vtable .code { font: 12px var(--md-code-font-family, monospace); }
     .vtable .box { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
     .vtable .extra { stroke-dasharray: 5 4; }
-    .vtable .pointer { fill: #1565c0; }
+    .vtable .pointer { fill: #1565c0; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
     .vtable .on { fill: #fff; }
     .vtable .line { fill: none; stroke: #1e88e5; stroke-width: 2; }
     .vtable .head { fill: #1e88e5; }
