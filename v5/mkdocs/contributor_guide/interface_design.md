@@ -490,4 +490,4 @@ document like the one for the pressure sensor, and put it in `v5/design/`.
 [timed_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
 [usb_interface]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE
-[vtable_godbolt]: https://godbolt.org/z/ohWM8s5jo
+[vtable_godbolt]: https://godbolt.org/z/q651MErhb
