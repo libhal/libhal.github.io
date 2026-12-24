@@ -71,7 +71,6 @@ exclude_docs: |
   /education/bitmasking.md
   /education/dac.md
   /education/embedded_systems.md
-  /education/gpio.md
   /education/rtos.md
   /education/sensors.md
   /education/timers_and_counters.md

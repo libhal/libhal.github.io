@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="gpio-button-title" class="gpio-button">
+  <title id="gpio-button-title">A button between a pin and ground, with a pull-up resistor from the pin to 3.3 volts. When the button isn't pressed, the resistor pulls the pin high. When it's pressed, the button connects the pin to ground, so the pin is low.</title>
+  <style>
+    .gpio-button { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-button .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-button .middle { text-anchor: middle; }
+    .gpio-button .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-button .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-button .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-button .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-button .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-button .redpin { fill: #c62828; }
+    .gpio-button .bluepin { fill: #1565c0; }
+    .gpio-button .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <text class="name" x="110" y="16">Not pressed</text>
+  <text class="middle" x="140" y="42">3.3 V</text>
+  <path class="high" d="M128 50H152M140 50V66M140 108V164M86 136H140"/>
+  <rect class="part" x="131" y="66" width="18" height="42"/>
+  <text x="156" y="92">Pull-up</text>
+  <rect class="redpin" x="18" y="120" width="68" height="32" rx="4"/>
+  <text class="on" x="52" y="141">Pin: high</text>
+  <circle class="high" cx="140" cy="170" r="6"/>
+  <circle class="off" cx="140" cy="202" r="6"/>
+  <path class="part bar" d="M157 168V204M157 186H171M171 178V194"/>
+  <text x="181" y="191">Button</text>
+  <path class="off" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
+  <text class="middle" x="140" y="262">Ground</text>
+  <text class="name" x="330" y="16">Pressed</text>
+  <text class="middle" x="360" y="42">3.3 V</text>
+  <path class="off" d="M348 50H372M360 50V66M360 108V136"/>
+  <rect class="part" x="351" y="66" width="18" height="42"/>
+  <text x="376" y="92">Pull-up</text>
+  <rect class="bluepin" x="238" y="120" width="68" height="32" rx="4"/>
+  <text class="on" x="272" y="141">Pin: low</text>
+  <path class="low" d="M306 136H360V164M360 208V230M344 230H376M350 236H370M356 242H364"/>
+  <circle class="low" cx="360" cy="170" r="6"/>
+  <circle class="low" cx="360" cy="202" r="6"/>
+  <path class="part bar" d="M369 186H383M383 178V194"/>
+  <path class="low bar" d="M369 168V204"/>
+  <text x="393" y="191">Button</text>
+  <text class="middle" x="360" y="262">Ground</text>
+</svg>

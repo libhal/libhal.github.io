@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-title" class="gpio-open-drain">
+  <title id="gpio-open-drain-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Device A lets go and device B connects the wire to ground, so the wire is low. Only a small current flows, because it has to go through the resistor.</title>
+  <style>
+    .gpio-open-drain { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-open-drain .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-open-drain .middle { text-anchor: middle; }
+    .gpio-open-drain .end { text-anchor: end; }
+    .gpio-open-drain .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-open-drain .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-open-drain .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-open-drain .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-open-drain .arrow { fill: #f57c00; }
+  </style>
+  <text class="name" x="80" y="16">A lets go</text>
+  <text class="name" x="360" y="16">B pulls low</text>
+  <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
+  <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
+  <path class="off" d="M60 142L74 164M60 168V182"/>
+  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <text x="80" y="158">Off</text>
+  <text class="middle" x="60" y="212">Ground</text>
+  <path class="high" d="M208 34H232M220 34V48"/>
+  <text class="middle" x="220" y="26">3.3 V</text>
+  <rect class="part" x="211" y="48" width="18" height="42"/>
+  <text x="235" y="74">Pull-up</text>
+  <path class="low" d="M60 142V118H380V182M220 90V118"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="arrow" d="M215 99H225L220 109ZM325 113V123L335 118ZM375 147H385L380 157Z"/>
+  <text class="end" x="364" y="156">On</text>
+  <text class="middle" x="380" y="212">Ground</text>
+  <text class="name" x="220" y="146">Small current</text>
+  <text class="middle" x="220" y="164">The resistor</text>
+  <text class="middle" x="220" y="180">limits it</text>
+</svg>

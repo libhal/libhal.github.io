@@ -9,6 +9,7 @@
   - [🪤 Error Handling in libhal](user_guide/error_handling.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🏫 Education
+  - [GPIO](education/gpio.md)
   - [I2C](education/i2c.md)
   - [SPI](education/spi.md)
   - [PWM](education/pwm.md)

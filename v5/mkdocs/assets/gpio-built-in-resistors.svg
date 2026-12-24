@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 254" role="img" aria-labelledby="gpio-built-in-title" class="gpio-built-in">
+  <title id="gpio-built-in-title">Two microcontrollers with a resistor inside. With a pull-up, the resistor connects the pin to 3.3 volts, and a button outside of the chip connects the pin to ground. With a pull-down, the resistor connects the pin to ground, and the button connects the pin to 3.3 volts. In both, a Schmitt trigger inside the chip reads the pin and passes its level on as the signal PB4.</title>
+  <style>
+    .gpio-built-in { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-built-in .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-built-in .middle { text-anchor: middle; }
+    .gpio-built-in .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-built-in .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-built-in .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-built-in .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-built-in .redpin { fill: #c62828; }
+    .gpio-built-in .bluepin { fill: #1565c0; }
+    .gpio-built-in .on { fill: #fff; text-anchor: middle; }
+    .gpio-built-in .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <text class="name" x="106" y="16">Pull-up</text>
+  <rect class="chip" x="6" y="30" width="106" height="218" rx="6"/>
+  <text class="middle" x="59" y="228">Microcontroller</text>
+  <path class="high" d="M94 130V172H82M54 172H46"/>
+  <path class="part" d="M82 156V188L54 172Z"/>
+  <path class="loop" d="M65 176H74V168H79M70 176V168H74"/>
+  <rect class="redpin" x="11" y="161" width="36" height="22" rx="3"/>
+  <text class="on" x="29" y="177">PB4</text>
+  <text class="middle" x="36" y="50">3.3 V</text>
+  <path class="high" d="M24 58H48M36 58V70M36 108V130H146V152"/>
+  <rect class="part" x="27" y="70" width="18" height="38"/>
+  <text x="52" y="94">Resistor</text>
+  <rect class="redpin" x="104" y="122" width="16" height="16" rx="2"/>
+  <text x="124" y="122">Pin</text>
+  <circle class="high" cx="146" cy="158" r="6"/>
+  <circle class="off" cx="146" cy="190" r="6"/>
+  <path class="part bar" d="M163 156V192M163 174H177M177 166V182"/>
+  <text x="185" y="179">Button</text>
+  <path class="off" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
+  <text class="middle" x="146" y="248">Ground</text>
+  <text class="name" x="334" y="16">Pull-down</text>
+  <rect class="chip" x="234" y="30" width="106" height="218" rx="6"/>
+  <text class="middle" x="287" y="54">Microcontroller</text>
+  <path class="low" d="M322 130V92H310M282 92H274"/>
+  <path class="part" d="M310 76V108L282 92Z"/>
+  <path class="loop" d="M293 96H302V88H307M298 96V88H302"/>
+  <rect class="bluepin" x="239" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="257" y="97">PB4</text>
+  <path class="low" d="M374 108V130H264V150M264 188V206M248 206H280M254 212H274M260 218H268"/>
+  <rect class="part" x="255" y="150" width="18" height="38"/>
+  <text x="280" y="174">Resistor</text>
+  <text class="middle" x="264" y="238">Ground</text>
+  <rect class="bluepin" x="332" y="122" width="16" height="16" rx="2"/>
+  <text x="345" y="152">Pin</text>
+  <text class="middle" x="374" y="42">3.3 V</text>
+  <path class="off" d="M362 50H386M374 50V64"/>
+  <circle class="off" cx="374" cy="70" r="6"/>
+  <circle class="low" cx="374" cy="102" r="6"/>
+  <path class="part bar" d="M391 68V104M391 86H405M405 78V94"/>
+  <text x="413" y="91">Button</text>
+</svg>
