@@ -863,11 +863,11 @@ private:
 };
 ```
 
-If a class can't work without allocating, take a
-`std::pmr::polymorphic_allocator<>` in its constructor, so that the application
-controls where the memory comes from. Only allocate in the constructor. Code
-that allocates during a read or write call is incompatible with real-time
-systems and deterministic memory budgets.
+If a class can't work without allocating, take a `hal::allocator` in its
+constructor, so that the application controls where the memory comes from. It's
+libhal's name for `std::pmr::polymorphic_allocator<>`. Only allocate in the
+constructor. Code that allocates during a read or write call is incompatible
+with real-time systems and deterministic memory budgets.
 
 ### S.7.4 Avoid `std::atomic` in device libraries
 
@@ -1095,10 +1095,10 @@ correctly on all libhal targets: baremetal 32-bit MCUs, Linux, macOS, and
 Windows. A library fails this requirement if it:
 
 **Allocates after construction.** Allocation must happen at construction time
-through `std::pmr::polymorphic_allocator<>`, or not at all. Libraries that call
-`malloc`, `new`, or `free` during normal operation (reads, writes, callbacks)
-are not permitted. If source integration is used, those allocation sites must be
-replaced and tracked as modifications per [S.9.2](#s92-source-integration-rules).
+through `hal::allocator`, or not at all. Libraries that call `malloc`, `new`, or
+`free` during normal operation (reads, writes, callbacks) are not permitted. If
+source integration is used, those allocation sites must be replaced and tracked
+as modifications per [S.9.2](#s92-source-integration-rules).
 
 ```cpp
 // ❌ Allocation during operation - incompatible with real-time memory budgets
