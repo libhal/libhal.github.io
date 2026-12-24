@@ -347,6 +347,13 @@ Each build type gets its own folder, such as
 
 ## 🧭 Next steps
 
+1. Read [Fundamentals](user_guide/fundamentals.md) to learn how a libhal
+   application works. It's the best page to read next.
+2. Look up the [interface](user_guide/interfaces.md) for your hardware, such as
+   a motor, a sensor or a display.
+
+These help while you write your own code:
+
 - [Set up VS Code](user_guide/setup_vscode.md) to get code completion.
 - [Debug your program](user_guide/debugging.md) while it runs on the board.
 - [Browse the APIs](https://libhal.github.io/api/) of every libhal library.
