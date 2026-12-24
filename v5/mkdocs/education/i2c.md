@@ -295,8 +295,8 @@ whether to try again, use a backup or stop. See
 ### Devices that hold the clock
 
 A device that needs more time can hold SCL low, and the controller has to wait
-until it lets go. This is called **clock stretching**. If a device never let go,
-your application would be stuck, so every transaction has a time limit. It's
+until it lets go. This is called **clock stretching**. If a device never lets
+go, your application gets stuck, so every transaction has a time limit. It's
 twice the time that the bytes take at the bus's clock rate, plus 1 ms.
 
 Most devices never need more than that. If the datasheet of yours says that it
