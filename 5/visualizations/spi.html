@@ -1,0 +1,2201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPI Bus Visualizer</title>
+    <style>
+      :root {
+        --bg: #0b0f1a;
+        --panel: #121828;
+        --panel-alt: #0e1424;
+        --panel-border: #262f4a;
+        --cyan: #22d3ee;
+        --green: #86efac;
+        --orange: #fb923c;
+        --red: #f87171;
+        --text: #e5e9f5;
+        --dim: #8b93ad;
+        --canvas-bg: #050810;
+        --grid-line: #16203a;
+        --grid-line-strong: #3a4468;
+        --byte-guide: rgba(229, 233, 245, 0.25);
+        --how-bg: #1a1206;
+        --how-border: #4a3418;
+        --led-off-bg: #232b47;
+        --led-off-border: #333e5e;
+      }
+
+      :root[data-theme="light"] {
+        --bg: #f3f4f9;
+        --panel: #ffffff;
+        --panel-alt: #eef0f8;
+        --panel-border: #ccd1e3;
+        --cyan: #0e7490;
+        --green: #15803d;
+        --orange: #c2410c;
+        --red: #b91c1c;
+        --text: #1b2033;
+        --dim: #545e7c;
+        --canvas-bg: #ffffff;
+        --grid-line: #e1e4f0;
+        --grid-line-strong: #b6bcd8;
+        --byte-guide: rgba(27, 32, 51, 0.16);
+        --how-bg: #fff4e3;
+        --how-border: #e3ab5f;
+        --led-off-bg: #e2e5f1;
+        --led-off-border: #c2c8de;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "SFMono-Regular", "Consolas", "Courier New", monospace;
+        margin: 0;
+        padding: 24px;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--green);
+        font-size: 2rem;
+        letter-spacing: 2px;
+        margin: 0 0 4px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: var(--dim);
+        margin-bottom: 24px;
+      }
+
+      .theme-toggle {
+        display: block;
+        width: fit-content;
+        margin: 0 0 12px auto;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        color: var(--text);
+      }
+
+      .wide-panel {
+        max-width: 1560px;
+        margin: 0 auto 18px;
+      }
+
+      .lower-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
+        .lower-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Devices/Controls flatten into wide flex-wrap strips instead of
+      tall single-column sidebars -- a header forces a line break (via
+      flex-basis: 100%) and the cards after it wrap to fill the width. */
+      .devices-panel,
+      .controls-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        align-content: flex-start;
+        gap: 10px;
+      }
+
+      .devices-panel h2,
+      .controls-panel h2,
+      .devices-panel h3,
+      .controls-panel h3 {
+        flex-basis: 100%;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        padding: 16px;
+      }
+
+      .panel h2 {
+        font-size: 1rem;
+        color: var(--cyan);
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--panel-border);
+      }
+
+      .panel h3 {
+        font-size: 0.85rem;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 10px;
+      }
+
+      /* Device boxes */
+      .device-box {
+        flex: 1 1 210px;
+        background: var(--panel-alt);
+        border: 1px solid var(--panel-border);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+
+      .device-title {
+        color: var(--cyan);
+        font-weight: bold;
+        font-size: 0.9rem;
+      }
+
+      .device-sub {
+        color: var(--dim);
+        font-size: 0.78rem;
+        margin-top: 3px;
+      }
+
+      /* MCU <-> peripheral schematic */
+      .schematic-panel {
+        max-width: 1560px;
+        margin: 0 auto 18px;
+      }
+
+      .schematic {
+        display: flex;
+        align-items: stretch;
+        gap: 24px;
+      }
+
+      .chip-box {
+        flex: 0 0 150px;
+        background: var(--panel-alt);
+        border: 2px solid var(--panel-border);
+        border-radius: 10px;
+        padding: 16px 10px;
+        text-align: center;
+        transition:
+          border-color 0.15s linear,
+          box-shadow 0.15s linear;
+      }
+
+      .chip-box.active {
+        border-color: var(--cyan);
+        box-shadow: 0 0 10px 1px rgba(34, 211, 238, 0.35);
+      }
+
+      .chip-box .chip-title {
+        color: var(--cyan);
+        font-weight: bold;
+        font-size: 1rem;
+      }
+
+      .chip-box .chip-sub {
+        color: var(--dim);
+        font-size: 0.72rem;
+        margin-top: 4px;
+      }
+
+      .chip-stack {
+        flex: 0 0 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .chip-stack .chip-box {
+        flex: 1;
+      }
+
+      .wire-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        gap: 14px;
+        padding: 6px 0;
+      }
+
+      .wire-track {
+        position: relative;
+        height: 4px;
+        background: var(--led-off-bg);
+        border-radius: 2px;
+        transition:
+          background-color 0.1s linear,
+          box-shadow 0.1s linear;
+      }
+
+      .wire-track .wire-tag {
+        position: absolute;
+        top: -17px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.72rem;
+        white-space: nowrap;
+        color: var(--dim);
+      }
+
+      /* On a phone, leave room for the wires between the chips. */
+      @media (max-width: 600px) {
+        body {
+          padding: 12px;
+        }
+
+        .schematic {
+          gap: 8px;
+        }
+
+        .schematic .chip-box {
+          flex-basis: 84px;
+          padding: 12px 6px;
+        }
+
+        .schematic .chip-stack {
+          flex-basis: 124px;
+        }
+
+        .schematic .chip-stack .chip-title {
+          font-size: 0.8rem;
+        }
+
+        .wire-track .wire-tag {
+          font-size: 0.6rem;
+          top: -14px;
+        }
+      }
+
+      .wire-track.lit {
+        background-color: currentColor;
+        box-shadow: 0 0 10px 3px currentColor;
+      }
+
+      .wire-track.lit .wire-tag {
+        color: currentColor;
+      }
+
+      @keyframes contention-pulse {
+        0%,
+        100% {
+          opacity: 0.3;
+          box-shadow: 0 0 4px 1px var(--red);
+        }
+        50% {
+          opacity: 1;
+          box-shadow: 0 0 16px 4px var(--red);
+        }
+      }
+
+      .wire-track.contended {
+        background-color: var(--red) !important;
+        color: var(--red);
+        animation: contention-pulse 0.7s ease-in-out infinite;
+      }
+
+      .wire-track.contended .wire-tag {
+        color: var(--red);
+      }
+
+      .led-strip {
+        display: flex;
+        gap: 3px;
+        justify-content: center;
+        margin-top: 8px;
+      }
+
+      .led {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        background: var(--led-off-bg);
+        border: 1px solid var(--led-off-border);
+        transition:
+          background-color 0.1s linear,
+          box-shadow 0.1s linear;
+      }
+
+      .led.on {
+        background: var(--red);
+        border-color: var(--red);
+        box-shadow: 0 0 5px 1px var(--red);
+      }
+
+      .led-strip.small .led {
+        width: 8px;
+        height: 8px;
+      }
+
+      .metric {
+        flex: 1 1 170px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-left: 3px solid var(--cyan);
+        background: var(--panel-alt);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 0.85rem;
+      }
+
+      .metric .val {
+        color: var(--cyan);
+        font-weight: bold;
+      }
+
+      /* Graph panel */
+      .graph-panel {
+        padding: 16px;
+      }
+
+      .graph-toolbar {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+
+      .toolbar-group {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .toolbar-group label {
+        font-size: 0.8rem;
+      }
+
+      .contention-banner {
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.85rem;
+        color: var(--red);
+        background: var(--panel-alt);
+        border: 1px solid var(--red);
+        border-radius: 6px;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        animation: contention-pulse 0.7s ease-in-out infinite;
+      }
+
+      .canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 380px;
+      }
+
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--canvas-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 8px;
+        display: block;
+      }
+
+      .legend {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 10px;
+        font-size: 0.78rem;
+        color: var(--dim);
+        flex-wrap: wrap;
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch {
+        width: 14px;
+        height: 3px;
+        display: inline-block;
+      }
+
+      .status-line {
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--dim);
+        margin-top: 8px;
+      }
+
+      /* Controls panel */
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+        color: var(--text);
+      }
+
+      .control-group {
+        flex: 1 1 230px;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--cyan);
+        cursor: pointer;
+      }
+
+      select {
+        width: 100%;
+        background: var(--panel-alt);
+        color: var(--text);
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        padding: 6px;
+        font-family: inherit;
+      }
+
+      .segmented {
+        display: flex;
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 6px;
+      }
+
+      .segmented button {
+        flex: 1;
+        background: var(--panel-alt);
+        border: none;
+        color: var(--dim);
+        border-radius: 0;
+        padding: 8px 4px;
+        font-family: inherit;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+
+      .segmented button.active {
+        background: var(--cyan);
+        color: #04101c;
+        font-weight: bold;
+      }
+
+      .desc-text {
+        font-size: 0.75rem;
+        color: var(--dim);
+        line-height: 1.4;
+      }
+
+      .byte-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .byte-field {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        background: var(--panel-alt);
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        padding: 2px 6px;
+      }
+
+      .byte-field .prefix {
+        color: var(--dim);
+        font-size: 0.8rem;
+      }
+
+      .byte-field input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.85rem;
+        padding: 6px 2px;
+        text-transform: uppercase;
+      }
+
+      .byte-field input:focus {
+        outline: none;
+      }
+
+      .byte-field.inactive {
+        opacity: 0.35;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+      }
+
+      button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .cs-btn {
+        width: 100%;
+        background: transparent;
+      }
+
+      .cs-btn.cs-temp {
+        border: 1px solid var(--orange);
+        color: var(--orange);
+      }
+
+      .cs-btn.cs-temp.asserted {
+        background: var(--orange);
+        color: #2a1400;
+        font-weight: bold;
+      }
+
+      .cs-btn.cs-gpio {
+        border: 1px solid var(--red);
+        color: var(--red);
+      }
+
+      .cs-btn.cs-gpio.asserted {
+        background: var(--red);
+        color: #2a0505;
+        font-weight: bold;
+      }
+
+      #writeBtn,
+      #readBtn {
+        width: 100%;
+        background: linear-gradient(135deg, #22d3ee, #3b82f6);
+        border: none;
+        color: #04101c;
+        font-weight: bold;
+      }
+
+      #toggleBitBtn {
+        width: 100%;
+        background: linear-gradient(135deg, #fb923c, #f87171);
+        border: none;
+        color: #2a1400;
+        font-weight: bold;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        margin-top: 8px;
+      }
+
+      #resetBtn {
+        flex: 1 1 230px;
+        width: 100%;
+        background: transparent;
+        border: 1px solid var(--red);
+        color: var(--red);
+      }
+
+      #resetBtn:hover {
+        background: rgba(248, 113, 113, 0.15);
+      }
+
+      .how-it-works {
+        max-width: 950px;
+        margin: 18px auto 0;
+        padding: 14px 18px;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        background: var(--how-bg);
+        border: 1px solid var(--how-border);
+        border-radius: 6px;
+      }
+
+      .how-it-works .label {
+        color: var(--orange);
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+      }
+
+      .how-it-works p {
+        margin: 0 0 10px;
+      }
+
+      .how-it-works p:last-child {
+        margin-bottom: 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        .device-box,
+        .metric,
+        .control-group,
+        #resetBtn {
+          flex-basis: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button id="themeToggleBtn" class="theme-toggle">☀️ Light Theme</button>
+    <h1>SPI Bus Visualizer</h1>
+    <div class="subtitle">
+      Controller &harr; two devices sharing one SPI bus &mdash; write/read
+      transactions on a logic-analyzer style trace. Try asserting
+      <em>both</em> chip selects at once.
+    </div>
+
+    <div class="panel schematic-panel">
+      <div class="schematic">
+        <div class="chip-box">
+          <div class="chip-title">MCU</div>
+          <div class="chip-sub">Controller</div>
+        </div>
+        <div class="wire-group">
+          <div class="wire-track" id="wireCopi" style="color: var(--cyan)">
+            <span class="wire-tag">COPI &rarr; (shared)</span>
+          </div>
+          <div class="wire-track" id="wireCipo" style="color: var(--green)">
+            <span class="wire-tag">&larr; CIPO (shared)</span>
+          </div>
+          <div class="wire-track" id="wireSck" style="color: var(--dim)">
+            <span class="wire-tag">SCK &rarr; (shared)</span>
+          </div>
+          <div class="wire-track" id="wireCsTemp" style="color: var(--orange)">
+            <span class="wire-tag">CS &rarr; Temp Sensor</span>
+          </div>
+          <div class="wire-track" id="wireCsGpio" style="color: var(--red)">
+            <span class="wire-tag">CS &rarr; GPIO Expander</span>
+          </div>
+        </div>
+        <div class="chip-stack">
+          <div class="chip-box" id="chipTemp">
+            <div class="chip-title">Temp Sensor</div>
+            <div class="chip-sub">0xC1 0xA5 temp / 0x51 humidity</div>
+          </div>
+          <div class="chip-box" id="chipGpio">
+            <div class="chip-title">GPIO Expander</div>
+            <div class="chip-sub">cmd 0x50 write / 0x51 read</div>
+            <div class="led-strip small" id="schematicLeds"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full width: logic analyzer -->
+    <div class="panel graph-panel wide-panel">
+        <div class="graph-toolbar">
+          <div class="toolbar-group">
+            <label>SPI Mode</label>
+            <div class="segmented">
+              <button id="mode0" class="active">0</button>
+              <button id="mode1">1</button>
+              <button id="mode2">2</button>
+              <button id="mode3">3</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <label>Clock Speed</label>
+            <div class="segmented">
+              <button id="speedLow">Low</button>
+              <button id="speedMedium" class="active">Medium</button>
+              <button id="speedHigh">High</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <label>Playback</label>
+            <div class="segmented">
+              <button id="playBtn" class="active">▶ Running</button>
+              <button id="pauseBtn">⏸ Paused</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <label
+              >Graph Zoom: <span id="zoomVal">220</span> steps</label
+            >
+            <input
+              type="range"
+              id="zoomRange"
+              min="32"
+              max="400"
+              step="8"
+              value="220"
+            />
+          </div>
+        </div>
+        <div class="desc-text" id="modeDesc" style="text-align: center; margin-bottom: 10px">
+          CPOL=0, CPHA=0 &mdash; clock idles low, data sampled on the rising
+          edge.
+        </div>
+
+        <div class="contention-banner hidden" id="contentionBanner">
+          ⚠ BUS CONTENTION — both chip selects are asserted, CIPO is
+          electrically undefined
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="busCanvas"></canvas>
+        </div>
+        <div class="legend">
+          <span
+            ><span class="swatch" style="background: var(--orange)"></span>CS
+            Temp (LOW = asserted)</span
+          >
+          <span
+            ><span class="swatch" style="background: var(--red)"></span>CS
+            GPIO (LOW = asserted)</span
+          >
+          <span
+            ><span class="swatch" style="background: var(--dim)"></span
+            >SCK</span
+          >
+          <span
+            ><span class="swatch" style="background: var(--cyan)"></span
+            >COPI</span
+          >
+          <span
+            ><span class="swatch" style="background: var(--green)"></span
+            >CIPO</span
+          >
+        </div>
+        <div class="status-line" id="busStatus">Idle</div>
+    </div>
+
+    <!-- Devices + Controls side by side -->
+    <div class="lower-row wide-panel">
+    <div class="panel devices-panel">
+        <h2>Devices</h2>
+        <div class="device-box">
+          <div class="device-title">Controller</div>
+          <div class="device-sub">Drives SCK, COPI, and both CS lines</div>
+        </div>
+
+        <div class="device-box">
+          <div class="device-title">Temp Sensor</div>
+          <div class="device-sub" id="sensorStatus">
+            Idle (CS released)
+          </div>
+        </div>
+
+        <div class="device-box">
+          <div class="device-title">GPIO Expander</div>
+          <div class="device-sub" id="gpioStatus">
+            Idle (CS released) — output 0x00
+          </div>
+          <div class="led-strip" id="gpioLeds"></div>
+        </div>
+
+        <h2 style="margin-top: 4px">Status</h2>
+        <div class="metric">
+          <span>SPI Mode</span><span class="val" id="mSpiMode">0</span>
+        </div>
+        <div class="metric">
+          <span>Last Write</span><span class="val" id="mLastWrite">--</span>
+        </div>
+        <div class="metric">
+          <span>Last Read</span><span class="val" id="mLastRead">--</span>
+        </div>
+        <div class="metric" style="border-left-color: var(--green)">
+          <span>Last Decoded Temp</span
+          ><span class="val" id="mDecodedTemp" style="color: var(--green)"
+            >--</span
+          >
+        </div>
+        <div class="metric">
+          <span>Simulated Temp</span
+          ><span class="val" id="mSimTemp">25.00 &deg;C</span>
+        </div>
+        <div class="metric" style="border-left-color: var(--green)">
+          <span>Last Decoded Humidity</span
+          ><span class="val" id="mDecodedHumidity" style="color: var(--green)"
+            >--</span
+          >
+        </div>
+        <div class="metric">
+          <span>Simulated Humidity</span
+          ><span class="val" id="mSimHumidity">45.00 %RH</span>
+        </div>
+        <div class="metric" style="border-left-color: var(--red)">
+          <span>GPIO Output Reg</span
+          ><span class="val" id="mGpioOut" style="color: var(--red)"
+            >0x00</span
+          >
+        </div>
+    </div>
+
+    <div class="panel controls-panel">
+        <h2>Controls</h2>
+
+        <div class="control-group">
+          <label>Chip Selects (toggle independently)</label>
+          <button id="csTempBtn" class="cs-btn cs-temp">
+            Assert CS (Temp Sensor)
+          </button>
+          <button
+            id="csGpioBtn"
+            class="cs-btn cs-gpio"
+            style="margin-top: 8px"
+          >
+            Assert CS (GPIO Expander)
+          </button>
+        </div>
+
+        <div class="control-group">
+          <label for="presetSelect">Quick Fill</label>
+          <select id="presetSelect">
+            <option value="">Choose a command…</option>
+            <option value="tempReadTemp">
+              Temp Sensor: Arm Temperature (0xC1 0xA5)
+            </option>
+            <option value="tempReadHumidity">
+              Temp Sensor: Arm Humidity (0x51)
+            </option>
+            <option value="gpioWrite">
+              GPIO Expander: Write Output (0x50 0x00)
+            </option>
+            <option value="gpioRead">GPIO Expander: Arm Read (0x51)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="writeLenSelect">Write Length</label>
+          <select id="writeLenSelect">
+            <option value="1">1 byte</option>
+            <option value="2" selected>2 bytes</option>
+            <option value="3">3 bytes</option>
+            <option value="4">4 bytes</option>
+          </select>
+          <div class="byte-row" style="margin-top: 8px">
+            <div class="byte-field">
+              <span class="prefix">0x</span>
+              <input type="text" id="byte0" maxlength="2" value="C1" />
+            </div>
+            <div class="byte-field">
+              <span class="prefix">0x</span>
+              <input type="text" id="byte1" maxlength="2" value="A5" />
+            </div>
+            <div class="byte-field">
+              <span class="prefix">0x</span>
+              <input type="text" id="byte2" maxlength="2" value="00" />
+            </div>
+            <div class="byte-field">
+              <span class="prefix">0x</span>
+              <input type="text" id="byte3" maxlength="2" value="00" />
+            </div>
+          </div>
+          <button id="writeBtn">Write</button>
+        </div>
+
+        <div class="control-group">
+          <label>Read Length: <span id="readLenVal">2</span> bytes</label>
+          <input
+            type="range"
+            id="readLenRange"
+            min="1"
+            max="4"
+            step="1"
+            value="2"
+          />
+          <button id="readBtn" style="margin-top: 8px">Read</button>
+        </div>
+
+        <div class="control-group">
+          <h3>Temp Sensor</h3>
+          <label
+            >Simulated Temp: <span id="tempVal">25.00</span> &deg;C</label
+          >
+          <input
+            type="number"
+            id="tempOverrideInput"
+            step="0.01"
+            min="-40"
+            max="125"
+            value="25.00"
+          />
+          <div class="checkbox-row">
+            <input type="checkbox" id="tempOverrideCheck" />
+            <label for="tempOverrideCheck" style="margin: 0"
+              >Override (freeze at this value)</label
+            >
+          </div>
+          <label style="margin-top: 12px"
+            >Simulated Humidity: <span id="humidityVal">45.00</span>
+            %RH</label
+          >
+          <input
+            type="number"
+            id="humidityOverrideInput"
+            step="0.01"
+            min="0"
+            max="100"
+            value="45.00"
+          />
+          <div class="checkbox-row">
+            <input type="checkbox" id="humidityOverrideCheck" />
+            <label for="humidityOverrideCheck" style="margin: 0"
+              >Override (freeze at this value)</label
+            >
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>GPIO Expander</h3>
+          <label for="bitSelect">Read-Modify-Write a Single Bit</label>
+          <select id="bitSelect">
+            <option value="0">bit 0 (LSB)</option>
+            <option value="1">bit 1</option>
+            <option value="2">bit 2</option>
+            <option value="3">bit 3</option>
+            <option value="4">bit 4</option>
+            <option value="5">bit 5</option>
+            <option value="6">bit 6</option>
+            <option value="7">bit 7 (MSB)</option>
+          </select>
+          <button id="toggleBitBtn" style="margin-top: 8px">
+            Toggle Bit (Read &rarr; Modify &rarr; Write)
+          </button>
+        </div>
+
+        <button id="resetBtn">Reset View</button>
+    </div>
+    </div>
+
+    <div class="how-it-works">
+      <div class="label">How it works</div>
+      <p>
+        <strong>Shared bus, two chip selects.</strong> Both devices sit on
+        the same SCK, COPI, and CIPO wires, but each has its own
+        independently-toggleable CS button. Normally you'd only ever
+        assert one at a time &mdash; an unselected device sees the same
+        SCK/COPI clocking as everyone else but ignores it and never drives
+        CIPO. If you assert <em>both</em> CS lines at once (a real wiring
+        or firmware bug), the graph and schematic flag it: CIPO turns into
+        a pulsing red "BUS CONTENTION" indicator, because you no longer
+        know which chip (if either) is actually driving that wire.
+      </p>
+      <p>
+        <strong>One command per chip-select session.</strong> Each device
+        only pays attention to the very first Write it sees after its CS
+        goes low &mdash; every Write after that is silently ignored, no
+        matter what's in it, until you release and re-assert CS. If that
+        first command isn't one the device recognizes, you get nothing:
+        e.g. select the GPIO expander and Write [0x25] then [0xFF] &mdash;
+        the moment 0x25 lands, the device is done for this session, and
+        the 0xFF right behind it (and any Read after) is ignored too. If
+        the first command <em>is</em> valid, it earns exactly one Read to
+        collect the result (if the command needs one) &mdash; once that
+        Read happens, the device locks out the same way. This is on
+        purpose: real SPI devices expect one clean transaction per CS
+        assertion, and always de-asserting CS when you're done is the
+        habit this is here to build.
+      </p>
+      <p>
+        <strong>Temp Sensor.</strong> Assert its CS, then Write [0xC1, 0xA5]
+        (command 0xC1 = read-back, address 0xA5) to arm a temperature
+        reading, or Write [0x51] to arm a <em>humidity</em> reading instead
+        (unsigned 16-bit, 0.01%RH per LSB). While CS stays asserted,
+        pressing Read clocks out whichever 2-byte value was armed on CIPO.
+        Both readings drift slowly on their own unless you check their
+        Override boxes.
+      </p>
+      <p>
+        <strong>Why 0x51 twice?</strong> The humidity command deliberately
+        reuses the GPIO expander's own 0x51 "arm a Read" opcode. On its
+        own that's harmless &mdash; each chip only listens on its own CS.
+        But if you assert both CS lines and Write [0x51], you'll arm
+        <em>both</em> devices at once, and the next Read triggers the bus
+        contention above. That's the whole reason chip selects exist: two
+        devices can happily share the same three wires as long as exactly
+        one of them is ever listening.
+      </p>
+      <p>
+        <strong>GPIO Expander.</strong> An 8-bit output register that
+        persists forever (it does <em>not</em> reset when its CS is
+        released, unlike the sensor's arm state). Write [0x50, value] to
+        set all 8 outputs at once, or Write [0x51] to arm it, then Read 1
+        byte to shift the <em>current</em> register value back out on
+        CIPO &mdash; either way, that's this session's one command. The
+        LEDs (on its chip and in the devices panel) only update once the
+        relevant byte has actually finished clocking across the wire, not
+        the instant you click Write &mdash; watch the trace to see exactly
+        when the change lands. To flip just one bit without disturbing the
+        others, use "Toggle Bit": it runs the real read-modify-write a
+        driver would &mdash; Read the current output, flip one bit in
+        software, then Write the whole byte back &mdash; as two separate
+        CS-bracketed transactions (since one CS session only ever gets one
+        command now), releasing and re-asserting the GPIO's CS in between.
+        Watch the CS-G lane drop between the two halves on the trace. It
+        only runs when both CS lines start out released, so it can't
+        collide with anything in progress or trigger contention.
+      </p>
+      <p>
+        SPI Mode controls when data is sampled/shifted relative to the
+        clock edge (CPOL/CPHA) &mdash; try switching modes and watch the
+        COPI/CIPO edges move relative to SCK. Use Graph Zoom to widen
+        individual clock edges.
+      </p>
+    </div>
+
+    <script>
+      // ---- DOM refs ----
+      const busCanvas = document.getElementById("busCanvas");
+      const busCtx = busCanvas.getContext("2d");
+
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const mode0Btn = document.getElementById("mode0");
+      const mode1Btn = document.getElementById("mode1");
+      const mode2Btn = document.getElementById("mode2");
+      const mode3Btn = document.getElementById("mode3");
+      const modeDesc = document.getElementById("modeDesc");
+      const speedLowBtn = document.getElementById("speedLow");
+      const speedMediumBtn = document.getElementById("speedMedium");
+      const speedHighBtn = document.getElementById("speedHigh");
+      const playBtn = document.getElementById("playBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const csTempBtn = document.getElementById("csTempBtn");
+      const csGpioBtn = document.getElementById("csGpioBtn");
+      const presetSelect = document.getElementById("presetSelect");
+      const writeLenSelect = document.getElementById("writeLenSelect");
+      const byteInputs = [
+        document.getElementById("byte0"),
+        document.getElementById("byte1"),
+        document.getElementById("byte2"),
+        document.getElementById("byte3"),
+      ];
+      const writeBtn = document.getElementById("writeBtn");
+      const zoomRange = document.getElementById("zoomRange");
+      const readLenRange = document.getElementById("readLenRange");
+      const readBtn = document.getElementById("readBtn");
+      const tempOverrideInput = document.getElementById("tempOverrideInput");
+      const tempOverrideCheck = document.getElementById("tempOverrideCheck");
+      const humidityOverrideInput = document.getElementById("humidityOverrideInput");
+      const humidityOverrideCheck = document.getElementById("humidityOverrideCheck");
+      const bitSelect = document.getElementById("bitSelect");
+      const toggleBitBtn = document.getElementById("toggleBitBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const contentionBanner = document.getElementById("contentionBanner");
+
+      // ---- Theme ----
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeToggleBtn.textContent = theme === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
+      }
+      themeToggleBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next);
+        try {
+          localStorage.setItem("spiVizTheme", next);
+        } catch (e) {
+          // Private browsing / blocked storage -- theme just won't persist.
+        }
+      });
+      (function loadInitialTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("spiVizTheme");
+        } catch (e) {
+          // Ignore -- fall back to the default theme below.
+        }
+        applyTheme(saved === "light" ? "light" : "dark");
+      })();
+
+      // ---- SPI mode table: CPOL (clock idle level) / CPHA (sample edge) ----
+      const SPI_MODES = [
+        { cpol: 0, cpha: 0, desc: "CPOL=0, CPHA=0 -- clock idles low, data sampled on the rising edge." },
+        { cpol: 0, cpha: 1, desc: "CPOL=0, CPHA=1 -- clock idles low, data sampled on the falling edge." },
+        { cpol: 1, cpha: 0, desc: "CPOL=1, CPHA=0 -- clock idles high, data sampled on the falling edge." },
+        { cpol: 1, cpha: 1, desc: "CPOL=1, CPHA=1 -- clock idles high, data sampled on the rising edge." },
+      ];
+
+      // Manual: milliseconds per half clock-period (two of these = one bit)
+      // for each Clock Speed setting -- lower is faster.
+      const HALF_BIT_MS = { low: 220, medium: 90, high: 28 };
+
+      // Manual: ambient drift -- every DRIFT_INTERVAL_MS, nudge the
+      // simulated reading by up to +/- its own step, clamped to a
+      // plausible range. Temp and humidity drift independently.
+      const DRIFT_INTERVAL_MS = 450;
+      const DRIFT_STEP = 0.12;
+      const DRIFT_MIN = -10;
+      const DRIFT_MAX = 60;
+      const HUMIDITY_DRIFT_STEP = 0.08;
+      const HUMIDITY_MIN = 20;
+      const HUMIDITY_MAX = 80;
+
+      // Temp sensor command bytes.
+      const TEMP_CMD = 0xc1; // + address 0xa5 -> arms a temperature reading
+      const TEMP_ADDR = 0xa5;
+      const HUMIDITY_CMD = 0x51; // arms a humidity reading -- deliberately
+      // the SAME opcode the GPIO expander uses to arm a Read, so that
+      // asserting both chip selects together and sending 0x51 arms both
+      // devices at once and demonstrates real bus contention on CIPO.
+
+      // GPIO expander command bytes.
+      const GPIO_CMD_WRITE = 0x50; // + 1 data byte -> sets the output register immediately
+      const GPIO_CMD_READ = 0x51; // arms the device to shift the current register out on the next Read
+
+      const PRESET_BYTES = {
+        tempReadTemp: { bytes: [0xc1, 0xa5, 0x00, 0x00], length: 2, readLength: 2 },
+        tempReadHumidity: { bytes: [0x51, 0x00, 0x00, 0x00], length: 1, readLength: 2 },
+        gpioWrite: { bytes: [0x50, 0x00, 0x00, 0x00], length: 2, readLength: 1 },
+        gpioRead: { bytes: [0x51, 0x00, 0x00, 0x00], length: 1, readLength: 1 },
+      };
+
+      const DEFAULTS = {
+        spiMode: 0,
+        speed: speedLowBtn.classList.contains("active")
+          ? "low"
+          : speedHighBtn.classList.contains("active")
+            ? "high"
+            : "medium",
+        writeLength: 2,
+        writeBytes: [0xc1, 0xa5, 0x00, 0x00],
+        readLength: 2,
+        paused: false,
+        zoomSteps: parseInt(zoomRange.value, 10),
+        tempOverride: tempOverrideCheck.checked,
+        tempOverrideValue: parseFloat(tempOverrideInput.value),
+        humidityOverride: humidityOverrideCheck.checked,
+        humidityOverrideValue: parseFloat(humidityOverrideInput.value),
+      };
+
+      const state = {
+        spiMode: DEFAULTS.spiMode,
+        speed: DEFAULTS.speed,
+        csTemp: false,
+        csGpio: false,
+        writeLength: DEFAULTS.writeLength,
+        writeBytes: DEFAULTS.writeBytes.slice(),
+        readLength: DEFAULTS.readLength,
+        paused: DEFAULTS.paused,
+        zoomSteps: DEFAULTS.zoomSteps,
+        tempOverride: DEFAULTS.tempOverride,
+        tempOverrideValue: DEFAULTS.tempOverrideValue,
+        humidityOverride: DEFAULTS.humidityOverride,
+        humidityOverrideValue: DEFAULTS.humidityOverrideValue,
+      };
+
+      const sensor = {
+        armedKind: null, // null | "temp" | "humidity" -- which reading (if
+        // any) it's currently armed to respond with on the next Read.
+        commandLocked: false, // true once this device has processed ONE
+        // Write this chip-select session (whether recognized or not) --
+        // every later Write is silently ignored until CS is released and
+        // re-asserted. Trains the "always de-assert CS when you're done"
+        // habit: a wrong command locks the device out for nothing, and a
+        // right one only buys exactly one Read before locking out too.
+        lastCmd: null,
+        lastAddr: null,
+        simTemp: 25.0,
+        driftAcc: 0,
+        simHumidity: 45.0,
+        humidityDriftAcc: 0,
+      };
+
+      // Unlike the sensor, the GPIO expander's output register persists
+      // across CS release/re-assert -- it's real persistent state, not a
+      // per-session transaction. Only armedRead/lastCmd/commandLocked
+      // reset with CS.
+      const gpio = {
+        outputReg: 0x00,
+        armedRead: false,
+        commandLocked: false, // see sensor.commandLocked above
+        lastCmd: null,
+      };
+
+      const bus = {
+        queue: [], // half-steps waiting to be played into history
+        lastCopi: 0,
+        lastCipo: 0,
+        stepAcc: 0,
+        lastWriteBytes: null,
+        lastReadBytes: null,
+        lastReadValid: false, // false = the last Read got no real response
+        lastReadContention: false,
+        lastDecodedTemp: null,
+        lastDecodedHumidity: null,
+        // Runs once the transfer just pushed onto `queue` has fully
+        // drained -- this is where device state actually changes (arm
+        // flags, the GPIO output register, decoded readings), so nothing
+        // updates until the bytes have really finished clocking across
+        // the wire instead of the instant a button is clicked.
+        pendingCompletion: null,
+      };
+
+      // A tiny sequencer for multi-transfer scripted actions (e.g. the
+      // GPIO "Toggle Bit" read-modify-write). Each entry runs once the bus
+      // queue has fully drained from the previous transfer.
+      const scriptQueue = [];
+
+      const sim = {
+        tickIndex: 0,
+        history: [], // { tick, csTemp, csGpio, sck, copi, cipo }
+        byteLabels: [], // { startTick, copi, cipo } -- one per byte, for the hex annotations on the graph
+        bitLabels: [], // { startTick, copi, cipo } -- one per bit, for the 0/1 annotations on the graph
+      };
+
+      function resetSim() {
+        sim.tickIndex = 0;
+        sim.history = [];
+        sim.byteLabels = [];
+        sim.bitLabels = [];
+        bus.queue = [];
+        bus.lastCopi = 0;
+        bus.lastCipo = 0;
+        bus.stepAcc = 0;
+        bus.lastWriteBytes = null;
+        bus.lastReadBytes = null;
+        bus.lastReadValid = false;
+        bus.lastReadContention = false;
+        bus.lastDecodedTemp = null;
+        bus.lastDecodedHumidity = null;
+        bus.pendingCompletion = null;
+        scriptQueue.length = 0;
+      }
+
+      function toHexByte(n) {
+        return n.toString(16).toUpperCase().padStart(2, "0");
+      }
+
+      function bytesToHexList(bytes) {
+        return bytes.map((b) => "0x" + toHexByte(b)).join(", ");
+      }
+
+      // ---- Temperature encode/decode: signed 16-bit, 0.01C/LSB, MSB first
+      function encodeTempSigned16(celsius) {
+        let raw = Math.round(celsius * 100);
+        raw = Math.max(-32768, Math.min(32767, raw));
+        if (raw < 0) raw += 65536;
+        return { msb: (raw >> 8) & 0xff, lsb: raw & 0xff };
+      }
+
+      function decodeTempSigned16(msb, lsb) {
+        let raw = ((msb << 8) | lsb) & 0xffff;
+        if (raw & 0x8000) raw -= 0x10000;
+        return raw / 100;
+      }
+
+      // ---- Humidity encode/decode: unsigned 16-bit, 0.01%RH/LSB, MSB first
+      function encodeHumidityUnsigned16(pctRH) {
+        let raw = Math.round(pctRH * 100);
+        raw = Math.max(0, Math.min(10000, raw));
+        return { msb: (raw >> 8) & 0xff, lsb: raw & 0xff };
+      }
+
+      function decodeHumidityUnsigned16(msb, lsb) {
+        const raw = ((msb << 8) | lsb) & 0xffff;
+        return raw / 100;
+      }
+
+      function currentTemp() {
+        return state.tempOverride ? state.tempOverrideValue : sensor.simTemp;
+      }
+
+      function currentHumidity() {
+        return state.humidityOverride ? state.humidityOverrideValue : sensor.simHumidity;
+      }
+
+      // ---- Builds the half-step (SCK/COPI/CIPO) waveform for a transfer.
+      // Two half-steps per bit, MSB first, continuous clocking across every
+      // byte in the transfer -- exactly one full SCK pulse per bit.
+      function buildTransferQueue(copiBytes, cipoBytes, spiMode) {
+        const { cpol, cpha } = SPI_MODES[spiMode];
+        const idle = cpol;
+        const active = idle ? 0 : 1;
+        const queue = [];
+        let prevCopiBit = 0;
+        let prevCipoBit = 0;
+        for (let i = 0; i < copiBytes.length; i++) {
+          for (let bit = 7; bit >= 0; bit--) {
+            const copiBit = (copiBytes[i] >> bit) & 1;
+            const cipoBit = (cipoBytes[i] >> bit) & 1;
+            let step0, step1;
+            if (cpha === 0) {
+              // Data is stable for the whole bit period; the leading edge
+              // (idle->active) is the sample edge.
+              step0 = { sck: idle, copi: copiBit, cipo: cipoBit };
+              step1 = { sck: active, copi: copiBit, cipo: cipoBit };
+            } else {
+              // Data changes on the leading edge, sampled on the trailing
+              // edge -- so half0 still shows the previous bit's value.
+              step0 = { sck: idle, copi: prevCopiBit, cipo: prevCipoBit };
+              step1 = { sck: active, copi: copiBit, cipo: cipoBit };
+            }
+            // Tag every bit's first half-step with that bit's own 0/1
+            // value, and (on bit 7) the whole byte's value too -- so the
+            // graph can label both once they're played, instead of having
+            // to reconstruct them back out of raw samples.
+            step0.bitStart = true;
+            step0.copiBit = copiBit;
+            step0.cipoBit = cipoBit;
+            if (bit === 7) {
+              step0.byteStart = true;
+              step0.copiByte = copiBytes[i];
+              step0.cipoByte = cipoBytes[i];
+            }
+            queue.push(step0, step1);
+            prevCopiBit = copiBit;
+            prevCipoBit = cipoBit;
+          }
+        }
+        return queue;
+      }
+
+      // ---- Write / Read actions ----
+      // The controller can always clock a transfer out, CS or no CS -- the
+      // wire still carries whatever bits were sent. Each device only pays
+      // attention (updates its own state, or drives real data back on
+      // CIPO) while its OWN CS is asserted -- and since CS lines are now
+      // independent, BOTH devices can be listening to the same bytes at
+      // once. Nothing about a device's *state* changes until the bytes
+      // have actually finished clocking across the wire -- see
+      // bus.pendingCompletion, fired from the main loop once the queue
+      // this pushes has fully drained.
+      function doWrite() {
+        if (bus.queue.length) return;
+        const bytes = state.writeBytes.slice(0, state.writeLength);
+        bus.lastWriteBytes = bytes;
+        const csTempAtStart = state.csTemp;
+        const csGpioAtStart = state.csGpio;
+        const cipoBytes = bytes.map(() => 0x00);
+        bus.queue.push(...buildTransferQueue(bytes, cipoBytes, state.spiMode));
+        bus.pendingCompletion = () => {
+          if (csTempAtStart) applyTempCommand(bytes);
+          if (csGpioAtStart) applyGpioCommand(bytes);
+        };
+        updateStatusUI();
+      }
+
+      // Only the FIRST Write a device sees during a chip-select session is
+      // ever processed -- every later one (correct or not) is silently
+      // ignored, so a device that got a bad command (or already completed
+      // its one task) just sits there deaf until CS toggles.
+      function applyTempCommand(bytes) {
+        if (sensor.commandLocked) return;
+        sensor.commandLocked = true;
+        sensor.lastCmd = bytes[0] ?? null;
+        sensor.lastAddr = bytes[1] ?? null;
+        if (bytes.length === 2 && bytes[0] === TEMP_CMD && bytes[1] === TEMP_ADDR) {
+          sensor.armedKind = "temp";
+        } else if (bytes[0] === HUMIDITY_CMD) {
+          sensor.armedKind = "humidity";
+        } else {
+          sensor.armedKind = null;
+        }
+      }
+
+      function applyGpioCommand(bytes) {
+        if (gpio.commandLocked) return;
+        gpio.commandLocked = true;
+        const cmd = bytes[0] ?? null;
+        gpio.lastCmd = cmd;
+        if (cmd === GPIO_CMD_WRITE && bytes.length >= 2) {
+          gpio.outputReg = bytes[1] & 0xff;
+          gpio.armedRead = false;
+        } else if (cmd === GPIO_CMD_READ) {
+          gpio.armedRead = true;
+        } else {
+          gpio.armedRead = false;
+        }
+      }
+
+      function doRead() {
+        if (bus.queue.length) return;
+        const n = state.readLength;
+        const copiBytes = new Array(n).fill(0x00);
+        const csTempAtStart = state.csTemp;
+        const csGpioAtStart = state.csGpio;
+        const tempResponds = csTempAtStart && sensor.armedKind !== null;
+        const gpioResponds = csGpioAtStart && gpio.armedRead;
+        const contention = tempResponds && gpioResponds;
+        let cipoBytes;
+        if (contention) {
+          // Two devices would both drive CIPO -- the real electrical
+          // result is undefined, so we don't synthesize a "real" value.
+          // The waveform renders this transfer as a contention warning
+          // instead of a clean bit pattern (see drawBusGraph/updateSchematic).
+          cipoBytes = new Array(n).fill(0x00);
+        } else if (tempResponds) {
+          const { msb, lsb } =
+            sensor.armedKind === "temp"
+              ? encodeTempSigned16(currentTemp())
+              : encodeHumidityUnsigned16(currentHumidity());
+          cipoBytes = [msb, lsb, ...new Array(Math.max(0, n - 2)).fill(0)].slice(0, n);
+        } else if (gpioResponds) {
+          cipoBytes = new Array(n).fill(gpio.outputReg);
+        } else {
+          cipoBytes = new Array(n).fill(0x00);
+        }
+        bus.queue.push(...buildTransferQueue(copiBytes, cipoBytes, state.spiMode));
+        bus.pendingCompletion = () =>
+          applyReadEffect({ csTempAtStart, csGpioAtStart, tempResponds, gpioResponds, contention, cipoBytes });
+        updateStatusUI();
+      }
+
+      function applyReadEffect({ csTempAtStart, csGpioAtStart, tempResponds, gpioResponds, contention, cipoBytes }) {
+        bus.lastReadBytes = cipoBytes;
+        bus.lastReadContention = contention;
+        bus.lastReadValid = (tempResponds || gpioResponds) && !contention;
+        bus.lastDecodedTemp = null;
+        bus.lastDecodedHumidity = null;
+        if (!contention && tempResponds) {
+          if (sensor.armedKind === "temp") {
+            bus.lastDecodedTemp = decodeTempSigned16(cipoBytes[0], cipoBytes[1]);
+          } else if (sensor.armedKind === "humidity") {
+            bus.lastDecodedHumidity = decodeHumidityUnsigned16(cipoBytes[0], cipoBytes[1]);
+          }
+        }
+        // Both devices consumed their armed state even on a contended
+        // read -- from each chip's own point of view, it saw CS asserted
+        // and a Read clock, and it doesn't know the other chip existed.
+        if (csTempAtStart) sensor.armedKind = null;
+        if (csGpioAtStart) gpio.armedRead = false;
+      }
+
+      function releaseCsTemp() {
+        sensor.armedKind = null;
+        sensor.commandLocked = false;
+        sensor.lastCmd = null;
+        sensor.lastAddr = null;
+        bus.lastCopi = 0;
+        bus.lastCipo = 0;
+      }
+
+      function releaseCsGpio() {
+        gpio.armedRead = false;
+        gpio.commandLocked = false;
+        gpio.lastCmd = null;
+        bus.lastCopi = 0;
+        bus.lastCipo = 0;
+      }
+
+      // setCsTemp/setCsGpio apply the CS change unconditionally -- used by
+      // the public toggle functions (after their own busy-guard) and by
+      // scripted sequences (e.g. Toggle Bit) that need to bracket a CS
+      // assert/release pair as one atomic step without re-entering that
+      // guard, since a script step's own queued siblings would otherwise
+      // make scriptQueue.length look "busy" even though it's safe.
+      function setCsTemp(asserted) {
+        state.csTemp = asserted;
+        if (!asserted) releaseCsTemp();
+        updateStatusUI();
+      }
+
+      function setCsGpio(asserted) {
+        state.csGpio = asserted;
+        if (!asserted) releaseCsGpio();
+        updateStatusUI();
+      }
+
+      function toggleCsTemp() {
+        if (bus.queue.length || scriptQueue.length) return; // don't yank CS mid-transfer
+        setCsTemp(!state.csTemp);
+      }
+
+      function toggleCsGpio() {
+        if (bus.queue.length || scriptQueue.length) return;
+        setCsGpio(!state.csGpio);
+      }
+
+      // ---- Quick-fill presets (convenience only -- doesn't touch CS) ----
+      function syncByteInputsFromState() {
+        byteInputs.forEach((el, i) => (el.value = toHexByte(state.writeBytes[i])));
+      }
+
+      presetSelect.addEventListener("change", (e) => {
+        const key = e.target.value;
+        presetSelect.value = "";
+        if (!key || bus.queue.length || scriptQueue.length) return;
+        const preset = PRESET_BYTES[key];
+        state.writeLength = preset.length;
+        state.writeBytes = preset.bytes.slice();
+        state.readLength = preset.readLength;
+        writeLenSelect.value = String(state.writeLength);
+        syncByteInputsFromState();
+        readLenRange.value = state.readLength;
+        document.getElementById("readLenVal").textContent = state.readLength;
+        updateByteFieldVisibility();
+      });
+
+      // ---- GPIO "Toggle Bit" read-modify-write sequence ----
+      // Scripts the same read-modify-write a real driver would run to
+      // flip one output bit without disturbing the others. Each device
+      // now only accepts ONE command per chip-select session, so this can
+      // no longer arm-then-read-then-write under a single CS assertion --
+      // it has to be two separate transactions, exactly like real
+      // hardware: assert CS, arm a Read, Read the current register,
+      // release CS; then assert CS again, Write the whole byte back with
+      // just that one bit flipped, release CS. Requires both CS lines
+      // released to start, so it can't collide with anything already in
+      // progress or trip bus contention.
+      toggleBitBtn.addEventListener("click", () => {
+        if (bus.queue.length || scriptQueue.length || state.csGpio || state.csTemp) return;
+        const bit = parseInt(bitSelect.value, 10);
+
+        scriptQueue.push(() => setCsGpio(true));
+        scriptQueue.push(() => {
+          state.writeLength = 1;
+          state.writeBytes[0] = GPIO_CMD_READ;
+          syncByteInputsFromState();
+          updateByteFieldVisibility();
+          doWrite();
+        });
+        scriptQueue.push(() => {
+          state.readLength = 1;
+          readLenRange.value = 1;
+          document.getElementById("readLenVal").textContent = 1;
+          doRead();
+        });
+        scriptQueue.push(() => setCsGpio(false));
+        scriptQueue.push(() => setCsGpio(true));
+        scriptQueue.push(() => {
+          const current = bus.lastReadBytes ? bus.lastReadBytes[0] : gpio.outputReg;
+          const updated = current ^ (1 << bit);
+          state.writeLength = 2;
+          state.writeBytes[0] = GPIO_CMD_WRITE;
+          state.writeBytes[1] = updated;
+          syncByteInputsFromState();
+          updateByteFieldVisibility();
+          doWrite();
+        });
+        scriptQueue.push(() => setCsGpio(false));
+      });
+
+      function stepScript() {
+        if (bus.queue.length || scriptQueue.length === 0) return;
+        const fn = scriptQueue.shift();
+        fn();
+      }
+
+      // ---- UI sync ----
+      function updateByteFieldVisibility() {
+        byteInputs.forEach((el, i) => {
+          el.parentElement.classList.toggle("inactive", i >= state.writeLength);
+        });
+      }
+
+      function updateButtonAvailability() {
+        const busy = bus.queue.length > 0 || scriptQueue.length > 0;
+        csTempBtn.disabled = busy;
+        csGpioBtn.disabled = busy;
+        // Write/Read work with both CS lines released too -- the
+        // controller still clocks the bytes out, an unselected device
+        // just ignores them.
+        writeBtn.disabled = busy;
+        readBtn.disabled = busy;
+        presetSelect.disabled = busy;
+        toggleBitBtn.disabled = busy || state.csGpio || state.csTemp;
+        csTempBtn.classList.toggle("asserted", state.csTemp);
+        csGpioBtn.classList.toggle("asserted", state.csGpio);
+        csTempBtn.textContent = state.csTemp ? "Release CS (Temp Sensor)" : "Assert CS (Temp Sensor)";
+        csGpioBtn.textContent = state.csGpio ? "Release CS (GPIO Expander)" : "Assert CS (GPIO Expander)";
+      }
+
+      function tempStatusText() {
+        if (!state.csTemp) return "Idle (CS released)";
+        if (bus.queue.length) return "Clocking...";
+        if (sensor.armedKind === "temp") return "Armed — ready to respond with temperature on Read";
+        if (sensor.armedKind === "humidity") return "Armed — ready to respond with humidity on Read";
+        if (sensor.commandLocked)
+          return "🔒 Locked after 0x" + toHexByte(sensor.lastCmd) + " — release CS to try again";
+        return "Selected, waiting for its one command this session";
+      }
+
+      function gpioStatusText() {
+        const outHex = "0x" + toHexByte(gpio.outputReg);
+        if (!state.csGpio) return "Idle (CS released) — output " + outHex;
+        if (bus.queue.length || scriptQueue.length) return "Clocking...";
+        if (gpio.armedRead) return "Armed — ready to shift out " + outHex + " on Read";
+        if (gpio.commandLocked)
+          return "🔒 Locked after 0x" + toHexByte(gpio.lastCmd) + " — release CS to try again (output " + outHex + ")";
+        return "Selected, waiting for its one command this session — output " + outHex;
+      }
+
+      function updateStatusUI() {
+        document.getElementById("mSpiMode").textContent = state.spiMode;
+        document.getElementById("mLastWrite").textContent = bus.lastWriteBytes
+          ? bytesToHexList(bus.lastWriteBytes)
+          : "--";
+        document.getElementById("mLastRead").textContent = bus.lastReadBytes
+          ? bytesToHexList(bus.lastReadBytes) +
+            (bus.lastReadContention ? " (BUS CONTENTION — undefined)" : bus.lastReadValid ? "" : " (no response)")
+          : "--";
+        document.getElementById("mDecodedTemp").textContent =
+          bus.lastDecodedTemp === null ? "--" : bus.lastDecodedTemp.toFixed(2) + " °C";
+        document.getElementById("mSimTemp").textContent = currentTemp().toFixed(2) + " °C";
+        document.getElementById("mDecodedHumidity").textContent =
+          bus.lastDecodedHumidity === null ? "--" : bus.lastDecodedHumidity.toFixed(2) + " %RH";
+        document.getElementById("mSimHumidity").textContent = currentHumidity().toFixed(2) + " %RH";
+        document.getElementById("mGpioOut").textContent = "0x" + toHexByte(gpio.outputReg);
+
+        document.getElementById("sensorStatus").textContent = tempStatusText();
+        document.getElementById("gpioStatus").textContent = gpioStatusText();
+        renderGpioLeds();
+
+        document.getElementById("busStatus").textContent =
+          bus.queue.length || scriptQueue.length ? "Clocking..." : "Idle";
+
+        updateButtonAvailability();
+      }
+
+      // ---- GPIO LED strips (schematic chip box + devices panel) ----
+      function buildLedStrip(container) {
+        const leds = [];
+        for (let bit = 7; bit >= 0; bit--) {
+          const led = document.createElement("div");
+          led.className = "led";
+          led.title = "bit " + bit;
+          container.appendChild(led);
+          leds.push(led);
+        }
+        return leds; // index 0 = bit7 (MSB, leftmost) .. index 7 = bit0 (LSB, rightmost)
+      }
+
+      const schematicLedEls = buildLedStrip(document.getElementById("schematicLeds"));
+      const panelLedEls = buildLedStrip(document.getElementById("gpioLeds"));
+
+      function renderGpioLeds() {
+        for (let i = 0; i < 8; i++) {
+          const bit = 7 - i;
+          const on = ((gpio.outputReg >> bit) & 1) === 1;
+          schematicLedEls[i].classList.toggle("on", on);
+          panelLedEls[i].classList.toggle("on", on);
+        }
+      }
+
+      // ---- Simulation tick / drift ----
+      function stepDrift(dtMs) {
+        if (!state.tempOverride) {
+          sensor.driftAcc += dtMs;
+          while (sensor.driftAcc >= DRIFT_INTERVAL_MS) {
+            sensor.driftAcc -= DRIFT_INTERVAL_MS;
+            sensor.simTemp += (Math.random() * 2 - 1) * DRIFT_STEP;
+            sensor.simTemp = Math.max(DRIFT_MIN, Math.min(DRIFT_MAX, sensor.simTemp));
+          }
+        }
+        if (!state.humidityOverride) {
+          sensor.humidityDriftAcc += dtMs;
+          while (sensor.humidityDriftAcc >= DRIFT_INTERVAL_MS) {
+            sensor.humidityDriftAcc -= DRIFT_INTERVAL_MS;
+            sensor.simHumidity += (Math.random() * 2 - 1) * HUMIDITY_DRIFT_STEP;
+            sensor.simHumidity = Math.max(HUMIDITY_MIN, Math.min(HUMIDITY_MAX, sensor.simHumidity));
+          }
+        }
+      }
+
+      function pushSample(step) {
+        sim.tickIndex++;
+        const csTemp = state.csTemp ? 0 : 1;
+        const csGpio = state.csGpio ? 0 : 1;
+        let sample;
+        if (step) {
+          bus.lastCopi = step.copi;
+          bus.lastCipo = step.cipo;
+          sample = {
+            tick: sim.tickIndex,
+            csTemp,
+            csGpio,
+            sck: step.sck,
+            copi: step.copi,
+            cipo: step.cipo,
+          };
+          if (step.bitStart) {
+            sim.bitLabels.push({
+              startTick: sim.tickIndex,
+              copi: step.copiBit,
+              cipo: step.cipoBit,
+            });
+          }
+          if (step.byteStart) {
+            sim.byteLabels.push({
+              startTick: sim.tickIndex,
+              copi: step.copiByte,
+              cipo: step.cipoByte,
+            });
+          }
+        } else {
+          const idleSck = SPI_MODES[state.spiMode].cpol;
+          sample = {
+            tick: sim.tickIndex,
+            csTemp,
+            csGpio,
+            sck: idleSck,
+            copi: bus.lastCopi,
+            cipo: bus.lastCipo,
+          };
+        }
+        sim.history.push(sample);
+        return sample;
+      }
+
+      // ---- Canvas setup ----
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = busCanvas.parentElement.getBoundingClientRect();
+        busCanvas.width = Math.round(rect.width * dpr);
+        busCanvas.height = Math.round(rect.height * dpr);
+        busCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function themeColor(varName) {
+        return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      }
+
+      function drawGrid(w, h, padL, padR, padT, padB, cols) {
+        busCtx.strokeStyle = themeColor("--grid-line");
+        busCtx.lineWidth = 1;
+        const gw = w - padL - padR;
+        const gh = h - padT - padB;
+        for (let i = 0; i <= cols; i++) {
+          const x = padL + (gw / cols) * i;
+          busCtx.beginPath();
+          busCtx.moveTo(x, padT);
+          busCtx.lineTo(x, padT + gh);
+          busCtx.stroke();
+        }
+        busCtx.strokeStyle = themeColor("--grid-line-strong");
+        busCtx.lineWidth = 1.5;
+        busCtx.beginPath();
+        busCtx.moveTo(padL, padT);
+        busCtx.lineTo(padL, padT + gh);
+        busCtx.lineTo(padL + gw, padT + gh);
+        busCtx.stroke();
+      }
+
+      function drawStepTrace(padL, gw, cutoff, span, valueFn, yFn, color) {
+        busCtx.strokeStyle = color;
+        busCtx.lineWidth = 2;
+        busCtx.shadowBlur = 5;
+        busCtx.shadowColor = color;
+        busCtx.beginPath();
+        let first = true;
+        let prevVal = null;
+        for (const s of sim.history) {
+          if (s.tick < cutoff) continue;
+          const x = padL + gw * ((s.tick - cutoff) / span);
+          const val = valueFn(s);
+          const y = yFn(val);
+          if (first) {
+            busCtx.moveTo(x, y);
+            first = false;
+          } else if (prevVal !== val) {
+            busCtx.lineTo(x, yFn(prevVal));
+            busCtx.lineTo(x, y);
+          } else {
+            busCtx.lineTo(x, y);
+          }
+          prevVal = val;
+        }
+        if (!first) busCtx.lineTo(padL + gw, yFn(prevVal));
+        busCtx.stroke();
+        busCtx.shadowBlur = 0;
+      }
+
+      function drawBusGraph() {
+        const rect = busCanvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        busCtx.clearRect(0, 0, w, h);
+
+        const padL = 70;
+        const padR = 16;
+        const padT = 10;
+        const padB = 10;
+        const gw = w - padL - padR;
+        const gh = h - padT - padB;
+
+        drawGrid(w, h, padL, padR, padT, padB, 20);
+
+        const span = state.zoomSteps;
+        const cutoff = sim.tickIndex - span;
+        const laneH = gh / 5;
+        const rootStyle = getComputedStyle(document.documentElement);
+
+        // Vertical dashed guide at the start of every byte, spanning all
+        // lanes -- makes it easy to see which bits on each lane belong to
+        // the same byte.
+        busCtx.strokeStyle = themeColor("--byte-guide");
+        busCtx.lineWidth = 1;
+        busCtx.setLineDash([4, 4]);
+        for (const b of sim.byteLabels) {
+          if (b.startTick < cutoff || b.startTick > cutoff + span) continue;
+          const x = padL + gw * ((b.startTick - cutoff) / span);
+          busCtx.beginPath();
+          busCtx.moveTo(x, padT);
+          busCtx.lineTo(x, padT + gh);
+          busCtx.stroke();
+        }
+        busCtx.setLineDash([]);
+
+        const lanes = [
+          { key: "csTemp", label: "CS-T", cssVar: "--orange" },
+          { key: "csGpio", label: "CS-G", cssVar: "--red" },
+          { key: "sck", label: "SCK", cssVar: "--dim" },
+          { key: "copi", label: "COPI", cssVar: "--cyan" },
+          { key: "cipo", label: "CIPO", cssVar: "--green" },
+        ];
+
+        const laneY = {};
+        lanes.forEach((lane, i) => {
+          const laneTop = padT + laneH * i;
+          const highY = laneTop + laneH * 0.22;
+          const lowY = laneTop + laneH * 0.82;
+          laneY[lane.key] = { laneTop, highY, lowY };
+          const color = rootStyle.getPropertyValue(lane.cssVar).trim();
+
+          drawStepTrace(
+            padL,
+            gw,
+            cutoff,
+            span,
+            (s) => s[lane.key],
+            (v) => (v ? highY : lowY),
+            color,
+          );
+
+          busCtx.fillStyle = color;
+          busCtx.font = "11px monospace";
+          busCtx.fillText(lane.label, 4, highY + 4);
+        });
+
+        // Hex byte labels on COPI/CIPO -- one per completed byte, skipped
+        // when too zoomed out for the text to fit without overlapping.
+        const pxPerByte = (gw / span) * 16;
+        if (pxPerByte > 26) {
+          const cyanColor = rootStyle.getPropertyValue("--cyan").trim();
+          const greenColor = rootStyle.getPropertyValue("--green").trim();
+          busCtx.font = "10px monospace";
+          for (const b of sim.byteLabels) {
+            const centerTick = b.startTick + 7.5;
+            if (centerTick < cutoff || centerTick > cutoff + span) continue;
+            const x = padL + gw * ((centerTick - cutoff) / span);
+            // Anchored in each lane's top margin (above its "high" trace
+            // level) rather than below the trace -- CIPO is the bottom
+            // lane, and text below it would spill past the canvas edge.
+            busCtx.fillStyle = cyanColor;
+            busCtx.textAlign = "center";
+            busCtx.fillText(
+              "0x" + toHexByte(b.copi),
+              x,
+              laneY.copi.laneTop + 11,
+            );
+            busCtx.fillStyle = greenColor;
+            busCtx.fillText(
+              "0x" + toHexByte(b.cipo),
+              x,
+              laneY.cipo.laneTop + 11,
+            );
+          }
+          busCtx.textAlign = "left";
+        }
+
+        // Per-bit 0/1 labels on COPI/CIPO -- one per bit, positioned right
+        // at that bit's own trace level (above a HIGH plateau, below a LOW
+        // one) so the digit and the signal level always agree. Needs more
+        // room per sample than the byte hex labels, so only shows up once
+        // zoomed in enough to read individual bits anyway.
+        const pxPerBit = (gw / span) * 2;
+        if (pxPerBit > 12) {
+          const bitColor = rootStyle.getPropertyValue("--text").trim();
+          busCtx.font = "9px monospace";
+          busCtx.fillStyle = bitColor;
+          busCtx.textAlign = "center";
+          for (const b of sim.bitLabels) {
+            const centerTick = b.startTick + 1;
+            if (centerTick < cutoff || centerTick > cutoff + span) continue;
+            const x = padL + gw * ((centerTick - cutoff) / span);
+            busCtx.fillText(
+              String(b.copi),
+              x,
+              b.copi ? laneY.copi.highY - 4 : laneY.copi.lowY + 11,
+            );
+            busCtx.fillText(
+              String(b.cipo),
+              x,
+              b.cipo ? laneY.cipo.highY - 4 : laneY.cipo.lowY + 11,
+            );
+          }
+          busCtx.textAlign = "left";
+        }
+
+        // Bus contention overlay -- both CS lines asserted right now means
+        // CIPO is electrically undefined, so paint a pulsing red band over
+        // its lane instead of trusting whatever bit pattern got queued.
+        if (state.csTemp && state.csGpio) {
+          const pulse = 0.35 + 0.35 * Math.sin(performance.now() / 180);
+          const redColor = rootStyle.getPropertyValue("--red").trim();
+          busCtx.save();
+          busCtx.globalAlpha = pulse;
+          busCtx.fillStyle = redColor;
+          busCtx.fillRect(padL, laneY.cipo.laneTop, gw, laneH);
+          busCtx.restore();
+          busCtx.fillStyle = redColor;
+          busCtx.font = "bold 11px monospace";
+          busCtx.textAlign = "center";
+          busCtx.fillText("⚠ BUS CONTENTION — CIPO UNDEFINED", padL + gw / 2, laneY.cipo.laneTop + laneH / 2 + 4);
+          busCtx.textAlign = "left";
+        }
+      }
+
+      // ---- Main loop ----
+      let lastTs = null;
+
+      function draw(ts) {
+        if (lastTs === null) lastTs = ts;
+        let dt = ts - lastTs;
+        lastTs = ts;
+        dt = Math.min(dt, 100); // clamp jumps from a backgrounded tab
+
+        if (!state.paused) {
+        stepDrift(dt);
+
+        bus.stepAcc += dt;
+        const halfStepMs = HALF_BIT_MS[state.speed];
+        let advanced = false;
+        while (bus.stepAcc >= halfStepMs) {
+          bus.stepAcc -= halfStepMs;
+          const step = bus.queue.length ? bus.queue.shift() : null;
+          pushSample(step);
+          advanced = true;
+        }
+
+        if (advanced && bus.queue.length === 0) {
+          // Keep a bit of slack (2x zoom) beyond what's currently visible so
+          // zooming out doesn't instantly reveal a truncated trace.
+          const cutoff = sim.tickIndex - state.zoomSteps * 2;
+          while (sim.history.length && sim.history[0].tick < cutoff) {
+            sim.history.shift();
+          }
+          while (sim.byteLabels.length && sim.byteLabels[0].startTick < cutoff) {
+            sim.byteLabels.shift();
+          }
+          while (sim.bitLabels.length && sim.bitLabels[0].startTick < cutoff) {
+            sim.bitLabels.shift();
+          }
+          // The transfer that just finished clocking across the wire is
+          // the moment its side effects (arm flags, register writes,
+          // decoded readings) actually take place -- fire that callback
+          // before advancing the script queue, so a chained step (e.g.
+          // Toggle Bit's Write-after-Read) sees the up-to-date result.
+          if (bus.pendingCompletion) {
+            const fn = bus.pendingCompletion;
+            bus.pendingCompletion = null;
+            fn();
+            updateStatusUI();
+          }
+          stepScript();
+          updateButtonAvailability();
+        } else if (advanced) {
+          const cutoff = sim.tickIndex - state.zoomSteps * 2;
+          while (sim.history.length && sim.history[0].tick < cutoff) {
+            sim.history.shift();
+          }
+          while (sim.byteLabels.length && sim.byteLabels[0].startTick < cutoff) {
+            sim.byteLabels.shift();
+          }
+          while (sim.bitLabels.length && sim.bitLabels[0].startTick < cutoff) {
+            sim.bitLabels.shift();
+          }
+        }
+        } // !state.paused
+
+        drawBusGraph();
+        updateSchematic();
+        document.getElementById("mSimTemp").textContent = currentTemp().toFixed(2) + " °C";
+        document.getElementById("mSimHumidity").textContent = currentHumidity().toFixed(2) + " %RH";
+
+        requestAnimationFrame(draw);
+      }
+
+      // Drives the MCU<->device schematic wires: COPI/CIPO/SCK glow when
+      // electrically HIGH, but each CS glows on logical assertion (it's
+      // active-low on the wire, so "enabled" and "HIGH" are opposites).
+      // CIPO is special-cased into a pulsing contention indicator whenever
+      // both CS lines are asserted simultaneously.
+      function updateSchematic() {
+        const last = sim.history[sim.history.length - 1];
+        const copi = last ? last.copi : 0;
+        const cipo = last ? last.cipo : 0;
+        const sck = last ? last.sck : SPI_MODES[state.spiMode].cpol;
+        const contention = state.csTemp && state.csGpio;
+
+        document.getElementById("wireCopi").classList.toggle("lit", copi === 1);
+        const wireCipoEl = document.getElementById("wireCipo");
+        wireCipoEl.classList.toggle("contended", contention);
+        wireCipoEl.classList.toggle("lit", !contention && cipo === 1);
+        document.getElementById("wireSck").classList.toggle("lit", sck === 1);
+        document.getElementById("wireCsTemp").classList.toggle("lit", state.csTemp);
+        document.getElementById("wireCsGpio").classList.toggle("lit", state.csGpio);
+        document.getElementById("chipTemp").classList.toggle("active", state.csTemp);
+        document.getElementById("chipGpio").classList.toggle("active", state.csGpio);
+        contentionBanner.classList.toggle("hidden", !contention);
+      }
+
+      // ---- Event wiring ----
+      function setSpiMode(mode) {
+        state.spiMode = mode;
+        [mode0Btn, mode1Btn, mode2Btn, mode3Btn].forEach((btn, i) =>
+          btn.classList.toggle("active", i === mode),
+        );
+        modeDesc.textContent = SPI_MODES[mode].desc;
+        updateStatusUI();
+      }
+      mode0Btn.addEventListener("click", () => setSpiMode(0));
+      mode1Btn.addEventListener("click", () => setSpiMode(1));
+      mode2Btn.addEventListener("click", () => setSpiMode(2));
+      mode3Btn.addEventListener("click", () => setSpiMode(3));
+
+      function setSpeed(speed) {
+        state.speed = speed;
+        speedLowBtn.classList.toggle("active", speed === "low");
+        speedMediumBtn.classList.toggle("active", speed === "medium");
+        speedHighBtn.classList.toggle("active", speed === "high");
+      }
+      speedLowBtn.addEventListener("click", () => setSpeed("low"));
+      speedMediumBtn.addEventListener("click", () => setSpeed("medium"));
+      speedHighBtn.addEventListener("click", () => setSpeed("high"));
+
+      // Pausing freezes the whole simulation exactly where it is -- the
+      // clock stops advancing, the bus queue stops draining, and drift
+      // stops -- so a mid-transfer waveform can be studied, then resumed
+      // right where it left off.
+      function setPaused(paused) {
+        state.paused = paused;
+        playBtn.classList.toggle("active", !paused);
+        pauseBtn.classList.toggle("active", paused);
+      }
+      playBtn.addEventListener("click", () => setPaused(false));
+      pauseBtn.addEventListener("click", () => setPaused(true));
+
+      csTempBtn.addEventListener("click", toggleCsTemp);
+      csGpioBtn.addEventListener("click", toggleCsGpio);
+      writeBtn.addEventListener("click", doWrite);
+      readBtn.addEventListener("click", doRead);
+
+      writeLenSelect.addEventListener("change", (e) => {
+        state.writeLength = parseInt(e.target.value, 10);
+        updateByteFieldVisibility();
+      });
+
+      byteInputs.forEach((el, i) => {
+        el.addEventListener("input", () => {
+          const cleaned = el.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 2);
+          el.value = cleaned;
+          state.writeBytes[i] = parseInt(cleaned, 16) || 0;
+        });
+      });
+
+      readLenRange.addEventListener("input", (e) => {
+        state.readLength = parseInt(e.target.value, 10);
+        document.getElementById("readLenVal").textContent = state.readLength;
+      });
+
+      zoomRange.addEventListener("input", (e) => {
+        state.zoomSteps = parseInt(e.target.value, 10);
+        document.getElementById("zoomVal").textContent = state.zoomSteps;
+      });
+
+      tempOverrideInput.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        state.tempOverrideValue = Number.isNaN(v) ? 0 : v;
+        document.getElementById("tempVal").textContent = state.tempOverrideValue.toFixed(2);
+      });
+
+      tempOverrideCheck.addEventListener("change", (e) => {
+        state.tempOverride = e.target.checked;
+        if (state.tempOverride) sensor.simTemp = state.tempOverrideValue;
+      });
+
+      humidityOverrideInput.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        state.humidityOverrideValue = Number.isNaN(v) ? 0 : v;
+        document.getElementById("humidityVal").textContent = state.humidityOverrideValue.toFixed(2);
+      });
+
+      humidityOverrideCheck.addEventListener("change", (e) => {
+        state.humidityOverride = e.target.checked;
+        if (state.humidityOverride) sensor.simHumidity = state.humidityOverrideValue;
+      });
+
+      resetBtn.addEventListener("click", () => {
+        state.spiMode = DEFAULTS.spiMode;
+        state.speed = DEFAULTS.speed;
+        state.csTemp = false;
+        state.csGpio = false;
+        state.writeLength = DEFAULTS.writeLength;
+        state.writeBytes = DEFAULTS.writeBytes.slice();
+        state.readLength = DEFAULTS.readLength;
+        state.paused = DEFAULTS.paused;
+        state.zoomSteps = DEFAULTS.zoomSteps;
+        state.tempOverride = DEFAULTS.tempOverride;
+        state.tempOverrideValue = DEFAULTS.tempOverrideValue;
+        state.humidityOverride = DEFAULTS.humidityOverride;
+        state.humidityOverrideValue = DEFAULTS.humidityOverrideValue;
+
+        sensor.armedKind = null;
+        sensor.commandLocked = false;
+        sensor.lastCmd = null;
+        sensor.lastAddr = null;
+        sensor.simTemp = 25.0;
+        sensor.driftAcc = 0;
+        sensor.simHumidity = 45.0;
+        sensor.humidityDriftAcc = 0;
+
+        gpio.outputReg = 0x00;
+        gpio.armedRead = false;
+        gpio.commandLocked = false;
+        gpio.lastCmd = null;
+
+        resetSim();
+        setSpiMode(DEFAULTS.spiMode);
+        setSpeed(DEFAULTS.speed);
+        setPaused(DEFAULTS.paused);
+        syncControlsFromState();
+        updateByteFieldVisibility();
+        updateStatusUI();
+      });
+
+      // Drive every input's on-screen value from state at load time instead
+      // of trusting the HTML's static value="" attributes alone to match.
+      function syncControlsFromState() {
+        writeLenSelect.value = String(state.writeLength);
+        syncByteInputsFromState();
+        readLenRange.value = state.readLength;
+        document.getElementById("readLenVal").textContent = state.readLength;
+        zoomRange.value = state.zoomSteps;
+        document.getElementById("zoomVal").textContent = state.zoomSteps;
+        tempOverrideCheck.checked = state.tempOverride;
+        tempOverrideInput.value = state.tempOverrideValue.toFixed(2);
+        document.getElementById("tempVal").textContent = state.tempOverrideValue.toFixed(2);
+        humidityOverrideCheck.checked = state.humidityOverride;
+        humidityOverrideInput.value = state.humidityOverrideValue.toFixed(2);
+        document.getElementById("humidityVal").textContent = state.humidityOverrideValue.toFixed(2);
+        bitSelect.value = "0";
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      syncControlsFromState();
+      setSpiMode(DEFAULTS.spiMode);
+      setSpeed(DEFAULTS.speed);
+      setPaused(DEFAULTS.paused);
+      updateByteFieldVisibility();
+      updateStatusUI();
+      requestAnimationFrame(draw);
+    </script>
+  </body>
+</html>
