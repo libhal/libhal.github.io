@@ -14,6 +14,9 @@ Here are some resources for learning SPI:
 - [🎥 Understanding SPI by Rohde Schwarz](https://www.youtube.com/watch?v=0nVNwozXsIc):
     - **Runtime:** 12min
     - **Description:** This video goes over much of theory and use cases for SPI. After watching this you should have all of the knowledge necessary to continue this tutorial.
+- [🎛️ SPI Bus Visualizer](../visualizations/spi.html){ target=_blank }: choose
+  a command, send it to one of two simulated devices, and watch every wire, one
+  bit at a time.
 
 ## SPI interfaces and how to use them
 
