@@ -27,8 +27,8 @@
     - [🎨 Style Guide](contributor_guide/style.md)
   - Background
     - [📜 Design Philosophy](contributor_guide/philosophy.md)
-    - [🏗️ Architectural Design Decisions](contributor_guide/architecture.md)
-    - [🧠 ARM Cortex-M Bring Up](contributor_guide/arm/arm_cortex_m_bringup.md)
+    - [🏗️ Design Decisions](contributor_guide/architecture.md)
+    - [🆕 Add a Cortex-M Chip](contributor_guide/arm/arm_cortex_m_bringup.md)
 - 📊 Project Information
   - [🟢 Library Status 🔴](project_information/status.md)
   - [About](project_information/about.md)
