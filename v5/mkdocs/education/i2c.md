@@ -81,23 +81,37 @@ sequenceDiagram
 The controller doesn't acknowledge the last byte. That's how the device knows to
 stop.
 
-#### See it on the wires
+### See it on the wires
 
-The [I2C Bus Visualizer](../visualizations/i2c.html){ target=_blank } shows what
-SDA and SCL do during each transaction, one bit at a time. It simulates a light
-sensor and an accelerometer. Try these:
+!!! example "Try it: the I2C Bus Visualizer"
 
-1. Under **Quick Fill**, choose **Light Sensor: Write CONFIG = 0x01 (power
-   on)**, then press **Write**. The green marks are the ACKs.
-2. Press **Read Register** to read the light level. This is a write, then a
-   read, like the second transaction above.
-3. Under **Quick Fill**, choose **No Device: Probe 0x10**, then press **Write**.
-   No chip has that address, so nothing answers.
+    Watch what SDA and SCL do during each transaction, one bit at a time. The
+    visualizer runs in your browser and simulates a light sensor and an
+    accelerometer, so you don't need any hardware.
 
-To learn more, see
-[SparkFun's I2C tutorial](https://learn.sparkfun.com/tutorials/i2c/all), or
-[Understanding I2C](https://www.youtube.com/watch?v=CAvawEcxoPU), an 11 minute
-video by Rohde & Schwarz.
+    [🎛️ Open the visualizer](../visualizations/i2c.html){ .md-button .md-button--primary target=_blank }
+
+    Try these:
+
+    1. Under **Quick Fill**, choose **Light Sensor: Write CONFIG = 0x01 (power
+       on)**, then press **Write**. The green marks are the ACKs.
+    2. Press **Read Register** to read the light level. This is a write, then a
+       read, like the second transaction above.
+    3. Under **Quick Fill**, choose **No Device: Probe 0x10**, then press
+       **Write**. No chip has that address, so nothing answers.
+
+### Learn more about I2C
+
+**🎥 Watch:** this 11 minute video by Rohde & Schwarz explains the signals on
+the wires.
+
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/CAvawEcxoPU" title="Understanding I2C, a video by Rohde &amp; Schwarz" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+**📖 Read:** SparkFun's tutorial goes into more detail.
+
+[Open SparkFun's I2C tutorial](https://learn.sparkfun.com/tutorials/i2c/all){ .md-button .md-button--primary target=_blank }
 
 ## 🧱 Create the bus
 
