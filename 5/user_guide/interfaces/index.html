@@ -12,7 +12,7 @@
         <link rel="prev" href="../fundamentals/">
       
       
-        <link rel="next" href="../debugging/">
+        <link rel="next" href="../waiting/">
       
       
         
@@ -770,6 +770,34 @@ You're not viewing the latest version.
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2240,7 +2268,7 @@ builds USB devices from them, such as a serial port.</p>
 <span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">milliseconds</span><span class="w"> </span><span class="o">=</span>
 <span class="w">  </span><span class="p">(</span><span class="n">ticks</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">frequency</span><span class="p">().</span><span class="n">numerical_value_in</span><span class="p">(</span><span class="n">Hz</span><span class="p">);</span>
 </code></pre></div>
-<p>To wait, use <a href="../fundamentals/#waiting"><code>hal::sleep_for()</code></a> instead of a clock.</p>
+<p>To wait, use <a href="../waiting/"><code>hal::sleep_for()</code></a> instead of a clock.</p>
 <h2 id="interrupts">⚡ Interrupts</h2>
 <p>An interrupt is a signal from the hardware that something has happened, such as
 a pin changing or a timer running out. The CPU pauses the code that it's running
@@ -2516,7 +2544,7 @@ as a <code>hal::motor</code>.</p>
 </tr>
 <tr>
 <td><a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE"><code>hal::blocking_waiter</code></a></td>
-<td>Makes <code>hal::sleep_for()</code> and drivers wait. Your platform or operating system provides it.</td>
+<td>Makes <code>hal::sleep_for()</code> and drivers <a href="../waiting/">wait</a>. Your platform or operating system provides it.</td>
 </tr>
 </tbody>
 </table>
@@ -2568,13 +2596,13 @@ as a <code>hal::motor</code>.</p>
         
         
           
-          <a href="../debugging/" class="md-footer__link md-footer__link--next" aria-label="Next: 🎯 Debugging Firmware">
+          <a href="../waiting/" class="md-footer__link md-footer__link--next" aria-label="Next: ⏳ How Waiting Works">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🎯 Debugging Firmware
+                ⏳ How Waiting Works
               </div>
             </div>
             <div class="md-footer__button md-icon">

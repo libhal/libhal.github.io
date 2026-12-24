@@ -631,6 +631,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../user_guide/debugging/" class="md-nav__link">
         
   
@@ -2296,7 +2324,9 @@ the operation, which here means turning off the interrupt. That happens if the
 function returns and also if it throws an exception, so the interrupt is never
 left on by accident.</p>
 <p>The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up.</p>
+is done. Always check the hardware again after waking up.
+<a href="../../user_guide/waiting/">How Waiting Works</a> explains each part of this
+example.</p>
 <p><strong>If the device can't tell you when it's done</strong>, check it in a loop, and call
 <code>hal::sleep_for()</code> between the checks. The next section has an example.</p>
 <h2 id="time-limits">⏳ Time limits</h2>

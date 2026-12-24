@@ -782,6 +782,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../debugging/" class="md-nav__link">
         
   
@@ -2175,6 +2203,8 @@ such as FreeRTOS, other tasks can run. Your code is the same either way.</p>
 interrupt interface, such as
 <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> for a pin or
 <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE"><code>hal::timed_interrupt</code></a> for a timer.</p>
+<p><a href="../waiting/">How Waiting Works</a> explains how to choose what the processor does,
+and how to wait for something like a button press.</p>
 <h2 id="errors">🚨 Errors</h2>
 <p>A driver that can't do its job throws an exception. If the TMP102 is unplugged,
 for example, <code>sensor.read()</code> throws <a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal14no_such_deviceE"><code>hal::no_such_device</code></a>.</p>

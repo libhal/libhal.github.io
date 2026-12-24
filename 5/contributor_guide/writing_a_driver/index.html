@@ -631,6 +631,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../user_guide/debugging/" class="md-nav__link">
         
   
@@ -2458,7 +2486,8 @@ the LLM may not tell you.</p>
   hardware.</li>
 <li>To wait for an interrupt, it uses a <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE"><code>hal::notifier</code></a>. When the work
   is done, the interrupt handler clears the interrupt's flag and calls
-  <code>notify()</code>, which wakes the driver.</li>
+  <code>notify()</code>, which wakes the driver. See
+  <a href="../../user_guide/waiting/#write-a-driver-that-waits">How Waiting Works</a>.</li>
 </ul>
 <p>An <strong>adapter</strong> goes in <a href="https://github.com/libhal/libhal-util">libhal-util</a>. It
 takes one or more interfaces in its constructor, and uses them to implement
