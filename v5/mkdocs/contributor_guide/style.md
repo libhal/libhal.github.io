@@ -71,6 +71,7 @@ understood than the expanded form:
 - Hardware protocol names: `i2c`, `spi`, `uart`, `can`, `usb`, `dma`
 - Signal and peripheral names: `adc`, `dac`, `pwm`, `gpio`
 - Common units and types: `irq`, `isr`, `mcu`
+
 **Register names** are exempt from this rule. If a register is named `CR1` or
 `PCLKDIV` in the datasheet, use that name directly. This makes it easier to
 cross-reference code against the reference manual.
@@ -122,7 +123,7 @@ u32 mask = 15;
 u32 flags = 0377;
 
 // ✅ Binary shows the bit pattern directly
-constexpr auto mask = hal::bit_mask::from(0, 3);
+constexpr auto mask = hal::bit_mask::from<0, 3>();
 
 // ✅ Hex is acceptable when the value comes from a datasheet
 constexpr u32 pll_config = 0x0040'001F;
@@ -304,7 +305,7 @@ body. For a loop with a constant condition, only `{}` is safe.
 libhal v5 and all libraries in the ecosystem use C++20 modules as the primary
 compilation model. All new library code must be written as module files. Headers
 still exist for compatibility with toolchains that do not yet support modules.
-See [S.10 Headers](#s10-headers) if you need to work with them.
+See [S.10 Headers](#s10-headers-legacy-compatibility) if you need to work with them.
 
 ### S.4.1 File extensions
 
@@ -314,14 +315,14 @@ Two file types are used in a module-based library:
   or partition. Every exported symbol lives in a `.cppm` file.
 - **`.cpp`** - module implementation files. These provide definitions that
   belong to a module but are not part of its public interface. Use these to hide
-  implementation details, such as the `impl` struct in the pimpl pattern.
+  implementation details, such as a device's registers.
 
 ```
 modules/
-  hal.cppm        ← primary module interface (re-exports all partitions)
-  gpio.cppm       ← partition interface (public)
-  gpio.cpp        ← partition implementation (hidden)
-  units.cppm      ← partition interface (public)
+  hal.sensor.cppm   ← primary module interface (re-exports all partitions)
+  tmp102.cppm       ← partition interface (public)
+src/
+  tmp102.cpp        ← implementation (hidden)
 ```
 
 ### S.4.2 Module structure
@@ -330,42 +331,41 @@ Each library is organized as a single named module split into partitions. Each
 partition covers one domain. The primary interface file re-exports all
 partitions so consumers only need one import statement.
 
-**Primary module interface** (`hal.cppm`):
+**Primary module interface** (`modules/hal.sensor.cppm`):
 
 ```cpp
-export module hal;
+export module hal.sensor;
 
-// Export partitions
-export import :units;
-export import :gpio;
-export import :i2c;
-
-// Export transitive dependencies
-export import strong_ptr;
-export import async_context;
+export import :icm20948;
+export import :tmp102;
 ```
 
-**Module partition interface** (`gpio.cppm`):
+**Module partition interface** (`modules/tmp102.cppm`):
 
 ```cpp
-export module hal:gpio;
+export module hal.sensor:tmp102;
 
-export import async_context;
-export import :units;
+import hal;
 
-namespace hal::inline v5 {
-  export class input_pin { ... };
-  export class output_pin : public input_pin { ... };
-  export enum class edge_trigger : u8 { ... };
-}
+namespace hal::sensor::inline v2 {
+export class tmp102 final : public hal::temperature_sensor
+{
+  // ...
+};
+}  // namespace hal::sensor::inline v2
 ```
 
-**Module partition implementation** (`gpio.cpp`):
+**Module implementation** (`src/tmp102.cpp`):
 
 ```cpp
-module hal:gpio;  // no 'export' keyword - this is an implementation unit
+module hal.sensor;  // no 'export' keyword - this is an implementation unit
 
-// Definitions, internal helpers, impl structs go here.
+import std;
+import hal;
+
+import :tmp102;
+
+// Definitions, registers and internal helpers go here.
 // Nothing in this file is visible to consumers of the module.
 ```
 
@@ -435,26 +435,69 @@ Include a standard header in the global module fragment only for what
 
 ### S.4.6 Versioned inline namespaces
 
-All libhal ecosystem libraries use an inline versioned namespace for ABI
-stability. The `inline` keyword makes the version suffix transparent to
-consumers. See [S.2 Naming Conventions](#s2-naming-conventions) for the full
-namespace naming rules.
+Every libhal library puts its major version in its namespace. This gives each
+major version of a class its own name in the compiled code, so two versions of
+a library can be in one application without being mixed up. Without it, code
+built for one version could call a function from the other, and nothing would
+report an error.
+
+The version is always the last part of the namespace:
 
 ```cpp
-// hal uses hal::inline v5
+// In libhal
 namespace hal::inline v5 {
-  export class output_pin { ... };
+export class output_pin { ... };
 }
 
-// async_context uses async::inline v0
-namespace async::inline v0 {
-  export class mutex { ... };
+namespace hal::usb::inline v5 {
+export class control_endpoint { ... };
+}
+
+// In libhal-util
+namespace hal::inline v6 {
+export class bit_bang_i2c final : public hal::i2c { ... };
+}
+
+// In libhal-sensor
+namespace hal::sensor::inline v2 {
+export class tmp102 final : public hal::temperature_sensor { ... };
 }
 ```
 
-Consumers always write `hal::output_pin` and `async::mutex`. The version suffix
-is never written externally and contributors should never need to reference it
-directly.
+Because the namespace is `inline`, nobody has to write the version. Code that
+uses these classes writes `hal::output_pin`, `hal::bit_bang_i2c` and
+`hal::sensor::tmp102`.
+
+The order matters when two libraries share a namespace. `libhal` and
+`libhal-usb` both put their classes in `hal::usb`, and they have different
+versions. If the version were in the middle, each library would have its own
+`usb` namespace:
+
+```cpp
+// ❌ Two different usb namespaces
+// In libhal: hal::v5::usb
+namespace hal::inline v5::usb { ... }
+// In libhal-usb: hal::v1::usb
+namespace hal::inline v1::usb { ... }
+
+// error: reference to 'usb' is ambiguous
+hal::usb::cdc_serial serial(...);
+```
+
+This code only says `hal::usb`, without a version. Both namespaces match that
+name, so the compiler can't tell which one it means. With the version last,
+there is only one `hal::usb`, and both versions are inside it:
+
+```cpp
+// ✅ One hal::usb with two versions
+// In libhal: hal::usb::v5
+namespace hal::usb::inline v5 { ... }
+// In libhal-usb: hal::usb::v1
+namespace hal::usb::inline v1 { ... }
+
+// Finds the class in hal::usb::v1
+hal::usb::cdc_serial serial(...);
+```
 
 ### S.4.7 Registering modules in CMake
 
@@ -463,13 +506,12 @@ Every `.cppm` file must be listed in the `MODULES` argument of
 listed under `SOURCES`. The build system will not pick up either automatically.
 
 ```cmake
-libhal_add_library(hal
+libhal_add_library(sensor
   MODULES
-    modules/hal.cppm
-    modules/gpio.cppm
-    modules/units.cppm
+    modules/hal.sensor.cppm
+    modules/tmp102.cppm
   SOURCES
-    modules/gpio.cpp
+    src/tmp102.cpp
 )
 ```
 
@@ -491,13 +533,13 @@ code generation.
 
 ```cpp
 // ✅ Named, constexpr, template form
-constexpr auto state   = hal::bit_mask::from(4, 5);
-constexpr auto enable  = hal::bit_mask::from(3);
-constexpr auto prescale = hal::bit_mask::from(6, 13);
+constexpr auto low_power_mode = hal::bit_mask::from<2>();
+constexpr auto enable = hal::bit_mask::from<3>();
+constexpr auto prescale = hal::bit_mask::from<6, 13>();
 
 hal::bit_modify(reg->control)
   .insert<prescale>(divider)
-  .clear<lower_power_mode>()
+  .clear<low_power_mode>()
   .set<enable>();
 
 // ❌ Anonymous and runtime - no compiler optimization, no readability
@@ -515,8 +557,8 @@ reads and writes.
 reg_t* reg = get_peripheral_register();
 
 hal::bit_modify(reg->control)
-  .insert<pre_scalar>(freq() / desired_frequency)
-  .clear<lower_power_mode>()
+  .insert<prescale>(divider)
+  .clear<low_power_mode>()
   .set<enable>();
 ```
 
@@ -548,16 +590,15 @@ producing optimal code with no runtime cost.
 Use `hal::bit_extract` to read a field out of a register value.
 
 ```cpp
-// Polling on a status bit
-while (hal::bit_extract<state>(reg->status) == states::busy) {
-  continue;
+// Checking a status bit
+constexpr auto busy = hal::bit_mask::from<0>();
+if (hal::bit_extract<busy>(reg->status) != 0) {
+  return;
 }
 
 // Extracting a multi-bit ADC result
-float my_adc::driver_read() {
-  constexpr auto capture_value = hal::bit_mask::from(4, 11);
-  return hal::bit_extract<capture_value>(reg->status);
-}
+constexpr auto capture_value = hal::bit_mask::from<4, 15>();
+hal::u32 const sample = hal::bit_extract<capture_value>(reg->data);
 ```
 
 ### S.5.5 Exception: native shift and OR for concatenation
@@ -568,8 +609,10 @@ commonly arises when combining bytes read from a sensor over I2C or SPI.
 
 ```cpp
 // ✅ Readable concatenation with native syntax
-auto data = hal::write_then_read<2>(m_i2c, 0x11, addr, timeout);
-hal::u32 val = data[0] << 4 | data[1] >> 4;
+std::array<hal::byte, 1> const data_register{ 0x11 };
+auto const data =
+  hal::write_then_read<2>(*m_i2c, m_address, { data_register });
+hal::u32 const value = (data[0] << 4U) | (data[1] >> 4U);
 ```
 
 Choose whichever form is clearer for the specific operation. The goal is
@@ -744,16 +787,13 @@ led.level(false);
 ### S.6.5 `[[nodiscard]]`
 
 Apply `[[nodiscard]]` to any function whose return value being discarded is
-almost certainly a bug. The primary case is factory functions: discarding the
-return value of `create()` constructs and immediately destroys the driver
-without it ever being used.
+almost certainly a bug. One case is a function that reports whether it worked:
+if the caller ignores the result of `try_lock_for()`, it doesn't know whether it
+has the lock.
 
 ```cpp
-// ✅ Compiler error if the caller drops the return value
-[[nodiscard]] static hal::deferred_ptr<my_driver> create(
-  async::context& p_context,
-  hal::ptr<hal::i2c> p_i2c,
-  settings const& p_settings);
+// ✅ The compiler warns if the caller drops the return value
+[[nodiscard]] bool try_lock_for(time_duration p_duration);
 ```
 
 When the reason a discard is wrong is not obvious from the function name alone,
@@ -761,7 +801,7 @@ add a string message to `[[nodiscard]]` so the compiler diagnostic is
 self-explanatory.
 
 ```cpp
-[[nodiscard("Discarding the handle releases the lock immediately.")]]
+[[nodiscard("Discarding the guard releases the lock immediately.")]]
 lock_guard acquire_lock();
 ```
 
@@ -814,45 +854,47 @@ startup.
 `<iostream>` may be used in libraries that exclusively target host-side unit
 testing and are never compiled for embedded targets.
 
-### S.7.3 Use PMR for allocation
+### S.7.3 Avoid allocating memory
 
 Raw heap allocation via `new`, `delete`, `malloc`, or `free` is forbidden in
-all libhal libraries. These bypass the caller's memory strategy, are
-incompatible with systems that have no heap, and make it impossible to use
-custom allocators for specific memory regions such as DMA-capable RAM.
+all libhal libraries. These bypass the application's memory strategy and are
+incompatible with systems that have no heap.
 
-All allocation must go through `std::pmr::polymorphic_allocator<>`. The caller provides
-the allocator, giving application developers full control over where memory
-comes from.
+Drivers don't need to allocate. Store members directly, and take a buffer from
+the application as a `std::span`. The application then decides how large the
+buffer is and where it goes, such as in RAM that the DMA can use.
 
 ```cpp
-// ❌ Raw heap allocation - bypasses caller's memory strategy
+// ❌ Raw heap allocation - the application can't control it
 class my_driver {
-  my_driver() {
-    m_buffer = new hal::byte[256];
+public:
+  my_driver()
+    : m_buffer(new hal::byte[256])
+  {
   }
+
+private:
   hal::byte* m_buffer;
 };
 
-// ✅ PMR allocation - caller controls where memory comes from
+// ✅ The application provides the memory
 class my_driver {
-  my_driver(std::pmr::polymorphic_allocator<> p_resource, hal::usize p_size)
-    : m_buffer(p_resource, p_size)
-  {}
-  hal::allocated_buffer<hal::byte> m_buffer;
+public:
+  explicit my_driver(std::span<hal::byte> p_buffer [[clang::lifetimebound]])
+    : m_buffer(p_buffer)
+  {
+  }
+
+private:
+  std::span<hal::byte> m_buffer;
 };
 ```
 
-When a fixed-size region of memory is needed, prefer `hal::allocated_buffer<T>`
-over `std::pmr::vector<T>`. `allocated_buffer` only works with default
-constructible types, keeping it appropriate for buffers of integral types or
-pre-allocated object slots. `std::pmr::vector` permits resizing after
-construction, which violates the rule that allocation happens at startup and
-not during normal operation.
-
-Allocation should happen at object construction time, not during normal
-operation. A driver that allocates during a read or write call is
-incompatible with real-time systems and deterministic memory budgets.
+If a class can't work without allocating, take a `hal::allocator` in its
+constructor, so that the application controls where the memory comes from. It's
+libhal's name for `std::pmr::polymorphic_allocator<>`. Only allocate in the
+constructor. Code that allocates during a read or write call is incompatible
+with real-time systems and deterministic memory budgets.
 
 ### S.7.4 Avoid `std::atomic` in device libraries
 
@@ -864,8 +906,8 @@ Device libraries must compile and run correctly on any architecture.
 // ❌ Not portable across all device library targets
 std::atomic<bool> m_busy = false;
 
-// ✅ Design around the async model instead
-async::mutex m_access;
+// ✅ Take a lock from the application instead
+hal::ref<hal::basic_lock> m_lock;
 ```
 
 Platform libraries and processor libraries may use `std::atomic` when the
@@ -874,18 +916,21 @@ target architecture and toolchain are known to support it.
 ### S.7.5 Avoid `<thread>`
 
 Embedded toolchains do not provide `<thread>`. Including it will fail to
-compile when cross-compiling for any baremetal target. Use the async context
-model for concurrency instead.
+compile when cross-compiling for any baremetal target.
+
+Only platform libraries for computers, such as `libhal-mac`, may use it. Other
+libraries don't create threads. The application does that, if it needs them. To
+let other threads run while a driver waits, use `hal::sleep_for()` or a
+`hal::notifier`. See
+[When you have to wait](driver_guidelines.md#when-you-have-to-wait).
 
 ```cpp
 // ❌ Will not compile on baremetal targets
 #include <thread>
-std::thread worker([]{ ... });
+std::this_thread::sleep_for(10ms);
 
-// ✅ Use async context for concurrent work
-async::future<void> worker(async::context& p_context) {
-  co_await do_work(p_context);
-}
+// ✅ Works with or without an operating system
+hal::sleep_for(10ms);
 ```
 
 !!! note
@@ -908,16 +953,17 @@ the console on every operation.
 
 ```cpp
 // ❌ Driver owns no logging responsibility
-async::future<hal::celsius> read_temperature(async::context& p_ctx) {
-  auto raw = co_await read_raw(p_ctx);
-  std::printf("raw=%d\n", raw);   // never do this
-  co_return to_celsius(raw);
+hal::nanokelvin my_sensor::driver_read()
+{
+  auto const raw = read_raw();
+  std::printf("raw = %" PRId16 "\n", raw);  // never do this
+  return to_nanokelvin(raw);
 }
 
 // ✅ Return the value and let the application decide what to do with it
-async::future<hal::celsius> read_temperature(async::context& p_ctx) {
-  auto raw = co_await read_raw(p_ctx);
-  co_return to_celsius(raw);
+hal::nanokelvin my_sensor::driver_read()
+{
+  return to_nanokelvin(read_raw());
 }
 ```
 
@@ -933,7 +979,7 @@ Drivers must not stop execution. The following are forbidden in driver code:
 - `std::abort()`
 - `std::exit()` and `std::quick_exit()`
 - `std::terminate()`
-- Infinite loops that never yield control
+- Loops that can wait forever
 
 An application must always retain the ability to decide what happens when
 something goes wrong. Drivers surface errors through exceptions and return
@@ -942,21 +988,25 @@ down, or recover.
 
 ```cpp
 // ❌ Driver takes control away from the application
-if (!initialized) {
+if (device_id != expected_id) {
   std::abort();
 }
 
-// ❌ Spin loop with no exit - hangs the system permanently
-while (true) {}
-
 // ✅ Throw and let the application handle it
-if (!initialized) {
-  throw hal::not_initialized{};
+if (device_id != expected_id) {
+  throw hal::no_such_device(m_address, this);
 }
 
-// ✅ Yield to the scheduler while waiting
-while (hal::bit_extract<ready>(reg->status) == 0) {
-  co_await async::yield(p_ctx);
+// ❌ Freezes the application if the device never gets ready
+while (not is_ready()) {
+}
+
+// ✅ Gives up after 100 ms, and lets other threads run while it waits
+for (int tries = 0; not is_ready(); tries++) {
+  if (tries == 10) {
+    throw hal::timed_out(this);
+  }
+  hal::sleep_for(10ms);
 }
 ```
 
@@ -975,6 +1025,13 @@ Committing to `noexcept` prematurely closes that door.
 [[nodiscard]] hal::u16 read_sample();
 ```
 
+Only use `noexcept` where an exception must never get out:
+
+- Functions that run inside an interrupt handler, such as a libhal interface's
+  `callback()`. There is nothing above them that could catch an exception.
+- Functions that run in a destructor, such as the function that disarms a
+  `hal::notifier::scope`.
+
 ## S.8 Namespace Hygiene
 
 ### S.8.1 Stay within a designated namespace
@@ -989,7 +1046,7 @@ export void configure_pin(output_pin& p_pin);
 export void configure_pin_mux(pin_t p_pin, u8 p_value);
 
 // ✅ Scoped to the library namespace
-namespace hal::lpc40 {
+namespace hal::stm32f1::inline v2 {
   export class output_pin { ... };
   export void configure_pin_mux(pin_t p_pin, u8 p_value);
 }
@@ -1011,7 +1068,7 @@ for libraries not available through Conan Center or the libhal Conan registry.
 # ✅ Declared as a package dependency
 def requirements(self):
     self.requires("etl/20.38.17")
-    self.requires("strong_ptr/1.0.0")
+    self.requires("scatter_span/[>=0.3.0 <1]")
 ```
 
 ```
@@ -1065,10 +1122,10 @@ correctly on all libhal targets: baremetal 32-bit MCUs, Linux, macOS, and
 Windows. A library fails this requirement if it:
 
 **Allocates after construction.** Allocation must happen at construction time
-through `std::pmr::polymorphic_allocator<>`. Libraries that call `malloc`,
-`new`, or `free` during normal operation (reads, writes, callbacks) are not
-permitted. If source integration is used, those allocation sites must be
-replaced and tracked as modifications per [S.9.2](#s92-source-integration-rules).
+through `hal::allocator`, or not at all. Libraries that call `malloc`, `new`, or
+`free` during normal operation (reads, writes, callbacks) are not permitted. If
+source integration is used, those allocation sites must be replaced and tracked
+as modifications per [S.9.2](#s92-source-integration-rules).
 
 ```cpp
 // ❌ Allocation during operation - incompatible with real-time memory budgets
@@ -1077,12 +1134,8 @@ void codec_process(frame_t* p_frame) {
   ...
 }
 
-// ✅ PMR allocation at construction time
-class codec {
-  codec(std::pmr::polymorphic_allocator<> p_resource)
-    : m_buffer(p_resource, 256) {}
-  hal::allocated_buffer<hal::u8> m_buffer;
-};
+// ✅ The caller provides the memory
+void codec_process(frame_t* p_frame, std::span<hal::u8> p_buffer);
 ```
 
 **Calls platform-specific APIs.** POSIX file I/O (`open`, `read`, `write`),
@@ -1123,7 +1176,6 @@ they are inherently platform-specific:
 - **Exception handling and runtime libraries** (`libexcept`, `libunwind`): core
   infrastructure with dedicated ports per target, vetted separately from the
   normal compatibility review.
-- **
 
 ---
 
@@ -1232,11 +1284,11 @@ standard-layout so that `sizeof` and `offsetof` are reliable.
 
 ```cpp
 struct register_map {
-  volatile hal::u32 control;    // offset 0x00
-  volatile hal::u32 status;     // offset 0x04
-  volatile hal::u32 data;       // offset 0x08
-  hal::u32          reserved0;  // offset 0x0C - unused, not volatile
-  volatile hal::u32 baud_rate;  // offset 0x10
+  hal::u32 volatile control;    // offset 0x00
+  hal::u32 volatile status;     // offset 0x04
+  hal::u32 volatile data;       // offset 0x08
+  hal::u32 reserved0;           // offset 0x0C - unused, not volatile
+  hal::u32 volatile baud_rate;  // offset 0x10
 };
 ```
 
@@ -1263,15 +1315,15 @@ struct register_map {
 
 // The compiler sees no writes to status and may transform this into:
 //
-//   if (reg->status & ready_bit) { while(true) {} }
+//   if ((reg->status & ready_bit) == 0) { while (true) {} }
 //
-while (!(reg->status & ready_bit)) {
+while ((reg->status & ready_bit) == 0) {
   // Do some work that doesn't touch the status variable directly...
 }
 
 // ✅ volatile forces every iteration to re-read from the hardware address
 struct register_map {
-  volatile hal::u32 status;
+  hal::u32 volatile status;
 };
 ```
 
@@ -1306,20 +1358,20 @@ naming ceremony is required. Use plain descriptive names.
 
 ```cpp
 // In gpio.cpp (module implementation - not visible to consumers)
-module hal:gpio;
+module hal.arm_mcu.lpc40;
 
 namespace {
 
 struct register_map {
-  volatile hal::u32 direction;
-  volatile hal::u32 mask;
-  volatile hal::u32 pin;
-  volatile hal::u32 set;
-  volatile hal::u32 clear;
+  hal::u32 volatile direction;
+  hal::u32 volatile mask;
+  hal::u32 volatile pin;
+  hal::u32 volatile set;
+  hal::u32 volatile clear;
 };
 
 struct direction_register {
-  static constexpr auto output = hal::bit_mask::from(0);
+  static constexpr auto output = hal::bit_mask::from<0>();
 };
 
 } // namespace
