@@ -26,6 +26,8 @@ theme:
     - toc.integrate
     - navigation.tracking
     - navigation.footer
+    # Shows the groups of the Contributing menu as headings
+    - navigation.sections
     # - navigation.expand
   custom_dir: overrides
   highlightjs: true
@@ -73,6 +75,7 @@ exclude_docs: |
   /education/embedded_systems.md
   /education/rtos.md
   /education/sensors.md
+  /education/tbd.md
   /education/timers_and_counters.md
   /education/uart.md
 
