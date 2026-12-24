@@ -17,6 +17,11 @@ this video by Rohde Schwarz
 [Understanding Pulse Width Modulation](https://www.youtube.com/watch?v=nXFoVSN3u-E).
 Video time is 13min and goes over much of theory and use cases for PWM.
 
+You can also try it in the
+[PWM Simulator](../visualizations/pwm.html){ target=_blank }. Press **Play**,
+then change the duty cycle and the frequency, and see what happens to the average
+voltage, an LED and a motor.
+
 Here's the improved version of the tutorial on PWM using markdown:
 
 ## PWM Interfaces and How to Use Them
