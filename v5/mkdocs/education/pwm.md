@@ -134,8 +134,8 @@ for (hal::u16 percent = 0; percent <= 100; percent++) {
 }
 ```
 
-`duty_cycle()` returns right away. The hardware keeps the signal going while
-your program does something else.
+After `duty_cycle()` returns, the pin's signal keeps that duty cycle until you
+set another one. Your program can do something else in the meantime.
 
 ### **Synchronized Outputs:** Changing several together
 
