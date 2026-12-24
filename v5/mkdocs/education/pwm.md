@@ -102,18 +102,26 @@ A duty cycle is a [`hal::upercent16`][upercent16], a percentage from 0% to 100%.
 You can make one in different ways, depending on the numbers that you have:
 
 ```cpp
-red.duty_cycle(0.25f);                       // A fraction, 0.0 to 1.0
-red.duty_cycle(hal::scale{ 25, 100 });       // 25 out of 100
 red.duty_cycle(hal::upercent16(knob.read()));  // An ADC's reading
+red.duty_cycle(0.25f);                         // A constant, 0.0 to 1.0
+red.duty_cycle(hal::scale{ 25, 100 });         // 25 out of 100
 ```
 
-- **A fraction** is the easiest to read. If the number is already known when the
-  program is compiled, it costs nothing. If it isn't, many microcontrollers have
-  to calculate it in software, which is slow and makes your program larger.
+- **[`hal::upercent16`][upercent16]** takes a number from 0 to 65,535, where
+  65,535 is 100%. A `hal::adc16` returns numbers in the same range.
+- **A decimal number**, such as `0.25f`, is the easiest to read. Only use it as
+  a constant, which is a number that you write in your code. The compiler
+  converts it, so it costs nothing when your program runs.
 - **[`hal::scale`][scale]** works with whole numbers, so it's fast. It says
-  which value means 100%.
-- **`hal::upercent16`** takes a number from 0 to 65,535, where 65,535 is 100%. A
-  `hal::adc16` returns numbers in the same range.
+  which value means 100%. Use it for numbers that change while your program
+  runs.
+
+!!! warning "Don't calculate with decimal numbers while your program runs"
+
+    Decimal numbers (`float` and `double`) are called **floating-point**
+    numbers. Many microcontrollers have no hardware to calculate with them, so
+    the compiler adds functions that do it in software. Those are slow, and make
+    your program larger. Use whole numbers and `hal::scale` instead.
 
 A value that's too large becomes 100%, and one that's too small becomes 0%.
 
