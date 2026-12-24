@@ -1,7 +1,8 @@
 # PWM: Pulse Width Modulation
 
-PWM turns a pin on and off so quickly that it acts like something in between.
-You can use it to dim an LED, change the speed of a motor, or move a servo.
+PWM turns a pin on and off very quickly, which can simulate an average between
+the two. The longer the pin is on each time, the higher the average. You can use
+it to dim an LED, change the speed of a motor, or move a servo.
 
 ## ⚙️ **Duty Cycle:** How PWM works
 
