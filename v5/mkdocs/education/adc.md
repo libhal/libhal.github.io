@@ -111,7 +111,8 @@ a **voltage divider**. It makes the voltage smaller with two resistors:
 
 The same current flows through both resistors, so each one gets a part of the
 voltage that matches its resistance. The lower one has 10 kΩ of the 40 kΩ in
-total, so the pin gets a quarter of the battery's voltage.
+total, so the pin gets a quarter of the battery's voltage. In the picture, the
+color fades from red at 12 V to blue at 0 V.
 
 If the ADC's reference is 3.3 V, you can measure up to 13.2 V this way. In your
 code, that's what the largest reading stands for:

@@ -4,18 +4,33 @@
     .adc-voltage-divider { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .adc-voltage-divider .name { font-weight: bold; }
     .adc-voltage-divider .middle { text-anchor: middle; }
-    .adc-voltage-divider .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
-    .adc-voltage-divider .wire { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 3; }
-    .adc-voltage-divider .pin { fill: #c62828; }
+    .adc-voltage-divider .pin { fill: #5074b9; }
     .adc-voltage-divider .on { fill: #fff; text-anchor: middle; }
+    .adc-voltage-divider .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-voltage-divider .mid { fill: none; stroke: #5074b9; stroke-width: 3; }
+    .adc-voltage-divider .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-voltage-divider .top { fill: url(#adc-voltage-divider-top); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-voltage-divider .bottom { fill: url(#adc-voltage-divider-bottom); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
   </style>
+  <defs>
+    <linearGradient id="adc-voltage-divider-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#5074b9"/>
+    </linearGradient>
+    <linearGradient id="adc-voltage-divider-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#5074b9"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
   <text class="middle" x="160" y="16">Battery: 12 V</text>
-  <path class="wire" d="M148 24H172M160 24V36M160 78V126M160 168V180M160 102H250"/>
-  <rect class="part" x="151" y="36" width="18" height="42"/>
+  <path class="high" d="M148 24H172M160 24V36"/>
+  <path class="mid" d="M160 78V126M160 102H250"/>
+  <path class="low" d="M160 168V180"/>
+  <rect class="top" x="151" y="36" width="18" height="42"/>
   <text class="name" x="180" y="62">30 kΩ</text>
-  <rect class="part" x="151" y="126" width="18" height="42"/>
+  <rect class="bottom" x="151" y="126" width="18" height="42"/>
   <text class="name" x="180" y="152">10 kΩ</text>
-  <path class="wire" d="M144 180H176M150 186H170M156 192H164"/>
+  <path class="low" d="M144 180H176M150 186H170M156 192H164"/>
   <text class="middle" x="160" y="210">Ground</text>
   <rect class="pin" x="250" y="86" width="92" height="32" rx="4"/>
   <text class="on" x="296" y="107">Pin: 3 V</text>
