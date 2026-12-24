@@ -76,7 +76,8 @@ limit.
 
 An input is a [`hal::input_pin`][input_pin], and one of the most common things
 to connect to it is a button. This is a typical button circuit with a pull-up
-resistor:
+resistor. Red is a high voltage, blue is a low one, and the resistor fades from
+red to blue when the voltage drops across it:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/gpio-button.svg"
@@ -209,7 +210,7 @@ circuit**:
 --8<-- "assets/gpio-short-circuit.svg"
 </figure>
 
-In the picture, red is a high voltage and blue is a low one. The wire connects
+The wire connects
 the supply voltage of device A to the ground of device B, with almost no
 resistance in between. Resistance is what limits a current, so a very large one
 flows. It goes through a transistor in each device, which overheats and can be

@@ -12,11 +12,19 @@
     .gpio-button .redpin { fill: #c62828; }
     .gpio-button .bluepin { fill: #1565c0; }
     .gpio-button .on { fill: #fff; text-anchor: middle; }
+    .gpio-button .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-button .drop { fill: url(#gpio-button-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
   </style>
+  <defs>
+    <linearGradient id="gpio-button-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
   <text class="name" x="110" y="16">Not pressed</text>
   <text class="middle" x="140" y="42">3.3 V</text>
   <path class="high" d="M128 50H152M140 50V66M140 108V164M86 136H140"/>
-  <rect class="part" x="131" y="66" width="18" height="42"/>
+  <rect class="full" x="131" y="66" width="18" height="42"/>
   <text x="156" y="92">Pull-up</text>
   <rect class="redpin" x="18" y="120" width="68" height="32" rx="4"/>
   <text class="on" x="52" y="141">Pin: high</text>
@@ -28,8 +36,9 @@
   <text class="middle" x="140" y="262">Ground</text>
   <text class="name" x="330" y="16">Pressed</text>
   <text class="middle" x="360" y="42">3.3 V</text>
-  <path class="off" d="M348 50H372M360 50V66M360 108V136"/>
-  <rect class="part" x="351" y="66" width="18" height="42"/>
+  <path class="high" d="M348 50H372M360 50V66"/>
+  <path class="low" d="M360 108V136"/>
+  <rect class="drop" x="351" y="66" width="18" height="42"/>
   <text x="376" y="92">Pull-up</text>
   <rect class="bluepin" x="238" y="120" width="68" height="32" rx="4"/>
   <text class="on" x="272" y="141">Pin: low</text>
