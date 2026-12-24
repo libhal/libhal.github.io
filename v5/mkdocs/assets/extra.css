@@ -78,3 +78,16 @@ a:visited code {
         content: attr(data-label) ": ";
     }
 }
+
+/* A YouTube video that fills the page's width on a phone */
+.md-typeset .video {
+  aspect-ratio: 16 / 9;
+  max-width: 560px;
+}
+
+.md-typeset .video iframe {
+  border: 0;
+  border-radius: 0.4rem;
+  height: 100%;
+  width: 100%;
+}

@@ -367,10 +367,16 @@ self.requires("libhal-sensor/latest")
 ```
 
 If you don't have the hardware, that's fine. Add a warning to the class's doc
-comment, so that people know:
+comment, so that people know. Then open an issue for testing it, so that it
+isn't forgotten, and put the issue's number in a `TODO` comment:
 
 ```cpp
+// TODO(#68): Remove the warning below once this is tested on hardware.
+/**
+ * @brief Driver for your chip
+ *
  * @warning Not tested on hardware yet.
+ */
 ```
 
 !!! tip "Don't write unit tests by hand"
