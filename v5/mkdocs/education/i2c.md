@@ -319,18 +319,22 @@ threads use it, one could start a transaction in the middle of the other's, and
 both would fail or return wrong data.
 
 A [`hal::thread_safe_i2c`][thread_safe_i2c] prevents this. It's a `hal::i2c`
-that makes each transaction wait for the one before it. Give it the bus and a
-lock, and give it to your drivers in place of the bus:
+that makes each transaction wait for the one before it. Give it a function that
+creates the bus, and a lock. Then give it to your drivers:
 
 ```cpp
-hal::stm32f1::polled_i2c bus(hal::stm32f1::peripheral::i2c1, clock);
-hal::thread_safe_i2c i2c(bus, mutex);
+hal::thread_safe_i2c i2c(
+  [&] {
+    return hal::stm32f1::polled_i2c(hal::stm32f1::peripheral::i2c1, clock);
+  },
+  mutex);
 
 hal::sensor::tmp102 temperature(i2c);
 hal::sensor::icm20948 imu(i2c);
 ```
 
-After this, don't use `bus` directly, because that skips the lock.
+The bus is created inside `i2c`, and nothing else can reach it. So no thread can
+use it by mistake without waiting for its turn.
 
 `mutex` is a [`hal::basic_lock`][basic_lock], which lets one thread in at a
 time. It comes from your operating system's library. With FreeRTOS, use
@@ -352,6 +356,7 @@ taken, a transaction throws `hal::resource_unavailable_try_again`.
 A [`hal::retrying_i2c`][retrying_i2c], from `libhal-util`, tries again for you:
 
 ```cpp
+hal::stm32f1::polled_i2c bus(hal::stm32f1::peripheral::i2c1, clock);
 hal::retrying_i2c i2c(bus, clock);
 hal::sensor::tmp102 temperature(i2c);
 ```
