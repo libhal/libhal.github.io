@@ -31,6 +31,7 @@ Then choose the library that your driver belongs in:
 
 If no interface fits, or you aren't sure which library to use, open an issue in
 [libhal](https://github.com/libhal/libhal/issues) and ask.
+[Interface Guidelines](interface_design.md) explains how we add new ones.
 
 ## 🏷️ Name it
 

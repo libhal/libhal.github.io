@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 288" role="img" aria-labelledby="vtable-title" class="vtable">
+  <title id="vtable-title">Two driver objects, led and buzzer. The first thing in each is a pointer to the same vtable. It points at a list with the address of each virtual function: driver_configure, driver_level, and driver_level with a bool. Two entries come before the list: the offset to top, which is 0, and the RTTI pointer, which is nullptr. A new virtual function, driver_toggle, adds a row at the end.</title>
+  <style>
+    .vtable { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .vtable .name { font-size: 14px; font-weight: bold; }
+    .vtable .code { font: 12px var(--md-code-font-family, monospace); }
+    .vtable .box { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .vtable .extra { stroke-dasharray: 5 4; }
+    .vtable .pointer { fill: #1565c0; }
+    .vtable .on { fill: #fff; }
+    .vtable .line { fill: none; stroke: #1e88e5; stroke-width: 2; }
+    .vtable .head { fill: #1e88e5; }
+    .vtable .new { fill: #2e7d32; }
+    .vtable .light { fill: var(--md-default-fg-color--light, #777); }
+  </style>
+  <text class="name" x="4" y="16">Objects (RAM)</text>
+  <text class="name" x="206" y="16">Vtable (flash memory)</text>
+  <text class="code" x="4" y="44">led</text>
+  <rect class="pointer" x="4" y="52" width="136" height="30"/>
+  <text class="on" x="14" y="72">vtable pointer</text>
+  <rect class="box" x="4" y="82" width="136" height="30"/>
+  <text class="code" x="14" y="101">m_pin</text>
+  <rect class="box" x="4" y="112" width="136" height="30"/>
+  <text class="code" x="14" y="131">m_speed</text>
+  <text class="code" x="4" y="168">buzzer</text>
+  <rect class="pointer" x="4" y="176" width="136" height="30"/>
+  <text class="on" x="14" y="196">vtable pointer</text>
+  <rect class="box" x="4" y="206" width="136" height="30"/>
+  <text class="code" x="14" y="225">m_pin</text>
+  <rect class="box" x="4" y="236" width="136" height="30"/>
+  <text class="code" x="14" y="255">m_speed</text>
+  <path class="line" d="M140 67H168V191H140M168 127H196"/>
+  <path class="head" d="M206 127l-12 -6v12z"/>
+  <text class="code" x="206" y="44">hal::stm32f1::output_pin</text>
+  <rect class="box extra" x="206" y="52" width="230" height="30"/>
+  <text class="light" x="212" y="72">-2</text>
+  <text x="236" y="72">Offset to top: 0</text>
+  <rect class="box extra" x="206" y="82" width="230" height="30"/>
+  <text class="light" x="212" y="102">-1</text>
+  <text x="236" y="102">RTTI pointer: nullptr</text>
+  <rect class="box" x="206" y="112" width="230" height="30"/>
+  <text class="light" x="216" y="132">0</text>
+  <text class="code" x="236" y="131">driver_configure(...)</text>
+  <rect class="box" x="206" y="142" width="230" height="30"/>
+  <text class="light" x="216" y="162">1</text>
+  <text class="code" x="236" y="161">driver_level()</text>
+  <rect class="box" x="206" y="172" width="230" height="30"/>
+  <text class="light" x="216" y="192">2</text>
+  <text class="code" x="236" y="191">driver_level(bool)</text>
+  <rect class="new" x="206" y="210" width="230" height="30"/>
+  <text class="on" x="216" y="230">3</text>
+  <text class="code on" x="236" y="229">driver_toggle()</text>
+  <text x="206" y="262">A new virtual function adds a row</text>
+  <text x="206" y="280">to the vtable of every driver</text>
+</svg>
