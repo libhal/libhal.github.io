@@ -315,8 +315,10 @@ check the value before each call, and it was easy to forget.
 Try these in order:
 
 1. **Choose a type that can't hold a bad value.** In libhal 5, the power of a
-   [`hal::motor`][motor] is a `hal::spercent16`, which only goes from -100% to
-   100%. No code has to check it.
+   [`hal::motor`][motor] is a [`hal::spercent16`][spercent16]. It stores an
+   `i16` (a 16-bit integer), where -32,767 means -100% and 32,767 means 100%.
+   The only other value that an `i16` can hold is -32,768, and that becomes
+   -100% too. So the power is always in range, and no code has to check it.
 2. **Clamp it.** Use the closest valid value, if that's still what the caller
    wants. Do this in the public function, so that no driver has to.
 3. **Throw an exception.** Use this when only the driver knows what its hardware
@@ -486,8 +488,9 @@ document like the one for the pressure sensor, and put it in `v5/design/`.
 [pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
 [serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
+[spercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10spercent16E
 [stream_adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E
 [timed_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
 [usb_interface]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE
-[vtable_godbolt]: https://godbolt.org/z/q651MErhb
+[vtable_godbolt]: https://godbolt.org/z/ohWM8s5jo
