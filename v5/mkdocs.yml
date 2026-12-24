@@ -61,6 +61,22 @@ extra_javascript:
 
 docs_dir: mkdocs
 
+# Pages that nobody has written yet, so they aren't on the site. When you write
+# one, remove it here and add it to summary.md.
+exclude_docs: |
+  /contributor_guide/board_library.md
+  /contributor_guide/cpp_library.md
+  /education/actuators.md
+  /education/architecture.md
+  /education/bitmasking.md
+  /education/dac.md
+  /education/embedded_systems.md
+  /education/gpio.md
+  /education/rtos.md
+  /education/sensors.md
+  /education/timers_and_counters.md
+  /education/uart.md
+
 plugins:
   - search
   - literate-nav:
