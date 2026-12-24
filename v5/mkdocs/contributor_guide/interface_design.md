@@ -108,9 +108,10 @@ follows the pointer to the vtable, and calls the function at position 2.
     }
     ```
 
-    We compiled this and a class with real virtual functions for a Cortex-M3.
-    Both have the same vtable layout, and `turn_on()` has exactly the same
-    instructions.
+    [Compare this with real virtual functions][vtable_godbolt] on Compiler
+    Explorer, a website that shows what a compiler makes from your code. For a
+    Cortex-M3, both versions have the same vtable layout, and `turn_on()` has
+    exactly the same instructions.
 
     Other languages work in a similar way. Rust's `dyn` traits and Zig's
     `std.mem.Allocator` use a table of function pointers too. The difference is
@@ -489,3 +490,4 @@ document like the one for the pressure sensor, and put it in `v5/design/`.
 [timed_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
 [usb_interface]: https://libhal.github.io/api/libhal/main/usb.html#_CPPv4N3hal3usb9interfaceE
+[vtable_godbolt]: https://godbolt.org/z/ohWM8s5jo
