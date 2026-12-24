@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-short-circuit-title" class="gpio-short-circuit">
+  <title id="gpio-short-circuit-title">Two devices that share a wire. Device A connects the wire to 3.3 volts, and device B connects it to ground. A large current flows from 3.3 volts through device A, the wire and device B to ground, and nothing limits it. The voltage falls along the way, from 3.3 volts to 0.</title>
+  <style>
+    .gpio-short-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-short-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-short-circuit .middle { text-anchor: middle; }
+    .gpio-short-circuit .end { text-anchor: end; }
+    .gpio-short-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-short-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-short-circuit .current { fill: none; stroke: url(#gpio-short-circuit-voltage); stroke-width: 6; stroke-linejoin: round; }
+    .gpio-short-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-short-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-short-circuit .arrow { fill: url(#gpio-short-circuit-voltage); }
+  </style>
+  <defs>
+    <linearGradient id="gpio-short-circuit-voltage" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="380" y2="0">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="80" y="16">A pulls high</text>
+  <text class="name" x="360" y="16">B pulls low</text>
+  <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
+  <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
+  <text class="middle" x="60" y="48">3.3 V</text>
+  <path class="off" d="M60 118V142L74 164M60 168V182"/>
+  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <text class="middle" x="60" y="212">Ground</text>
+  <text x="80" y="158">Off</text>
+  <text class="middle" x="380" y="48">3.3 V</text>
+  <path class="off" d="M368 56H392M380 56V70L366 92M380 96V118"/>
+  <text class="end" x="358" y="86">Off</text>
+  <path class="current" d="M60 56V118H380V182"/>
+  <path class="high" d="M46 56H74"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="arrow" d="M50 76H70L60 96ZM100 108V128L120 118ZM210 108V128L230 118ZM320 108V128L340 118ZM370 142H390L380 162Z"/>
+  <text x="76" y="90">On</text>
+  <text class="end" x="364" y="156">On</text>
+  <text class="middle" x="380" y="212">Ground</text>
+  <text class="name" x="220" y="98">Large current</text>
+  <text class="middle" x="220" y="146">No resistor</text>
+  <text class="middle" x="220" y="162">to limit it</text>
+</svg>
