@@ -153,9 +153,8 @@ So before you write one:
     datasheets yourself.
 
 We compared 43 sensors before we added
-[`hal::pressure_sensor`][pressure_sensor]. The
-[design document](https://github.com/libhal/libhal/blob/main/v5/design/pressure_sensor.md)
-has the results, and explains each decision.
+[`hal::pressure_sensor`][pressure_sensor]. The [design
+document][pressure_sensor_design] has the results, and explains each decision.
 
 ## 🌍 Only what most devices can do
 
@@ -458,14 +457,18 @@ These are the files for an interface called `my_interface`:
 | `v5/CMakeLists.txt` | Add the module and the test to their lists |
 
 If it's similar to one that exists, add it to that one's files instead. For
-example, every sensor is in `sensors.cppm`.
+example, every sensor is in `sensors.cppm`. The
+[pull request for `hal::pressure_sensor`][pressure_sensor_pr] is a good example
+to follow. It adds the interface, its tests, its docs, and a new unit for
+pressure.
 
 Write at least one driver before you ask for a review, and use it on real
 hardware. That's the best way to find out what the interface is missing. Two
 drivers for very different devices are even better.
 
 Then explain your decisions in the pull request. If there were many, write a
-document like the one for the pressure sensor, and put it in `v5/design/`.
+document like the [one for the pressure sensor][pressure_sensor_design], and put
+it in `v5/design/`.
 
 ## 🔓 Breaking a rule
 
@@ -485,6 +488,8 @@ document like the one for the pressure sensor, and put it in `v5/design/`.
 [itanium_vtable]: https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable
 [motor]: https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE
 [pressure_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15pressure_sensorE
+[pressure_sensor_design]: https://github.com/libhal/libhal/blob/main/v5/design/pressure_sensor.md
+[pressure_sensor_pr]: https://github.com/libhal/libhal/pull/310
 [pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
 [serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
