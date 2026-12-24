@@ -1831,10 +1831,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#s73-use-pmr-for-allocation" class="md-nav__link">
+  <a href="#s73-avoid-allocating-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        S.7.3 Use PMR for allocation
+        S.7.3 Avoid allocating memory
       
     </span>
   </a>
@@ -2707,11 +2707,11 @@ understood than the expanded form:</p>
 <ul>
 <li>Hardware protocol names: <code>i2c</code>, <code>spi</code>, <code>uart</code>, <code>can</code>, <code>usb</code>, <code>dma</code></li>
 <li>Signal and peripheral names: <code>adc</code>, <code>dac</code>, <code>pwm</code>, <code>gpio</code></li>
-<li>Common units and types: <code>irq</code>, <code>isr</code>, <code>mcu</code>
-<strong>Register names</strong> are exempt from this rule. If a register is named <code>CR1</code> or
-<code>PCLKDIV</code> in the datasheet, use that name directly. This makes it easier to
-cross-reference code against the reference manual.</li>
+<li>Common units and types: <code>irq</code>, <code>isr</code>, <code>mcu</code></li>
 </ul>
+<p><strong>Register names</strong> are exempt from this rule. If a register is named <code>CR1</code> or
+<code>PCLKDIV</code> in the datasheet, use that name directly. This makes it easier to
+cross-reference code against the reference manual.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ✅ Matches the datasheet - acceptable</span>
 <span class="n">reg</span><span class="o">-&gt;</span><span class="n">CR1</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="n">enable_bit</span><span class="p">;</span>
 <span class="n">reg</span><span class="o">-&gt;</span><span class="n">PCLKDIV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">divider</span><span class="p">;</span>
@@ -2745,7 +2745,7 @@ when reading hardware code.</p>
 <span class="n">u32</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mo">0377</span><span class="p">;</span>
 
 <span class="c1">// ✅ Binary shows the bit pattern directly</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">();</span>
 
 <span class="c1">// ✅ Hex is acceptable when the value comes from a datasheet</span>
 <span class="k">constexpr</span><span class="w"> </span><span class="n">u32</span><span class="w"> </span><span class="n">pll_config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x0040'001F</span><span class="p">;</span>
@@ -2892,7 +2892,7 @@ body. For a loop with a constant condition, only <code>{}</code> is safe.</p>
 <p>libhal v5 and all libraries in the ecosystem use C++20 modules as the primary
 compilation model. All new library code must be written as module files. Headers
 still exist for compatibility with toolchains that do not yet support modules.
-See <a href="#s10-headers">S.10 Headers</a> if you need to work with them.</p>
+See <a href="#s10-headers-legacy-compatibility">S.10 Headers</a> if you need to work with them.</p>
 <h3 id="s41-file-extensions">S.4.1 File extensions</h3>
 <p>Two file types are used in a module-based library:</p>
 <ul>
@@ -2900,46 +2900,45 @@ See <a href="#s10-headers">S.10 Headers</a> if you need to work with them.</p>
   or partition. Every exported symbol lives in a <code>.cppm</code> file.</li>
 <li><strong><code>.cpp</code></strong> - module implementation files. These provide definitions that
   belong to a module but are not part of its public interface. Use these to hide
-  implementation details, such as the <code>impl</code> struct in the pimpl pattern.</li>
+  implementation details, such as a device's registers.</li>
 </ul>
 <div class="highlight"><pre><span></span><code>modules/
-  hal.cppm        ← primary module interface (re-exports all partitions)
-  gpio.cppm       ← partition interface (public)
-  gpio.cpp        ← partition implementation (hidden)
-  units.cppm      ← partition interface (public)
+  hal.sensor.cppm   ← primary module interface (re-exports all partitions)
+  tmp102.cppm       ← partition interface (public)
+src/
+  tmp102.cpp        ← implementation (hidden)
 </code></pre></div>
 <h3 id="s42-module-structure">S.4.2 Module structure</h3>
 <p>Each library is organized as a single named module split into partitions. Each
 partition covers one domain. The primary interface file re-exports all
 partitions so consumers only need one import statement.</p>
-<p><strong>Primary module interface</strong> (<code>hal.cppm</code>):</p>
-<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="p">;</span>
+<p><strong>Primary module interface</strong> (<code>modules/hal.sensor.cppm</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="p">.</span><span class="n">sensor</span><span class="p">;</span>
 
-<span class="c1">// Export partitions</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">units</span><span class="p">;</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">gpio</span><span class="p">;</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">i2c</span><span class="p">;</span>
-
-<span class="c1">// Export transitive dependencies</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="n">strong_ptr</span><span class="p">;</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="n">async_context</span><span class="p">;</span>
+<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">icm20948</span><span class="p">;</span>
+<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">tmp102</span><span class="p">;</span>
 </code></pre></div>
-<p><strong>Module partition interface</strong> (<code>gpio.cppm</code>):</p>
-<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">gpio</span><span class="p">;</span>
+<p><strong>Module partition interface</strong> (<code>modules/tmp102.cppm</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="p">.</span><span class="n">sensor</span><span class="o">:</span><span class="n">tmp102</span><span class="p">;</span>
 
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="n">async_context</span><span class="p">;</span>
-<span class="k">export</span><span class="w"> </span><span class="k">import</span><span class="w"> </span><span class="o">:</span><span class="n">units</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="n">hal</span><span class="p">;</span>
 
-<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v5</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">input_pin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">output_pin</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">input_pin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">edge_trigger</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
-<span class="p">}</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span>
+<span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">tmp102</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">};</span>
+<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal::sensor::inline v2</span>
 </code></pre></div>
-<p><strong>Module partition implementation</strong> (<code>gpio.cpp</code>):</p>
-<div class="highlight"><pre><span></span><code><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">gpio</span><span class="p">;</span><span class="w">  </span><span class="c1">// no 'export' keyword - this is an implementation unit</span>
+<p><strong>Module implementation</strong> (<code>src/tmp102.cpp</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="p">.</span><span class="n">sensor</span><span class="p">;</span><span class="w">  </span><span class="c1">// no 'export' keyword - this is an implementation unit</span>
 
-<span class="c1">// Definitions, internal helpers, impl structs go here.</span>
+<span class="k">import</span><span class="w"> </span><span class="n">std</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="n">hal</span><span class="p">;</span>
+
+<span class="nl">import</span><span class="w"> </span><span class="p">:</span><span class="n">tmp102</span><span class="p">;</span>
+
+<span class="c1">// Definitions, registers and internal helpers go here.</span>
 <span class="c1">// Nothing in this file is visible to consumers of the module.</span>
 </code></pre></div>
 <h3 id="s43-exporting-declarations">S.4.3 Exporting declarations</h3>
@@ -2994,34 +2993,69 @@ inside the global module fragment.</p>
   library for microcontrollers has no threads, so its module leaves them out.</li>
 </ul>
 <h3 id="s46-versioned-inline-namespaces">S.4.6 Versioned inline namespaces</h3>
-<p>All libhal ecosystem libraries use an inline versioned namespace for ABI
-stability. The <code>inline</code> keyword makes the version suffix transparent to
-consumers. See <a href="#s2-naming-conventions">S.2 Naming Conventions</a> for the full
-namespace naming rules.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// hal uses hal::inline v5</span>
+<p>Every libhal library puts its major version in its namespace. This gives each
+major version of a class its own name in the compiled code, so two versions of
+a library can be in one application without being mixed up. Without it, code
+built for one version could call a function from the other, and nothing would
+report an error.</p>
+<p>The version is always the last part of the namespace:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// In libhal</span>
 <span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v5</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">output_pin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+<span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">output_pin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
 <span class="p">}</span>
 
-<span class="c1">// async_context uses async::inline v0</span>
-<span class="k">namespace</span><span class="w"> </span><span class="nn">async</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v0</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">mutex</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">usb</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v5</span><span class="w"> </span><span class="p">{</span>
+<span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">control_endpoint</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="c1">// In libhal-util</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v6</span><span class="w"> </span><span class="p">{</span>
+<span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">bit_bang_i2c</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="c1">// In libhal-sensor</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span>
+<span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">tmp102</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Consumers always write <code>hal::output_pin</code> and <code>async::mutex</code>. The version suffix
-is never written externally and contributors should never need to reference it
-directly.</p>
+<p>Because the namespace is <code>inline</code>, nobody has to write the version. Code that
+uses these classes writes <code>hal::output_pin</code>, <code>hal::bit_bang_i2c</code> and
+<code>hal::sensor::tmp102</code>.</p>
+<p>The order matters when two libraries share a namespace. <code>libhal</code> and
+<code>libhal-usb</code> both put their classes in <code>hal::usb</code>, and they have different
+versions. If the version were in the middle, each library would have its own
+<code>usb</code> namespace:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Two different usb namespaces</span>
+<span class="c1">// In libhal: hal::v5::usb</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v5</span><span class="o">::</span><span class="nn">usb</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="c1">// In libhal-usb: hal::v1::usb</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v1</span><span class="o">::</span><span class="nn">usb</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// error: reference to 'usb' is ambiguous</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">usb</span><span class="o">::</span><span class="n">cdc_serial</span><span class="w"> </span><span class="n">serial</span><span class="p">(...);</span>
+</code></pre></div>
+<p>This code only says <code>hal::usb</code>, without a version. Both namespaces match that
+name, so the compiler can't tell which one it means. With the version last,
+there is only one <code>hal::usb</code>, and both versions are inside it:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ✅ One hal::usb with two versions</span>
+<span class="c1">// In libhal: hal::usb::v5</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">usb</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v5</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="c1">// In libhal-usb: hal::usb::v1</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">usb</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// Finds the class in hal::usb::v1</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">usb</span><span class="o">::</span><span class="n">cdc_serial</span><span class="w"> </span><span class="n">serial</span><span class="p">(...);</span>
+</code></pre></div>
 <h3 id="s47-registering-modules-in-cmake">S.4.7 Registering modules in CMake</h3>
 <p>Every <code>.cppm</code> file must be listed in the <code>MODULES</code> argument of
 <code>libhal_add_library</code>. Implementation <code>.cpp</code> files that belong to a module are
 listed under <code>SOURCES</code>. The build system will not pick up either automatically.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">libhal_add_library</span><span class="p">(</span><span class="s">hal</span>
+<div class="highlight"><pre><span></span><code><span class="nb">libhal_add_library</span><span class="p">(</span><span class="s">sensor</span>
 <span class="w">  </span><span class="s">MODULES</span>
-<span class="w">    </span><span class="s">modules/hal.cppm</span>
-<span class="w">    </span><span class="s">modules/gpio.cppm</span>
-<span class="w">    </span><span class="s">modules/units.cppm</span>
+<span class="w">    </span><span class="s">modules/hal.sensor.cppm</span>
+<span class="w">    </span><span class="s">modules/tmp102.cppm</span>
 <span class="w">  </span><span class="s">SOURCES</span>
-<span class="w">    </span><span class="s">modules/gpio.cpp</span>
+<span class="w">    </span><span class="s">src/tmp102.cpp</span>
 <span class="p">)</span>
 </code></pre></div>
 <h2 id="s5-bit-manipulation">S.5 Bit Manipulation</h2>
@@ -3036,13 +3070,13 @@ difficult to cross-reference against a datasheet and easy to get wrong.</p>
 knowledge of the operation at compile time, enabling significantly better
 code generation.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ✅ Named, constexpr, template form</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">state</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">enable</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">prescale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">);</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">low_power_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">prescale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="o">&gt;</span><span class="p">();</span>
 
 <span class="n">hal</span><span class="o">::</span><span class="n">bit_modify</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">control</span><span class="p">)</span>
 <span class="w">  </span><span class="p">.</span><span class="n">insert</span><span class="o">&lt;</span><span class="n">prescale</span><span class="o">&gt;</span><span class="p">(</span><span class="n">divider</span><span class="p">)</span>
-<span class="w">  </span><span class="p">.</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">lower_power_mode</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">  </span><span class="p">.</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">low_power_mode</span><span class="o">&gt;</span><span class="p">()</span>
 <span class="w">  </span><span class="p">.</span><span class="n">set</span><span class="o">&lt;</span><span class="n">enable</span><span class="o">&gt;</span><span class="p">();</span>
 
 <span class="c1">// ❌ Anonymous and runtime - no compiler optimization, no readability</span>
@@ -3056,8 +3090,8 @@ reads and writes.</p>
 <div class="highlight"><pre><span></span><code><span class="n">reg_t</span><span class="o">*</span><span class="w"> </span><span class="n">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_peripheral_register</span><span class="p">();</span>
 
 <span class="n">hal</span><span class="o">::</span><span class="n">bit_modify</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">control</span><span class="p">)</span>
-<span class="w">  </span><span class="p">.</span><span class="n">insert</span><span class="o">&lt;</span><span class="n">pre_scalar</span><span class="o">&gt;</span><span class="p">(</span><span class="n">freq</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">desired_frequency</span><span class="p">)</span>
-<span class="w">  </span><span class="p">.</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">lower_power_mode</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">  </span><span class="p">.</span><span class="n">insert</span><span class="o">&lt;</span><span class="n">prescale</span><span class="o">&gt;</span><span class="p">(</span><span class="n">divider</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">low_power_mode</span><span class="o">&gt;</span><span class="p">()</span>
 <span class="w">  </span><span class="p">.</span><span class="n">set</span><span class="o">&lt;</span><span class="n">enable</span><span class="o">&gt;</span><span class="p">();</span>
 </code></pre></div>
 <p>Chain all operations on the same register in a single <code>bit_modify</code> call.
@@ -3079,24 +3113,25 @@ This allows GCC and Clang to collapse the chain into a single constant,
 producing optimal code with no runtime cost.</p>
 <h3 id="s54-halbit_extract">S.5.4 <code>hal::bit_extract</code></h3>
 <p>Use <code>hal::bit_extract</code> to read a field out of a register value.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// Polling on a status bit</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">state</span><span class="o">&gt;</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">states</span><span class="o">::</span><span class="n">busy</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">continue</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="c1">// Checking a status bit</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">busy</span><span class="o">&gt;</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="p">;</span>
 <span class="p">}</span>
 
 <span class="c1">// Extracting a multi-bit ADC result</span>
-<span class="kt">float</span><span class="w"> </span><span class="n">my_adc</span><span class="o">::</span><span class="n">driver_read</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">capture_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">);</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">capture_value</span><span class="o">&gt;</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="p">);</span>
-<span class="p">}</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">capture_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">sample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">capture_value</span><span class="o">&gt;</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">);</span>
 </code></pre></div>
 <h3 id="s55-exception-native-shift-and-or-for-concatenation">S.5.5 Exception: native shift and OR for concatenation</h3>
 <p>When assembling a value from multiple bytes rather than operating on a single
 register field, native shift and OR can be clearer than <code>bit_value</code>. This
 commonly arises when combining bytes read from a sensor over I2C or SPI.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ✅ Readable concatenation with native syntax</span>
-<span class="k">auto</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m_i2c</span><span class="p">,</span><span class="w"> </span><span class="mh">0x11</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">data_register</span><span class="p">{</span><span class="w"> </span><span class="mh">0x11</span><span class="w"> </span><span class="p">};</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">(</span><span class="o">*</span><span class="n">m_i2c</span><span class="p">,</span><span class="w"> </span><span class="n">m_address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data_register</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4U</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4U</span><span class="p">);</span>
 </code></pre></div>
 <p>Choose whichever form is clearer for the specific operation. The goal is
 reviewability, not mechanical rule-following.</p>
@@ -3243,19 +3278,16 @@ requiring a full enum. This section will be updated when it lands.</p>
 </div>
 <h3 id="s65-nodiscard">S.6.5 <code>[[nodiscard]]</code></h3>
 <p>Apply <code>[[nodiscard]]</code> to any function whose return value being discarded is
-almost certainly a bug. The primary case is factory functions: discarding the
-return value of <code>create()</code> constructs and immediately destroys the driver
-without it ever being used.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// ✅ Compiler error if the caller drops the return value</span>
-<span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">deferred_ptr</span><span class="o">&lt;</span><span class="n">my_driver</span><span class="o">&gt;</span><span class="w"> </span><span class="n">create</span><span class="p">(</span>
-<span class="w">  </span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_context</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">,</span>
-<span class="w">  </span><span class="n">settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">);</span>
+almost certainly a bug. One case is a function that reports whether it worked:
+if the caller ignores the result of <code>try_lock_for()</code>, it doesn't know whether it
+has the lock.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ✅ The compiler warns if the caller drops the return value</span>
+<span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">try_lock_for</span><span class="p">(</span><span class="n">time_duration</span><span class="w"> </span><span class="n">p_duration</span><span class="p">);</span>
 </code></pre></div>
 <p>When the reason a discard is wrong is not obvious from the function name alone,
 add a string message to <code>[[nodiscard]]</code> so the compiler diagnostic is
 self-explanatory.</p>
-<div class="highlight"><pre><span></span><code><span class="p">[[</span><span class="na">nodiscard</span><span class="p">(</span><span class="s">"Discarding the handle releases the lock immediately."</span><span class="p">)]]</span>
+<div class="highlight"><pre><span></span><code><span class="p">[[</span><span class="na">nodiscard</span><span class="p">(</span><span class="s">"Discarding the guard releases the lock immediately."</span><span class="p">)]]</span>
 <span class="n">lock_guard</span><span class="w"> </span><span class="n">acquire_lock</span><span class="p">();</span>
 </code></pre></div>
 <p>Do not apply <code>[[nodiscard]]</code> to functions that are called primarily for their
@@ -3293,39 +3325,42 @@ startup.</p>
 </code></pre></div>
 <p><code>&lt;iostream&gt;</code> may be used in libraries that exclusively target host-side unit
 testing and are never compiled for embedded targets.</p>
-<h3 id="s73-use-pmr-for-allocation">S.7.3 Use PMR for allocation</h3>
+<h3 id="s73-avoid-allocating-memory">S.7.3 Avoid allocating memory</h3>
 <p>Raw heap allocation via <code>new</code>, <code>delete</code>, <code>malloc</code>, or <code>free</code> is forbidden in
-all libhal libraries. These bypass the caller's memory strategy, are
-incompatible with systems that have no heap, and make it impossible to use
-custom allocators for specific memory regions such as DMA-capable RAM.</p>
-<p>All allocation must go through <code>std::pmr::polymorphic_allocator&lt;&gt;</code>. The caller provides
-the allocator, giving application developers full control over where memory
-comes from.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Raw heap allocation - bypasses caller's memory strategy</span>
+all libhal libraries. These bypass the application's memory strategy and are
+incompatible with systems that have no heap.</p>
+<p>Drivers don't need to allocate. Store members directly, and take a buffer from
+the application as a <code>std::span</code>. The application then decides how large the
+buffer is and where it goes, such as in RAM that the DMA can use.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Raw heap allocation - the application can't control it</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">my_driver</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">m_buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">my_driver</span><span class="p">()</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">[</span><span class="mi">256</span><span class="p">])</span>
+<span class="w">  </span><span class="p">{</span>
 <span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">*</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">;</span>
 <span class="p">};</span>
 
-<span class="c1">// ✅ PMR allocation - caller controls where memory comes from</span>
+<span class="c1">// ✅ The application provides the memory</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">my_driver</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">pmr</span><span class="o">::</span><span class="n">polymorphic_allocator</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">p_resource</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">usize</span><span class="w"> </span><span class="n">p_size</span><span class="p">)</span>
-<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">(</span><span class="n">p_resource</span><span class="p">,</span><span class="w"> </span><span class="n">p_size</span><span class="p">)</span>
-<span class="w">  </span><span class="p">{}</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">allocated_buffer</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">;</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">my_driver</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_buffer</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">(</span><span class="n">p_buffer</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
-<p>When a fixed-size region of memory is needed, prefer <code>hal::allocated_buffer&lt;T&gt;</code>
-over <code>std::pmr::vector&lt;T&gt;</code>. <code>allocated_buffer</code> only works with default
-constructible types, keeping it appropriate for buffers of integral types or
-pre-allocated object slots. <code>std::pmr::vector</code> permits resizing after
-construction, which violates the rule that allocation happens at startup and
-not during normal operation.</p>
-<p>Allocation should happen at object construction time, not during normal
-operation. A driver that allocates during a read or write call is
-incompatible with real-time systems and deterministic memory budgets.</p>
+<p>If a class can't work without allocating, take a <code>hal::allocator</code> in its
+constructor, so that the application controls where the memory comes from. It's
+libhal's name for <code>std::pmr::polymorphic_allocator&lt;&gt;</code>. Only allocate in the
+constructor. Code that allocates during a read or write call is incompatible
+with real-time systems and deterministic memory budgets.</p>
 <h3 id="s74-avoid-stdatomic-in-device-libraries">S.7.4 Avoid <code>std::atomic</code> in device libraries</h3>
 <p><code>std::atomic</code> has portability issues across architectures and is not guaranteed
 to be available or lock-free on all targets that device libraries must support.
@@ -3333,23 +3368,25 @@ Device libraries must compile and run correctly on any architecture.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ Not portable across all device library targets</span>
 <span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 
-<span class="c1">// ✅ Design around the async model instead</span>
-<span class="n">async</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m_access</span><span class="p">;</span>
+<span class="c1">// ✅ Take a lock from the application instead</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">basic_lock</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_lock</span><span class="p">;</span>
 </code></pre></div>
 <p>Platform libraries and processor libraries may use <code>std::atomic</code> when the
 target architecture and toolchain are known to support it.</p>
 <h3 id="s75-avoid-thread">S.7.5 Avoid <code>&lt;thread&gt;</code></h3>
 <p>Embedded toolchains do not provide <code>&lt;thread&gt;</code>. Including it will fail to
-compile when cross-compiling for any baremetal target. Use the async context
-model for concurrency instead.</p>
+compile when cross-compiling for any baremetal target.</p>
+<p>Only platform libraries for computers, such as <code>libhal-mac</code>, may use it. Other
+libraries don't create threads. The application does that, if it needs them. To
+let other threads run while a driver waits, use <code>hal::sleep_for()</code> or a
+<code>hal::notifier</code>. See
+<a href="../driver_guidelines/#when-you-have-to-wait">When you have to wait</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ Will not compile on baremetal targets</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
-<span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="nf">worker</span><span class="p">([]{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">});</span>
+<span class="n">std</span><span class="o">::</span><span class="n">this_thread</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
 
-<span class="c1">// ✅ Use async context for concurrent work</span>
-<span class="n">async</span><span class="o">::</span><span class="n">future</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">worker</span><span class="p">(</span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_context</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">co_await</span><span class="w"> </span><span class="n">do_work</span><span class="p">(</span><span class="n">p_context</span><span class="p">);</span>
-<span class="p">}</span>
+<span class="c1">// ✅ Works with or without an operating system</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -3369,16 +3406,17 @@ within libhal libraries themselves.</p>
 logs on every read or write is as surprising as a file I/O library that spams
 the console on every operation.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ Driver owns no logging responsibility</span>
-<span class="n">async</span><span class="o">::</span><span class="n">future</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="o">&gt;</span><span class="w"> </span><span class="n">read_temperature</span><span class="p">(</span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">co_await</span><span class="w"> </span><span class="n">read_raw</span><span class="p">(</span><span class="n">p_ctx</span><span class="p">);</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"raw=%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">raw</span><span class="p">);</span><span class="w">   </span><span class="c1">// never do this</span>
-<span class="w">  </span><span class="k">co_return</span><span class="w"> </span><span class="n">to_celsius</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="nf">my_sensor::driver_read</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_raw</span><span class="p">();</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"raw = %"</span><span class="w"> </span><span class="n">PRId16</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">raw</span><span class="p">);</span><span class="w">  </span><span class="c1">// never do this</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">to_nanokelvin</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
 <span class="p">}</span>
 
 <span class="c1">// ✅ Return the value and let the application decide what to do with it</span>
-<span class="n">async</span><span class="o">::</span><span class="n">future</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="o">&gt;</span><span class="w"> </span><span class="n">read_temperature</span><span class="p">(</span><span class="n">async</span><span class="o">::</span><span class="n">context</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_ctx</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">co_await</span><span class="w"> </span><span class="n">read_raw</span><span class="p">(</span><span class="n">p_ctx</span><span class="p">);</span>
-<span class="w">  </span><span class="k">co_return</span><span class="w"> </span><span class="n">to_celsius</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="nf">my_sensor::driver_read</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">to_nanokelvin</span><span class="p">(</span><span class="n">read_raw</span><span class="p">());</span>
 <span class="p">}</span>
 </code></pre></div>
 <div class="admonition note">
@@ -3393,28 +3431,32 @@ penalty but still violate driver responsibility boundaries.</p>
 <li><code>std::abort()</code></li>
 <li><code>std::exit()</code> and <code>std::quick_exit()</code></li>
 <li><code>std::terminate()</code></li>
-<li>Infinite loops that never yield control</li>
+<li>Loops that can wait forever</li>
 </ul>
 <p>An application must always retain the ability to decide what happens when
 something goes wrong. Drivers surface errors through exceptions and return
 control to the caller. The application then decides whether to retry, log, shut
 down, or recover.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ Driver takes control away from the application</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">initialized</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">device_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">expected_id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">abort</span><span class="p">();</span>
 <span class="p">}</span>
 
-<span class="c1">// ❌ Spin loop with no exit - hangs the system permanently</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
-
 <span class="c1">// ✅ Throw and let the application handle it</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">initialized</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">not_initialized</span><span class="p">{};</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">device_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">expected_id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">no_such_device</span><span class="p">(</span><span class="n">m_address</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="p">);</span>
 <span class="p">}</span>
 
-<span class="c1">// ✅ Yield to the scheduler while waiting</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">ready</span><span class="o">&gt;</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">co_await</span><span class="w"> </span><span class="n">async</span><span class="o">::</span><span class="n">yield</span><span class="p">(</span><span class="n">p_ctx</span><span class="p">);</span>
+<span class="c1">// ❌ Freezes the application if the device never gets ready</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_ready</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ Gives up after 100 ms, and lets other threads run while it waits</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">tries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">is_ready</span><span class="p">();</span><span class="w"> </span><span class="n">tries</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tries</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
 <h3 id="s78-avoid-noexcept">S.7.8 Avoid <code>noexcept</code></h3>
@@ -3428,6 +3470,13 @@ Committing to <code>noexcept</code> prematurely closes that door.</p>
 <span class="c1">// ✅ No annotation - unannotated functions are implicitly potentially-throwing</span>
 <span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">read_sample</span><span class="p">();</span>
 </code></pre></div>
+<p>Only use <code>noexcept</code> where an exception must never get out:</p>
+<ul>
+<li>Functions that run inside an interrupt handler, such as a libhal interface's
+  <code>callback()</code>. There is nothing above them that could catch an exception.</li>
+<li>Functions that run in a destructor, such as the function that disarms a
+  <code>hal::notifier::scope</code>.</li>
+</ul>
 <h2 id="s8-namespace-hygiene">S.8 Namespace Hygiene</h2>
 <h3 id="s81-stay-within-a-designated-namespace">S.8.1 Stay within a designated namespace</h3>
 <p>All libhal code must live within the <code>hal</code> namespace or a library-specific
@@ -3438,7 +3487,7 @@ namespace. Never place symbols in the global namespace or in <code>std</code>.</
 <span class="k">export</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">configure_pin_mux</span><span class="p">(</span><span class="n">pin_t</span><span class="w"> </span><span class="n">p_pin</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="n">p_value</span><span class="p">);</span>
 
 <span class="c1">// ✅ Scoped to the library namespace</span>
-<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">lpc40</span><span class="w"> </span><span class="p">{</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">stm32f1</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">output_pin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
 <span class="w">  </span><span class="k">export</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">configure_pin_mux</span><span class="p">(</span><span class="n">pin_t</span><span class="w"> </span><span class="n">p_pin</span><span class="p">,</span><span class="w"> </span><span class="n">u8</span><span class="w"> </span><span class="n">p_value</span><span class="p">);</span>
 <span class="p">}</span>
@@ -3454,7 +3503,7 @@ for libraries not available through Conan Center or the libhal Conan registry.</
 <div class="highlight"><pre><span></span><code><span class="c1"># ✅ Declared as a package dependency</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">requirements</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"etl/20.38.17"</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"strong_ptr/1.0.0"</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"scatter_span/[&gt;=0.3.0 &lt;1]"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code># ❌ Vendored source when a package is available
 third_party/
@@ -3492,22 +3541,18 @@ integrating it.</p>
 correctly on all libhal targets: baremetal 32-bit MCUs, Linux, macOS, and
 Windows. A library fails this requirement if it:</p>
 <p><strong>Allocates after construction.</strong> Allocation must happen at construction time
-through <code>std::pmr::polymorphic_allocator&lt;&gt;</code>. Libraries that call <code>malloc</code>,
-<code>new</code>, or <code>free</code> during normal operation (reads, writes, callbacks) are not
-permitted. If source integration is used, those allocation sites must be
-replaced and tracked as modifications per <a href="#s92-source-integration-rules">S.9.2</a>.</p>
+through <code>hal::allocator</code>, or not at all. Libraries that call <code>malloc</code>, <code>new</code>, or
+<code>free</code> during normal operation (reads, writes, callbacks) are not permitted. If
+source integration is used, those allocation sites must be replaced and tracked
+as modifications per <a href="#s92-source-integration-rules">S.9.2</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ Allocation during operation - incompatible with real-time memory budgets</span>
 <span class="kt">void</span><span class="w"> </span><span class="nf">codec_process</span><span class="p">(</span><span class="n">frame_t</span><span class="o">*</span><span class="w"> </span><span class="n">p_frame</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">uint8_t</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span><span class="w">   </span><span class="c1">// forbidden</span>
 <span class="w">  </span><span class="p">...</span>
 <span class="p">}</span>
 
-<span class="c1">// ✅ PMR allocation at construction time</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">codec</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">codec</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">pmr</span><span class="o">::</span><span class="n">polymorphic_allocator</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">p_resource</span><span class="p">)</span>
-<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">(</span><span class="n">p_resource</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">allocated_buffer</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_buffer</span><span class="p">;</span>
-<span class="p">};</span>
+<span class="c1">// ✅ The caller provides the memory</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">codec_process</span><span class="p">(</span><span class="n">frame_t</span><span class="o">*</span><span class="w"> </span><span class="n">p_frame</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_buffer</span><span class="p">);</span>
 </code></pre></div>
 <p><strong>Calls platform-specific APIs.</strong> POSIX file I/O (<code>open</code>, <code>read</code>, <code>write</code>),
 Windows APIs (<code>CreateFile</code>, <code>VirtualAlloc</code>), or Linux-specific syscalls are
@@ -3540,7 +3585,6 @@ they are inherently platform-specific:</p>
 <li><strong>Exception handling and runtime libraries</strong> (<code>libexcept</code>, <code>libunwind</code>): core
   infrastructure with dedicated ports per target, vetted separately from the
   normal compatibility review.</li>
-<li>**</li>
 </ul>
 <hr />
 <h2 id="s10-headers-legacy-compatibility">S.10 Headers (Legacy / Compatibility)</h2>
@@ -3627,11 +3671,11 @@ access those registers correctly and safely.</p>
 register is a <code>volatile</code> unsigned integer member. The struct must be
 standard-layout so that <code>sizeof</code> and <code>offsetof</code> are reliable.</p>
 <div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">register_map</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">control</span><span class="p">;</span><span class="w">    </span><span class="c1">// offset 0x00</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">status</span><span class="p">;</span><span class="w">     </span><span class="c1">// offset 0x04</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">data</span><span class="p">;</span><span class="w">       </span><span class="c1">// offset 0x08</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w">          </span><span class="n">reserved0</span><span class="p">;</span><span class="w">  </span><span class="c1">// offset 0x0C - unused, not volatile</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">baud_rate</span><span class="p">;</span><span class="w">  </span><span class="c1">// offset 0x10</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">control</span><span class="p">;</span><span class="w">    </span><span class="c1">// offset 0x00</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">status</span><span class="p">;</span><span class="w">     </span><span class="c1">// offset 0x04</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">data</span><span class="p">;</span><span class="w">       </span><span class="c1">// offset 0x08</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">reserved0</span><span class="p">;</span><span class="w">           </span><span class="c1">// offset 0x0C - unused, not volatile</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">baud_rate</span><span class="p">;</span><span class="w">  </span><span class="c1">// offset 0x10</span>
 <span class="p">};</span>
 </code></pre></div>
 <p>Every readable or writable hardware register must be <code>volatile</code>. Reserved or
@@ -3652,15 +3696,15 @@ interrupts, so every access must reach the hardware.</p>
 
 <span class="c1">// The compiler sees no writes to status and may transform this into:</span>
 <span class="c1">//</span>
-<span class="c1">//   if (reg-&gt;status &amp; ready_bit) { while(true) {} }</span>
+<span class="c1">//   if ((reg-&gt;status &amp; ready_bit) == 0) { while (true) {} }</span>
 <span class="c1">//</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ready_bit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="k">while</span><span class="w"> </span><span class="p">((</span><span class="n">reg</span><span class="o">-&gt;</span><span class="n">status</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ready_bit</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="c1">// Do some work that doesn't touch the status variable directly...</span>
 <span class="p">}</span>
 
 <span class="c1">// ✅ volatile forces every iteration to re-read from the hardware address</span>
 <span class="k">struct</span><span class="w"> </span><span class="nc">register_map</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
 <h3 id="s113-obtain-the-register-pointer-via-reinterpret_cast">S.11.3 Obtain the register pointer via <code>reinterpret_cast</code></h3>
@@ -3684,20 +3728,20 @@ anonymous namespace inside the module implementation <code>.cpp</code> file. Ano
 namespace linkage makes them invisible outside the translation unit, so no
 naming ceremony is required. Use plain descriptive names.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// In gpio.cpp (module implementation - not visible to consumers)</span>
-<span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="o">:</span><span class="n">gpio</span><span class="p">;</span>
+<span class="k">module</span><span class="w"> </span><span class="n">hal</span><span class="p">.</span><span class="n">arm_mcu</span><span class="p">.</span><span class="n">lpc40</span><span class="p">;</span>
 
 <span class="k">namespace</span><span class="w"> </span><span class="p">{</span>
 
 <span class="k">struct</span><span class="w"> </span><span class="nc">register_map</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">direction</span><span class="p">;</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">pin</span><span class="p">;</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">set</span><span class="p">;</span>
-<span class="w">  </span><span class="k">volatile</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">clear</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">direction</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">pin</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">set</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">clear</span><span class="p">;</span>
 <span class="p">};</span>
 
 <span class="k">struct</span><span class="w"> </span><span class="nc">direction_register</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">();</span>
 <span class="p">};</span>
 
 <span class="p">}</span><span class="w"> </span><span class="c1">// namespace</span>

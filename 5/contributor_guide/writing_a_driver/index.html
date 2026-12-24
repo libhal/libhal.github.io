@@ -2136,7 +2136,7 @@ says what each function does:</p>
 
 <span class="k">import</span><span class="w"> </span><span class="n">hal</span><span class="p">;</span>
 
-<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="w"> </span><span class="p">{</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span>
 <span class="cm">/**</span>
 <span class="cm"> * @brief TMP102 driver: digital temperature sensor on I2C</span>
 <span class="cm"> *</span>
@@ -2176,9 +2176,13 @@ says what each function does:</p>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">m_address</span><span class="p">;</span>
 <span class="p">};</span>
-<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal::sensor</span>
+<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal::sensor::inline v2</span>
 </code></pre></div>
 <ul>
+<li><strong>Its namespace has the library's version.</strong> Applications never write the <code>v2</code>.
+  They write <code>hal::sensor::tmp102</code>, because the version is <code>inline</code>. The style
+  guide explains
+  <a href="../style/#s46-versioned-inline-namespaces">what the version is for</a>.</li>
 <li><strong>It takes what it needs in its constructor.</strong> The driver stores the I2C bus
   for later, so it takes a <a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a>, which is a reference that can be
   stored. <code>[[clang::lifetimebound]]</code> lets the compiler warn when the driver you
@@ -2210,7 +2214,7 @@ function, and details such as registers, which applications can't see:</p>
 
 <span class="nl">import</span><span class="w"> </span><span class="p">:</span><span class="n">tmp102</span><span class="p">;</span>
 
-<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="w"> </span><span class="p">{</span>
+<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="o">::</span><span class="nn">sensor</span><span class="o">::</span><span class="kr">inline</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span>
 <span class="k">namespace</span><span class="w"> </span><span class="p">{</span>
 <span class="c1">// Register addresses, section 6.5.1 of the datasheet:</span>
 <span class="c1">// https://www.ti.com/lit/ds/symlink/tmp102.pdf#page=16</span>
@@ -2252,7 +2256,7 @@ function, and details such as registers, which applications can't see:</p>
 <span class="w">    </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">ice_point</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">delta</span><span class="o">&lt;</span><span class="n">sixteenth_celsius</span><span class="o">&gt;</span><span class="p">(</span><span class="n">steps</span><span class="p">);</span>
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">celsius</span><span class="p">.</span><span class="n">quantity_from</span><span class="p">(</span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">absolute_zero</span><span class="p">);</span>
 <span class="p">}</span>
-<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal::sensor</span>
+<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal::sensor::inline v2</span>
 </code></pre></div>
 <ul>
 <li><strong>The constructor gets the device ready, or it throws.</strong> If it fails for any
