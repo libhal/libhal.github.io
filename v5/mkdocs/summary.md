@@ -31,10 +31,10 @@
   - [🎨 Style Guide](contributor_guide/style.md)
   - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
   - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)
+  - [🔗 Interface Guidelines](contributor_guide/interface_design.md)
   - [📦 C++ Conan Library Guide](contributor_guide/cpp_library.md)
   - [‼️ Error Handling Philosophy](contributor_guide/error_handling.md)
   - [📦 Conan Board Library Guide](contributor_guide/board_library.md)
-  - [🔗 Interface Design Philosophy](contributor_guide/interface_design.md)
   - [🗃️ Ecosystem Organization](contributor_guide/organization.md)
   - [🏗️ Architectural Design Decisions](contributor_guide/architecture.md)
   - ARM
