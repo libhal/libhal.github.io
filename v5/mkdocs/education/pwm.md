@@ -1,110 +1,273 @@
 # PWM: Pulse Width Modulation
 
-!!! warning
-    This document describes the PWM for libhal 5.0.0 which is not out yet.
+PWM turns a pin on and off so quickly that it acts like something in between.
+You can use it to dim an LED, change the speed of a motor, or move a servo.
 
-Welcome to the libhal pwm tutorial. PWM stands for pulse width modulation, a
-method of generating a square wave at a particular frequency where the ratio of
-time between the signal being ON (HIGH) or OFF (LOW) is determined by a
-duty-cycle. The duty cycle can be changed to change that ratio. That ratio can
-be used to approximate analog voltages on average and can be used for power
-control or transmitting information.
+## ⚙️ **Duty Cycle:** How PWM works
 
-## Learning about PWM
+A digital pin only has two states: low (0 V) and high, such as 3.3 V. PWM
+switches between them over and over:
 
-To learn more about PWM, why it exists, and what it can be used for check out
-this video by Rohde Schwarz
-[Understanding Pulse Width Modulation](https://www.youtube.com/watch?v=nXFoVSN3u-E).
-Video time is 13min and goes over much of theory and use cases for PWM.
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/pwm-duty-cycle.svg"
+</figure>
 
-You can also try it in the
-[PWM Simulator](../visualizations/pwm.html){ target=_blank }. Press **Play**,
-then change the duty cycle and the frequency, and see what happens to the average
-voltage, an LED and a motor.
+Two numbers describe the signal:
 
-Here's the improved version of the tutorial on PWM using markdown:
+- The **frequency** is how often it repeats each second. The time for one
+  repetition is called the **period**. At 1 kHz (1,000 times each second), the
+  period is 1 ms.
+- The **duty cycle** is how much of each period the pin is high, as a
+  percentage.
 
-## PWM Interfaces and How to Use Them
+At a duty cycle of 25%, a 3.3 V pin is high for a quarter of the time, so its
+average voltage is about 0.8 V. A motor or your eyes can't follow the fast
+changes, and only notice the average.
 
-The `hal::pwm16` interface in libhal provides a 16-bit PWM (Pulse Width
-Modulation) solution, allowing you to control the duty cycle and frequency of a
-PWM signal.
+The pin itself never outputs 0.8 V. If a chip needs a steady voltage, use a DAC,
+such as a [`hal::dac16`][dac16].
 
-The `hal::pwm16` class has the following interface:
+!!! example "Try it: the PWM Simulator"
 
-```C++
-namespace hal {
-class pwm16 {
-    void frequency(hal::u32 p_frequency_hertz);
-    void duty_cycle(hal::u16 p_duty_cycle);
+    See how the duty cycle changes the average voltage, an LED and a motor. The
+    simulator runs in your browser, so you don't need any hardware.
+
+    [🎛️ Open the simulator](../visualizations/pwm.html){ .md-button .md-button--primary target=_blank }
+
+    Try these:
+
+    1. Press **Play**, then press **25%**, **50%** and **75%**. Watch the LED
+       and the motor.
+    2. Move the **Frequency** slider. The period changes, but the average
+       voltage stays the same.
+
+### Learn more about PWM
+
+**🎥 Watch:** this 13 minute video by Rohde & Schwarz explains how PWM works and
+what it's used for.
+
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/nXFoVSN3u-E" title="Understanding Pulse Width Modulation, a video by Rohde &amp; Schwarz" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+**📖 Read:** SparkFun's tutorial has more examples.
+
+[Open SparkFun's PWM tutorial](https://learn.sparkfun.com/tutorials/pulse-width-modulation/all){ .md-button .md-button--primary target=_blank }
+
+## 🧱 **Channels:** Creating a PWM
+
+In libhal, a [`hal::pwm16`][pwm16] is a group of outputs that share one
+frequency. Each output is a [`hal::pwm16_channel`][pwm16_channel] with its own
+duty cycle.
+
+For example, this uses timer 3 of an STM32F103 to control two LEDs, on pins PB4
+and PB5. On another chip, only the driver changes:
+
+```cpp
+using hal::stm32f1::timer3;
+
+hal::stm32f1::pwm<timer3::pb4, timer3::pb5> pwm({ .frequency = 1 * kHz });
+
+hal::pwm16_channel red = pwm.channel<timer3::pb4>();
+hal::pwm16_channel green = pwm.channel<timer3::pb5>();
+```
+
+On many chips, only some pins can do PWM, because each one is connected to a
+certain timer. Your chip's datasheet lists them. The STM32F1's driver checks
+this for you: if you list a pin that the timer can't use, your program doesn't
+compile.
+
+The outputs can be pins of your microcontroller, or of a chip that adds more of
+them. For example:
+
+| Driver | Outputs | Frequency |
+| --- | --- | --- |
+| `hal::stm32f1::pwm` | Up to 4 for each timer | Up to half of the timer's clock |
+| [`hal::expander::pca9685`][pca9685] | 16, over I2C | 24 Hz to 1,526 Hz |
+
+<!-- TODO(libhal/libhal-expander#69): Remove this warning once the driver has
+     been tested on hardware. -->
+
+!!! warning "Not tested on hardware yet"
+
+    The `pca9685` driver passes its unit tests, but nobody has run it on a real
+    chip.
+    [libhal-expander#69](https://github.com/libhal/libhal-expander/issues/69)
+    tracks this.
+
+## 💡 **Percentages:** Setting the duty cycle
+
+A duty cycle is a [`hal::upercent16`][upercent16], a percentage from 0% to 100%.
+You can make one in different ways, depending on the numbers that you have:
+
+```cpp
+red.duty_cycle(0.25f);                       // A fraction, 0.0 to 1.0
+red.duty_cycle(hal::scale{ 25, 100 });       // 25 out of 100
+red.duty_cycle(hal::upercent16(knob.read()));  // An ADC's reading
+```
+
+- **A fraction** is the easiest to read. If the number is already known when the
+  program is compiled, it costs nothing. If it isn't, many microcontrollers have
+  to calculate it in software, which is slow and makes your program larger.
+- **[`hal::scale`][scale]** works with whole numbers, so it's fast. It says
+  which value means 100%.
+- **`hal::upercent16`** takes a number from 0 to 65,535, where 65,535 is 100%. A
+  `hal::adc16` returns numbers in the same range.
+
+A value that's too large becomes 100%, and one that's too small becomes 0%.
+
+This makes an LED slowly brighter:
+
+```cpp
+for (hal::u16 percent = 0; percent <= 100; percent++) {
+  red.duty_cycle(hal::scale{ percent, 100 });
+  hal::sleep_for(20ms);
+}
+```
+
+`duty_cycle()` returns right away. The hardware keeps the signal going while
+your program does something else.
+
+### **Synchronized Outputs:** Changing several together
+
+If you set three outputs one after another, they can change in different
+periods. That matters for some things, such as the three wires of some motors.
+`duty_cycles()` changes them all at once:
+
+```cpp
+pwm.channels().duty_cycles(std::array<hal::upercent16, 3>{ 0.1f, 0.5f, 0.9f });
+```
+
+## 🎚️ **Frequency:** Choosing the right one
+
+The best frequency depends on what you connect:
+
+| Device | Frequency | Why |
+| --- | --- | --- |
+| LED | 1 kHz or more | Below about 100 Hz, you can see it flicker |
+| Motor | About 20 kHz | People can't hear it. Lower frequencies make the motor whine. |
+| RC servo | 50 Hz | It's what servos expect. See [RC Servo](#rc-servo-moving-to-an-angle). |
+
+```cpp
+pwm.frequency(20 * kHz);
+```
+
+The hardware can't make every frequency exactly, so it uses the closest one that
+it can. `frequency()` without a value tells you what you got.
+
+### **Resolution:** Why a higher frequency has fewer steps
+
+A PWM can't make every duty cycle, only a certain number of steps. This is its
+**resolution**. It depends on how often the timer counts in one period, and at a
+higher frequency, each period is shorter. For example, the timer of an STM32F103
+counts 72 million times each second. At 20 kHz, that's 3,600 counts for each
+period, so there are 3,600 different duty cycles. At 1 kHz, there are more than
+65,000.
+
+### **Shared Frequency:** Why all channels have the same one
+
+All channels of a `hal::pwm16` use the same timer, so they have the same
+frequency. If you need two frequencies, such as for an LED and a servo, use two
+timers.
+
+## 🦾 **RC Servo:** Moving to an angle
+
+An RC servo is a motor that turns to an angle and stays there. It measures how
+long each pulse is: 1 ms means one end of its range, and 2 ms means the other.
+
+You don't have to calculate that. `hal::actuator::rc_servo`, from
+`libhal-actuator`, does it for you:
+
+```cpp
+hal::stm32f1::pwm<hal::stm32f1::timer3::pb4> pwm({ .frequency = 50 * Hz });
+hal::actuator::rc_servo servo(pwm.channels()[0]);
+
+servo.position(45 * deg);
+```
+
+Servos aren't all the same. If yours doesn't reach the ends of its range, look
+up its pulse widths, and pass them as [settings][rc_servo].
+
+## 🛠️ **Using a Channel:** Writing a class that needs one
+
+Your eyes notice small changes much better when it's dark. So an LED at 50%
+looks almost as bright as at 100%. This class hides that, by multiplying the
+brightness by itself. 50% becomes 25%, which looks about half as bright:
+
+```cpp
+class lamp final
+{
+public:
+  explicit lamp(hal::ref<hal::pwm16_channel> p_led [[clang::lifetimebound]])
+    : m_led(p_led)
+  {
+    brightness(0);
+  }
+
+  /// From 0 to 100. Looks evenly spaced to your eyes.
+  void brightness(hal::u16 p_percent)
+  {
+    hal::u16 const squared = p_percent * p_percent;
+    m_led->duty_cycle(hal::scale{ squared, 100 * 100 });
+  }
+
+private:
+  hal::ref<hal::pwm16_channel> m_led;
 };
-}
 ```
 
-### `hal::pwm16::frequency`
+[`hal::ref`][ref] is a reference that a class can store. The class doesn't own
+the channel, it only uses it. `[[clang::lifetimebound]]` lets the compiler warn
+you if the channel is destroyed before the class.
 
-The `frequency` method allows you to set the frequency, in Hertz, of the PWM
-waveform. If the requested frequency is outside the supported range of the PWM
-hardware, an `hal::argument_out_of_domain` exception will be raised. In
-practice, most PWM hardware can support a frequency range between 100 Hz and
-100 kHz.
+Pass any channel to it:
 
-### `hal::pwm16::duty_cycle`
-
-The `duty_cycle` method takes a `hal::u16` value representing the duty cycle of
-the PWM signal. The duty cycle is divided into 65,535 (2^16 - 1) parts, where:
-
-- A value of 0 represents a 0% duty cycle (always off)
-- A value of 65,535 represents a 100% duty cycle (always on)
-- A value of 32,767 represents a 50% duty cycle (equal on and off time)
-
-Other values between 0 and 65,535 will set the duty cycle proportionally.
-
-## PWM Utilities
-
-### `hal::scale_to_u16(range, value)`
-
-Maps the value from the range1 to the range2 to a proportional `hal::u16`.
-Here are multiple ways to set the duty cycle to 50%:
-
-```C++
-pwm.duty_cycle(hal::scale_to_u16({0, 100}, 50));
-pwm.duty_cycle(hal::scale_to_u16({100, 0}, 50));
-pwm.duty_cycle(hal::scale_to_u16({.a = 100, .b = 0}, 50));
-pwm.duty_cycle(hal::scale_to_u16<0, 100>(50));
-pwm.duty_cycle(hal::scale_to_u16<100, 0>(50));
+```cpp
+lamp desk_lamp(red);
+desk_lamp.brightness(50);
 ```
 
-If the ranges are known at compile time, use the template version
-`hal::scale_to_u16<100, 0>()` of this API as it is more optimal.
+If your device needs a certain frequency, say so in the class's comments,
+because the other channels share it.
 
-The min and max range can be in any order.
+To turn a class like this into a driver that everyone can use, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). If you want to support new
+hardware, see [Peripherals and
+adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
-```C++
-// Increment duty cycle from 0% to 100% in 1% increments
-for (int i = 0; i < 100; i++) {
-  pwm.duty_cycle(hal::scale_to_u16<0, 100>(i));
-  hal::delay(clock, 100ms);
-}
-```
+## 🔧 **Troubleshooting:** When something goes wrong
 
-Generically, there is `scale_to` which can take a type to scale up to.
+??? failure "The motor doesn't turn, or the pin gets hot"
 
-```C++
-// Increment duty cycle from 0% to 100% in 1% increments
-for (int i = 0; i < 100; i++) {
-  pwm.duty_cycle(hal::scale_to<hal::u16, 0, 100>(i));
-  hal::delay(clock, 100ms);
-}
-```
+    A pin can only supply a very small current, enough for an LED. A motor needs
+    much more. If you connect one directly, its current flows through the tiny
+    transistors inside the chip, which overheat and can be destroyed.
 
-### `hal::pulse_width(frequency, std::chrono::microseconds)`
+    Use a motor driver, and connect the PWM pin to that. It has larger
+    transistors, which carry the motor's current instead.
 
-Lets consider a situation where a user needs to generate a waveform with a
-specific pulse width based on time. RC servos are the classical example of this use case. The API takes a frequency and a duration in microseconds and returns the duty cycle value that will generate that pulse width.
+??? failure "The motor hums, but doesn't turn"
 
-```C++
-pwm.duty_cycle(hal::pulse_width(50, 1500us)); // middle position
-pwm.duty_cycle(hal::pulse_width(50, 1000us)); // starting position
-pwm.duty_cycle(hal::pulse_width(50, 2000us)); // end position
-```
+    A motor needs a certain amount of power before it starts to move. Try a
+    higher duty cycle. For most motors, 10% isn't enough.
+
+??? failure "The LED looks almost as bright at 50% as at 100%"
+
+    That's how eyes work. They notice small changes much better when it's dark.
+    The [`lamp` class](#using-a-channel-writing-a-class-that-needs-one) makes
+    the steps look even.
+
+??? failure "The constructor throws hal::device_or_resource_busy"
+
+    Something else already uses that timer or one of the pins. A timer usually
+    has only one job at a time. For example, one that `hal::stm32f1::pwm` uses
+    can't also be a `hal::stm32f1::timer` or an encoder.
+
+[dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E
+[pca9685]: https://github.com/libhal/libhal-expander/blob/main/v2/modules/pca9685.cppm
+[pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
+[pwm16_channel]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE
+[rc_servo]: https://github.com/libhal/libhal-actuator/blob/main/v2/modules/rc_servo.cppm
+[ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
+[scale]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4I0EN3hal5scaleE
+[upercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E
