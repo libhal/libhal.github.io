@@ -194,14 +194,16 @@ from `libhal-actuator`, does it for you:
 
 ```cpp
 hal::stm32f1::pwm<hal::stm32f1::timer3::pb4> pwm({ .frequency = 50 * Hz });
-hal::actuator::rc_servo servo(pwm.channels()[0]);
+hal::actuator::rc_servo servo(pwm.channels()[0],
+                              { .max_position = 180 * deg });
 
-servo.position(45 * deg);
+servo.position(90 * deg);  // The middle
 ```
 
-By default, the driver uses the angles from the picture. Servos aren't all the
-same, so if yours turns to the wrong angle, look up its range and pulse widths
-in its datasheet, and pass them as [settings][rc_servo].
+Servos aren't all the same. Some only turn 90°, which is what the driver expects
+if you don't set `max_position`. Others need shorter or longer pulses. Look up
+the range and the pulse widths in your servo's datasheet, and pass them as
+[settings][rc_servo].
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
