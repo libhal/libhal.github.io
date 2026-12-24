@@ -1,0 +1,2503 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../../user_guide/policy/">
+      
+      
+        <link rel="next" href="../pwm/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>GPIO - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#gpio-general-purpose-inputoutput" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GPIO
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling in libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#logic-levels-high-and-low" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ↕️ Logic Levels: High and low
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output-pins-turning-something-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 Output Pins: Turning something on
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="💡 Output Pins: Turning something on">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#current-limits-what-a-microcontrollers-pin-cant-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current Limits: What a microcontroller's pin can't do
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-pins-reading-a-button" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔘 Input Pins: Reading a button
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔘 Input Pins: Reading a button">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pull-up-and-pull-down-using-the-chips-own-resistors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pull-up and Pull-down: Using the chip's own resistors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debouncing-counting-presses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debouncing: Counting presses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interrupts-reacting-right-away" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔔 Interrupts: Reacting right away
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-drain-sharing-a-wire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🤝 Open Drain: Sharing a wire
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-pins-writing-a-class-that-needs-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Using Pins: Writing a class that needs them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../canbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Architectural Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/arm/arm_cortex_m_bringup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧠 ARM Cortex-M Bring Up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="gpio-general-purpose-inputoutput">GPIO: General Purpose Input/Output</h1>
+<p>A GPIO pin is a pin of a chip that your program controls. As an <strong>output</strong>, it
+can turn something on or off, such as an LED. As an <strong>input</strong>, it can tell you
+if something is on or off, such as a button.</p>
+<h2 id="logic-levels-high-and-low">↕️ <strong>Logic Levels:</strong> High and low</h2>
+<p>A pin has two <strong>logic levels</strong>:</p>
+<ul>
+<li><strong>Low</strong> is close to 0 V, the same as ground.</li>
+<li><strong>High</strong> is close to the chip's supply voltage. On many chips, such as
+  the STM32F103, that's 3.3 V.</li>
+</ul>
+<p>In code, high is <code>true</code> and low is <code>false</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check the voltage before you connect something</p>
+<p>Many chips use 3.3 V, and 5 V on one of their pins can destroy them. Inside
+the chip, a pin is often connected to the supply voltage by a small diode.
+If the pin's voltage is higher than the supply, current flows through that
+diode, and too much of it burns the diode out. An even higher voltage breaks
+through the thin insulation inside the chip's transistors.</p>
+<p>Look up which voltages your chip allows in its datasheet.</p>
+</div>
+<h2 id="output-pins-turning-something-on">💡 <strong>Output Pins:</strong> Turning something on</h2>
+<p>An output is a <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE"><code>hal::output_pin</code></a>. For example, this blinks an LED
+on pin PC13 of an STM32F103. On another chip, only the first line changes:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">led</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="p">});</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">  </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>led.level()</code> without a value tells you the pin's level. So
+<code>led.level(not led.level())</code> changes it to the opposite.</p>
+<p>Many boards connect their LED between the pin and the supply voltage. Then the
+LED is on when the pin is <strong>low</strong>. This is called <strong>active low</strong>. If your LED
+does the opposite of what you expect, this is probably why.</p>
+<h3 id="current-limits-what-a-microcontrollers-pin-cant-do"><strong>Current Limits:</strong> What a microcontroller's pin can't do</h3>
+<p>A <code>hal::output_pin</code> can be anything that turns on and off. It could be a pin of
+your microcontroller, a pin of a chip that adds more pins, or an industrial
+relay board that switches large machines. What you can connect to it depends on
+which one it is, so look up its limits in its datasheet.</p>
+<p>A microcontroller's own pins only supply a small current. How much is different
+for each chip. For example, a pin of an STM32F103 can survive 25 mA at most. The
+current flows through a tiny transistor inside the chip, which heats up. With
+too much current, it gets so hot that it's destroyed. So stay well below the
+limit.</p>
+<ul>
+<li><strong>An LED</strong> needs a resistor in series. Once an LED is on, it hardly limits the
+  current itself, so without a resistor, it takes more than the LED and the pin
+  can survive. 330 Ω works for most LEDs. An LED that's already on your board
+  has one.</li>
+<li><strong>A motor, relay or pump</strong> needs much more current than these pins can supply.
+  Use a driver board, and let the pin switch that. Its larger transistors carry
+  the current instead of the pin. When a motor or a relay turns off, its coil
+  also creates a short spike of high voltage, which driver boards are made to
+  handle.</li>
+</ul>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all" target="_blank">Open SparkFun's LED tutorial</a></p>
+<h2 id="input-pins-reading-a-button">🔘 <strong>Input Pins:</strong> Reading a button</h2>
+<p>An input is a <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE"><code>hal::input_pin</code></a>, and one of the most common things
+to connect to it is a button. This is a typical button circuit with a pull-up
+resistor. Red is a high voltage, blue is a low one, and the resistor fades from
+red to blue when the voltage drops across it:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="gpio-button-title" class="gpio-button">
+  <title id="gpio-button-title">A button between a pin and ground, with a pull-up resistor from the pin to 3.3 volts. When the button isn't pressed, the resistor pulls the pin high. When it's pressed, the button connects the pin to ground, so the pin is low.</title>
+  <style>
+    .gpio-button { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-button .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-button .middle { text-anchor: middle; }
+    .gpio-button .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-button .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-button .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-button .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-button .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-button .redpin { fill: #c62828; }
+    .gpio-button .bluepin { fill: #1565c0; }
+    .gpio-button .on { fill: #fff; text-anchor: middle; }
+    .gpio-button .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-button .drop { fill: url(#gpio-button-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-button-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="110" y="16">Not pressed</text>
+  <text class="middle" x="140" y="42">3.3 V</text>
+  <path class="high" d="M128 50H152M140 50V66M140 108V164M86 136H140"/>
+  <rect class="full" x="131" y="66" width="18" height="42"/>
+  <text x="156" y="92">Pull-up</text>
+  <rect class="redpin" x="18" y="120" width="68" height="32" rx="4"/>
+  <text class="on" x="52" y="141">Pin: high</text>
+  <circle class="high" cx="140" cy="170" r="6"/>
+  <circle class="off" cx="140" cy="202" r="6"/>
+  <path class="part bar" d="M157 168V204M157 186H171M171 178V194"/>
+  <text x="181" y="191">Button</text>
+  <path class="off" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
+  <text class="middle" x="140" y="262">Ground</text>
+  <text class="name" x="330" y="16">Pressed</text>
+  <text class="middle" x="360" y="42">3.3 V</text>
+  <path class="high" d="M348 50H372M360 50V66"/>
+  <path class="low" d="M360 108V136"/>
+  <rect class="drop" x="351" y="66" width="18" height="42"/>
+  <text x="376" y="92">Pull-up</text>
+  <rect class="bluepin" x="238" y="120" width="68" height="32" rx="4"/>
+  <text class="on" x="272" y="141">Pin: low</text>
+  <path class="low" d="M306 136H360V164M360 208V230M344 230H376M350 236H370M356 242H364"/>
+  <circle class="low" cx="360" cy="170" r="6"/>
+  <circle class="low" cx="360" cy="202" r="6"/>
+  <path class="part bar" d="M369 186H383M383 178V194"/>
+  <path class="low bar" d="M369 168V204"/>
+  <text x="393" y="191">Button</text>
+  <text class="middle" x="360" y="262">Ground</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>When you don't press the button,</strong> the pin is only connected to the
+  <strong>pull-up resistor</strong>. The resistor gently pulls the pin up to 3.3 V, so the
+  pin is high.</li>
+<li><strong>When you press the button,</strong> it connects the pin straight to ground. That's
+  much stronger than the resistor, so the pin goes low.</li>
+</ul>
+<p>Without the resistor, the pin wouldn't be connected to anything until you press
+the button. Its level could then be high or low, and change by itself. This is
+called a <strong>floating</strong> pin.</p>
+<h3 id="pull-up-and-pull-down-using-the-chips-own-resistors"><strong>Pull-up and Pull-down:</strong> Using the chip's own resistors</h3>
+<p>Most microcontrollers have pull-up resistors built in, so you don't have to add
+one to your circuit. You only connect the button. Many also have <strong>pull-down</strong>
+resistors, which do the opposite. They pull the pin low, for a button that
+connects to the supply voltage:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 254" role="img" aria-labelledby="gpio-built-in-title" class="gpio-built-in">
+  <title id="gpio-built-in-title">Two microcontrollers with a resistor inside. With a pull-up, the resistor connects the pin to 3.3 volts, and a button outside of the chip connects the pin to ground. With a pull-down, the resistor connects the pin to ground, and the button connects the pin to 3.3 volts. In both, a Schmitt trigger inside the chip reads the pin and passes its level on as the signal PB4.</title>
+  <style>
+    .gpio-built-in { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-built-in .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-built-in .middle { text-anchor: middle; }
+    .gpio-built-in .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-built-in .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-built-in .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-built-in .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-built-in .redpin { fill: #c62828; }
+    .gpio-built-in .bluepin { fill: #1565c0; }
+    .gpio-built-in .on { fill: #fff; text-anchor: middle; }
+    .gpio-built-in .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .gpio-built-in .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in .empty { fill: #1e88e5; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <text class="name" x="106" y="16">Pull-up</text>
+  <rect class="chip" x="6" y="30" width="106" height="218" rx="6"/>
+  <text class="middle" x="59" y="228">Microcontroller</text>
+  <path class="high" d="M94 130V172H82M54 172H46"/>
+  <path class="part" d="M82 156V188L54 172Z"/>
+  <path class="loop" d="M65 176H74V168H79M70 176V168H74"/>
+  <rect class="redpin" x="11" y="161" width="36" height="22" rx="3"/>
+  <text class="on" x="29" y="177">PB4</text>
+  <text class="middle" x="36" y="50">3.3 V</text>
+  <path class="high" d="M24 58H48M36 58V70M36 108V130H146V152"/>
+  <rect class="full" x="27" y="70" width="18" height="38"/>
+  <text x="52" y="94">Resistor</text>
+  <rect class="redpin" x="104" y="122" width="16" height="16" rx="2"/>
+  <text x="124" y="122">Pin</text>
+  <circle class="high" cx="146" cy="158" r="6"/>
+  <circle class="off" cx="146" cy="190" r="6"/>
+  <path class="part bar" d="M163 156V192M163 174H177M177 166V182"/>
+  <text x="185" y="179">Button</text>
+  <path class="off" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
+  <text class="middle" x="146" y="248">Ground</text>
+  <text class="name" x="334" y="16">Pull-down</text>
+  <rect class="chip" x="234" y="30" width="106" height="218" rx="6"/>
+  <text class="middle" x="287" y="54">Microcontroller</text>
+  <path class="low" d="M322 130V92H310M282 92H274"/>
+  <path class="part" d="M310 76V108L282 92Z"/>
+  <path class="loop" d="M293 96H302V88H307M298 96V88H302"/>
+  <rect class="bluepin" x="239" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="257" y="97">PB4</text>
+  <path class="low" d="M374 108V130H264V150M264 188V206M248 206H280M254 212H274M260 218H268"/>
+  <rect class="empty" x="255" y="150" width="18" height="38"/>
+  <text x="280" y="174">Resistor</text>
+  <text class="middle" x="264" y="238">Ground</text>
+  <rect class="bluepin" x="332" y="122" width="16" height="16" rx="2"/>
+  <text x="345" y="152">Pin</text>
+  <text class="middle" x="374" y="42">3.3 V</text>
+  <path class="off" d="M362 50H386M374 50V64"/>
+  <circle class="off" cx="374" cy="70" r="6"/>
+  <circle class="low" cx="374" cy="102" r="6"/>
+  <path class="part bar" d="M391 68V104M391 86H405M405 78V94"/>
+  <text x="413" y="91">Button</text>
+</svg>
+
+</figure>
+
+<div class="admonition info">
+<p class="admonition-title">What's the triangle?</p>
+<p>The triangle is a <strong>Schmitt trigger</strong>. It turns the voltage on the pin into
+a clear high or low, which your program can read. Here, that signal is
+called PB4, which is the name of the pin.</p>
+</div>
+<p>In your code, you ask for the resistor that you want. This turns on the pull-up
+of PB4:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">input_pin</span><span class="w"> </span><span class="n">button</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                               </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">resistor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">pull_up</span><span class="w"> </span><span class="p">});</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// The pin is low when the button is pressed</span>
+<span class="w">  </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">button</span><span class="p">.</span><span class="n">level</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>You can choose from three settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>When nothing is connected</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pull_up</code></td>
+<td>The pin is high</td>
+<td>A button that connects to ground</td>
+</tr>
+<tr>
+<td><code>pull_down</code></td>
+<td>The pin is low</td>
+<td>A button that connects to the supply voltage</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>The pin floats</td>
+<td>A wire that something else always pulls high or low, such as a sensor's output</td>
+</tr>
+</tbody>
+</table>
+<p>Not every pin can do all of these. If yours can't, you get a
+<code>hal::operation_not_supported</code> exception.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/pull-up-resistors/all" target="_blank">Open SparkFun's pull-up resistor tutorial</a></p>
+<h3 id="debouncing-counting-presses"><strong>Debouncing:</strong> Counting presses</h3>
+<p>The metal parts inside a button bounce when they touch, like a ball on the
+floor. For a few milliseconds, the pin changes between high and low many times.
+If you count each change, one press becomes several.</p>
+<p>So wait until it has settled. This is called <strong>debouncing</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">was_pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">button</span><span class="p">.</span><span class="n">level</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pressed</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">was_pressed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">presses</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">was_pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pressed</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">20</span><span class="n">ms</span><span class="p">);</span><span class="w">  </span><span class="c1">// Longer than the bouncing</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="interrupts-reacting-right-away">🔔 <strong>Interrupts:</strong> Reacting right away</h2>
+<p>The code above looks at the button 50 times each second. That's fine for some
+applications, but not for all of them. If your program is also busy with other
+work, it looks at the button less often and could miss a press. Other signals
+are so short that even 50 times each second isn't enough.</p>
+<p>A <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> tells you when a
+pin changes, even if your program is busy or asleep. You choose which change
+matters:</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>When</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>falling</code></td>
+<td>From high to low</td>
+<td>Pressing the button from the picture</td>
+</tr>
+<tr>
+<td><code>rising</code></td>
+<td>From low to high</td>
+<td>Letting go of it</td>
+</tr>
+<tr>
+<td><code>both</code></td>
+<td>Any change</td>
+<td>Counting every step of a wheel sensor</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">edge_triggered_interrupt</span><span class="w"> </span><span class="n">button</span><span class="p">(</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">pull_up</span><span class="p">,</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">trigger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">edge_trigger</span><span class="o">::</span><span class="n">falling</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p><a href="../../user_guide/interfaces/#interrupts">Interrupts</a> shows how to count pulses
+with it. <a href="../../user_guide/waiting/#wait-for-an-event">How Waiting Works</a> shows
+how to sleep until somebody presses the button.</p>
+<details class="question">
+<summary>Can several pins have an interrupt at the same time?</summary>
+<p>Yes, on most chips. Often several pins even share one interrupt. When it
+runs, the driver reads a register that says which pin changed, and calls the
+callback of that pin. You don't have to do anything for this.</p>
+<p>Some chips do have limits, so check your chip's reference manual. For
+example, an STM32F103 can only watch one port for each pin number. So PA0
+and PB0 can't both have an interrupt, but PA0 and PB1 can.</p>
+</details>
+<h2 id="open-drain-sharing-a-wire">🤝 <strong>Open Drain:</strong> Sharing a wire</h2>
+<p>Sometimes several devices use the same wire, such as an alarm that any of them
+can set off. A normal output is called <strong>push-pull</strong>. It has two transistors,
+which work like switches: one connects the wire to the supply voltage, and the
+other connects it to ground.</p>
+<p>If one device pulls the wire high while another pulls it low, that's a <strong>short
+circuit</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-short-circuit-title" class="gpio-short-circuit">
+  <title id="gpio-short-circuit-title">Two devices that share a wire. Device A connects the wire to 3.3 volts, and device B connects it to ground. A large current flows from 3.3 volts through device A, the wire and device B to ground, and nothing limits it. The voltage falls along the way, from 3.3 volts to 0.</title>
+  <style>
+    .gpio-short-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-short-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-short-circuit .middle { text-anchor: middle; }
+    .gpio-short-circuit .end { text-anchor: end; }
+    .gpio-short-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-short-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-short-circuit .current { fill: none; stroke: url(#gpio-short-circuit-voltage); stroke-width: 6; stroke-linejoin: round; }
+    .gpio-short-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-short-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-short-circuit .arrow { fill: url(#gpio-short-circuit-voltage); }
+  </style>
+  <defs>
+    <linearGradient id="gpio-short-circuit-voltage" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="380" y2="0">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="80" y="16">A pulls high</text>
+  <text class="name" x="360" y="16">B pulls low</text>
+  <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
+  <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
+  <text class="middle" x="60" y="48">3.3 V</text>
+  <path class="off" d="M60 118V142L74 164M60 168V182"/>
+  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <text class="middle" x="60" y="212">Ground</text>
+  <text x="80" y="158">Off</text>
+  <text class="middle" x="380" y="48">3.3 V</text>
+  <path class="off" d="M368 56H392M380 56V70L366 92M380 96V118"/>
+  <text class="end" x="358" y="86">Off</text>
+  <path class="current" d="M60 56V118H380V182"/>
+  <path class="high" d="M46 56H74"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="arrow" d="M50 76H70L60 96ZM100 108V128L120 118ZM210 108V128L230 118ZM320 108V128L340 118ZM370 142H390L380 162Z"/>
+  <text x="76" y="90">On</text>
+  <text class="end" x="364" y="156">On</text>
+  <text class="middle" x="380" y="212">Ground</text>
+  <text class="name" x="220" y="98">Large current</text>
+  <text class="middle" x="220" y="146">No resistor</text>
+  <text class="middle" x="220" y="162">to limit it</text>
+</svg>
+
+</figure>
+
+<p>The wire connects
+the supply voltage of device A to the ground of device B, with almost no
+resistance in between. Resistance is what limits a current, so a very large one
+flows. It goes through a transistor in each device, which overheats and can be
+destroyed.</p>
+<p>An <strong>open drain</strong> output prevents this. It only has the transistor to ground, so
+it can pull the wire low, or let it go. When every device lets go, a pull-up
+resistor pulls the wire high:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-high-title" class="gpio-open-drain-high">
+  <title id="gpio-open-drain-high-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Both devices let go, so the resistor pulls the wire high, and no current flows.</title>
+  <style>
+    .gpio-open-drain-high { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-open-drain-high .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-open-drain-high .middle { text-anchor: middle; }
+    .gpio-open-drain-high .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-open-drain-high .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-open-drain-high .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-open-drain-high .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <text class="name" x="80" y="16">A lets go</text>
+  <text class="name" x="360" y="16">B lets go</text>
+  <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
+  <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
+  <path class="high" d="M60 118V142"/>
+  <path class="off" d="M60 142L74 164M60 168V182"/>
+  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <text x="80" y="158">Off</text>
+  <text class="middle" x="60" y="212">Ground</text>
+  <path class="high" d="M380 118V142"/>
+  <path class="off" d="M380 142L394 164M380 168V182"/>
+  <path class="off" d="M364 182H396M370 188H390M376 194H384"/>
+  <text x="400" y="158">Off</text>
+  <text class="middle" x="380" y="212">Ground</text>
+  <path class="high" d="M208 34H232M220 34V48M220 90V118M60 119.5V118H380V119.5"/>
+  <text class="middle" x="220" y="26">3.3 V</text>
+  <rect class="full" x="211" y="48" width="18" height="42"/>
+  <text x="235" y="74">Pull-up</text>
+  <text class="name" x="220" y="146">The wire is high</text>
+  <text class="middle" x="220" y="164">No current flows</text>
+</svg>
+
+</figure>
+
+<p>When any of them pulls the wire low, the wire is low:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-low-title" class="gpio-open-drain-low">
+  <title id="gpio-open-drain-low-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Device A lets go and device B connects the wire to ground, so the wire is low. Only a small current flows, because it has to go through the resistor.</title>
+  <style>
+    .gpio-open-drain-low { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-open-drain-low .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-open-drain-low .middle { text-anchor: middle; }
+    .gpio-open-drain-low .end { text-anchor: end; }
+    .gpio-open-drain-low .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-open-drain-low .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-open-drain-low .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-open-drain-low .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-open-drain-low .arrow { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-open-drain-low-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="80" y="16">A lets go</text>
+  <text class="name" x="360" y="16">B pulls low</text>
+  <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
+  <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
+  <path class="off" d="M60 142L74 164M60 168V182"/>
+  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <text x="80" y="158">Off</text>
+  <text class="middle" x="60" y="212">Ground</text>
+  <path class="high" d="M208 34H232M220 34V48"/>
+  <text class="middle" x="220" y="26">3.3 V</text>
+  <rect class="part" style="fill: url(#gpio-open-drain-low-voltage)" x="211" y="48" width="18" height="42"/>
+  <text x="235" y="74">Pull-up</text>
+  <path class="low" d="M60 142V118H380V182M220 90V118"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="arrow" d="M215 99H225L220 109ZM325 113V123L335 118ZM375 147H385L380 157Z"/>
+  <text class="end" x="364" y="156">On</text>
+  <text class="middle" x="380" y="212">Ground</text>
+  <text class="name" x="220" y="146">Small current</text>
+  <text class="middle" x="220" y="164">The resistor</text>
+  <text class="middle" x="220" y="180">limits it</text>
+</svg>
+
+</figure>
+
+<p>The only way from the supply voltage to ground is through the resistor, so the
+current is always small. It doesn't matter how many devices pull the wire low at
+the same time.</p>
+<p>In your code, you ask for an open drain output in the pin's settings:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">alarm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                               </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">resistor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">pull_up</span><span class="p">,</span>
+<span class="w">                                 </span><span class="p">.</span><span class="n">open_drain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="p">});</span>
+
+<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// Set off the alarm</span>
+<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span><span class="w">   </span><span class="c1">// Let go</span>
+</code></pre></div>
+<p><a href="../i2c/">I2C</a> works this way, so that many devices can share two wires.</p>
+<h2 id="using-pins-writing-a-class-that-needs-them">🛠️ <strong>Using Pins:</strong> Writing a class that needs them</h2>
+<p>If several pins belong together, put them in a class. This one controls a small
+traffic light. It has a red, a yellow and a green LED, and only one of them is
+on at a time:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">traffic_light</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">traffic_light</span><span class="p">(</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_red</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_yellow</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_green</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_red</span><span class="p">(</span><span class="n">p_red</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_yellow</span><span class="p">(</span><span class="n">p_yellow</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_green</span><span class="p">(</span><span class="n">p_green</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">stop</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">stop</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">slow_down</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">go</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">show</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">p_red</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">p_yellow</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">p_green</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_red</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="n">p_red</span><span class="p">);</span>
+<span class="w">    </span><span class="n">m_yellow</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="n">p_yellow</span><span class="p">);</span>
+<span class="w">    </span><span class="n">m_green</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="n">p_green</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_red</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_yellow</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_green</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<ul>
+<li><strong><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a></strong> is a reference that a class can store. The class doesn't
+  own the pins, it only uses them. It takes interfaces, so it works with the
+  pins of any platform.</li>
+<li><strong><code>[[clang::lifetimebound]]</code></strong> lets the compiler warn you if a pin is
+  destroyed before the class that uses it.</li>
+</ul>
+<p>Create the pins first, and then pass them in:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">red</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">yellow</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">green</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">});</span>
+
+<span class="n">traffic_light</span><span class="w"> </span><span class="nf">light</span><span class="p">(</span><span class="n">red</span><span class="p">,</span><span class="w"> </span><span class="n">yellow</span><span class="p">,</span><span class="w"> </span><span class="n">green</span><span class="p">);</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">light</span><span class="p">.</span><span class="n">go</span><span class="p">();</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">5</span><span class="n">s</span><span class="p">);</span>
+<span class="w">  </span><span class="n">light</span><span class="p">.</span><span class="n">slow_down</span><span class="p">();</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">2</span><span class="n">s</span><span class="p">);</span>
+<span class="w">  </span><span class="n">light</span><span class="p">.</span><span class="n">stop</span><span class="p">();</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">5</span><span class="n">s</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>You can try this yourself. Connect each LED between its pin and ground, with its
+own 330 Ω resistor in series.</p>
+<p>To turn a class like this into a driver that everyone can use, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>.</p>
+<p>Do your pins come from something that libhal doesn't support yet, such as a chip
+that adds more pins? See <a href="../../contributor_guide/writing_a_driver/#implement-a-pin">Implement a
+pin</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The input changes by itself</summary>
+<p>It's probably floating. Turn on a pull-up or pull-down resistor, and check
+that your ground is connected to the device's ground.</p>
+</details>
+<details class="failure">
+<summary>The constructor throws hal::device_or_resource_busy</summary>
+<p>Another driver already uses that pin. Check your other drivers, because some
+of them use pins that you don't name. For example, <code>hal::stm32f1::spi</code>
+always uses PA5, PA6 and PA7 for <code>spi1</code>.</p>
+</details>
+<details class="failure">
+<summary>The output works, but the device doesn't turn on</summary>
+<p>Measure the pin with a multimeter. If it changes between 0 V and 3.3 V, your
+code works. The device may need more current or a higher voltage than a
+microcontroller's pin can supply.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../user_guide/policy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ⚖️ Policies &amp; FAQ">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ⚖️ Policies & FAQ
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../pwm/" class="md-footer__link md-footer__link--next" aria-label="Next: PWM">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                PWM
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>

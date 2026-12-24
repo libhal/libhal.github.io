@@ -317,7 +317,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../education/pwm/" class="md-tabs__link">
+        <a href="../../education/gpio/" class="md-tabs__link">
           
   
   
@@ -816,6 +816,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../../education/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../education/pwm/" class="md-nav__link">
         
   
@@ -1235,6 +1263,17 @@ You're not viewing the latest version.
     <span class="md-ellipsis">
       
         🧩 Implement several interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implement-a-pin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ➕ Implement a pin
       
     </span>
   </a>
@@ -2194,6 +2233,84 @@ temperature sensors.</p>
   constructor, right after the bus. Hold it for each whole operation, so that
   only one thread uses the device at a time.</li>
 </ul>
+<h2 id="implement-a-pin">➕ Implement a pin</h2>
+<p>A pin doesn't have to belong to a microcontroller. If something can be turned on
+and off, a class for it can implement <code>hal::output_pin</code>. Every driver and
+application that uses pins can then use it too.</p>
+<p>This is an output pin for one relay of a made-up relay board on I2C. To switch a
+relay, you send its number, and then 1 or 0. If you only send its number, the
+board answers with 1 or 0:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">relay</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">relay</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">                 </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">p_number</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="n">p_i2c</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_number</span><span class="p">(</span><span class="n">p_number</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x20</span><span class="p">;</span>
+
+<span class="w">  </span><span class="c1">// Called by configure()</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">driver_configure</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">pin_settings</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_settings</span><span class="p">)</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// A relay has no resistors and no open drain</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p_settings</span><span class="p">.</span><span class="n">resistor</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">none</span><span class="w"> </span><span class="k">or</span>
+<span class="w">        </span><span class="n">p_settings</span><span class="p">.</span><span class="n">open_drain</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">operation_not_supported</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">// Called by level(true) and level(false)</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">driver_level</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">p_high</span><span class="p">)</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_high</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">write</span><span class="p">(</span><span class="o">*</span><span class="n">m_i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">m_number</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">// Called by level()</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="nf">driver_level</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="o">*</span><span class="n">m_i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">m_number</span><span class="w"> </span><span class="p">})[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">m_number</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Every <code>hal::output_pin</code> has these three private functions. A <code>hal::input_pin</code>
+only has <code>driver_configure()</code> and the <code>driver_level()</code> that reads.</p>
+<p>These are real ones to learn from:</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>What it provides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f110output_pinE"><code>hal::stm32f1::output_pin</code></a> and <a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f19input_pinE"><code>hal::stm32f1::input_pin</code></a></td>
+<td>The pins of a microcontroller. They write to the chip's registers directly (<a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/gpio.cpp">source</a>).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-expander/blob/main/v2/modules/tla2528.cppm"><code>hal::expander::tla2528</code></a></td>
+<td>A chip on I2C with eight pins. Each one can be an ADC, an input or an output, so it has a nested class for each: <code>tla2528::adc</code>, <code>tla2528::input_pin</code> and <code>tla2528::output_pin</code>.</td>
+</tr>
+</tbody>
+</table>
+<!-- TODO(libhal/libhal-expander#70): Remove this warning once the driver has
+     been tested on hardware. -->
+
+<div class="admonition warning">
+<p class="admonition-title">Not tested on hardware yet</p>
+<p>The <code>tla2528</code> driver passes its unit tests, but nobody has run it on a real
+chip.
+<a href="https://github.com/libhal/libhal-expander/issues/70">libhal-expander#70</a>
+tracks this.</p>
+</div>
 <h2 id="test-it">🧪 Test it</h2>
 <p>First, build the library on your computer, from the root of the repository:</p>
 <div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>v2<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/llvm-23
@@ -2279,6 +2396,53 @@ the LLM may not tell you.</p>
   <code>notify()</code>, which wakes the driver. See
   <a href="../../user_guide/waiting/#write-a-driver-that-waits">How Waiting Works</a>.</li>
 </ul>
+<p>These are the interfaces to implement for the most common peripherals:</p>
+<table>
+<thead>
+<tr>
+<th>Peripheral</th>
+<th>Implement</th>
+<th>Good to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO</td>
+<td><code>hal::output_pin</code>, <code>hal::input_pin</code> and <code>hal::edge_triggered_interrupt</code></td>
+<td>See <a href="#implement-a-pin">Implement a pin</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><code>hal::serial</code></td>
+<td>Let DMA store the bytes if your hardware can, so that none get lost while the processor is busy</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><code>hal::i2c</code></td>
+<td>The <a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp">STM32F1's driver</a> is an example to start from</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td><code>hal::raw_spi_bus</code>, not <code>hal::spi_channel</code></td>
+<td>It only has to move bytes. <code>hal::spi_bus_manager</code> does the rest for every platform.</td>
+</tr>
+<tr>
+<td>PWM</td>
+<td><code>hal::pwm16</code></td>
+<td>Its <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E">API docs</a> list the rules</td>
+</tr>
+<tr>
+<td>ADC</td>
+<td><code>hal::adc16</code></td>
+<td>If it has fewer than 16 bits, use <code>hal::upscale()</code> to fill all 16. For a 12-bit ADC, that's <code>hal::upscale&lt;hal::u16, 12&gt;(value)</code>.</td>
+</tr>
+<tr>
+<td>CAN</td>
+<td><code>hal::can_transceiver</code> and the other CAN interfaces</td>
+<td>Give each one its own nested class, so that applications only pay for the ones they use</td>
+</tr>
+</tbody>
+</table>
 <p>An <strong>adapter</strong> goes in <a href="https://github.com/libhal/libhal-util">libhal-util</a>. It
 takes one or more interfaces in its constructor, and uses them to implement
 another interface. For example, <code>hal::bit_bang_i2c</code> takes two <code>hal::output_pin</code>
