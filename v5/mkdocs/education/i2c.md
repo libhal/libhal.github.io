@@ -297,12 +297,12 @@ whether to try again, use a backup or stop. See
 A device that needs more time can hold SCL low, and the controller has to wait
 until it lets go. This is called **clock stretching**. If a device never lets
 go, your application gets stuck, so every transaction has a time limit. It's
-twice the time that the bytes take at the bus's clock rate, plus 1 ms.
+twice the time that the bytes take at the bus's clock rate, plus some extra time
+called the **slack**. The slack is 1 ms unless you change it.
 
 Most devices never need more than that. If the datasheet of yours says that it
-stretches the clock for longer, raise the extra time, which is called the
-**slack**. An SHT21, for example, can hold the clock for 85 ms while it
-measures, so its bus needs 86 ms:
+stretches the clock for longer, raise the slack. An SHT21, for example, can hold
+the clock for 85 ms while it measures, so its bus needs 86 ms:
 
 ```cpp
 hal::stm32f1::polled_i2c i2c(
