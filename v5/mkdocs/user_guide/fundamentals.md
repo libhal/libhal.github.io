@@ -235,6 +235,9 @@ interrupt interface, such as
 [`hal::edge_triggered_interrupt`][edge_triggered_interrupt] for a pin or
 [`hal::timed_interrupt`][timed_interrupt] for a timer.
 
+[How Waiting Works](waiting.md) explains how to choose what the processor does,
+and how to wait for something like a button press.
+
 ## 🚨 Errors
 
 A driver that can't do its job throws an exception. If the TMP102 is unplugged,

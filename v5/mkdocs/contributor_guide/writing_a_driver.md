@@ -440,7 +440,8 @@ A **peripheral driver** goes in a platform library, such as
   hardware.
 - To wait for an interrupt, it uses a [`hal::notifier`][notifier]. When the work
   is done, the interrupt handler clears the interrupt's flag and calls
-  `notify()`, which wakes the driver.
+  `notify()`, which wakes the driver. See
+  [How Waiting Works](../user_guide/waiting.md#write-a-driver-that-waits).
 
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It
 takes one or more interfaces in its constructor, and uses them to implement

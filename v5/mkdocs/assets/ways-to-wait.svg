@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="ways-to-wait-title" class="ways-to-wait">
+  <title id="ways-to-wait-title">Three timelines of a processor that starts a measurement, waits about 15 milliseconds, and reads the result. While it waits, it checks over and over, sleeps, or runs another thread.</title>
+  <style>
+    .ways-to-wait { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .ways-to-wait .name { font-size: 14px; font-weight: bold; }
+    .ways-to-wait .middle { text-anchor: middle; }
+    .ways-to-wait .work { fill: #1565c0; }
+    .ways-to-wait .busy { fill: #c62828; }
+    .ways-to-wait .other { fill: #2e7d32; }
+    .ways-to-wait .sleep { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .ways-to-wait .on { fill: #fff; }
+    .ways-to-wait .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <text class="name" x="4" y="16">Busy wait</text>
+  <rect class="work" x="4" y="24" width="58" height="34"/>
+  <rect class="busy" x="62" y="24" width="316" height="34"/>
+  <rect class="work" x="378" y="24" width="58" height="34"/>
+  <text class="on middle" x="33" y="46">Start</text>
+  <text class="on middle" x="220" y="46">Done? Done? Done? Done? Done?</text>
+  <text class="on middle" x="407" y="46">Read</text>
+  <text class="name" x="4" y="88">Sleep</text>
+  <rect class="work" x="4" y="96" width="58" height="34"/>
+  <rect class="sleep" x="63" y="97" width="314" height="32"/>
+  <rect class="work" x="378" y="96" width="58" height="34"/>
+  <text class="on middle" x="33" y="118">Start</text>
+  <text class="middle" x="220" y="118">Asleep, saving power</text>
+  <text class="on middle" x="407" y="118">Read</text>
+  <text class="name" x="4" y="160">Run another thread</text>
+  <rect class="work" x="4" y="168" width="58" height="34"/>
+  <rect class="other" x="62" y="168" width="316" height="34"/>
+  <rect class="work" x="378" y="168" width="58" height="34"/>
+  <text class="on middle" x="33" y="190">Start</text>
+  <text class="on middle" x="220" y="190">Another thread does its work</text>
+  <text class="on middle" x="407" y="190">Read</text>
+  <path class="axis" d="M62 216v12M62 222H378M378 216v12"/>
+  <text class="middle" x="220" y="246">The measurement takes about 15 ms</text>
+</svg>

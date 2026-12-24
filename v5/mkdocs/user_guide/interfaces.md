@@ -139,7 +139,7 @@ auto const milliseconds =
   (ticks * 1000) / clock.frequency().numerical_value_in(Hz);
 ```
 
-To wait, use [`hal::sleep_for()`](fundamentals.md#waiting) instead of a clock.
+To wait, use [`hal::sleep_for()`](waiting.md) instead of a clock.
 
 ## ⚡ Interrupts
 
@@ -302,7 +302,7 @@ Most applications only pass these to drivers:
 | [`hal::pollable_lock`][pollable_lock] | A `basic_lock` that can also try once and give up |
 | [`hal::timed_lock`][timed_lock] | A `pollable_lock` that can also give up after a set time |
 | [`hal::memory_copier`][memory_copier] | Copies memory, usually without the processor's help |
-| [`hal::blocking_waiter`][blocking_waiter] | Makes `hal::sleep_for()` and drivers wait. Your platform or operating system provides it. |
+| [`hal::blocking_waiter`][blocking_waiter] | Makes `hal::sleep_for()` and drivers [wait](waiting.md). Your platform or operating system provides it. |
 
 [accelerometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
