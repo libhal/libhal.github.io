@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 256" role="img" aria-labelledby="pwm-servo-title" class="pwm-servo">
+  <title id="pwm-servo-title">Three pulses and the angle that a servo turns to for each. A pulse of 1 millisecond is 0 degrees, 1.5 milliseconds is 45 degrees, and 2 milliseconds is 90 degrees. A new pulse comes every 20 milliseconds.</title>
+  <style>
+    .pwm-servo { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .pwm-servo .name { font-size: 14px; font-weight: bold; }
+    .pwm-servo .middle { text-anchor: middle; }
+    .pwm-servo .on { fill: #1565c0; opacity: 0.35; }
+    .pwm-servo .wave { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .pwm-servo .body { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .pwm-servo .arm { fill: none; stroke: #ef6c00; stroke-width: 7; stroke-linecap: round; }
+    .pwm-servo .shaft { fill: var(--md-default-fg-color, #222); }
+  </style>
+  <text class="name middle" x="130" y="16">Pulse</text>
+  <text class="name middle" x="345" y="16">Servo</text>
+  <path class="on" d="M40 66V32H100V66z"/>
+  <path class="wave" d="M10 66H40V32H100V66H250"/>
+  <text class="middle" x="70" y="54">1 ms</text>
+  <rect class="body" x="299" y="42" width="68" height="28" rx="4"/>
+  <path class="arm" d="M315 56L351.0 56.0"/>
+  <circle class="shaft" cx="315" cy="56" r="4"/>
+  <text class="name" x="384" y="61">0°</text>
+  <path class="on" d="M40 142V108H130V142z"/>
+  <path class="wave" d="M10 142H40V108H130V142H250"/>
+  <text class="middle" x="85" y="130">1.5 ms</text>
+  <rect class="body" x="299" y="118" width="68" height="28" rx="4"/>
+  <path class="arm" d="M315 132L340.5 106.5"/>
+  <circle class="shaft" cx="315" cy="132" r="4"/>
+  <text class="name" x="384" y="137">45°</text>
+  <path class="on" d="M40 218V184H160V218z"/>
+  <path class="wave" d="M10 218H40V184H160V218H250"/>
+  <text class="middle" x="100" y="206">2 ms</text>
+  <rect class="body" x="299" y="194" width="68" height="28" rx="4"/>
+  <path class="arm" d="M315 208L315.0 172.0"/>
+  <circle class="shaft" cx="315" cy="208" r="4"/>
+  <text class="name" x="384" y="213">90°</text>
+  <text class="middle" x="130" y="248">A new pulse comes every 20 ms</text>
+</svg>

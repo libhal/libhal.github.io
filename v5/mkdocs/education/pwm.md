@@ -183,9 +183,14 @@ timers.
 
 An RC servo is a motor that turns to an angle and stays there. It measures how
 long each pulse is: 1 ms means one end of its range, and 2 ms means the other.
+Anything in between is an angle in between:
 
-You don't have to calculate that. `hal::actuator::rc_servo`, from
-`libhal-actuator`, does it for you:
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/pwm-servo.svg"
+</figure>
+
+You don't have to calculate the length of the pulse. `hal::actuator::rc_servo`,
+from `libhal-actuator`, does it for you:
 
 ```cpp
 hal::stm32f1::pwm<hal::stm32f1::timer3::pb4> pwm({ .frequency = 50 * Hz });
@@ -194,8 +199,9 @@ hal::actuator::rc_servo servo(pwm.channels()[0]);
 servo.position(45 * deg);
 ```
 
-Servos aren't all the same. If yours doesn't reach the ends of its range, look
-up its pulse widths, and pass them as [settings][rc_servo].
+By default, the driver uses the angles from the picture. Servos aren't all the
+same, so if yours turns to the wrong angle, look up its range and pulse widths
+in its datasheet, and pass them as [settings][rc_servo].
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
