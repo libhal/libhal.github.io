@@ -468,9 +468,30 @@ Because the namespace is `inline`, nobody has to write the version. Code that
 uses these classes writes `hal::output_pin`, `hal::bit_bang_i2c` and
 `hal::sensor::tmp102`.
 
-Don't put the version in the middle, as in `hal::inline v5::usb`. `libhal` and
-`libhal-usb` both use `hal::usb`. If each put its own version in the middle,
-`hal::usb` could mean either one, and code that uses it wouldn't compile.
+The order matters when two libraries share a namespace. `libhal` and
+`libhal-usb` both put their classes in `hal::usb`, and they have different
+versions. If the version were in the middle, each library would have its own
+`usb` namespace:
+
+```cpp
+// ❌ Two namespaces: hal::v5::usb and hal::v1::usb
+namespace hal::inline v5::usb { ... }  // In libhal
+namespace hal::inline v1::usb { ... }  // In libhal-usb
+
+hal::usb::cdc_serial serial(...);  // error: reference to 'usb' is ambiguous
+```
+
+This code only says `hal::usb`, without a version. Both namespaces match that
+name, so the compiler can't tell which one it means. With the version last,
+there is only one `hal::usb`, and both versions are inside it:
+
+```cpp
+// ✅ One namespace, hal::usb, with v5 and v1 inside it
+namespace hal::usb::inline v5 { ... }  // In libhal
+namespace hal::usb::inline v1 { ... }  // In libhal-usb
+
+hal::usb::cdc_serial serial(...);  // Found in hal::usb::v1
+```
 
 ### S.4.7 Registering modules in CMake
 
