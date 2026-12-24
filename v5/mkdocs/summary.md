@@ -10,6 +10,7 @@
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🏫 Education
   - [I2C](education/i2c.md)
+  - [UART](education/uart.md)
   - [SPI](education/spi.md)
   - [PWM](education/pwm.md)
   - [ADC](education/adc.md)
