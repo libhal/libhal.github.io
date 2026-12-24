@@ -41,47 +41,49 @@ them:
 When your code calls `led.level(true)`, it doesn't know which driver it has. It
 follows the pointer to the vtable, and calls the function at position 2.
 
-??? example "The same thing in C"
+??? example "What the compiler writes for you"
 
-    C doesn't have virtual functions, but you can write the same thing with
-    function pointers:
+    A virtual function is a function pointer that the compiler manages for you.
+    If you write the pointers yourself, the driver in the picture looks like
+    this:
 
-    ```c
-    // The list of virtual functions
+    ```cpp
+    struct output_pin;
+
+    // The virtual functions: each one is a pointer
     struct output_pin_functions
     {
-      void (*configure)(struct output_pin* self,
-                        struct pin_settings const* settings);
-      bool (*get_level)(struct output_pin* self);
-      void (*set_level)(struct output_pin* self, bool high);
+      void (*configure)(output_pin& p_self, pin_settings const& p_settings);
+      bool (*get_level)(output_pin& p_self);
+      void (*set_level)(output_pin& p_self, bool p_high);
     };
 
-    // The vtable: two entries, then the list
+    // The vtable: two entries, then the functions
     struct output_pin_vtable
     {
-      ptrdiff_t offset_to_top;
+      std::ptrdiff_t offset_to_top;
       void const* rtti;
-      struct output_pin_functions functions;
+      output_pin_functions functions;
     };
 
-    // The interface: only a pointer to the list
+    // The interface: only a pointer to the functions
     struct output_pin
     {
-      struct output_pin_functions const* vtable;
+      output_pin_functions const* vtable;
     };
 
     // The driver: the interface comes first
     struct stm32f1_output_pin
     {
-      struct output_pin base;
-      struct pin pin;
-      uint8_t speed;
+      output_pin base;
+      pin m_pin;
+      output_speed m_speed;
     };
 
     // The driver's vtable
-    static struct output_pin_vtable const stm32f1_output_pin_vtable = {
+    constexpr output_pin_vtable stm32f1_vtable = {
       .offset_to_top = 0,
-      .rtti = NULL,
+      .rtti = nullptr,
       .functions = {
         .configure = stm32f1_configure,
         .get_level = stm32f1_get_level,
@@ -90,24 +92,30 @@ follows the pointer to the vtable, and calls the function at position 2.
     };
 
     // An object, which its constructor sets up
-    struct stm32f1_output_pin led = {
-      .base = { .vtable = &stm32f1_output_pin_vtable.functions },
-      .pin = { .port = 'C', .number = 13 },
-      .speed = 3,
+    stm32f1_output_pin led = {
+      .base = { .vtable = &stm32f1_vtable.functions },
+      .m_pin = { .port = 'C', .number = 13 },
+      .m_speed = output_speed::max_50_mhz,
     };
     ```
 
-    This is what `led.level(true)` does:
+    Calling `level(true)` on any output pin then becomes:
 
-    ```c
-    void turn_on(struct output_pin* led)
+    ```cpp
+    void turn_on(output_pin& p_pin)
     {
-      led->vtable->set_level(led, true);
+      p_pin.vtable->set_level(p_pin, true);
     }
     ```
 
-    We compiled both versions for a Cortex-M3. The vtable has the same contents,
-    and this function has exactly the same instructions, in C and in C++.
+    We compiled this and a class with real virtual functions for a Cortex-M3.
+    Both have the same vtable layout, and `turn_on()` has exactly the same
+    instructions.
+
+    Other languages work in a similar way. Rust's `dyn` traits and Zig's
+    `std.mem.Allocator` use a table of function pointers too. The difference is
+    that they keep the pointer to the table next to the pointer to the object,
+    instead of inside the object.
 
 ## 🤔 Do you need a new one?
 
