@@ -253,6 +253,8 @@ left on by accident.
 
 The wait is in a loop because a function can sometimes wake up before its work
 is done. Always check the hardware again after waking up.
+[How Waiting Works](../user_guide/waiting.md) explains each part of this
+example.
 
 **If the device can't tell you when it's done**, check it in a loop, and call
 `hal::sleep_for()` between the checks. The next section has an example.
