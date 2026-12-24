@@ -474,11 +474,14 @@ versions. If the version were in the middle, each library would have its own
 `usb` namespace:
 
 ```cpp
-// ❌ Two namespaces: hal::v5::usb and hal::v1::usb
-namespace hal::inline v5::usb { ... }  // In libhal
-namespace hal::inline v1::usb { ... }  // In libhal-usb
+// ❌ Two different usb namespaces
+// In libhal: hal::v5::usb
+namespace hal::inline v5::usb { ... }
+// In libhal-usb: hal::v1::usb
+namespace hal::inline v1::usb { ... }
 
-hal::usb::cdc_serial serial(...);  // error: reference to 'usb' is ambiguous
+// error: reference to 'usb' is ambiguous
+hal::usb::cdc_serial serial(...);
 ```
 
 This code only says `hal::usb`, without a version. Both namespaces match that
@@ -486,11 +489,14 @@ name, so the compiler can't tell which one it means. With the version last,
 there is only one `hal::usb`, and both versions are inside it:
 
 ```cpp
-// ✅ One namespace, hal::usb, with v5 and v1 inside it
-namespace hal::usb::inline v5 { ... }  // In libhal
-namespace hal::usb::inline v1 { ... }  // In libhal-usb
+// ✅ One hal::usb with two versions
+// In libhal: hal::usb::v5
+namespace hal::usb::inline v5 { ... }
+// In libhal-usb: hal::usb::v1
+namespace hal::usb::inline v1 { ... }
 
-hal::usb::cdc_serial serial(...);  // Found in hal::usb::v1
+// Finds the class in hal::usb::v1
+hal::usb::cdc_serial serial(...);
 ```
 
 ### S.4.7 Registering modules in CMake
