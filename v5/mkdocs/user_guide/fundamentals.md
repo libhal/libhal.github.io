@@ -17,7 +17,7 @@ libhal separates **what** hardware does from **how** it does it:
   read.
 - A **driver** knows how one piece of hardware does it.
   [`hal::sensor::tmp102`][tmp102] knows how to read the temperature from a
-  TMP102 device over the I2C protocol.
+  TMP102 device over the [I2C](../education/i2c.md) protocol.
 
 Your application uses interfaces, and drivers sit behind them:
 

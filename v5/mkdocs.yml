@@ -82,5 +82,10 @@ markdown_extensions:
       alternate_style: true
   - attr_list
   - md_in_html
+  # Puts SVG files into the page itself, so they follow its light or dark theme
+  - pymdownx.snippets:
+      base_path:
+        - !relative $docs_dir
+      check_paths: true
   - toc:
       permalink:

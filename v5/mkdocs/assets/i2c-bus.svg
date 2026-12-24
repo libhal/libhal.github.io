@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" role="img" aria-labelledby="i2c-bus-title" class="i2c-bus">
+  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to the supply voltage.</title>
+  <style>
+    .i2c-bus { display: block; width: 100%; max-width: 640px; margin: auto; font: 14px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .i2c-bus .box { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .i2c-bus .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-bus .name { font-weight: bold; }
+    .i2c-bus .small { font-size: 12.5px; }
+    .i2c-bus .middle { text-anchor: middle; }
+    .i2c-bus .end { text-anchor: end; }
+    .i2c-bus .sda { stroke: #1e88e5; }
+    .i2c-bus .scl { stroke: #f57c00; }
+    .i2c-bus .supply { stroke: var(--md-default-fg-color--light, #777); }
+    .i2c-bus .sda-dot { fill: #1e88e5; }
+    .i2c-bus .scl-dot { fill: #f57c00; }
+  </style>
+  <!-- Supply voltage and pull-up resistors -->
+  <path class="wire supply" d="M140 22H190"/>
+  <text x="200" y="27">Supply voltage</text>
+  <path class="wire sda" d="M150 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V128"/>
+  <path class="wire scl" d="M180 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V156"/>
+  <text x="200" y="64">Pull-up resistors</text>
+  <!-- The bus -->
+  <path class="wire sda" d="M126 128H418"/>
+  <path class="wire scl" d="M126 156H418"/>
+  <path class="wire sda" d="M424 128h14" stroke-dasharray="1 6"/>
+  <path class="wire scl" d="M424 156h14" stroke-dasharray="1 6"/>
+  <!-- Taps to each device -->
+  <path class="wire sda" d="M228 128V206"/>
+  <path class="wire scl" d="M282 156V206"/>
+  <path class="wire sda" d="M346 128V206"/>
+  <path class="wire scl" d="M400 156V206"/>
+  <!-- A dot marks where two wires connect -->
+  <circle class="sda-dot" cx="150" cy="128" r="5"/>
+  <circle class="scl-dot" cx="180" cy="156" r="5"/>
+  <circle class="sda-dot" cx="228" cy="128" r="5"/>
+  <circle class="scl-dot" cx="282" cy="156" r="5"/>
+  <circle class="sda-dot" cx="346" cy="128" r="5"/>
+  <circle class="scl-dot" cx="400" cy="156" r="5"/>
+  <!-- Controller -->
+  <rect class="box" x="2" y="68" width="124" height="106" rx="8"/>
+  <text class="name" x="12" y="90">Your platform</text>
+  <text class="small" x="12" y="107">Controller</text>
+  <text class="small end" x="118" y="132">SDA</text>
+  <text class="small end" x="118" y="160">SCL</text>
+  <!-- Devices -->
+  <rect class="box" x="202" y="206" width="106" height="78" rx="8"/>
+  <text class="small middle" x="228" y="222">SDA</text>
+  <text class="small middle" x="282" y="222">SCL</text>
+  <text class="name middle" x="255" y="246">TMP102</text>
+  <text class="small middle" x="255" y="268">Address 0x48</text>
+  <rect class="box" x="320" y="206" width="106" height="78" rx="8"/>
+  <text class="small middle" x="346" y="222">SDA</text>
+  <text class="small middle" x="400" y="222">SCL</text>
+  <text class="name middle" x="373" y="246">ICM-20948</text>
+  <text class="small middle" x="373" y="268">Address 0x69</text>
+</svg>
