@@ -1,164 +1,296 @@
-# ‼️ Error Handling Design Philosophy
+# ‼️ Error Handling Guidelines
 
-!!! warning
-    These docs use libhal v4 and do not represent v5.
+Wires come loose, devices break, and people make mistakes in their code. This
+page explains what your driver or interface should do about it.
 
-## Core Principle
+It's for people who write libhal code.
+[Error Handling](../user_guide/error_handling.md) explains how to use exceptions
+in an application.
 
-The primary objective for APIs is to make invalid inputs
-**impossible to represent**. Every other error handling mechanism is a fallback
-for when that isn't achievable.
+## 🧭 Which one to choose
 
----
+**The best error is one that can't happen. Only throw an exception if you can't
+avoid it.**
 
-## The Decision Hierarchy
+Every error that you report is more work for the person who uses your code. They
+have to know about it, decide what to do, and test it. So ask these questions
+first, in this order:
 
-### 1. Unrepresentable at the Type Level
+```mermaid
+flowchart TD
+  A{"Can the types make<br/>it impossible?"}
+  B["Change the parameters"]
+  C{"Is the closest valid value<br/>still what the caller wants?"}
+  D["Clamp the value"]
+  E["Throw an exception"]
+  A -->|Yes| B
+  A -->|No| C
+  C -->|Yes| D
+  C -->|No| E
+```
 
-The strongest defense is the type system. If invalid inputs cannot be
-expressed, no runtime check is needed.
+The next three sections explain each answer.
 
-libhal provides `<libhal/initializers.hpp>` which encodes hardware selectors as **template parameters**, not runtime values. `port<5>`, `pin<17>`, `bus<3>`, `channel<0>` are distinct types — the number is baked into the type at compile time and cannot be a runtime variable. An invalid selector cannot be constructed at all without a compile error:
+## 🧱 Make it impossible
+
+**Choose parameters that can't hold a bad value. Then there's nothing to check,
+and nothing can go wrong when the program runs.**
+
+The TCA9548A connects one I2C bus to eight others, which it calls ports 0 to 7.
+This would be the obvious way to write its driver:
 
 ```cpp
-// Example output_pin only has ports 0 to 3, pins 0 to 15
-hal::example::output_pin pin(hal::port<1>, hal::pin<11>); // fine
-hal::example::output_pin pin(hal::port<8>, hal::pin<0>); // ❌ invalid port > 8
+// ❌ What should these do if p_port is 9?
+void connect(hal::u8 p_port);
+void disconnect(hal::u8 p_port);
+```
 
-// Example
-hal::example::output_pin(hal::port_param auto p_port, hal::pin_param auto p_pin)
+The real driver has one function instead, which takes one bit for each port:
+
+```cpp
+// ✅ Every value is valid
+void ports(std::bitset<8> p_ports);
+
+mux.ports(0b0000'0100);  // Only port 2
+```
+
+There is no port 9 anymore. It's also faster, because it can change all of the
+ports with a single message.
+
+There are other ways to do this:
+
+- **An `enum class`**, if there are only a few choices. For example, a
+  `hal::pin_resistor` is `none`, `pull_up` or `pull_down`.
+- **A type with limits**, if the value is an amount. A
+  [`hal::spercent16`][spercent16] can only hold -100% to 100%.
+- **A template parameter**, if the choice is known when the program is compiled.
+  With `hal::stm32f1::pwm<hal::stm32f1::timer3::pb1>`, a pin that timer 3 can't
+  use doesn't compile.
+- **A [`hal::ref`][ref]** instead of a pointer, because it's never null.
+
+## 🎚️ Clamp the value
+
+**If the value is an amount, use the closest valid one. Never do that if the
+value is a choice.**
+
+Suppose that somebody asks a motor for 150% of its power. The closest valid
+value is 100%, which still means "as fast as you can". That's what they wanted,
+so clamping is fine.
+
+Now suppose that you have two temperature sensors behind a TCA9548A. The one in
+your fridge is on port 6, and the one in your freezer is on port 7. If somebody
+asks for port 9 by mistake, the closest valid port is 7. The program would then
+use the freezer's temperature without knowing it. Nothing would report an error,
+and it could take hours to find out why the numbers are wrong.
+
+The difference is that 100% is the closest the motor can get to what they asked
+for, but port 7 is a completely different sensor.
+
+## 🚨 Throw an exception
+
+**If your code can't do its job, throw an exception. Never return a value that
+looks real.**
+
+```cpp
+hal::nanokelvin my_sensor::driver_read()
 {
-  static_assert(p_port() <= 3,
-                "example platform only supports GPIO ports 0 to 3");
-  static_assert(p_pin() <= 15,
-                "example platform only supports GPIO pin 0 to 15");
+  if (not wait_until_ready()) {
+    // ❌ Looks like a new reading
+    return m_last_temperature;
+  }
+  // ...
 }
 ```
 
-This is a stronger guarantee than `consteval` constructors. There is no object
-to construct with a wrong value, the value *is* the type. For cases not covered
-by template parameters (note: the above expression with `auto` is called an
-abbreviated function template parameter):
+Imagine that this sensor controls a heater, and its wire breaks while the room
+is cold. The driver keeps returning the same cold temperature, so the heater
+never turns off. If the driver throws an exception instead, the application
+knows that something is wrong, and can turn the heater off:
 
-- Use strongly typed enums (`enum class`/`enum struct`) as the input parameter
-  instead of integers.
-- Use `consteval` constructors to catch invalid compile-time literals as
-  compiler errors
-- Use/create bounded types to constrain value ranges at the API boundary
-
-If an API is hard to use without a mistake (footgun), then the API should be considered for deprecation if its already released. If the API has not been released, then **API elimination** should be considered. API elimination removes APIs that structurally permit invalid states before they reach the codebase.
-
-For example, consider the following APIs:
-
-```C++
-// This driver controls 8-bidirectional pins. Each can be enabled
-class gate_controller_8_channel {
-  // Turns on
-  void enable_port(u8 p_port); // turns on p_port, must be between 0 and 8
-  void disable_port(u8 p_port); // turns on p_port, must be between 0 and 8
-  void configure_port(std::bitset<8> p_port);  // configures ports based on the
-                                               // bitset.
-};
+```cpp
+  if (not wait_until_ready()) {
+    // ✅ The application can react
+    throw hal::timed_out(this);
+  }
 ```
 
-APIs such as `enable_port(n)` / `disable_port(n)` have preconditions on the
-input parameter, means that its possible to pass an invalid value to these APIs.
-Replacing both with `multi_port_control(std::bitset<8>)` eliminates the error
-surface entirely while also being more performant. The invalid state is gone,
-not guarded against.
+Always pass `this`, the address of your driver. An application can compare it to
+the address of each of its drivers, to find out which one threw the exception.
+In a function that isn't part of a class, pass `nullptr`.
 
-**Practical caveat on enums**: Enums are leaky - `port_flag(42)` compiles
-silently. A strong wrapper class with private constructor and named factory
-methods moves the gap to value creation and away from its usage.
+## 🏷️ Choose the exception
 
-### 2. Clamp / Saturate
+**Throw the type that tells the caller what they can do about it.**
 
-Valid **only** when the nearest in-bounds value preserves the
-**semantic intent** of the operation. The key question is:
-*does the clamped value still mean what the caller intended?*
+`catch` selects an exception by its type. So two problems should only have the
+same type if you would solve them in the same way.
 
-**Good example — motor control**: A motor interface accepting power in the
-range `[-1.0, 1.0]`. If a caller passes `1.5`, clamping to `1.0` still means
-"maximum power forward." The intent is preserved. The system may not perform
-optimally, but it behaves correctly and safely within its operational envelope.
+| Type | Throw it when | What the caller can do |
+| --- | --- | --- |
+| `no_such_device` | Nothing answers at that address, or the wrong device does | Try another address, or work without the device |
+| `timed_out` | It took too long | Try again, or reset the device |
+| `io_error` | The data was damaged on the way, such as when a checksum is wrong | Try again a few times. If that doesn't help, it's usually the hardware. |
+| `broken_pipe` | The device answered, then refused the rest | Wait and try again, because it's often busy |
+| `resource_unavailable_try_again` | Something outside of the program is using it, such as another controller on the bus | Try again later |
+| `device_or_resource_busy` | Another part of the program is using it | Use a different one, or fix the program |
+| `operation_not_supported` | The hardware can't do what the settings ask for | Choose other settings |
+| `operation_not_permitted` | It isn't allowed right now. For example, a CAN bus turns itself off after too many errors. | Follow the function's docs, such as turning the bus on again |
+| `message_size` | There's too much data for one message | Send it in smaller pieces |
+| `not_connected` | There's no connection yet | Connect first |
+| `argument_out_of_domain` | A parameter has a value that's never valid | Fix the program |
+| `out_of_range` | An index is past the end | Fix the program |
 
-**Bad example — I2C multiplexer**: An I2C MUX is typically used when multiple
-devices share the same address — for example, two temperature sensors at the
-same address, one measuring oven interior temperature and one measuring
-exterior. If incorrect port selection silently falls back to the nearest valid port, then the system may read from the wrong sensor. The caller intended a specific physical device but due to the clamped value a different one was communicated with.
+They're all in the `hal` namespace, and the [API docs][error_api] explain each
+one. Drivers only throw types that come from [`hal::exception`][exception], so
+that an application can catch all of them at once.
 
-**The rule**: Clamp when the boundary is a magnitude limit. Never clamp when the value selects identity — a device, a channel, a resource.
+If none of them fits, throw `hal::unknown`. Add a `TODO` comment that says when
+it happens and what a better name would be, and open an issue in
+[libhal](https://github.com/libhal/libhal/issues), so that we can add it.
 
-### 3. Errors
+## 🐛 Mistakes in the program
 
-> **Note**: This section discusses the policy for errors in general, regardless
-> of the signaling mechanism used. libhal defaults to exceptions as its error
-> handling mechanism, but the principles here apply equally to any error
-> representation (result types, error codes, etc.). Where "catch block" is used
-> below, read it as "error handling site" for non-exception systems.
+**Throw an exception for these too. A driver never ends the program by itself.**
 
-Reserved strictly for **runtime conditions outside the programmer's control**,
-where a meaningful, non-trivial error handling site can be written.
+Sometimes the only problem is that somebody wrote the wrong number, such as an
+address that the device can't have. No `catch` can fix that, so it's tempting to
+call `std::terminate()`, which ends the program right away.
 
-Before adding any error type, the question must be answered:
-*what does the caller actually do with this?* If the answer is vague, it is not
-an error — it is a contract violation.
+But your driver doesn't know what it's part of. If it ends the program of a
+robot arm, the arm may drop what it's holding. An exception gives the
+application a chance to stop safely first. If nothing catches it, the program
+still ends, so the mistake doesn't stay hidden.
 
-**Good example**: A device-not-found error during I2C initialization. The
-application may be scanning for available devices, and absence is a valid
-runtime discovery. The handler has real work to do — try a different address,
-fall back to a default device, trigger a hardware reset. Another example would
-be a spotty device that may need occasional resetting to appear on the bus
-again.
+Check values like these in the constructor if you can, so that the mistake shows
+up as soon as the program starts:
 
-**Bad example**: An out-of-bounds index computed from a math error in the
-calling code. No handler can fix broken math. The error will either be
-swallowed silently — masking the bug — or propagate to terminate anyway. A
-contract violation is the correct tool.
+```cpp
+my_mux::my_mux(hal::ref<hal::i2c> p_i2c, hal::byte p_address)
+  : m_i2c(p_i2c)
+  , m_address(p_address)
+{
+  // The address pins only allow 0x70 to 0x77
+  if ((p_address < 0x70) or (p_address > 0x77)) {
+    throw hal::argument_out_of_domain(this);
+  }
+}
+```
 
-**Exception anti-patterns**: Sometimes an error seems like the appropriate
-answer to a problem, but error propagation is bottom up which may violate the
-intentions of an error. Consider timeout checking. If a timeout has been
-detected deep within a call chain, that function may emit an error and
-propagate it up. The problem with timeout errors is that they can be swallowed
-by intermediate functions before it reaches the code with authority to act on
-it. Timeout and cancellation authority belongs at the top. This is why contract
-violations are the correct tool because the application developer gets to
-choose what the contract violation should do for the specific application.
+Some mistakes can't be checked, or only with a lot of extra work. For example, a
+function may not be safe to call from an interrupt. Write those down with `@pre`
+in the doc comment, and have as few of them as you can.
 
-### 4. Contracts (`pre()` / C++26)
+## 🧹 Clean up first
 
-For true precondition violations where no interpretation of the input is
-meaningful or safe, and no catch block could resolve the condition.
+**When an exception leaves your function, the driver and its hardware must still
+work.**
 
-Contract violations default to `std::terminate`, but with diagnostics such as, file, line, condition text, and a customizable violation handler. For embedded
-targets this handler can log and reset rather than spin. This is terminate
-*with context*, not bare terminate.
+The application may catch the exception and try again. That can't work if the
+driver is stuck halfway, such as with an interrupt that's still on.
 
-**When to use**: The value is wrong because the calling code has a bug, and the nearest valid value would silently do something semantically incorrect or dangerous.
+The best way is to let destructors do it, because they also run when an
+exception is thrown. `std::lock_guard` unlocks its lock, and
+[`hal::notifier::scope`][notifier] turns off the interrupt.
 
-**Interim approach (pre-C++26)**: Call `std::terminate`. This is intentionally blunt — a precondition violation is a bug, and a crash with a clear call site is more honest and debuggable than silent corruption. Migration to C++26 contracts later will add diagnostics and a configurable violation handler without changing the fundamental semantics.
+If there's no destructor for it, catch the exception, clean up, and throw it
+again. The STM32F1's CAN driver has to stop the bus before it can change its
+speed, so it always starts the bus again:
 
----
+```cpp
+// Stop the bus
+enter_initialization(this);
+try {
+  configure_bit_timing(p_hertz * mp_units::si::hertz, loop_back);
+} catch (...) {
+  // Start the bus, then pass on the exception
+  exit_initialization();
+  throw;
+}
+exit_initialization();
+```
 
-## Summary Table
+## 🪤 Catch only what you can fix
 
-| Situation                                                  | Tool                                 |
-| ---------------------------------------------------------- | ------------------------------------ |
-| Invalid input is structurally expressible                  | Type system / enum flags / consteval |
-| Out-of-bounds where boundary preserves intent              | Clamp / saturate                     |
-| Runtime condition, meaningful handler with concrete action | Error (exception in libhal)          |
-| Precondition violated, no sane interpretation exists       | Contract violation                   |
-| Unhandled exception reaches top of stack                   | `std::terminate`                     |
-| Graceful system shutdown                                   | `std::terminate`                     |
+**Let an exception pass through your driver, unless your driver knows how to
+solve the problem.**
 
----
+Most drivers don't need a single `catch`. If the I2C bus throws, the exception
+goes through your driver to the application, which knows what the device is for.
 
-## The Guiding Test
+Catch an exception when it's a normal part of how the device works. For example,
+many devices don't answer for a moment after a reset, so the bus throws
+`hal::no_such_device`. The driver knows that this is normal. `hal::probe()`
+catches that exception for you, and returns `false` instead:
 
-For any error condition, ask in order:
+```cpp
+reset();
+for (int tries = 0; not hal::probe(*m_i2c, m_address); tries++) {
+  if (tries == 10) {
+    throw hal::timed_out(this);
+  }
+  hal::sleep_for(1ms);
+}
+```
 
-1. Can the type system make this unrepresentable?
-2. Does the nearest valid value still mean what the caller intended?
-3. Is there a non-trivial, concrete action a catch block can take to resolve this at runtime?
-4. If none of the above — it is a contract violation.
+When you do catch something:
+
+- **Catch one type**, not `hal::exception` or `...`. Those also catch problems
+  that you didn't think of. They're only fine if you always throw the exception
+  again, as in the CAN driver.
+- **Give up at some point.** A device that's broken will never answer.
+- **Never ignore an exception.** An empty `catch` leaves the application with a
+  device that doesn't work, and no way to find out.
+
+## ⚡ Interrupts
+
+**Never throw from an interrupt handler. Record what happened, and throw later
+from a normal function.**
+
+An interrupt can happen in the middle of any code. There's nothing above the
+handler that could catch the exception, so it would end the program.
+
+The STM32F1's ADC driver has this problem when it records samples and the
+application is too slow to keep up. The interrupt handler only records that a
+sample was lost, and wakes up the function that's waiting. That function then
+throws:
+
+```cpp
+if (m_state == state::lost_sample) {
+  throw hal::io_error(this);
+}
+```
+
+## 📝 Document it
+
+**List every exception that your function can throw with `@throws`, and say when
+it happens.**
+
+The compiler can't tell people what a function throws, so the documentation is
+the only place where they can find out. Include the exceptions that pass through
+your function, such as the ones from the I2C bus:
+
+```cpp
+/**
+ * @brief Connect or disconnect the ports
+ *
+ * @param p_ports - bit N is port N. A 1 connects it.
+ * @throws hal::no_such_device - if the mux doesn't answer
+ * @throws hal::broken_pipe - if the mux refuses the new value
+ * @throws hal::io_error - on an I2C bus error
+ * @throws hal::timed_out - if the message doesn't finish in time
+ * @throws hal::resource_unavailable_try_again - if another
+ * controller is using the bus
+ * @throws hal::device_or_resource_busy - if another thread is
+ * using the bus
+ */
+void ports(std::bitset<8> p_ports);
+```
+
+If you implement an interface, its documentation already lists what you may
+throw. Follow it, so that an application works the same with every driver.
+
+[error_api]: https://libhal.github.io/api/libhal/main/error.html
+[exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
+[notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
+[ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
+[spercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10spercent16E
