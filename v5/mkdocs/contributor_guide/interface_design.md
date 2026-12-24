@@ -18,7 +18,8 @@ compiler does with them, so it helps to see that first.
 For each driver class, the compiler makes a list with the address of each of its
 virtual functions. This list is called a **vtable**. The first thing in every
 object of that class is a pointer to it. These are two objects of
-`hal::stm32f1::output_pin`, the STM32F1's driver for `hal::output_pin`:
+`hal::stm32f1::output_pin`, the STM32F1's driver for `hal::output_pin`. One
+turns on an LED, and the other resets another chip:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/vtable.svg"

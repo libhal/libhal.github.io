@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 288" role="img" aria-labelledby="vtable-title" class="vtable">
-  <title id="vtable-title">Two driver objects, led and buzzer. The first thing in each is a pointer to the same vtable. It points at a list with the address of each virtual function: driver_configure, driver_level, and driver_level with a bool. Two entries come before the list: the offset to top, which is 0, and the RTTI pointer, which is nullptr. A new virtual function, driver_toggle, adds a row at the end.</title>
+  <title id="vtable-title">Two driver objects, led and reset. The first thing in each is a pointer to the same vtable. It points at a list with the address of each virtual function: driver_configure, driver_level, and driver_level with a bool. Two entries come before the list: the offset to top, which is 0, and the RTTI pointer, which is nullptr. A new virtual function, driver_toggle, adds a row at the end.</title>
   <style>
     .vtable { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .vtable .name { font-size: 14px; font-weight: bold; }
@@ -22,7 +22,7 @@
   <text class="code" x="14" y="101">m_pin</text>
   <rect class="box" x="4" y="112" width="136" height="30"/>
   <text class="code" x="14" y="131">m_speed</text>
-  <text class="code" x="4" y="168">buzzer</text>
+  <text class="code" x="4" y="168">reset</text>
   <rect class="pointer" x="4" y="176" width="136" height="30"/>
   <text class="on" x="14" y="196">vtable pointer</text>
   <rect class="box" x="4" y="206" width="136" height="30"/>
