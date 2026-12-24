@@ -209,22 +209,29 @@ circuit**:
 --8<-- "assets/gpio-short-circuit.svg"
 </figure>
 
-The wire then connects the supply voltage of device A to the ground of device B,
-with almost no resistance in between. Resistance is what limits a current, so a
-very large one flows. It goes through a transistor in each device, which
-overheats and can be destroyed.
+In the picture, red is a high voltage and blue is a low one. The wire connects
+the supply voltage of device A to the ground of device B, with almost no
+resistance in between. Resistance is what limits a current, so a very large one
+flows. It goes through a transistor in each device, which overheats and can be
+destroyed.
 
 An **open drain** output prevents this. It only has the transistor to ground, so
-it can pull the wire low, or let it go. A pull-up resistor pulls the wire high
-when every device lets go:
+it can pull the wire low, or let it go. When every device lets go, a pull-up
+resistor pulls the wire high:
 
 <figure style="width: 100%; max-width: 560px">
---8<-- "assets/gpio-open-drain.svg"
+--8<-- "assets/gpio-open-drain-high.svg"
 </figure>
 
-Now the only way from the supply voltage to ground is through the resistor, so
-the current is always small. It doesn't matter how many devices pull the wire
-low at the same time.
+When any of them pulls the wire low, the wire is low:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-open-drain-low.svg"
+</figure>
+
+The only way from the supply voltage to ground is through the resistor, so the
+current is always small. It doesn't matter how many devices pull the wire low at
+the same time.
 
 In your code, you ask for an open drain output in the pin's settings:
 
