@@ -104,6 +104,13 @@ connects to the supply voltage:
 --8<-- "assets/gpio-built-in-resistors.svg"
 </figure>
 
+When you press the button, the pin changes to the opposite level. With a
+pull-up, it goes low. With a pull-down, it goes high:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-built-in-resistors-pressed.svg"
+</figure>
+
 !!! info "What's the triangle?"
 
     The triangle is a **Schmitt trigger**. It turns the voltage on the pin into
