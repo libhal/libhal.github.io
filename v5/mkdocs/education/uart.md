@@ -146,13 +146,19 @@ The size of the receive buffer determines two things:
 - **How often your program has to read:** The buffer should be large enough to
   store all of the bytes that can arrive between two reads. Otherwise, unread
   bytes are overwritten.
-- **How often the processor is interrupted:** A driver that uses DMA gets an
-  interrupt each time the buffer fills, which it needs to calculate the receive
-  count. A small buffer fills very often, so its interrupts take processing time
-  away from the rest of your program. With a buffer of 1 byte, every byte causes
-  an interrupt, which is exactly what DMA is meant to avoid.
+- **How often the processor is interrupted:** It's common for DMA peripherals to
+  generate an interrupt each time the buffer fills completely, which the driver
+  uses to calculate the receive count. A small buffer fills very often, so its
+  interrupts take processing time away from the rest of your program. With a
+  buffer of 1 byte, every byte causes an interrupt, which is exactly what DMA is
+  meant to avoid.
 
-This table shows both for data that's received continuously at 115,200 baud:
+Some DMA peripherals can write to a circular buffer without any interrupts. As a
+general rule, though, use a reasonably large receive buffer, so that your
+program works well with either kind.
+
+This table shows both effects for data that's received continuously at 115,200
+baud, with one interrupt each time the buffer fills completely:
 
 | Buffer size | Time until it fills | Interrupts per second |
 | --- | --- | --- |
@@ -161,9 +167,10 @@ This table shows both for data that's received continuously at 115,200 baud:
 | 128 bytes | 11 ms | 90 |
 | 512 bytes | 44 ms | 23 |
 
-At a higher baud rate, the buffer fills faster, so use a larger one. If the
-buffer is so small that it fills again before the driver can handle the previous
-interrupt, those bytes are missing from the receive count.
+At a higher baud rate, the buffer fills faster, so use a larger one. If a driver
+relies on these interrupts, and the buffer is so small that it fills again
+before the previous interrupt is handled, those bytes are missing from the
+receive count.
 
 ### **Independent Readers:** Sharing a port within a program
 
