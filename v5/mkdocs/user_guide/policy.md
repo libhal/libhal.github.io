@@ -1,64 +1,67 @@
 # ⚖️ Policies & FAQ
 
-## 🧪 How do I know that a driver works?
+## 🧪 How are the drivers tested?
 
-Every libhal driver is reviewed by a person before it's added, and its code is
-checked automatically.
+Every driver is reviewed by a maintainer before it's added to libhal, and its
+code is checked by automated tools.
 
-The most important test is running it on real hardware. If nobody has done that
-yet, the driver's documentation has a warning. We keep a list of those as
-issues, so that we don't forget them.
+The most important test is running the driver on real hardware. If a driver
+hasn't been tested on hardware yet, its documentation contains a warning, and an
+issue in its repository tracks the missing test.
 
-An interface's documentation says exactly what each function does, and when it
-fails. All of its drivers have to follow that, so your application works the
-same way with each of them.
+The documentation of each interface specifies the behavior of its functions,
+including their errors. Every driver has to follow this specification, so your
+application works the same way with each of them.
 
-If a driver does something else, that's a bug. Please open an issue in the
-library's repository.
+If a driver behaves differently, this is a bug. Please report it as an issue in
+the repository of the library.
 
 ## 🔁 Can I use libhal 4 and libhal 5 together?
 
-No. Use one of them for your whole application, because their drivers don't fit
-together. libhal 5 is still in alpha, so its API can still change. The
-[home page](../index.md#library-versions) lists which versions work together.
+No. The drivers of the two versions aren't compatible with each other, so an
+application can only use one version. libhal 5 is in alpha, so its API can still
+change. The [home page](../index.md#library-versions) lists which versions work
+together.
 
-## 🏭 Do you use the vendors' code?
+## 🏭 Does libhal use code from chip vendors?
 
-No. Chip vendors often have their own libraries (SDKs), but many of their
-licenses only allow you to use them with that vendor's chips. That doesn't fit
-an open source library that works everywhere.
+No. Many chip vendors provide their own libraries (SDKs), but the licenses of
+these libraries often only allow their use with chips from the same vendor. This
+isn't compatible with an open source library that supports chips from every
+vendor.
 
-So we write our drivers ourselves, with the information in the public datasheets
-and manuals. We only use other code if its license allows it, such as Apache
-2.0.
+libhal's drivers are written from the information in public datasheets and
+reference manuals. Other code is only used if its license allows it, such as
+Apache 2.0.
 
-## 📄 What if a device has no public manual?
+## 📄 Does libhal support devices without public documentation?
 
-Then it won't get a driver in libhal. There are two reasons:
+No, for two reasons:
 
-1. We could publish something that the company wants to keep secret.
-2. If nobody can read how the device works, nobody can fix the driver.
+1. The driver could publish confidential information of the manufacturer.
+2. Other contributors couldn't maintain the driver without the documentation of
+   the device.
 
-You can still write one for yourself, in your own library. It works with all of
-libhal's interfaces.
+You can still write a driver for the device in your own library, and use it with
+all of libhal's interfaces.
 
 ## 💼 Can I use libhal in a product?
 
 Yes. libhal has the [Apache 2.0
-license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows you
-to sell what you make with it. You don't have to publish your own code. Read the
-license for the details, such as the notice that you have to include.
+license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows
+commercial use. You don't have to publish your own code. The license contains
+the exact requirements, such as the notice that your product has to include.
 
 ## 🛟 Is libhal safe enough for medical devices or cars?
 
-Not by itself. Products like these need an official safety certification, and
-libhal doesn't have one. It's one of our
-[long-term goals](../contributor_guide/philosophy.md#d3-safe-reliable).
+libhal doesn't have a safety certification, which these products require. A
+certification is one of our [long-term
+goals](../contributor_guide/philosophy.md#d3-safe-reliable).
 
-## 🙋 My device isn't supported. What can I do?
+## 🙋 What can I do if my device isn't supported?
 
 - **Write a driver.** [Writing a
-  Driver](../contributor_guide/writing_a_driver.md) shows how, step by step, and
-  we help you with the review.
-- **Ask for it.** Open an issue in the library that it belongs to. Include a
-  link to its datasheet.
+  Driver](../contributor_guide/writing_a_driver.md) explains the process step by
+  step, and the maintainers help you during the review.
+- **Request a driver.** Open an issue in the library that the device belongs to,
+  and include a link to its datasheet.
