@@ -70,8 +70,8 @@ instead:
 In this circuit, the LED is on when the pin is **low**, because current flows
 from the supply through the LED and into the pin. When the pin is high, both
 ends of the circuit are at 3.3 V, so no current flows. This is called **active
-low**. If an LED turns on when your program sets the pin to low, it's connected
-this way.
+low**. If an LED turns on when your program sets the pin to `false` (low), it's
+connected this way.
 
 ### **Current Limits:** What a microcontroller's pin can't do
 
