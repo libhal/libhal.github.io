@@ -117,7 +117,12 @@ while (true) {
 
 When the number of received bytes exceeds the size of the receive buffer, the
 port starts again at the beginning of the buffer and overwrites the oldest data.
-This is called a **circular buffer**.
+This is called a **circular buffer**. For example, this is what happens to a
+buffer of 8 bytes:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/uart-circular-buffer.svg"
+</figure>
 
 The receive count isn't reset when this happens, so it can be larger than the
 size of the buffer. You can still use it directly as an index, because
@@ -134,8 +139,31 @@ if ((serial.receive_count() - next) > serial.receive_buffer().size()) {
 }
 ```
 
-The buffer should be large enough to store all of the bytes that can arrive
-between two reads. At 115,200 baud, this is about 12 bytes per millisecond.
+### **Buffer Size:** Choosing the size of the receive buffer
+
+The size of the receive buffer determines two things:
+
+- **How often your program has to read:** The buffer should be large enough to
+  store all of the bytes that can arrive between two reads. Otherwise, unread
+  bytes are overwritten.
+- **How often the processor is interrupted:** A driver that uses DMA gets an
+  interrupt each time the buffer fills, which it needs to calculate the receive
+  count. A small buffer fills very often, so its interrupts take processing time
+  away from the rest of your program. With a buffer of 1 byte, every byte causes
+  an interrupt, which is exactly what DMA is meant to avoid.
+
+This table shows both for data that's received continuously at 115,200 baud:
+
+| Buffer size | Time until it fills | Interrupts per second |
+| --- | --- | --- |
+| 1 byte | 0.09 ms | 11,520 |
+| 16 bytes | 1.4 ms | 720 |
+| 128 bytes | 11 ms | 90 |
+| 512 bytes | 44 ms | 23 |
+
+At a higher baud rate, the buffer fills faster, so use a larger one. If the
+buffer is so small that it fills again before the driver can handle the previous
+interrupt, those bytes are missing from the receive count.
 
 ### **Independent Readers:** Sharing a port within a program
 
