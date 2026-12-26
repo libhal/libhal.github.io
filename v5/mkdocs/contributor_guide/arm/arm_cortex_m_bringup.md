@@ -1,49 +1,53 @@
 # 🆕 Add a Cortex-M Chip
 
-This page shows how to add support for a new Arm Cortex-M microcontroller to
-[libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu). The STM32F1 is the
-example, because it's the first family that works with libhal 5.
+This page explains how to add support for a new Arm Cortex-M microcontroller to
+[libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu). It uses the STM32F1
+as its example, which is the first family that libhal 5 supports.
 
 !!! note "This is the largest kind of contribution"
 
-    A new chip takes days, not hours. If a similar one is already supported,
-    such as another STM32F1, you may only need the first two steps.
+    Adding a new family of chips takes several days. If a similar chip is
+    already supported, such as another STM32F1, only the first two steps may be
+    required.
 
     Please open an issue in
     [libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu/issues) before you
-    start, so that nobody else does the same work.
+    start, so that other contributors don't work on the same chip.
 
 ## 📖 Get ready
 
-You need two documents from the chip's vendor:
+You need two documents from the vendor of the chip:
 
-- The **datasheet** has the pins, the memory sizes and the electrical limits.
+- The **datasheet** describes the pins, the memory sizes and the electrical
+  characteristics.
 - The **reference manual** describes every register. For the STM32F1, it's
   RM0008.
 
-You also need a board with the chip, and a way to put programs on it. A debugger
-helps a lot. See [Debugging Firmware](../../user_guide/debugging.md).
+You also need a board with the chip, and a way to flash programs onto it. A
+debugger is highly recommended. See [Debugging
+Firmware](../../user_guide/debugging.md).
 
-These are the steps. After step 4, you can blink an LED:
+The process consists of the following steps. After step 4, the chip can run a
+program that blinks an LED:
 
 | Step | What you add |
 | --- | --- |
-| 1 | A Conan profile, so that people can choose the chip |
-| 2 | A linker script, which says how much memory it has |
-| 3 | Lists of its peripherals and interrupts |
+| 1 | A Conan profile, which selects the chip |
+| 2 | A linker script, which specifies the chip's memory |
+| 3 | Lists of the chip's peripherals and interrupts |
 | 4 | Power, claims and pins |
 | 5 | The clocks |
-| 6 | Drivers for its peripherals |
-| 7 | The demos, to test everything |
+| 6 | Drivers for the chip's peripherals |
+| 7 | The demos, which test the drivers |
 
 ## 1️⃣ The Conan profile
 
-A profile tells Conan what to build for. They're in
-[conan-config2](https://github.com/libhal/conan-config2), in
-`profiles/hal/mcu/`.
+A profile contains the settings that Conan uses to build for a chip. The
+profiles are in the `profiles/hal/mcu/` directory of
+[conan-config2](https://github.com/libhal/conan-config2).
 
-First, one file for the family, which has everything that its chips share. This
-is `stm32f1`:
+First, create a file for the family, which contains the settings that all of its
+chips have in common. For example, this is `stm32f1`:
 
 ```ini
 [settings]
@@ -57,9 +61,9 @@ libc=custom
 ```
 
 Set `arch` to your chip's processor, such as `cortex-m0plus` or `cortex-m4f`.
-The `f` means that it can calculate with floating-point numbers in hardware.
+The `f` indicates that the processor has floating-point hardware.
 
-Then a small file for each chip. This is `stm32f103c8`:
+Then, create a file for each chip. For example, this is `stm32f103c8`:
 
 ```jinja
 {% set platform = "stm32f103c8" %}
@@ -68,8 +72,9 @@ Then a small file for each chip. This is `stm32f103c8`:
 
 ## 2️⃣ The linker script
 
-The linker puts your program together, and has to know how much memory there is.
-The scripts are in `v2/linker_scripts/`. This is `stm32f10xx8.ld`:
+The linker places the code and data of a program in memory, so it requires the
+addresses and sizes of the chip's memory. The linker scripts are in
+`v2/linker_scripts/`. For example, this is `stm32f10xx8.ld`:
 
 ```text
 __libhal_flash = 0x08000000;
@@ -79,20 +84,21 @@ __libhal_ram_size = 20K;
 __libhal_stack_size = 1K;
 ```
 
-The first two addresses and sizes are in the datasheet, in the chapter about the
-memory map. libhal adds the rest of the script by itself.
+The addresses and sizes of the flash memory and RAM are listed in the memory map
+chapter of the datasheet. The remaining parts of the script are provided by
+libhal.
 
-If the file has the same name as your platform, it's found automatically. If
-several chips have the same memory, they can share one file. Then add a rule for
-your family to `_resolve_linker_script()` in `v2/conanfile.py`. The `xx` in
-`stm32f10xx8` stands for the parts of the name that don't matter.
+If the file has the same name as the platform, it's selected automatically.
+Chips with the same memory can share a file, which requires a rule for the
+family in `_resolve_linker_script()` in `v2/conanfile.py`. The `xx` in
+`stm32f10xx8` represents the parts of the name that don't affect the memory.
 
 ## 3️⃣ Peripherals and interrupts
 
-Each family has its own folder in `v2/modules/`, and its own namespace, such as
-`hal::stm32f1`. Start with `constants.cppm`, which has two lists.
+Each family has its own directory in `v2/modules/`, and its own namespace, such
+as `hal::stm32f1`. Start with `constants.cppm`, which contains two lists.
 
-**`peripheral`** has a number for each part of the chip:
+**`peripheral`** contains a number for each peripheral of the chip:
 
 ```cpp
 export enum class peripheral : u8
@@ -105,13 +111,13 @@ export enum class peripheral : u8
 };
 ```
 
-The numbers aren't random. A chip has registers that turn its peripherals on,
-with one bit for each. If a number says which register and which bit, then one
-function can turn on any peripheral. Look for the "clock enable" registers in
-the manual.
+These numbers are derived from the registers that enable the peripherals, which
+have one bit for each peripheral. Each number encodes the register and the bit,
+so that a single function can enable any peripheral. These registers are called
+"clock enable" registers in the reference manual.
 
-**`irq`** has a number for each interrupt. Look for the **vector table** in the
-manual, in the chapter about the **NVIC**, and copy its numbers:
+**`irq`** contains a number for each interrupt. The numbers are listed in the
+**vector table**, in the **NVIC** chapter of the reference manual:
 
 ```cpp
 export enum class irq : cortex_m::irq_t
@@ -124,65 +130,68 @@ export enum class irq : cortex_m::irq_t
 };
 ```
 
-End the list with `max`, because the size of the table depends on it.
+The list must end with `max`, which determines the size of the interrupt table.
 
 ## 4️⃣ Power, claims and pins
 
-These are small, but every driver needs them:
+Every driver depends on the following modules:
 
 - **Power** (`power.cppm`): `power_on()`, `power_off()` and `reset_peripheral()`
   for any `peripheral`.
-- **Claims** (`claim.cppm`): remembers which peripherals and pins are in use, so
-  that a second driver throws `hal::device_or_resource_busy`. See
-  [Claimed hardware](../driver_guidelines.md#claimed-hardware).
-- **Pins** (`pin.cppm`): sets a pin to input, output, or one of its special
-  uses, such as a UART's TX.
-- **`output_pin` and `input_pin`** (`gpio.cppm`): your first two drivers.
+- **Claims** (`claim.cppm`): tracks which peripherals and pins are in use, so
+  that the constructor of a second driver throws `hal::device_or_resource_busy`.
+  See [Claimed hardware](../driver_guidelines.md#claimed-hardware).
+- **Pins** (`pin.cppm`): configures a pin as an input, an output, or one of its
+  alternate functions, such as the TX pin of a UART.
+- **`output_pin` and `input_pin`** (`gpio.cppm`): the first two drivers.
 
-Now you can blink an LED, before you've done anything with clocks. A chip starts
-with a slow clock of its own, which is enough for that.
+These modules are sufficient to blink an LED. The clocks don't have to be
+configured for this, because the chip starts with a slow internal clock.
 
 ## 5️⃣ The clocks
 
-Many drivers need to know how fast their peripheral runs. A UART can't make the
-right baud rate without it.
+Many drivers require the clock frequency of their peripheral. For example, a
+UART driver uses it to calculate the baud rate.
 
-Write two functions in `clock.cppm`:
+Implement two functions in `clock.cppm`:
 
-- **`configure_clocks()`** takes the settings of the whole clock tree, and
-  applies them. The manual has a drawing of it.
-- **`frequency(peripheral)`** returns how fast a peripheral runs. Read it from
-  the registers, so that it's always right.
+- **`configure_clocks()`** applies the settings of the clock tree, which is
+  shown in a diagram in the reference manual.
+- **`frequency(peripheral)`** returns the clock frequency of a peripheral. It
+  should calculate the frequency from the registers, so that the result is
+  always correct.
 
-!!! warning "Slow down the flash memory first"
+!!! warning "Configure the flash memory first"
 
-    Flash memory is often slower than the processor. Before you raise the clock,
-    tell the chip how many cycles it has to wait for it (**wait states**).
-    Otherwise it reads wrong instructions, and crashes in strange ways.
+    Flash memory is often slower than the processor. Before the clock frequency
+    is increased, configure the number of cycles that the processor waits for
+    the flash memory (**wait states**). Otherwise, the processor reads incorrect
+    instructions, which causes unpredictable crashes.
 
 ## 6️⃣ The drivers
 
-Add the peripherals in this order, because each one helps you to test the next:
+The following order is recommended, because the earlier drivers are useful for
+testing the later ones:
 
-1. **UART**, so that you can print
+1. **UART**, which allows programs to print text
 2. **Timers**, including PWM
 3. **I2C and SPI**
 4. **ADC**
-5. **DMA**, and then use it in the drivers above
+5. **DMA**, which can then be used in the previous drivers
 6. **CAN, USB and the others**
 
 [Writing a Driver](../writing_a_driver.md) and
-[Driver Guidelines](../driver_guidelines.md) explain how.
+[Driver Guidelines](../driver_guidelines.md) explain how to write these drivers.
 
-**Look for drivers that you can share.** Vendors often use the same peripheral
-in many chips. The parts that all STM32 chips have in common are in
-`v2/modules/stm32_generic/`. If your chip is an STM32, much of the work may
-already be done.
+**Reuse existing drivers where possible.** Vendors often use the same peripheral
+in many chips. The code that all STM32 chips have in common is in
+`v2/modules/stm32_generic/`. If your chip is an STM32, it may already support
+many of the peripherals.
 
-Some things are the same for every Cortex-M, so you don't have to write them.
-They are in `hal::cortex_m`:
+The following features are the same for every Cortex-M processor, and are
+already provided in `hal::cortex_m`:
 
-| What | Name |
+| Feature | Name |
 | --- | --- |
 | Interrupts | `initialize_interrupts()`, `enable_interrupt()` |
 | A timer | `systick_timer` |
@@ -192,24 +201,24 @@ They are in `hal::cortex_m`:
 
 ### Drivers that use DMA
 
-[DMA](../../education/dma.md) moves data while the processor does something
-else.
+[DMA](../../education/dma.md) transfers data without using the processor.
 
-Look for the "DMA" chapter in your chip's reference manual. These are the
-questions to answer:
+The DMA chapter of the chip's reference manual contains the information that a
+DMA driver requires:
 
-1. How many channels are there, and which peripherals can use each one?
-2. How do you set the source, the destination and the length?
-3. How large is each value? It's often 8, 16 or 32 bits.
-4. Can it start again from the beginning by itself? This is called **circular**
-   mode, and it's what a `hal::serial` needs to receive.
-5. Which interrupt tells you that a transfer has ended or failed?
+1. The number of channels, and the peripherals that each channel supports
+2. The registers for the source, the destination and the length
+3. The supported sizes of each value, which are often 8, 16 and 32 bits
+4. Support for **circular** mode, in which a transfer restarts at the beginning
+   automatically. A `hal::serial` driver uses this mode to receive data.
+5. The interrupts for completed and failed transfers
 
-Then write a class that claims a channel in its constructor, and releases it in
+Implement a class that claims a channel in its constructor, and releases it in
 its destructor. [`hal::stm32f1::dma_channel`][dma_channel] is a good example
 ([source](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32f1/dma.cppm)).
 
-This is how a driver uses that class to send a buffer, and wait until it's done:
+For example, here is how a driver uses this class to transmit a buffer, and wait
+until the transfer is complete:
 
 ```cpp
 void my_driver::send(std::span<hal::byte const> p_data)
@@ -230,61 +239,63 @@ void my_driver::send(std::span<hal::byte const> p_data)
 }
 ```
 
-- **The memory must stay valid until the transfer ends.** DMA doesn't know if
-  your buffer still exists, and would write over whatever is there now. The
-  `scope` stops the transfer if an exception is thrown, so that can't happen
-  here.
-- **Claim a channel only for as long as you need it.** `try_claim()` returns
-  nothing if the channel is taken, so that your driver can move the bytes itself
-  instead. Only keep a channel if data can arrive at any time.
-- **Check the longest transfer.** Every chip has a limit. For example, one
-  transfer of an STM32F1 can move up to 65,535 values.
+- **The memory must remain valid until the transfer is complete.** The DMA
+  controller continues to access the memory even if the buffer has been
+  destroyed, which can corrupt other data. In this example, the `scope` stops
+  the transfer if an exception is thrown, which prevents this.
+- **Only claim a channel for the duration of a transfer.** `try_claim()` returns
+  `std::nullopt` if the channel is in use, so that the driver can transfer the
+  bytes without DMA instead. A driver should only keep its channel if data can
+  arrive at any time.
+- **Check the maximum length of a transfer.** Every chip has a limit. For
+  example, one transfer of an STM32F1 can move up to 65,535 values.
 
 ??? question "Does DMA work with the processor's cache?"
 
-    Many small microcontrollers, such as the STM32F1, have no cache, so you
-    don't have to think about it there. Larger processors, such as a Cortex-M7,
-    keep copies of the memory in one. DMA doesn't see those copies. So a driver
-    has to write them back before it sends, and throw them away after it
-    receives.
+    Many small microcontrollers, such as the STM32F1, have no cache, so this
+    isn't an issue. Larger processors, such as the Cortex-M7, store copies of
+    the memory in a cache, which the DMA controller can't access. A driver for
+    these processors has to write the cache back to memory before it transmits,
+    and invalidate the cache after it receives.
 
 ## 7️⃣ Test it with the demos
 
 The demos in `v2/demos/` run on every supported chip. Each chip has a file in
-`demos/platforms/` that sets it up, and creates the drivers that the demos ask
-for. Copy `stm32f103c8.cpp`, and change it for your board.
+`demos/platforms/` that initializes the chip, and creates the drivers that the
+demos use. Copy `stm32f103c8.cpp`, and adapt it to your board.
 
-This builds all of them for your chip:
+These commands build all of the demos for your chip:
 
 ```bash
 conan create v2 -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP --version latest --build=missing
 conan build v2/demos -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP
 ```
 
-Start with `blinker`, then `uart`, and then the demo for each driver that you
-write.
+Start with `blinker`, followed by `uart`, and then the demo for each of your
+drivers.
 
-??? failure "It builds, but nothing happens"
+??? failure "The demo builds, but doesn't run"
 
-    Check these in order:
+    Check the following:
 
-    1. The program is at the right address. Compare the linker script with the
+    1. The program is at the correct address. Compare the linker script with the
        datasheet.
-    2. Interrupts are set up. `initialize_interrupts()` must be the first thing
-       that your platform calls.
-    3. The clocks are right. Remove `configure_clocks()`, and try again with the
-       clock that the chip starts with.
+    2. The interrupts are initialized. `initialize_interrupts()` must be the
+       first function that your platform calls.
+    3. The clocks are configured correctly. To verify this, remove the call to
+       `configure_clocks()`, which leaves the chip on its internal clock.
 
-    A debugger shows you where the program stops, which is usually the fastest
-    way to find out.
+    A debugger shows where the program stops, which is usually the fastest way
+    to find the cause.
 
 ## 📬 Share it
 
-Open one pull request for each step, instead of one large one at the end. Small
-ones are much faster to review, and you find out early if something should be
-different.
+Open a separate pull request for each step, instead of a single large one at the
+end. Small pull requests are faster to review, and allow problems to be found
+early.
 
-Say which board you used, and what you tested on it. If you couldn't test a
-driver, add a warning to its documentation, and open an issue for it.
+Describe the board that you used, and the tests that you performed. If a driver
+wasn't tested on hardware, add a warning to its documentation, and open an issue
+for the missing test.
 
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
