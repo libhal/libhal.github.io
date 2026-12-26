@@ -10,7 +10,7 @@
     .i2c-bus .end { text-anchor: end; }
     .i2c-bus .sda { stroke: #1e88e5; }
     .i2c-bus .scl { stroke: #f57c00; }
-    .i2c-bus .supply { stroke: var(--md-default-fg-color--light, #777); }
+    .i2c-bus .supply { stroke: #e53935; }
     .i2c-bus .sda-dot { fill: #1e88e5; }
     .i2c-bus .scl-dot { fill: #f57c00; }
   </style>
