@@ -7,8 +7,8 @@ receivers and Bluetooth modules.
 
 ## ⚙️ **Frames and Baud Rate:** How a UART works
 
-Each wire carries data in one direction. So what one device sends (**TX**) goes
-to where the other receives (**RX**):
+Each wire carries data in one direction. The TX line of each device connects to
+the RX line of the other, and both devices must share a common ground:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/uart-wiring.svg"
@@ -16,8 +16,8 @@ to where the other receives (**RX**):
 
 The TX and RX wires idle at a high voltage. To transmit a byte, the UART pulls
 its TX pin low for one bit, called the **start bit**. Then it sends the 8 bits
-of the byte, and ends with a high bit, called the **stop bit**. Together, that's
-called a **frame**:
+of the byte, and ends with a high bit, called the **stop bit**. This sequence of
+bits is called a **frame**:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/uart-frame.svg"
@@ -25,10 +25,10 @@ called a **frame**:
 
 Unlike I2C and SPI, a UART has no clock wire. The other device can send a byte
 at any time, so the receiver waits for the start bit, and then uses its own
-clock to read the rest. That's why it's called **asynchronous**. For this to
-work, both devices have to agree on how long a bit is. This is the **baud
-rate**, the number of bits each second. The most common one is 115,200, which
-sends about 11,500 bytes each second.
+clock to read the rest. This is why it's called **asynchronous**. For this to
+work, both devices must be configured with the same **baud rate**, which is the
+number of bits transmitted per second. The most common baud rate is 115,200,
+which transfers about 11,500 bytes per second.
 
 ### Learn more about UART
 
@@ -60,19 +60,20 @@ hal::stm32f1::usart serial(hal::stm32f1::peripheral::usart2,
 On another platform, replace `hal::stm32f1::usart` with that platform's serial
 port driver.
 
-When you connect a device, look up its baud rate in its datasheet. A few devices
-also need a parity bit or a second stop bit. You can set those in the same
-[settings][serial_settings]. Without settings, you get 115,200 baud, no parity
-and one stop bit, which suits most devices.
+When you connect a device, look up its baud rate, parity and number of stop bits
+in its datasheet, and pass them to the driver as
+[`hal::serial::settings`][serial_settings]. The default settings are 115,200
+baud, no parity and one stop bit, which work with most devices.
 
-Which pins a port uses depends on the driver, so look them up in the driver's
-[API docs](https://libhal.github.io/api/). To find those pins on your board,
-look at its **pinout**, which is a picture of the board that shows the name of
-each pin.
+The pins that a port uses are determined by its driver, and are listed in the
+driver's [API docs](https://libhal.github.io/api/). To locate those pins on your
+board, refer to the board's **pinout**, which is a diagram that shows the name
+of each pin.
 
 ## 📤 **Transmit (TX):** Sending data
 
-`hal::write()` sends text or bytes, and returns when all of it is sent:
+`hal::write()` transmits text or bytes, and returns once all of the data has
+been transmitted:
 
 ```cpp
 using namespace std::string_view_literals;
@@ -81,18 +82,22 @@ hal::write(serial, "Hello!\n"sv);
 hal::write(serial, { 0xB5, 0x62 });
 ```
 
-At 115,200 baud, 100 bytes take almost 9 ms.
+The time this takes depends on the baud rate. For example, transmitting 100
+bytes at 115,200 baud takes about 9 ms.
 
 ## 📥 **Receive (RX):** Reading data
 
 Bytes are received automatically in the background, using either interrupts or
 DMA, and stored in the receive buffer. These are the APIs to access them:
 
-- `receive_count()` is how many bytes have arrived since the port was created.
-  It only goes up.
-- `receive_buffer()` gives you the bytes.
+- `receive_count()` returns the total number of bytes that the port has received
+  since it was created.
+- `receive_buffer()` returns the receive buffer, which contains the received
+  bytes.
 
-Remember the count of the last byte that you read. Everything after it is new:
+To determine when new data has arrived, save the receive count in a variable,
+and compare it with the receive count retrieved later. In this example, `next`
+is the index of the next unread byte:
 
 ```cpp
 hal::usize next = serial.receive_count();
@@ -107,7 +112,7 @@ while (true) {
 }
 ```
 
-### **Circular Buffer:** Why you can't wait too long
+### **Circular Buffer:** When received data is overwritten
 
 The count can exceed the size of the buffer, because it counts every byte that
 the port has received since it was created. You can still use it directly as an
@@ -115,40 +120,43 @@ index, because `receive_buffer()` returns a `hal::circular_span`. If the index
 in `buffer[index]` is past the end of the buffer, it wraps around to the
 beginning.
 
-This also means that new bytes replace the oldest ones. If your program reads
-too late, you lose data:
+This also means that new bytes overwrite the oldest ones. If more bytes arrive
+between two reads than the buffer can store, the oldest unread bytes are lost.
+To detect this, compare the number of unread bytes with the size of the buffer:
 
 ```cpp
 if ((serial.receive_count() - next) > serial.receive_buffer().size()) {
-  // Some bytes are gone
+  // Some of the unread bytes were overwritten
 }
 ```
 
-So make the buffer large enough for everything that can arrive between two
-reads. At 115,200 baud, that's about 12 bytes for each millisecond.
+The buffer should be large enough to store all of the bytes that can arrive
+between two reads. At 115,200 baud, this is about 12 bytes per millisecond.
 
-### **Independent Readers:** Reading the same bytes twice
+### **Independent Readers:** Sharing a port within a program
 
-A program can have multiple readers of the same serial port. Each part of your
-program can have its own `next`, and read the same bytes without disturbing the
-others.
+A program can have multiple readers of the same serial port. Each reader saves
+its own receive count, such as `next` in the example above, so it can read the
+same bytes without affecting the others.
 
-### **Interrupts:** Reacting right away
+### **Interrupts:** Responding as soon as data arrives
 
-The loop above checks every 10 ms, which is fine for most devices. If you need
-to react faster, a [`hal::serial_interrupt`][serial_interrupt] can tell you when
-bytes stop arriving, or when half of the buffer is full.
+The loop above checks for new data every 10 ms, which is sufficient for most
+devices. If your application has to respond sooner, use the
+[`hal::serial_interrupt`][serial_interrupt] interface. It runs a callback when
+the RX line goes idle after receiving data, or when the receive buffer fills to
+its middle or its end.
 
 <!-- TODO(libhal/libhal-arm-mcu#330): Show hal::stm32f1::usart::interrupt here
      once it's merged. -->
 
-No driver supports this yet. The first one is still [in
-review](https://github.com/libhal/libhal-arm-mcu/pull/330).
+No driver implements this interface yet. The first implementation is currently
+[in review](https://github.com/libhal/libhal-arm-mcu/pull/330).
 
 ## 🛠️ **Using a Serial Port:** Writing a class that needs one
 
-Keeping track of the next byte is easy to get wrong, so put it in a class. This
-one gives you one new byte at a time:
+Instead of tracking the receive count in several places, you can put it in a
+class. This class returns the received bytes one at a time:
 
 ```cpp
 class byte_reader final
@@ -160,7 +168,7 @@ public:
   {
   }
 
-  /// The next byte, or nothing if no new one has arrived
+  /// Returns the next unread byte, or std::nullopt if there is none
   std::optional<hal::byte> read()
   {
     if (m_next == m_port->receive_count()) {
@@ -177,11 +185,11 @@ private:
 };
 ```
 
-[`hal::ref`][ref] is a reference that a class can store. The class doesn't own
-the port, it only uses it. `[[clang::lifetimebound]]` lets the compiler warn you
-if the port is destroyed before the class.
+[`hal::ref`][ref] is a reference that can be stored in a class. The class uses
+the port without owning it, so the port must outlive the class.
+`[[clang::lifetimebound]]` allows the compiler to warn you if it doesn't.
 
-This reads everything that has arrived:
+This code reads all of the bytes that have been received so far:
 
 ```cpp
 byte_reader reader(serial);
@@ -191,39 +199,46 @@ while (auto const value = reader.read()) {
 }
 ```
 
-To turn a class like this into a driver that everyone can use, see [Writing a
-Driver](../contributor_guide/writing_a_driver.md). If you want to support new
+To contribute a class like this to libhal as a driver, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). To add support for new
 hardware, see [Peripherals and
 adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ## 🔧 **Troubleshooting:** When something goes wrong
 
-??? failure "Nothing arrives"
+??? failure "No data is received"
 
-    1. TX goes to RX, and RX goes to TX. This is the most common mistake.
+    Check the following:
+
+    1. The TX line of each device is connected to the RX line of the other.
+       Connecting TX to TX is the most common mistake.
     2. The grounds of both devices are connected.
-    3. Connect your own TX to your own RX. If you receive what you send, your
-       code and pins are fine, and the problem is the other device.
+    3. Your own port works. Connect its TX pin to its RX pin, and transmit some
+       data. If you receive the same data, then your code and pins are correct,
+       and the problem is with the other device or its wiring.
 
-??? failure "I get the wrong characters"
+??? failure "The received data is incorrect"
 
-    The baud rates are different. Try the common ones: 9,600, 19,200, 38,400,
-    57,600 and 115,200.
+    The two devices are likely configured with different baud rates. Common baud
+    rates are 9,600, 19,200, 38,400, 57,600 and 115,200.
 
-    If only some characters are wrong, the clock of one device may not be exact
-    enough. A lower baud rate doesn't fix that, but a crystal does.
+    If only some of the bytes are incorrect, the clock of one of the devices may
+    not be accurate enough. A lower baud rate doesn't fix this, because the
+    error is a percentage of the length of each bit. Use a more accurate clock
+    source, such as a crystal.
 
 ??? failure "The constructor throws hal::operation_not_supported"
 
-    Your chip can't make that baud rate, or the driver doesn't support that
-    port. Its API docs list the ports that it supports.
+    Either the chip can't generate the requested baud rate, or the driver
+    doesn't support that peripheral. The supported peripherals are listed in the
+    driver's API docs.
 
-??? failure "The device has a port named RS-232"
+??? failure "The device has an RS-232 port"
 
-    RS-232 sends the same bytes, but with voltages from -15 V to 15 V. A
-    microcontroller's pin is made for 0 V to 3.3 V or 5 V, so that can destroy
-    the transistors inside it. Use an adapter, such as a MAX3232, which converts
-    the voltages.
+    RS-232 uses the same frames, but at voltages between -15 V and 15 V. The
+    pins of a microcontroller are only rated for 0 V to 3.3 V or 5 V, so
+    connecting them directly can destroy the transistors in the chip. Use a
+    level converter, such as a MAX3232, between the two devices.
 
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
