@@ -1,532 +1,220 @@
-# 🏗️ Architectural Design Decisions
-
-!!! warning
-    These docs use libhal v4 and do not represent v5.
-
-## A.1 Always use modern C++
-
-libhal uses the modern C++. Meaning that libhal is will follow the most modern
-and available compilers available. When a sufficient number of features have
-become available in both GCC & Clang and are determined to be useful to libhal
-libhal will increment its major number to indicate that it has upgraded compiler
-versions.
-
-This decision exists to escape the issues of vendor and toolchain lock in thats
-prevalent in the C++ and embedded industry. With sufficient testing, upgrading
-compilers shouldn't result in bugs in applications.
-
-## A.2 Interface Design Choices
-
-Interfaces MUST follow this layout:
-
-- Use `#pragma once` at the start of the file: Simpler than an include guard
-- All `virtual` functions must be private & each `virtual` functions is
-  accompanied by a public API that is used to call the virtual API
-- ~~The return type of each API MUST be a `result<T>` where `T` is a structure.~~ Amendment 1.0: Return types should never be a structure with the
-  expectation that it can be grown in the future. This is an ABI break.
-
-Pragma once is needed to ensure files are included once. Its less error prone
-then hand writing include guards.
-
-The reasons for a private virtual with public API can be found in this
-article (TODO: add link to article).
-
-Returning a structure for each API means that, in the future, if the return type
-needs to be extended, it can be done without breaking down stream libraries. For
-example:
-
-```C++
-class adc {
-  struct read_t { // V1
-    float percentage;
-  };
-  struct read_t { // V2
-    float percentage;
-    // Optional field that is default initialized to std::nullopt indicating
-    // that it defaults to not exist
-    std::optional<uint8_t> bit_resolution = std::nullopt;
-  };
-};
-```
-
-Given that the field `bit_resolution` is an optional, code looking for it can
-determine if it is available or not, and code that never used it can ignore it.
-
-### A.2.1 No utility methods in interfaces (UFCS)
-
-Utility functions shall not exist in interface definitions. For example,
-`hal::i2c` could have a `hal::i2c::write()` and `hal::i2c::read()` function
-implemented in its interface.
-
-This has the effect of reducing the number of headers in the interface files and
-dependencies. This, in turn, results in an interface that is minimal, clean, and
-simple.
-
-The major purpose of this is to keep compile times down as much possible for
-each interface. This also ensures that the "pay-for-what-you-use" model is
-followed. No need to pay for a utility you never planned to use.
-
-The final reason is in preparation for UFCS (Unified Function Call Syntax). UFCS
-is a proposal for C++23 and C++26. It did not get into C++23 but is slated for
-review in 26. For more details see this page [What is unified function call
-syntax anyway?](https://brevzin.github.io/c++/2019/04/13/ufcs-history/).
-
-## A.3 Using tweak files over macros
-
-Tweak files were used as an alternative to MACROS. MACROs can be quite
-problematic in many situations and are advised against in the core C++
-guidelines. The benefits of tweak files can be found
-[here](https://vector-of-bool.github.io/2020/10/04/lib-configuration.html).
-
-## A.4 ❌ ~~Header Only Implementations~~ ➡️ (See Amendment A.21)
-
-libhal libraries and drivers are, in general, header-only. libhal uses header
-only implementations in order to enable the broadest set of package managers,
-build system and projects to use it.
-
-The strongest reason for a header-only approach is due to the fact that libhal
-libraries never intend to be distributed in prebuilt binaries. Conan is designed
-to ship with prebuilt binaries or build against the host machine. These settings
-can be altered, but you still end up with a single global prebuilt binary for a
-driver does not make sense when that driver could be used in a variety of
-environments such as the host device for host side tests, a specific target
-device, and a target device that is in the family of that specific target
-device.
-
-For example, lets consider libhal-arm-mcu. If you are building to target the lpc4078
-chip then that prebuilt ought to be built with usage of FPU registers enabled.
-But if you use that same prebuilt with the lpc4074, you'll find that the program
-crashes because the 74 variant does not have an FPU. You can attempt make a
-prebuilt binary for ever possible build variation that an embedded engineer may
-want, but you'll always come up short. The better approach is to simply build
-the library each time, thus ensuring that the build flags are considered each
-time.
+# 🏗️ Design Decisions
 
-If compile-times are a concern, there are reasonably easy methods for managing
-this. See [Handling Long Compile Times](#).
+This page describes the most important design decisions of libhal 5, and the
+reasons for each one. Read it to understand why libhal works the way it does, or
+before you propose a change to it.
 
-## A.5 Encapsulated Memory Mapped Classes
+Several decisions have changed since libhal 4. They're listed in [What changed
+since libhal 4](#what-changed-since-libhal-4), and the original reasons are on
+the [libhal 4 page](https://libhal.github.io/4/contributor_guide/architecture/).
 
-Target drivers that use Memory-Mapped-IO usually come with a vendor generated
-header file that describes each peripheral as a structure type, along with bit
-mask MACROs, and MACROs that result in pointers to each peripheral in memory.
-The main problem using these headers files causes is naming conflicts. Many of
-these vendor generated headers work with both C and C++. Meaning that namespaces
-are not utilized. And many do not expect that they will be used in an
-environment where another vendor generated header file will exists. So no care
-is taken to ensure that the names of the types are unique. This WILL cause
-linker errors as the linker sees both `GPIO_TypeDef` from an STM library and
-`GPIO_TypeDef` from an LPC library that aren't the same.
+## 🔗 Interfaces with virtual functions
 
-Because of this we have style [S.x Encapsulated Memory Mapped classes]()
-guideline.
+**Drivers and applications use interfaces, and the actual driver is selected at
+run time.**
 
-## A.6 Using `hal::function_ref` over `std::function&`
+C++ can also select the driver at compile time, with templates. This avoids the
+cost of a virtual function call, but almost all of the code that uses a driver
+then has to be a template too. This increases compile times, results in error
+messages that are harder to read, and prevents a program from selecting a driver
+at run time.
 
-`std::function` has all of the flexibility and functionality needed, but it has
-the potential to allocate and requires potentially expensive copy operations
-when passed by value.
+The cost is small. On an STM32F103 at 72 MHz, setting a pin takes about 30 clock
+cycles with a normal function call, and 34 with a virtual one.
 
-`hal::function_ref` is a non-owning version of the `std::function`, with a size
-of just two pointers. `hal::function_ref` fits most use cases in that class
-functions that take them only need them for the duration of the function and do
-not need to own them for later.
+[Interface Guidelines](interface_design.md) explains how virtual functions work,
+and how libhal's interfaces are designed.
 
-!!! info `hal::function_ref` is an alias for `tl:function_ref` which comes from
-    the project
-    [TartanLlama/function_ref](https://github.com/TartanLlama/function_ref).
+## 🚨 Exceptions for errors
 
-## A.7 Using `virtual` (runtime) polymorphism
+**libhal reports errors with C++ exceptions, not with return values.**
 
-Polymorphism is critical for libhal to reach the goals of flexible and easy of
-use. Static based polymorphism, by its nature, is inflexible at runtime and can
-be quite complicated to work with.
-
-Runtime polymorphism, or the usage of `virtual` enables a broader scope of
-flexibility and isolation between drivers and application logic. The only
-downside to using `virtual` polymorphism is the cost of a virtual function call.
-But the actual cost of making a virtual function call is usually tiny in
-comparison to the work performed in the actual API call. In most cases the call
-latency and lack of inlining of a virtual call isn't an important factor in most
-applications.
-
-And over all, along with the broad amount of flexibility comes the ease of use.
-Virtual polymorphism for interfaces is very easy to perform and has a ton of
-language support.
-
-## A.8 Strongly Leverage Package Managers
-
-Finding and integration libraries into C++ programs is a pain. Doing the same
-thing for embedded is doubly so, especially if there is vendor IDE lock in.
-libhal seeks to escape this by using the available package managers and indexes.
-
-Libhal was designed around and split up into parts that each come together via
-these package managers. The purpose of this design is to achieve:
-
-- Stable version and release control for each library
-- Can be easily found the indexes
-- Ease of integration
-
-## A.9 Foundation & Interface Stability
-
-`libhal-util`, `libhal-mock` and `libhal-soft` were all apart of `libhal`
-originally, but due to the constant changes and API breaks in those categories
-of code, the version number of `libhal` would increment constantly, shifting the
-foundation of the ecosystem. To prevent constant churn and API breaks `libhal`
-was split into those 4 libraries.
-
-The goal is to keep the version number for `libhal` constant for long periods of
-time to prevent breaking down stream libraries, drivers, and applications.
-
-## A.10 libhal driver directory
-
-One of the libhal repos will contain a directory of libhal libraries that extend
-it along with which interfaces it implements and what type of library it is.
-
-Official libhal libraries must go into the directory. Developers outside of the
-libhal organization can also contribute to and opt into this directory by making
-a PR to the repo containing the directory.
-
-The purpose of this is to make finding and exploring the available set of
-drivers easier for the end developer by having them all in one place.
-
-## A.11 Github Actions & Remote Workflows
-
-libhal uses github and github action "workflow_dispatch" to allow other repos to
-reuse libhal's continuous integration steps. The actions are configurable via
-input parameters to allow libraries to customize and control how the CI works.
-
-libhal's CI attempts to use as many tools as reasonable to make sure that the
-C++ source code follows the style guide, C++ core guidelines and retains a
-certain level of quality. All official libhal libraries must opt in to the common
-libhal/libhal workflow.
-
-This helps to ensure that all projects are held to the same standard and
-quality. The workflow files can be found in `libhal/libhal/.github/workflows`.
-
-## A.12 Boost.UT as our unit testing framework
-
-Boost.UT was chosen for its lack of macros, stunning compile time performance,
-and its ease of use.
-
-## A.13 ❌ ~~Boost.LEAF for error handling~~ ➡️ (See Amendment A.22)
-
-One major issue with any project is handling errors. Because the `libhal`
-interfaces can be used in such broad environments, it is hard to determine what
-the BEST error type in advance could work for all users. Some use error codes,
-some use `std::expected<T, E>`, and some use exceptions.
-
-Error codes are problematic as they tend to lack details and context around an
-error. Sometimes the documentation along with the error code provides all of the
-necessary context, but many times more context is needed.
-
-`std::expected<T, E>` seems like a better alternative to error codes, but... is
-it really? What should `E` be? An error code? What if we have it be an error
-code and a const string. What if we want a file name and function name? What
-about a line number? What about 16 bytes for holding context information about
-the error? That should be enough, right? What about- what about- what about? ...
-wait, how big is this error type? 32 bytes? Wasn't this supposed to be light
-weight? Unfortunately, `std::expected` is not a good choice for interfaces with
-extremely broad and unknowable of error states. This forces the error type to be
-massive to accommodate everything and everyone.
-
-Exceptions somewhat fix this issue but are still lacking. The benefit of
-exceptions is that you can throw just about anything, meaning the developer can
-provide loads of information in the thrown object. But exceptions fail on 4
-counts:
-
-  - Exceptions tend to not be available for embedded systems, either due to a
-    toolchain not compiling with them enabled or because a project has strict
-    requirements that forbid exceptions.
-  - When exceptions do occur, the amount of time it takes to reach its catch can
-    take a long time, longer than what real time applications can handle.
-  - Normally requires heap allocation
-  - Exceptions can only throw one type and the cost of those thrown exceptions
-    are always paid for.
-
-Boost.LEAF has the following properties:
-
-  - Portable single-header format, no dependencies.
-  - Tiny code size when configured for embedded development.
-  - No dynamic memory allocations, even with very large payloads.
-  - Deterministic unbiased efficiency on the "happy" path and the "sad" path.
-  - Error objects are handled in constant time, independent of call stack depth.
-  - Can be used with or without exception handling.
-  - Can throw more than 1 error at a time
-
-All of these features are critical for libhal to have the performance for real
-time applications.
-
-The last feature is important for debugging, bug reports, and context specific
-error handling. Boost.LEAF gives the driver the choice to emit several error
-types and allows the user to pick out which one they would like to opt to catch
-if any of them. This can be used to capture an error code as well as s snapshot
-of the register map of a peripheral, the object's current state or even a debug
-message.
-
-## A.14 ~~Using Statement Expressions with `HAL_CHECK()`~~ ➡️ (See Amendment A.22)
-
-`HAL_CHECK()` is the only MACRO in `libhal`. It exists because there is nothing
-like Rust's `?` operator which either unwraps a value or returns an error from
-the current function. The "Statement Expression" only works with GCC & Clang
-which is one of the reasons why `libhal` only supports those compilers. Compare
-the following two expressions:
-
-```C++
-// 1. Using statement expressions
-auto percentage = HAL_CHECK(adc.read()).percentage;
-
-// 2. Without using statement expressions
-HAL_CHECK(adc_read_temporary, adc.read());
-auto percentage = adc_read_temporary.percentage;
-```
-
-The second option looks very unnatural and require explanation. On the other
-hand users who have never seen `HAL_CHECK()` in action have an immediate idea of
-how it works in the first section of the code. Portability to other compilers
-was sacrificed in order to make the code easier to read, understand, and write.
-
-## A.15 `libhal` WILL NOT use fixed point
-
-Because fixed point will NOT result in better performance or space savings
-compared to SOFTWARE floating point. Team did venture to use fixed point
-throughout the entire code base and when we felt that the fixed point code
-reached a point where it was usable everywhere, we benchmarked it and got these:
-
-```
-double_time            = 8921794
-[i64 +Round]fixed_time = 4558238 (best fixed point option)
-[soft]float_time       = 1424913
-[i64 -Round]fixed_time = 1410720 (precision issues)
-[i32 +Round]fixed_time = 815107  (will easily overflow)
-[hard]float_time       = 110089  (not always available)
-[i32 -Round]fixed_time = 95085   (will not actually work)
-```
-
-Here is an old gist of the example:
-[kammce/fixed_v_float.cpp](https://gist.github.com/kammce/920166314b8b49924f906bd8d26f2450)
-
-The above metrics were for a program that run a map function to map an input
-number from one range to another range. The numbers on the right hand side are
-the number of cycles of a Arm Cortex M4F DWT counter. Fixed point 32-bit
-integers is enough for a representation but to handle arithmetic like
-multiplication, 64-bit integers were needed. Those 64-bit operations resulted in
-computation time approaching double floating point. If a system used 32-bit
-floats, the 32-bit fixed point would be ~4x slower. If a system used double
-floating point in software mode, it will only be ~2x slower than 32-bit fixed
-point. Fixed point, over all, is more expensive in terms of space and time.
-
-If you don't believe the metrics measured here, you can also check [fpm
-performance
-metrics](https://github.com/MikeLankamp/fpm/blob/master/docs/performance.md).
-Notice how fpm fairs far worse for anything that isn't addition/subtraction.
-
-See these articles for more details:
-
-- [You're Going To Have To
-  Think!](https://accu.org/journals/overload/18/99/harris_1702/)
-- [WHY FIXED POINT WON'T CURE YOUR FLOATING POINT
-  BLUES](https://accu.org/journals/overload/18/100/harris_1717/)
-- [WHY RATIONALS WON’T CURE YOUR FLOATING POINT
-  BLUES](https://accu.org/journals/overload/19/101/harris_1986/)
-- [Why Computer Algebra Won’t Cure Your Floating Point
-  Blues](https://accu.org/journals/overload/19/102/harris_1979/)
-- [Why Interval Arithmetic Won’t Cure Your Floating Point
-  Blues](https://accu.org/journals/overload/19/103/harris_1974/)
-
-## A.16 `libhal` does NOT use a units library
-
-Unit libraries have the potential to really help prevent an entire category of
-unit based errors, it is also extremely difficult and annoying to use.
-
-Th article [Unit of measurement libraries, their popularity and
-suitability](https://onlinelibrary.wiley.com/doi/10.1002/spe.2926) goes into
-detail about the usability issues faced by unit libraries. Because, at the time
-of writing `libhal` there is not a unit library that is easy to use and concise,
-`libhal` decided to simply stick with 32-bit floats and helper UDLs.
-
-## A.17 ~~Always return `hal::result<T>` from every API~~ ➡️ (See Amendment A.22)
-
-Every interface in libhal returns a `hal::result<T>` type.
-
-The return types should be a `result<T>` because the implementation could be
-an abstraction for anything. As an example, it could come from an I2C to PWM
-generator and if something goes wrong with the i2c communication, the
-information must be emitted from the function.
-
-## A.18 Using `inplace_function`/`hal::callback` for interrupt callbacks
-
-There are interfaces such as `hal::can`, `hal::interrupt_pin`, and
-`hal::timer` that all have APIs for setting a callback.
-
-Because those callbacks could be lambdas, function objects, pure functions, or
-other callable types, we need a polymorphic type erased function type that can
-take any callable type as input and call it when its `operator()` is called.
-
-The options for these callbacks are:
-
-- `std::function`
-  - PROS
-    - Part of the standard library
-    - Can take any callable type without restrictions
-  - CONS
-    - Allocating (compiler implementations will use SBO but the size of
-      those buffers are not specified in the standard and should not be
-      relied upon)
-    - Can be quite large in size (40 bytes on 32-bit arm)
-- `function_ref`
-  - PROS
-    - Very lightweight (very fast construction)
-    - Very small size (2 pointers in size)
-  - CONS
-    - For this to work as a callback, the callable passed to the
-        `function_ref` must have a lifetime that is greater than the object
-        implementing the interface.
-- `inplace_function`
-  - PROS
-    - Works and behaves just like `std::function`
-  - CONS
-    - Fixed callable size limit
-
-`std::function` is automatically out because it is allocating. Using
-`std::function` for any interface API would ensure that applications that
-disallow dynamic allocations after boot or in general could never use them.
-
-`function_ref` has two great PROS but the largest CON is lifetime issues that
-are really easy to fall into. Specifically something like this:
-
-```C++
-obj.on_event([&single_capture]() {
-  // does a thing  ...
-});
-```
-
-The lambda is actually a temporary! So after this call it is out of scope and
-no longer exists. If the reference to temporary is stored and called later,
-the code WILL suffer from a "stack use after scope" violation which is
-undefined behavior.
-
-`inplace_function` has all of the features of `std::function` but with limited
-size. Due to this, constructing an `inplace_function` is deterministic and
-relatively light weight.
-
-## A.19 `hal::callback` sizing
-
-`hal::callback` is an alias to `inplace_function` with a buffer size of 2
-pointers (`sizeof(std::intptr_t) * 2`). This size was chosen in order to be
-small and easily storable. Two pointers worth of size should be enough to hold
-a pointer to `this` in classes as well a pointer to some sort of state object.
-
-The size of the callback object was not chosen in order to improve the
-performance of calling callback setting class functions. Even with the small
-size of `hal::callback`, its too large to take advantage of register based
-parameter passing. Thus the size of 2 pointers was mostly to help in keeping
-the memory footprint of the `callback` small. In most cases, setting an
-callback is something that is either done once or done very infrequently, and
-thus does not get much of a benefit from higher performance function calls.
-
-## A.20 ~~Why functions that setup events do not return `hal::status`~~  ➡️ (See Amendment A.22)
-
-Functions like `hal::can::on_receive()` and `hal::interrupt_pin::on_trigger()`
-return void and not `hal::status` like other APIs. Thus these functions cannot
-return an error and are considered "infallible". There infallibility
-guarantee makes constructing drivers using these interfaces easier. It also
-eliminates the need for drivers to concern themselves with handling errors from
-these APIs.
-
-This guarantee is easily made, because having any one of these APIs fail IS A
-bug and not something that a developer should or could be responsible with
-handling. These APIs MUST be implemented as target library peripheral drivers
-because setting interrupts is something that only target and processor libraries
-can do. Setting up and configuring interrupts is only possible if the processor
-supports it. Being apart of a target library means that they know exactly
-the set of possible configurations that are allowed. This also means that
-constructing a target peripheral with interrupt customization can be include
-compile time checks as well.
-
-## A.21 Critical importance of providing prebuilt binaries
-
-This amends architectural component A.4 and pivots away from header only
-libraries over to prebuilt binaries.
-
-The following are the reasons why supporting, producing and distributing prebuilt
-binaries is critical to libhal.
-
-- ⏱️ **Faster compilation times**: When a project grows in size, compiling
-  a C++ codebase can become time-consuming. By using precompiled binaries,
-  the compiler has less work to do because portions of the code have already
-  been compiled. It doesn't need to parse and compile the same headers over and
-  over again. Developers will refuse to use libhal if it results in extremely
-  long compilation times. They will tire of the project and seek faster to
-  compile alternatives.
-- ✅ **Consistency**: With precompiled binaries, you can be sure that the same
-  code will be compiled in the same way, which can reduce inconsistencies
-  between different environments or build configurations. libhal will not be
-  taken seriously if libhal didn't use prebuilt binaries and also support
-  producing them. Distributing consistent code in a consistent form will be a
-  requirement for many organizations seeking to use libhal.
-- 📦 **Code distribution and updates**: When distributing C++ code, rather than
-  give out the full source code or require users to compile it themselves,
-  providing a precompiled binary is more user-friendly. Updates to the program
-  can also be handled by replacing the old binaries with the new ones, without
-  requiring the end-user to handle the compilation process. The philosophy of
-  conan regarding library packages is that, at their core, C++ libraries are
-  header files and prebuilt binaries.
-- 🔒 **Protection of Intellectual Property**: Precompiled binaries are much
-  harder to reverse-engineer than raw source code. If a developer wants to
-  write an application and distribute the binary, but the C++ code contains
-  proprietary algorithms or trade secrets that you don't want to expose to the
-  public, distributing it as a precompiled binary can provide an additional
-  layer of protection.
-
-In order to provide the best experience for our developers as well as necessary
-features of the platform, libhal emphasizes prebuilt libraries over header only.
-
-!!! note
-    Why the sudden change from A.4 to this? Supporting header-only made bringing
-    up libhal much easier. The process of implementing prebuilt binaries
-    required adding additional architecture settings, required the use of
-    conan profiles to make the arm-gnu-toolchain available globally for all
-    packages, figuring out how to insert architectural compiler flags and ensure
-    they propagate to all packages took time and was a complex process. And
-    header-only libraries allowed the initial version of libhal to bypass all
-    of this.
-
-## A.22 Use C++ Exception for Error handling
-
-libhal uses C++ exceptions for these reasons:
-
-1. Removes runtime cost of calling functions that error codes, result types,
-   and sentinel variables.
-2. Reduces code size greatly by:
-   1. Amortizing the error handling mechanism to a single set of functions
-      rather than distributing the workload across all functions that can error.
-   2. Unwind information is a compressed ISA that only needs 8 bits per
-      instruction in ARM (32 and 64), where as normal ARM or Thumb-2 which require 16 to 32 bits of information, resulting in code bloat.
-   3. GCC's Language Specific Data Area (LSDA) is a further compressed data
-      structure for determining if a frame contains a suitable catch block or cleanup routine.
-
-Issues regarding memory allocations can be overcome by simply overriding/
-wrapping `__cxa_allocate_exception` and using a statically allocated buffer.In
-the case of multiple threads, each thread can be given its own memory buffer
-through TLS or a circular pool of blocks with an `std::atomic<int>` for every
-thread to use.
-
-Exception throw runtime can be reduced by optimizing `__cxa_throw`'s
-implementation.
-
-The runtime is determinist because the grand majority of our code is statically
-linked. This means our code is not concerned with shared library locking the
-exception table down with a mutex to update it. This mutex lock will blocking
-threads from continuing to unwind, making the time non-determinist. Once you
-remove that, your unwind time is deterministic.
-
-The issue with massive code bloat when you enable `-fexceptions` only comes
-from the linux version of `std::terminate` which uses `<iostream>` and some
-other locale related stuff. Simply overriding this with your own implementation
-fixes this issue and reduces code size by ~100kB.
-
-A link to a paper written by Khalil Estell will be linked here to describe in
-detail why C++ exception handling is the superior error handling mechanism for
-embedded systems and software in general when performance and code size are
-critical concerns.
+Almost every operation can fail. For example, a pin can belong to another chip
+that's connected over I2C, so even turning on an LED can result in an error. If
+every function returned an error code, all of the code between the driver and
+the application would have to check for errors and pass them on, even if it
+can't handle them.
+
+With exceptions, only the code that detects the error and the code that handles
+it are involved. The code in between remains simple, and has no additional cost
+if there is no error.
+
+Exceptions are often avoided on microcontrollers, because the implementations of
+most compilers are large and slow. libhal has its own implementation,
+[libexcept](https://github.com/libhal/libexcept#performance). On an STM32F103,
+it requires about 3.6 kB, and throws an exception about 14 times faster than the
+compiler's own implementation.
+
+[Error Handling Guidelines](error_handling.md) explains how to use them.
+
+## ⏳ Functions wait until they're done
+
+**A libhal function returns when its operation is complete. The application
+determines what the processor does in the meantime.**
+
+There are alternatives to this design. A function could return immediately and
+run a callback when the operation is complete, or it could be a coroutine, which
+is a function that can be suspended and resumed. An early version of libhal 5
+used coroutines, but they were removed for two reasons:
+
+- **They affect all of the calling code.** If a driver function is a coroutine,
+  every function that calls it has to be a coroutine too.
+- **They increase the size of programs.** Without coroutines, the size of the
+  USB demo decreased from 64 kB to 41 kB.
+
+In the current design, a driver calls `hal::sleep_for()` or waits for a
+`hal::notifier`. On a small microcontroller, this puts the processor to sleep.
+With an operating system, it allows other threads to run. The code of the driver
+is the same in both cases.
+
+[How Waiting Works](../user_guide/waiting.md) explains the details.
+
+## 🔔 Callbacks are objects
+
+**To handle an interrupt, an application passes an object with a callback
+function to the driver. The driver only stores the address of the object.**
+
+libhal 4 used `hal::callback`, which stores a copy of a function or lambda. Its
+size is fixed, so every driver had to reserve enough memory for the largest
+supported lambda, and a lambda with too many captures didn't compile.
+
+A callback object can have any size, and the application determines where it's
+stored. In return, it must exist for as long as the interrupt can call it. The
+driver returns a `hal::subscription`, which removes the callback when it's
+destroyed.
+
+## 🔢 Integers instead of floating point
+
+**Measurements are 64-bit integers in small units, such as microvolts.**
+
+Many microcontrollers don't have floating-point hardware, so floating-point
+calculations require a lot of time and memory. On these microcontrollers,
+integers are 2 to 5 times faster.
+
+The integers have 64 bits, because the range of 32 bits is too small. For
+example, the calculation of the power for 5 V and 100 mA already exceeds it in
+these units. The measurements are in the [Driver
+Guidelines](driver_guidelines.md#integers).
+
+## 📏 A library for units
+
+**The type of a value includes its unit, which is implemented with
+[mp-units](https://github.com/mpusz/mp-units).**
+
+For example, a `hal::hertz` can't be used as a value in kilohertz or volts by
+mistake, because the program doesn't compile. This prevents errors that are
+otherwise difficult to detect, and has no cost at run time.
+
+libhal 4 didn't use a units library, because the available libraries were too
+difficult to use at the time.
+
+## 📦 Drivers without the heap
+
+**A driver is created by calling its constructor, and the application determines
+where it's stored. Drivers never allocate memory.**
+
+Many small systems don't have a heap, which is memory that a program can
+allocate at run time. Other systems only allow allocations when the program
+starts, because later allocations can fail.
+
+This also allows the compiler to analyze the lifetime of the drivers, and to
+report a warning if a driver uses an object that has been destroyed.
+
+## 🧩 Helpers outside of interfaces
+
+**An interface only contains the functions that drivers must implement. All
+other functionality is provided by free functions in `libhal-util`.**
+
+For example, the only function of `hal::i2c` is `transaction()`. `hal::write()`
+and `hal::read()` call this function, and work with every I2C driver. New
+helpers can be added without changing the interface, and a program only contains
+the helpers that it uses.
+
+## 🗂️ Many small libraries
+
+**The interfaces are in a separate library, `libhal`, which changes as rarely as
+possible.**
+
+Every other library depends on it. If the interfaces, helpers and drivers were
+in a single library, each new driver would require a new version of the whole
+library. With separate libraries, a change to a sensor driver doesn't affect the
+other libraries.
+
+[Ecosystem Organization](organization.md) lists the libraries.
+
+## 🚚 Conan and compiled packages
+
+**The libraries and the compiler are distributed as precompiled Conan
+packages.**
+
+C++ has no standard package manager, and the tools of chip vendors often only
+support their own chips. With Conan, every developer uses the same compiler and
+the same settings on every computer.
+
+The packages are compiled for each supported processor, so building an
+application only compiles the code of the application. Early versions of libhal
+4 didn't have precompiled packages, so every library had to be compiled too.
+
+## ✨ Modern C++
+
+**libhal uses new C++ features as soon as its compiler supports them, if they
+make libhal safer or easier to use.**
+
+libhal 5 needs C++23, and uses modules (`import hal;`) instead of headers. It
+currently only supports LLVM 23, which is the first compiler that supports all
+of the required features. The [Style Guide](style.md) explains how these
+features are used.
+
+This is possible because the compiler is distributed with Conan, so developers
+don't depend on the compiler of their operating system or chip vendor.
+
+## 🧾 Our own register definitions
+
+**libhal defines the registers of each chip itself, instead of using the files
+of the vendor.**
+
+The files of different chips define the same names with different contents, so a
+program can't use the files of two chips at the same time. Many of these files
+also have licenses that only allow their use with the vendor's own chips.
+
+The definitions are based on the public reference manuals, and only contain the
+registers that a driver uses.
+
+## 🏷️ The version in the namespace
+
+**Everything is in a namespace with its major version, such as
+`hal::inline v5`.**
+
+The namespace is inline, so your code doesn't have to include the `v5`. It
+prevents code for libhal 4 and libhal 5 from being linked together by mistake.
+The [Style Guide](style.md#s46-versioned-inline-namespaces) has the rules.
+
+## 🧪 Tests
+
+**The most important test of a driver is performed on real hardware.** Unit
+tests are used for code that doesn't depend on hardware, such as calculations.
+They're written with [Boost.UT](https://github.com/boost-ext/ut), because it's
+small, compiles quickly and doesn't use macros.
+
+All of the libraries use the same automated checks, which are defined in the
+[ci](https://github.com/libhal/ci) repository, so an improvement applies to
+every library.
+
+## 🔄 What changed since libhal 4
+
+| Topic | libhal 4 | libhal 5 |
+| --- | --- | --- |
+| Numbers | `float` | Integers in small units |
+| Units | Plain numbers | Types with units |
+| Callbacks | `hal::callback` | Callback objects and subscriptions |
+| Code | Headers | Modules |
+| Creating drivers | Often from a manager, such as `acquire_channel()` | By calling their constructor |
+| Waiting | A clock, or a function that the driver takes | `hal::sleep_for()` and `hal::notifier` |
+| Compilers | GCC and Clang | LLVM 23 for now |
+
+## 💡 Suggest a change
+
+To propose a change, open an issue in
+[libhal](https://github.com/libhal/libhal/issues). Describe the problem as well
+as your solution. If possible, include measurements, such as the size and speed
+of both versions on a real chip.
