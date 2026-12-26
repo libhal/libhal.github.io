@@ -12,6 +12,7 @@
   - [GPIO](education/gpio.md)
   - [PWM](education/pwm.md)
   - [ADC](education/adc.md)
+  - [UART](education/uart.md)
   - [I2C](education/i2c.md)
   - [SPI](education/spi.md)
   - [CAN Bus](education/canbus.md)
