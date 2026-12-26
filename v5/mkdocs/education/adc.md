@@ -89,15 +89,24 @@ also the [`hal::adc24`][adc24] interface. It returns a value from 0 to
 the value with its current range, and the new range:
 
 ```cpp
-// An angle: the knob turns 270 degrees
-auto const degrees = hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 270 });
+using mp_units::angular::unit_symbols::deg;
+using mp_units::si::unit_symbols::mV;
 
-// A voltage in millivolts, with a 3.3 V reference
-auto const millivolts =
-  hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 3'300 });
+// An angle: the knob turns 270 degrees
+auto const angle =
+  hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 270 }) * deg;
+
+// A voltage, with a 3.3 V reference
+auto const voltage =
+  hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 3'300 }) * mV;
 ```
 
-It only uses integer math, so it's also fast on processors without
+`hal::rescale()` returns a plain number, and multiplying it by `deg` or `mV`
+gives it a [unit](../user_guide/fundamentals.md#units). You can pass `angle`
+directly to a servo's `position()` function, but passing `voltage` to it doesn't
+compile.
+
+The conversion only uses integer math, so it's also fast on processors without
 floating-point hardware.
 
 A percentage, such as the brightness of an LED, doesn't require a conversion,
@@ -109,25 +118,31 @@ led.duty_cycle(hal::upercent16(knob.read()));
 
 ### **Voltage Divider:** Measuring a higher voltage
 
-A battery often has a higher voltage than the ADC allows. This circuit is called
-a **voltage divider**. It reduces the voltage with two resistors:
+A battery often has a higher voltage than the ADC allows. For example, four AA
+batteries in series have a voltage of 6 V. This circuit is called a **voltage
+divider**. It reduces the voltage with two resistors:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/adc-voltage-divider.svg"
 </figure>
 
 The same current flows through both resistors, so the voltage across each one is
-proportional to its resistance. The lower resistor has 10 kΩ of the 40 kΩ in
-total, so the voltage of the pin is a quarter of the battery's voltage. In the
-picture, the color fades from red at 12 V to blue at 0 V.
+proportional to its resistance. The lower resistor has 10 kΩ of the 20 kΩ in
+total, so the voltage of the pin is half of the batteries' voltage. In the
+picture, the color fades from red at 6 V to blue at 0 V.
 
-With a 3.3 V reference, this circuit can measure up to 13.2 V, which is the
+With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
 voltage that the maximum reading represents:
 
 ```cpp
 auto const battery =
-  hal::rescale(hal::scale{ battery_pin.read(), 65'535 }, { 0, 13'200 });
+  hal::rescale(hal::scale{ battery_pin.read(), 65'535 }, { 0, 6'600 }) * mV;
 ```
+
+Choose the resistors for the highest voltage that the battery can have. New
+alkaline AA batteries have about 1.6 V each, so four of them have 6.4 V, which
+is below the limit of 6.6 V. For a higher voltage, use an upper resistor with a
+higher resistance, and change the range in the code to match.
 
 ### **Averaging:** Reducing noise
 
@@ -201,10 +216,12 @@ can have any value. For a 12-bit ADC, ignore the lowest 4 bits.
 ## 🛠️ **Using an ADC:** Writing a class that needs one
 
 A class can perform the conversion, so that the rest of your program only uses
-the result. This class measures a 12 V battery through the voltage divider from
-above:
+the result. This class measures four AA batteries through the voltage divider
+from above:
 
 ```cpp
+using mp_units::si::unit_symbols::mV;
+
 class battery final
 {
 public:
@@ -213,15 +230,15 @@ public:
   {
   }
 
-  /// The battery's voltage in millivolts
-  hal::u32 millivolts()
+  hal::microvolts voltage()
   {
-    return hal::rescale(hal::scale{ m_pin->read(), 65'535 }, { 0, 13'200 });
+    return hal::rescale(hal::scale{ m_pin->read(), 65'535 }, { 0, 6'600 }) * mV;
   }
 
+  /// Returns true below 1.1 V per AA battery
   bool is_low()
   {
-    return millivolts() < 10'500;
+    return voltage() < 4'400 * mV;
   }
 
 private:
