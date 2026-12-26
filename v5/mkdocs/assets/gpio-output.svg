@@ -30,7 +30,9 @@
   <text class="middle" x="59" y="48">Microcontroller</text>
   <text class="middle" x="40" y="72">3.3 V</text>
   <text class="middle" x="40" y="232">Ground</text>
-  <path class="off" d="M40 138V162L54 184M40 188V202M24 202H56M30 208H50M36 214H44"/>
+  <path class="off" d="M40 162L54 184"/>
+  <path class="high" d="M40 138V162"/>
+  <path class="low" d="M40 188V202M24 202H56M30 208H50M36 214H44"/>
   <text x="60" y="178">Off</text>
   <path class="high" d="M28 80H52M40 80V138H152V152"/>
   <text x="54" y="112">On</text>
@@ -50,7 +52,9 @@
   <text class="middle" x="285" y="48">Microcontroller</text>
   <text class="middle" x="266" y="72">3.3 V</text>
   <text class="middle" x="266" y="232">Ground</text>
-  <path class="off" d="M254 80H278M266 80V92L280 114M266 118V138"/>
+  <path class="off" d="M266 92L280 114"/>
+  <path class="high" d="M254 80H278M266 80V92"/>
+  <path class="low" d="M266 118V138"/>
   <text x="286" y="108">Off</text>
   <path class="low" d="M266 202V138H378V152M378 184V196M378 214V226M250 202H282M256 208H276M262 214H270M362 226H394M368 232H388M374 238H382"/>
   <text x="280" y="174">On</text>

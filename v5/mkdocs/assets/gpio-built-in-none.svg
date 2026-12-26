@@ -6,7 +6,6 @@
     .gpio-built-in-none .middle { text-anchor: middle; }
     .gpio-built-in-none .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-built-in-none .static { fill: none; stroke: url(#gpio-built-in-none-static); stroke-width: 9; }
-    .gpio-built-in-none .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-built-in-none .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-built-in-none .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-built-in-none .redpin { fill: #c62828; }
@@ -36,8 +35,8 @@
   <rect class="unknown" x="104" y="122" width="16" height="16" rx="2"/>
   <text x="117" y="154">Pin</text>
   <text class="middle" x="146" y="42">3.3 V</text>
-  <path class="off" d="M134 50H158M146 50V64"/>
-  <circle class="off" cx="146" cy="70" r="6"/>
+  <path class="high" d="M134 50H158M146 50V64"/>
+  <circle class="high" cx="146" cy="70" r="6"/>
   <circle class="static" style="stroke-width: 5" cx="146" cy="102" r="6"/>
   <path class="part bar" d="M163 68V104M163 86H177M177 78V94"/>
   <text x="185" y="91">Button</text>

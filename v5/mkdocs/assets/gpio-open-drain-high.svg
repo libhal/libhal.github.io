@@ -8,19 +8,22 @@
     .gpio-open-drain-high .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-open-drain-high .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-open-drain-high .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-open-drain-high .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
   </style>
   <text class="name" x="80" y="16">A lets go</text>
   <text class="name" x="360" y="16">B lets go</text>
   <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
   <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
   <path class="high" d="M60 118V142"/>
-  <path class="off" d="M60 142L74 164M60 168V182"/>
-  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <path class="off" d="M60 142L74 164"/>
+  <path class="low" d="M60 168V182"/>
+  <path class="low" d="M44 182H76M50 188H70M56 194H64"/>
   <text x="80" y="158">Off</text>
   <text class="middle" x="60" y="212">Ground</text>
   <path class="high" d="M380 118V142"/>
-  <path class="off" d="M380 142L394 164M380 168V182"/>
-  <path class="off" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="off" d="M380 142L394 164"/>
+  <path class="low" d="M380 168V182"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
   <text x="400" y="158">Off</text>
   <text class="middle" x="380" y="212">Ground</text>
   <path class="high" d="M208 34H232M220 34V48M220 90V118M60 119.5V118H380V119.5"/>

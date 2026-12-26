@@ -6,7 +6,6 @@
     .gpio-floating .middle { text-anchor: middle; }
     .gpio-floating .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-floating .static { fill: none; stroke: url(#gpio-floating-static); stroke-width: 9; }
-    .gpio-floating .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-floating .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-floating .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-floating .redpin { fill: #c62828; }
@@ -25,8 +24,8 @@
   </defs>
   <text class="name" x="110" y="16">Not pressed</text>
   <text class="middle" x="140" y="42">3.3 V</text>
-  <path class="off" d="M128 50H152M140 50V66"/>
-  <circle class="off" cx="140" cy="72" r="6"/>
+  <path class="high" d="M128 50H152M140 50V66"/>
+  <circle class="high" cx="140" cy="72" r="6"/>
   <path class="static" d="M140 110V146H86"/>
   <circle class="static" style="stroke-width: 5" cx="140" cy="104" r="6"/>
   <path class="part bar" d="M157 70V106M157 88H171M171 80V96"/>
