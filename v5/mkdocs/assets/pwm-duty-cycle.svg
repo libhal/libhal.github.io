@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="pwm-title" class="pwm-duty">
+  <title id="pwm-title">Three PWM signals with the same period. The first is high for 25% of each period, the second for 50% and the third for 75%. A dashed line shows the average voltage of each, which is 25%, 50% and 75% of the full voltage.</title>
+  <style>
+    .pwm-duty { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .pwm-duty .name { font-size: 14px; font-weight: bold; }
+    .pwm-duty .on { fill: #1565c0; opacity: 0.35; }
+    .pwm-duty .wave { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .pwm-duty .average { fill: none; stroke: #ef6c00; stroke-width: 2; stroke-dasharray: 6 4; }
+    .pwm-duty .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .pwm-duty .middle { text-anchor: middle; }
+  </style>
+  <text class="name" x="4" y="42">25%</text>
+  <path class="on" d="M60 60V20H90V60zM180 60V20H210V60zM300 60V20H330V60z"/>
+  <path class="wave" d="M60 60V20H90V60H180V20H210V60H300V20H330V60H420"/>
+  <path class="average" d="M60 50H420"/>
+  <text class="name" x="4" y="112">50%</text>
+  <path class="on" d="M60 130V90H120V130zM180 130V90H240V130zM300 130V90H360V130z"/>
+  <path class="wave" d="M60 130V90H120V130H180V90H240V130H300V90H360V130H420"/>
+  <path class="average" d="M60 110H420"/>
+  <text class="name" x="4" y="182">75%</text>
+  <path class="on" d="M60 200V160H150V200zM180 200V160H270V200zM300 200V160H390V200z"/>
+  <path class="wave" d="M60 200V160H150V200H180V160H270V200H300V160H390V200H420"/>
+  <path class="average" d="M60 170H420"/>
+  <path class="axis" d="M60 212v10M60 217H180M180 212v10"/>
+  <text class="middle" x="120" y="236">One period</text>
+  <path class="average" d="M232 217H262"/>
+  <text x="270" y="221">Average voltage</text>
+  <path class="wave" d="M232 246H262"/>
+  <text x="270" y="250">The pin</text>
+</svg>

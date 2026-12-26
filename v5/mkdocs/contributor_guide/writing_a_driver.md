@@ -339,6 +339,78 @@ The main class also has to:
   constructor, right after the bus. Hold it for each whole operation, so that
   only one thread uses the device at a time.
 
+## ➕ Implement a pin
+
+A pin doesn't have to belong to a microcontroller. If something can be turned on
+and off, a class for it can implement `hal::output_pin`. Every driver and
+application that uses pins can then use it too.
+
+This is an output pin for one relay of a made-up relay board on I2C. To switch a
+relay, you send its number, and then 1 or 0. If you only send its number, the
+board answers with 1 or 0:
+
+```cpp
+class relay final : public hal::output_pin
+{
+public:
+  explicit relay(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]],
+                 hal::byte p_number)
+    : m_i2c(p_i2c)
+    , m_number(p_number)
+  {
+  }
+
+private:
+  static constexpr hal::byte address = 0x20;
+
+  // Called by configure()
+  void driver_configure(hal::pin_settings const& p_settings) override
+  {
+    // A relay has no resistors and no open drain
+    if (p_settings.resistor != hal::pin_resistor::none or
+        p_settings.open_drain) {
+      throw hal::operation_not_supported(this);
+    }
+  }
+
+  // Called by level(true) and level(false)
+  void driver_level(bool p_high) override
+  {
+    hal::byte const state = p_high ? 1 : 0;
+    hal::write(*m_i2c, address, { m_number, state });
+  }
+
+  // Called by level()
+  bool driver_level() override
+  {
+    return hal::write_then_read<1>(*m_i2c, address, { m_number })[0] != 0;
+  }
+
+  hal::ref<hal::i2c> m_i2c;
+  hal::byte m_number;
+};
+```
+
+Every `hal::output_pin` has these three private functions. A `hal::input_pin`
+only has `driver_configure()` and the `driver_level()` that reads.
+
+These are real ones to learn from:
+
+| Example | What it provides |
+| --- | --- |
+| [`hal::stm32f1::output_pin`][stm32f1_output_pin] and [`hal::stm32f1::input_pin`][stm32f1_input_pin] | The pins of a microcontroller. They write to the chip's registers directly ([source][stm32f1_gpio_source]). |
+| [`hal::expander::tla2528`][tla2528] | A chip on I2C with eight pins. Each one can be an ADC, an input or an output, so it has a nested class for each: `tla2528::adc`, `tla2528::input_pin` and `tla2528::output_pin`. |
+
+<!-- TODO(libhal/libhal-expander#70): Remove this warning once the driver has
+     been tested on hardware. -->
+
+!!! warning "Not tested on hardware yet"
+
+    The `tla2528` driver passes its unit tests, but nobody has run it on a real
+    chip.
+    [libhal-expander#70](https://github.com/libhal/libhal-expander/issues/70)
+    tracks this.
+
 ## 🧪 Test it
 
 First, build the library on your computer, from the root of the repository:
@@ -444,6 +516,18 @@ A **peripheral driver** goes in a platform library, such as
   `notify()`, which wakes the driver. See
   [How Waiting Works](../user_guide/waiting.md#write-a-driver-that-waits).
 
+These are the interfaces to implement for the most common peripherals:
+
+| Peripheral | Implement | Good to know |
+| --- | --- | --- |
+| GPIO | `hal::output_pin`, `hal::input_pin` and `hal::edge_triggered_interrupt` | See [Implement a pin](#implement-a-pin) |
+| UART | `hal::serial` | Let DMA store the bytes if your hardware can, so that none get lost while the processor is busy |
+| I2C | `hal::i2c` | The [STM32F1's driver](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp) is an example to start from |
+| SPI | `hal::raw_spi_bus`, not `hal::spi_channel` | It only has to move bytes. `hal::spi_bus_manager` does the rest for every platform. |
+| PWM | `hal::pwm16` | Its [API docs][pwm16] list the rules |
+| ADC | `hal::adc16` | If it has fewer than 16 bits, use `hal::upscale()` to fill all 16. For a 12-bit ADC, that's `hal::upscale<hal::u16, 12>(value)`. |
+| CAN | `hal::can_transceiver` and the other CAN interfaces | Give each one its own nested class, so that applications only pay for the ones they use |
+
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It
 takes one or more interfaces in its constructor, and uses them to implement
 another interface. For example, `hal::bit_bang_i2c` takes two `hal::output_pin`
@@ -474,6 +558,11 @@ Each repository's `CONTRIBUTING.md` has the rest of the steps.
 
 [exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
+[pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
 [sleep_for]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration
+[stm32f1_gpio_source]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/gpio.cpp
+[stm32f1_input_pin]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f19input_pinE
+[stm32f1_output_pin]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f110output_pinE
 [temperature_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE
+[tla2528]: https://github.com/libhal/libhal-expander/blob/main/v2/modules/tla2528.cppm
