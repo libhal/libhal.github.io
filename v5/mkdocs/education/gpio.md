@@ -16,11 +16,12 @@ In code, high is `true` and low is `false`.
 
 !!! warning "Check the voltage before you connect something"
 
-    Many chips use 3.3 V, and 5 V on one of their pins can destroy them. Inside
-    the chip, a pin is often connected to the supply voltage by a small diode.
-    If the voltage of the pin is higher than the supply voltage, current flows
-    through this diode, and a large current destroys it. An even higher voltage
-    breaks down the insulation inside the chip's transistors.
+    Many chips use 3.3 V, and connecting a voltage of 5 V to one of their pins
+    can destroy them. Inside the chip, a pin is often connected to the supply
+    voltage by a small diode. If the voltage of the pin is higher than the
+    supply voltage, current flows through this diode, and a large current
+    destroys it. An even higher voltage breaks down the insulation inside the
+    chip's transistors.
 
     The voltages that a pin supports are listed in the chip's datasheet.
 
