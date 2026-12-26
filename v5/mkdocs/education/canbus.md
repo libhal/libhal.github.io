@@ -1,8 +1,8 @@
 # CAN Bus: Controller Area Network
 
-CAN connects many devices with two wires, and keeps working in noisy places.
-Cars use it for almost everything, and so do many robots, for motors and
-batteries.
+CAN is a bus that connects many devices with two wires, and is designed to work
+in environments with a lot of electrical noise. It's used in cars, and in robots
+to control motors and monitor batteries.
 
 ## ⚙️ **Differential Signals:** How CAN works
 
@@ -12,30 +12,30 @@ All devices share the same two wires, **CANH** and **CANL**:
 --8<-- "assets/can-bus.svg"
 </figure>
 
-A device sends a signal by changing the voltage between the two wires. That's
-called a **differential signal**. Electrical noise changes both wires in the
-same way, so the difference stays the same. That's why CAN works next to a
-motor.
+A device transmits a bit by changing the voltage difference between the two
+wires, which is called a **differential signal**. Electrical noise affects both
+wires equally, so the difference between them stays the same. This allows CAN to
+work close to sources of noise, such as motors.
 
-There's no controller that's in charge. Any device can send a message, and every
-other device receives it.
+A CAN bus has no central controller. Any device can transmit a message, and
+every other device on the bus receives it.
 
 ### **Messages:** IDs and data
 
 A message has two parts:
 
-- **An ID**, which says what the message is about, not who it's for. For
-  example, `0x141` could mean "speed for motor 1".
+- **An ID**, which identifies the content of the message instead of its
+  receiver. For example, `0x141` could be the speed of motor 1.
 - **Up to 8 bytes of data.**
 
 A **standard** ID has 11 bits (up to `0x7FF`). An **extended** ID has 29 bits.
 
-### **Arbitration:** When two devices send at once
+### **Arbitration:** When two devices transmit at the same time
 
-If two devices send at the same time, the message with the lower ID goes first,
-and the other device tries again by itself. This is called **arbitration**. No
-data is lost. So give your most important messages the lowest IDs, such as an
-emergency stop.
+If two devices start to transmit at the same time, the message with the lower ID
+is transmitted first, and the other device retries automatically. This is called
+**arbitration**, and no data is lost. The most important messages, such as an
+emergency stop, should have the lowest IDs.
 
 ### Learn more about CAN
 
@@ -52,23 +52,23 @@ bits look on the wires.
 
 ## 🔌 **Transceivers and Termination:** Wiring it up
 
-- **A CAN transceiver chip.** Your microcontroller makes the bits, but it can't
-  drive the two wires itself. A small chip, such as an SN65HVD230, goes between
-  its RX and TX pins and the bus.
-- **Two 120 Ω resistors**, one at each end of the bus. They're called
-  **termination** resistors. Without them, signals bounce back from the ends of
-  the wires and mix with the next bits, so devices read wrong ones. To check,
-  turn everything off, and measure between CANH and CANL. It should be about 60
-  Ω.
-- **The same baud rate everywhere.** A device with the wrong rate reads the bits
-  at the wrong times, so every message looks damaged to it. It then sends an
-  error signal, which interrupts the message for everyone. Common rates are
-  1 MHz, 500 kHz, 250 kHz and 125 kHz.
+- **A CAN transceiver chip.** A microcontroller can't drive the two wires of the
+  bus directly. A transceiver, such as an SN65HVD230, connects its TX and RX
+  pins to the bus.
+- **Two 120 Ω resistors**, one at each end of the bus, which are called
+  **termination** resistors. Without them, signals are reflected at the ends of
+  the wires and interfere with the following bits, so devices read incorrect
+  data. To verify the termination, turn off all of the devices, and measure the
+  resistance between CANH and CANL. It should be about 60 Ω.
+- **The same baud rate for every device.** A device with a different baud rate
+  reads the bits at the wrong times, so it detects every message as corrupted.
+  It then transmits an error signal, which interrupts the message for all of the
+  devices. Common baud rates are 1 MHz, 500 kHz, 250 kHz and 125 kHz.
 
 ## 🧱 **Interfaces:** Creating the bus
 
-For example, this connects an STM32F103 to a bus at 500 kHz. On another chip,
-only the drivers change:
+For example, here is how to connect an STM32F103 to a bus with a baud rate of
+500 kHz:
 
 ```cpp
 hal::no_op_lock lock;
@@ -78,24 +78,28 @@ std::array<hal::can_message, 16> receive_buffer{};
 hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
 ```
 
-A CAN peripheral can do several things, and libhal has an interface for each.
-You only create the ones that you need, so your program stays small:
+On another platform, replace `hal::stm32f1::can` with that platform's CAN
+driver.
+
+The features of a CAN peripheral are divided into several interfaces. You only
+create the ones that your program needs, which keeps the program small:
 
 | Interface | What it does | Who uses it |
 | --- | --- | --- |
-| [`hal::can_transceiver`][can_transceiver] | Sends and receives messages | Drivers and your application |
-| [`hal::can_filter`][can_filter] | Chooses which messages to receive | Drivers and your application |
-| [`hal::can_interrupt`][can_interrupt] | Runs your code when a message arrives | Drivers and your application |
+| [`hal::can_transceiver`][can_transceiver] | Transmits and receives messages | Drivers and your application |
+| [`hal::can_filter`][can_filter] | Selects which messages are received | Drivers and your application |
+| [`hal::can_interrupt`][can_interrupt] | Runs a callback when a message arrives | Drivers and your application |
 | [`hal::can_bus_manager`][can_bus_manager] | Changes the baud rate, and reconnects after errors | Only your application |
 
-The lock is for programs with several threads. If you have one thread, a
-`hal::no_op_lock` is right.
+The lock protects the bus if several threads use it. If your program has a
+single thread, use a `hal::no_op_lock`.
 
 !!! note "Some chips can't use CAN and USB together"
 
-    For example, they share the same memory in an STM32F103. The second one that
-    you create throws `hal::device_or_resource_busy`. Many other chips can use
-    both.
+    For example, the CAN and USB peripherals of an STM32F103 share the same
+    memory. The constructor of the driver that's created second throws
+    `hal::device_or_resource_busy`. Many other chips support both at the same
+    time.
 
 ## 📤 **Payload:** Sending a message
 
@@ -107,17 +111,18 @@ transceiver.send({
 });
 ```
 
-The `payload` is the data, and `length` is how many bytes of it you use. For an
-extended ID, add `.extended = true`.
+`payload` contains the data, and `length` is the number of bytes to transmit.
+For an extended ID, set `.extended = true`.
 
-`send()` hands the message to the hardware, and doesn't wait until it's on the
-bus. If the hardware is still busy with earlier messages, it waits until there's
-room.
+`send()` passes the message to the CAN peripheral, and returns before the
+message has been transmitted. If the peripheral can't store another message,
+because it's still transmitting earlier ones, `send()` waits until there is
+space.
 
 ## 📥 **Filters:** Receiving messages
 
-On some chips, such as the STM32F103, no message arrives until you ask for it. A
-**filter** does that:
+A **filter** selects the messages to receive by their ID. On some chips, such as
+the STM32F103, no message is received until a filter allows it:
 
 ```cpp
 hal::stm32f1::can::identifier_filters filters(can);
@@ -125,19 +130,19 @@ filters[0].allow(0x241);
 filters[1].allow(0x242);
 ```
 
-The hardware checks the filters, so your program spends no time on messages that
-it doesn't need. Each chip has its own kinds of filters. These are the ones of
-the STM32F103:
+The filtering is done by the hardware, so the processor doesn't spend any time
+on messages that your program doesn't need. The available filters depend on the
+chip. These are the filters of the STM32F103:
 
-| Filter | What it lets through |
+| Filter | What it allows |
 | --- | --- |
 | `identifier_filters` | 4 standard IDs |
 | `extended_identifier_filters` | 2 extended IDs |
 | `mask_filters` | 2 groups of standard IDs |
 | `extended_mask_filter` | 1 group of extended IDs |
 
-An STM32F103 has room for up to 13 of these. While you're testing, it's easier
-to receive everything:
+An STM32F103 supports up to 13 of these filters. To receive all messages, for
+example during testing, turn off the filters with the bus manager:
 
 ```cpp
 hal::stm32f1::can::bus_manager manager(can);
@@ -146,8 +151,8 @@ manager.filter_mode(hal::can_message_acceptance::all);
 
 ### **Finders:** Looking for a certain ID
 
-Messages that pass the filters go into the receive buffer. A
-[`hal::can_message_finder`][can_message_finder] looks for the ones with a
+Messages that pass the filters are stored in the receive buffer. A
+[`hal::can_message_finder`][can_message_finder] finds the messages with a
 certain ID:
 
 ```cpp
@@ -161,17 +166,18 @@ while (true) {
 }
 ```
 
-`find()` returns each message once, oldest first, and nothing when there are no
-more. You can have as many finders as you like, and they don't disturb each
-other.
+`find()` returns each message once, starting with the oldest, and returns
+`std::nullopt` when there are no more. A program can have multiple finders, and
+they don't affect each other.
 
-New messages replace the oldest ones when the buffer is full. So make it large
-enough for everything that can arrive between two calls.
+The receive buffer is circular, so new messages overwrite the oldest ones when
+it's full. It should be large enough to store all of the messages that can
+arrive between two calls.
 
-### **Interrupts:** Reacting right away
+### **Interrupts:** Responding as soon as a message arrives
 
-A `hal::can_interrupt` calls you as soon as a message arrives. Only one callback
-can use it at a time. If several drivers need it, share it with a
+A `hal::can_interrupt` runs a callback as soon as a message arrives. It only
+supports one callback at a time. To share it between several drivers, use a
 [`hal::can_interrupt_dispatcher`][dispatcher]:
 
 ```cpp
@@ -184,11 +190,12 @@ right_motor motor2(transceiver, dispatcher[1]);
 
 ## 🚨 **Bus-Off:** When a device disconnects itself
 
-If a device can't send its messages, it counts the errors. After too many, it
-disconnects itself, so that it doesn't disturb the others. This is called
-**bus-off**, and `send()` then throws `hal::operation_not_permitted`.
+A CAN device counts its transmission errors. After too many errors, it
+disconnects itself from the bus, so that it doesn't interfere with the other
+devices. This state is called **bus-off**. While a device is in this state,
+`send()` throws `hal::operation_not_permitted`.
 
-Your application decides when to connect again:
+Your application determines when to reconnect:
 
 ```cpp
 try {
@@ -198,12 +205,13 @@ try {
 }
 ```
 
-If it keeps happening, look for a loose wire, a missing resistor, or a device
-with a different baud rate.
+If this happens repeatedly, check for loose wires, missing termination
+resistors, and devices with a different baud rate.
 
 ## 🛠️ **Using the Bus:** Writing a class that needs it
 
-This class controls a made-up motor. To set its speed, you send it two bytes:
+This class controls a fictional motor, whose speed is set with a message of two
+bytes:
 
 ```cpp
 class wheel final
@@ -216,7 +224,7 @@ public:
   {
   }
 
-  /// Turn at this many rotations per minute
+  /// Sets the speed in rotations per minute
   void speed(hal::u16 p_rpm)
   {
     m_can->send({
@@ -233,11 +241,11 @@ private:
 };
 ```
 
-[`hal::ref`][ref] is a reference that a class can store. The class doesn't own
-the transceiver, it only uses it. `[[clang::lifetimebound]]` lets the compiler
-warn you if the transceiver is destroyed before the class.
+[`hal::ref`][ref] is a reference that can be stored in a class. The class uses
+the transceiver without owning it, so the transceiver must outlive the class.
+`[[clang::lifetimebound]]` allows the compiler to warn you if it doesn't.
 
-Each motor has its own ID, so several can share one transceiver:
+Each motor has its own ID, so multiple motors can share one transceiver:
 
 ```cpp
 wheel left(transceiver, 0x141);
@@ -247,12 +255,13 @@ left.speed(300);
 right.speed(300);
 ```
 
-If your class has to know about messages right away, also take a
-`hal::can_interrupt`. Never take a `hal::can_bus_manager`, because changing the
-baud rate would disconnect every other device.
+If the class has to respond to messages as soon as they arrive, its constructor
+can also take a `hal::can_interrupt`. It should never take a
+`hal::can_bus_manager`, because changing the baud rate affects every other
+device on the bus.
 
-To turn a class like this into a driver that everyone can use, see [Writing a
-Driver](../contributor_guide/writing_a_driver.md). If you want to support new
+To contribute a class like this to libhal as a driver, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). To add support for new
 hardware, see [Peripherals and
 adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
@@ -260,24 +269,26 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "send() throws hal::timed_out"
 
-    Nobody confirms your messages. On a CAN bus, at least one other device has
-    to confirm each one, so **you can't test with a single device**. Check that
-    another one is connected and has the same baud rate.
+    No other device acknowledges the messages. Each message has to be
+    acknowledged by at least one other device, so **a CAN bus doesn't work with
+    a single device**. Check that another device is connected, and that it has
+    the same baud rate.
 
-    To test without a second device, turn on `.loop_back = true` in the
-    settings. Your device then receives its own messages.
+    To test without a second device, set `.loop_back = true` in the settings.
+    The device then receives its own messages.
 
-??? failure "I can send, but I don't receive anything"
+??? failure "Messages are transmitted, but none are received"
 
-    Check your filters. Some chips, such as the STM32F103, receive nothing until
-    a filter allows it. An extended ID also needs an extended filter.
+    Check the filters. Some chips, such as the STM32F103, don't receive any
+    messages until a filter allows them. Extended IDs require an extended
+    filter.
 
-??? failure "It works on the table, but not in the robot"
+??? failure "It works on the bench, but not in the robot"
 
-    Check that there are exactly two 120 Ω resistors, at the two ends. Many
-    devices have one built in. Each extra one lowers the resistance between the
-    two wires, and with it the voltage difference that the signal is made of, so
-    devices can't read it reliably.
+    Check that the bus has exactly two 120 Ω resistors, one at each end. Many
+    devices have one built in. Each additional resistor lowers the resistance
+    between the two wires, which reduces the voltage difference of the signal,
+    so devices can't read it reliably.
 
     Also keep the wires from each device to the bus short, and twist CANH and
     CANL together.
