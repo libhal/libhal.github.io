@@ -1,32 +1,34 @@
 # UART: Universal Asynchronous Receiver/Transmitter
 
-A UART sends bytes between two devices over two wires. It's often called a
-**serial port**. You'll use one to see your program's output on a computer, and
-to talk to devices such as GPS receivers and Bluetooth modules.
+A UART sends bytes between two devices over two wires called the transmit (TX)
+and receive (RX) lines. It's often called a **serial port**. You'll use one to
+see your program's output on a computer, and to talk to devices such as GPS
+receivers and Bluetooth modules.
 
 ## ⚙️ **Frames and Baud Rate:** How a UART works
 
 Each wire carries data in one direction. So what one device sends (**TX**) goes
 to where the other receives (**RX**):
 
-| Your platform | The other device |
-| --- | --- |
-| TX | RX |
-| RX | TX |
-| Ground | Ground |
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/uart-wiring.svg"
+</figure>
 
-The wire is high when nothing happens. To send a byte, the UART pulls it low for
-one bit, sends the 8 bits of the byte, and ends with a high bit. Together,
-that's called a **frame**:
+The RX and TX wires IDLE at the high voltage. When the UART port begins
+transmitting a byte, the UART pulls the pin's voltage low for one bit, sends
+the 8 bits of the byte, and ends with a high bit. Together, that's called a
+**frame**:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/uart-frame.svg"
 </figure>
 
-There's no clock wire, which is why it's called asynchronous. Instead, both
-devices have to agree on how long a bit is. This is the **baud rate**, the
-number of bits each second. The most common one is 115,200, which sends about
-11,500 bytes each second.
+Unlike I2C and SPI, a UART has no clock wire. The other device can send a byte
+at any time, so the receiver waits for the start bit, and then uses its own
+clock to read the rest. That's why it's called **asynchronous**. For this to
+work, both devices have to agree on how long a bit is. This is the **baud
+rate**, the number of bits each second. The most common one is 115,200, which
+sends about 11,500 bytes each second.
 
 ### Learn more about UART
 
@@ -40,41 +42,36 @@ number of bits each second. The most common one is 115,200, which sends about
 
 [Open SparkFun's serial tutorial](https://learn.sparkfun.com/tutorials/serial-communication/all){ .md-button .md-button--primary target=_blank }
 
-## 🖨️ **Standard Output:** Printing to your computer
-
-If you only want to print text, you don't have to create anything. A new
-application already connects `std::printf()` to a UART. See
-[Getting Started](../getting_started.md#see-the-output).
-
-The rest of this page is for talking to other devices.
-
 ## 🧱 **Serial Port:** Creating one
 
-In libhal, a serial port is a [`hal::serial`][serial]. It needs a **receive
-buffer**, which is memory for the bytes that arrive while your program does
-something else. For example, this talks to a GPS receiver from an STM32F103. On
-another chip, only the driver changes:
+In libhal, a UART is represented as a serial port with interface
+[`hal::serial`][serial]. Each `hal::serial` needs a **receive buffer**, which
+stores the bytes that are received by the port. For example, here is how to
+create a UART serial port on the STM32F103:
 
 ```cpp
 std::array<hal::byte, 128> receive_buffer{};
 
-hal::stm32f1::usart gps(hal::stm32f1::peripheral::usart2,
-                        receive_buffer,
-                        { .baud_rate = 9600 * Hz });
+hal::stm32f1::usart serial(hal::stm32f1::peripheral::usart2,
+                           receive_buffer,
+                           { .baud_rate = 9600 * Hz });
 ```
 
-Look up the baud rate in your device's datasheet. A few devices also need a
-parity bit or a second stop bit, which are in the same
+On another platform, you'd change the `hal::stm32f1::usart` to the appropriate
+serial port peripheral driver.
+
+When connecting to a device, look up the baud rate in your device's datasheet.
+A few devices also need a parity bit or a second stop bit, which are in the same
 [settings][serial_settings]. Without settings, you get 115,200 baud, no parity
 and one stop bit, which suits most devices.
 
 Which pins a port uses depends on your chip, so look them up in its datasheet.
 For example, these are the pins on an STM32F103:
 
-| Port | TX | RX |
-| --- | --- | --- |
-| `usart1` | PA9 | PA10 |
-| `usart2` | PA2 | PA3 |
+| Port     | TX   | RX   |
+| -------- | ---- | ---- |
+| `usart1` | PA9  | PA10 |
+| `usart2` | PA2  | PA3  |
 | `usart3` | PB10 | PB11 |
 
 ## 📤 **Transmit (TX):** Sending data
@@ -92,8 +89,8 @@ At 115,200 baud, 100 bytes take almost 9 ms.
 
 ## 📥 **Receive (RX):** Reading data
 
-You never have to ask for bytes. The driver stores them in the buffer as they
-arrive, and counts them:
+Bytes are received automatically into the receive buffer in the background
+either via interrupts or DMA. The APIs to access this information are:
 
 - `receive_count()` is how many bytes have arrived since the port was created.
   It only goes up.
@@ -116,12 +113,9 @@ while (true) {
 
 ### **Circular Buffer:** Why you can't wait too long
 
-The count can be much larger than the buffer. That's fine, because the buffer is
-**circular**: after the last place comes the first one again, and an index
-that's too large wraps around by itself.
+The count is allowed to exceed the size of the buffer in order to account for every byte that has been received by the buffer since its creation. This is fine to use directly with the `receive_buffer()` because it's a `hal::circular_span`. When accessing the circular span via `buffer[index]`, if the index exceeds the size, it wraps over.
 
-It also means that new bytes replace the oldest ones. If your program reads too
-late, you lose data:
+This also means that new bytes replace the oldest ones. If your program reads too late, you lose data:
 
 ```cpp
 if ((gps.receive_count() - next) > gps.receive_buffer().size()) {
@@ -134,8 +128,7 @@ reads. At 115,200 baud, that's about 12 bytes for each millisecond.
 
 ### **Independent Readers:** Reading the same bytes twice
 
-Reading doesn't remove anything from the buffer. Each part of your program can
-have its own `next`, and read the same bytes without disturbing the others.
+A program may have multiple readers to the same serial port. Each part of your program can have its own `next`, and read the same bytes without disturbing the others.
 
 ### **Interrupts:** Reacting right away
 
