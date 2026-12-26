@@ -150,6 +150,10 @@ pull-up resistor, it goes low. With a pull-down resistor, it goes high:
 
 !!! info "What's the triangle?"
 
+    <figure style="width: 100%; max-width: 160px; margin: 0.5em auto">
+    --8<-- "assets/schmitt-trigger.svg"
+    </figure>
+
     The triangle is a **Schmitt trigger**, which converts the voltage of the pin
     into a definite high or low level that your program can read. In these
     pictures, the resulting signal is called PB4, which is the name of the pin.
