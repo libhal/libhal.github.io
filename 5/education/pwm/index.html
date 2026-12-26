@@ -1912,11 +1912,11 @@ You're not viewing the latest version.
 
 <h1 id="pwm-pulse-width-modulation">PWM: Pulse Width Modulation</h1>
 <p>PWM turns a pin on and off very quickly, which can simulate an average between
-the two. The longer the pin is on each time, the higher the average. You can use
-it to dim an LED, change the speed of a motor, or move a servo.</p>
+the two levels. The longer the pin is on each time, the higher the average. It's
+used to dim LEDs, control the speed of motors, and move servos.</p>
 <h2 id="duty-cycle-how-pwm-works">⚙️ <strong>Duty Cycle:</strong> How PWM works</h2>
-<p>A digital pin only has two states: low (0 V) and high, such as 3.3 V. PWM
-switches between them over and over:</p>
+<p>A digital pin only has two levels: low (0 V) and high, such as 3.3 V. PWM
+alternates between them repeatedly:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="pwm-title" class="pwm-duty">
   <title id="pwm-title">Three PWM signals with the same period. The first is high for 25% of each period, the second for 50% and the third for 75%. A dashed line shows the average voltage of each, which is 25%, 50% and 75% of the full voltage.</title>
@@ -1951,19 +1951,19 @@ switches between them over and over:</p>
 
 </figure>
 
-<p>Two numbers describe the signal:</p>
+<p>The signal has two properties:</p>
 <ul>
-<li>The <strong>frequency</strong> is how often it repeats each second. The time for one
-  repetition is called the <strong>period</strong>. At 1 kHz (1,000 times each second), the
-  period is 1 ms.</li>
-<li>The <strong>duty cycle</strong> is how much of each period the pin is high, as a
-  percentage.</li>
+<li>The <strong>frequency</strong> is the number of repetitions per second. The duration of one
+  repetition is called the <strong>period</strong>. At 1 kHz (1,000 repetitions per second),
+  the period is 1 ms.</li>
+<li>The <strong>duty cycle</strong> is the percentage of each period during which the pin is
+  high.</li>
 </ul>
 <p>At a duty cycle of 25%, a 3.3 V pin is high for a quarter of the time, so its
-average voltage is about 0.8 V. A motor or your eyes can't follow the fast
-changes, and only notice the average.</p>
-<p>The pin itself never outputs 0.8 V. If a chip needs a steady voltage, use a DAC,
-such as a <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E"><code>hal::dac16</code></a>.</p>
+average voltage is about 0.8 V. Motors and the human eye can't follow these fast
+changes, and only respond to the average.</p>
+<p>The pin itself never outputs 0.8 V. If a device requires a constant voltage, use
+a DAC, which is represented by the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E"><code>hal::dac16</code></a> interface.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it: the PWM Simulator</p>
 <p>See how the duty cycle changes the average voltage, an LED and a motor. The
@@ -1987,24 +1987,27 @@ what it's used for.</p>
 <p><strong>📖 Read:</strong> SparkFun's tutorial has more examples.</p>
 <p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/pulse-width-modulation/all" target="_blank">Open SparkFun's PWM tutorial</a></p>
 <h2 id="channels-creating-a-pwm">🧱 <strong>Channels:</strong> Creating a PWM</h2>
-<p>In libhal, a <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a> is a group of outputs that share one
-frequency. Each output is a <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE"><code>hal::pwm16_channel</code></a> with its own
-duty cycle.</p>
-<p>For example, this uses timer 3 of an STM32F103 to control two LEDs, on pins PB4
-and PB5. On another chip, only the driver changes:</p>
+<p>In libhal, the <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a> interface represents a group of outputs
+that share one frequency. Each output is a
+<a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE"><code>hal::pwm16_channel</code></a>, which has its own duty cycle.</p>
+<p>For example, here is how to control two LEDs with timer 3 of an STM32F103, on
+pins PB4 and PB5:</p>
 <div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">timer3</span><span class="p">;</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="p">,</span><span class="w"> </span><span class="n">timer3</span><span class="o">::</span><span class="n">pb5</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="p">,</span><span class="w"> </span><span class="n">timer3</span><span class="o">::</span><span class="n">pb5</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="w"> </span><span class="p">});</span>
 
 <span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">red</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channel</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="o">&gt;</span><span class="p">();</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">green</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channel</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb5</span><span class="o">&gt;</span><span class="p">();</span>
 </code></pre></div>
-<p>On many chips, only some pins can do PWM, because each one is connected to a
-certain timer. Your chip's datasheet lists them. The STM32F1's driver checks
-this for you: if you list a pin that the timer can't use, your program doesn't
-compile.</p>
-<p>The outputs can be pins of your microcontroller, or of a chip that adds more of
-them. For example:</p>
+<p>On another platform, replace <code>hal::stm32f1::pwm</code> with that platform's PWM
+driver.</p>
+<p>On many chips, only some of the pins support PWM, because each one is connected
+to a certain timer. The supported pins are listed in the driver's <a href="https://libhal.github.io/api/">API
+docs</a>. The STM32F1's driver verifies the pins
+when your program is compiled, so a pin that the timer doesn't support results
+in a compile error.</p>
+<p>The outputs can belong to your microcontroller, or to a separate chip that
+provides additional PWM outputs. For example:</p>
 <table>
 <thead>
 <tr>
@@ -2037,46 +2040,50 @@ chip.
 tracks this.</p>
 </div>
 <h2 id="percentages-setting-the-duty-cycle">💡 <strong>Percentages:</strong> Setting the duty cycle</h2>
-<p>A duty cycle is a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a>, a percentage from 0% to 100%.
-You can make one in different ways, depending on the numbers that you have:</p>
+<p>A duty cycle is represented by a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a>, which is a
+percentage from 0% to 100%. It can be created in several ways:</p>
 <div class="highlight"><pre><span></span><code><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">()));</span><span class="w">  </span><span class="c1">// An ADC's reading</span>
 <span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span><span class="w">                         </span><span class="c1">// A constant, 0.0 to 1.0</span>
 <span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span><span class="w">         </span><span class="c1">// 25 out of 100</span>
 </code></pre></div>
 <ul>
-<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a></strong> takes a number from 0 to 65,535, where
-  65,535 is 100%. A <code>hal::adc16</code> returns numbers in the same range.</li>
-<li><strong>A decimal number</strong>, such as <code>0.25f</code>, is the easiest to read. Only use it as
-  a constant, which is a number that you write in your code. The compiler
-  converts it, so it costs nothing when your program runs.</li>
-<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4I0EN3hal5scaleE"><code>hal::scale</code></a></strong> works with whole numbers, so it's fast. It says
-  which value means 100%. Use it for numbers that change while your program
-  runs.</li>
+<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a></strong> takes a value from 0 to 65,535, where
+  65,535 is 100%. A <code>hal::adc16</code> returns values in the same range.</li>
+<li><strong>A decimal number</strong>, such as <code>0.25f</code>, is the easiest to read. It should only
+  be used as a constant, which is a number that's written directly in your code.
+  The compiler converts it, so there is no cost at run time.</li>
+<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4I0EN3hal5scaleE"><code>hal::scale</code></a></strong> uses integer math, which is fast. Its second
+  parameter is the value that represents 100%. Use it for values that change at
+  run time.</li>
 </ul>
 <div class="admonition warning">
-<p class="admonition-title">Don't calculate with decimal numbers while your program runs</p>
+<p class="admonition-title">Avoid floating-point calculations at run time</p>
 <p>Decimal numbers (<code>float</code> and <code>double</code>) are called <strong>floating-point</strong>
-numbers. Many microcontrollers have no hardware to calculate with them, so
-the compiler adds functions that do it in software. Those are slow, and make
-your program larger. Use whole numbers and <code>hal::scale</code> instead.</p>
+numbers. Many microcontrollers have no hardware for floating-point
+calculations, so the compiler adds functions that perform them in software.
+These functions are slow, and increase the size of your program. Prefer to
+use integers and <code>hal::scale</code> instead.</p>
 </div>
-<p>A value that's too large becomes 100%, and one that's too small becomes 0%.</p>
-<p>This makes an LED slowly brighter:</p>
+<p>Values above the range are limited to 100%, and values below it are limited to
+0%.</p>
+<p>This code gradually increases the brightness of an LED:</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w"> </span><span class="n">percent</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">percent</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">20</span><span class="n">ms</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>After <code>duty_cycle()</code> returns, the pin's signal keeps that duty cycle until you
-set another one. Your program can do something else in the meantime.</p>
+set another one. Your program can perform other work in the meantime.</p>
 <h3 id="synchronized-outputs-changing-several-together"><strong>Synchronized Outputs:</strong> Changing several together</h3>
-<p>If you set three outputs one after another, they can change in different
-periods. That matters for some things, such as the three wires of some motors.
-<code>duty_cycles()</code> changes them all at once:</p>
-<div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">().</span><span class="n">duty_cycles</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">{</span><span class="w"> </span><span class="mf">0.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9f</span><span class="w"> </span><span class="p">});</span>
+<p>If several outputs are set one after another, they can change in different
+periods. This is a problem for some applications, such as motors that are
+controlled with three wires. <code>duty_cycles()</code> changes all of the outputs at the
+same time:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">().</span><span class="n">duty_cycles</span><span class="p">(</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">to_array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="o">&gt;</span><span class="p">({</span><span class="w"> </span><span class="mf">0.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9f</span><span class="w"> </span><span class="p">}));</span>
 </code></pre></div>
 <h2 id="frequency-choosing-the-right-one">🎚️ <strong>Frequency:</strong> Choosing the right one</h2>
-<p>The best frequency depends on what you connect:</p>
+<p>The ideal frequency depends on the device:</p>
 <table>
 <thead>
 <tr>
@@ -2088,40 +2095,41 @@ periods. That matters for some things, such as the three wires of some motors.
 <tbody>
 <tr>
 <td>LED</td>
-<td>1 kHz or more</td>
-<td>Below about 100 Hz, you can see it flicker</td>
+<td>About 10 kHz</td>
+<td>At lower frequencies, even at 1 kHz, flickering can be visible when the LED or your eyes move</td>
 </tr>
 <tr>
 <td>Motor</td>
 <td>About 20 kHz</td>
-<td>People can't hear it. Lower frequencies make the motor whine.</td>
+<td>Lower frequencies cause an audible whine</td>
 </tr>
 <tr>
 <td>RC servo</td>
 <td>50 Hz</td>
-<td>It's what servos expect. See <a href="#rc-servo-moving-to-an-angle">RC Servo</a>.</td>
+<td>The standard frequency for servos. See <a href="#rc-servo-moving-to-an-angle">RC Servo</a>.</td>
 </tr>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mi">20</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span>
 </code></pre></div>
-<p>The hardware can't make every frequency exactly, so it uses the closest one that
-it can. <code>frequency()</code> without a value tells you what you got.</p>
+<p>The hardware can't generate every frequency exactly, so the driver uses the
+closest one that's possible. <code>frequency()</code> without a parameter returns the
+actual frequency.</p>
 <h3 id="resolution-why-a-higher-frequency-has-fewer-steps"><strong>Resolution:</strong> Why a higher frequency has fewer steps</h3>
-<p>A PWM can't make every duty cycle, only a certain number of steps. This is its
-<strong>resolution</strong>. It depends on how often the timer counts in one period, and at a
-higher frequency, each period is shorter. For example, the timer of an STM32F103
-counts 72 million times each second. At 20 kHz, that's 3,600 counts for each
-period, so there are 3,600 different duty cycles. At 1 kHz, there are more than
-65,000.</p>
+<p>A PWM output only supports a limited number of different duty cycles, which is
+called its <strong>resolution</strong>. It's determined by how many times the timer counts
+during one period. A higher frequency has a shorter period, and therefore fewer
+counts. For example, the timer of an STM32F103 counts 72 million times per
+second. At 20 kHz, there are 3,600 counts per period, which allows 3,600
+different duty cycles. At 1 kHz, there are more than 65,000.</p>
 <h3 id="shared-frequency-why-all-channels-have-the-same-one"><strong>Shared Frequency:</strong> Why all channels have the same one</h3>
 <p>All channels of a <code>hal::pwm16</code> use the same timer, so they have the same
-frequency. If you need two frequencies, such as for an LED and a servo, use two
-timers.</p>
+frequency. If your application requires two frequencies, such as for an LED and
+a servo, use two timers.</p>
 <h2 id="rc-servo-moving-to-an-angle">🦾 <strong>RC Servo:</strong> Moving to an angle</h2>
-<p>An RC servo is a motor that turns to an angle and stays there. It measures how
-long each pulse is: 1 ms means one end of its range, and 2 ms means the other.
-Anything in between is an angle in between:</p>
+<p>An RC servo is a motor that moves to a certain angle and holds it. The angle is
+determined by the length of each pulse. A pulse of 1 ms moves the servo to one
+end of its range, and a pulse of 2 ms moves it to the other end:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="pwm-servo-title" class="pwm-servo">
   <title id="pwm-servo-title">Three pulses and the angle that a servo turns to for each. A pulse of 1 millisecond is 0 degrees, 1.5 milliseconds is 90 degrees, and 2 milliseconds is 180 degrees. A new pulse comes every 20 milliseconds.</title>
@@ -2170,22 +2178,23 @@ Anything in between is an angle in between:</p>
 
 </figure>
 
-<p>You don't have to calculate the length of the pulse. <code>hal::actuator::rc_servo</code>,
-from <code>libhal-actuator</code>, does it for you:</p>
+<p>The <code>hal::actuator::rc_servo</code> driver, from <code>libhal-actuator</code>, calculates the
+length of the pulse for each angle:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Hz</span><span class="w"> </span><span class="p">});</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">actuator</span><span class="o">::</span><span class="n">rc_servo</span><span class="w"> </span><span class="nf">servo</span><span class="p">(</span><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span>
 <span class="w">                              </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">max_position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">180</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="w"> </span><span class="p">});</span>
 
 <span class="n">servo</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="mi">90</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span><span class="w">  </span><span class="c1">// The middle</span>
 </code></pre></div>
-<p>Servos aren't all the same. Some only turn 90°, which is what the driver expects
-if you don't set <code>max_position</code>. Others need shorter or longer pulses. Look up
-the range and the pulse widths in your servo's datasheet, and pass them as
+<p>The range and the pulse widths vary between servos. Some servos only turn 90°,
+which is the driver's default for <code>max_position</code>, and others require shorter or
+longer pulses. Look up these values in your servo's datasheet, and pass them as
 <a href="https://github.com/libhal/libhal-actuator/blob/main/v2/modules/rc_servo.cppm">settings</a>.</p>
 <h2 id="using-a-channel-writing-a-class-that-needs-one">🛠️ <strong>Using a Channel:</strong> Writing a class that needs one</h2>
-<p>Your eyes notice small changes much better when it's dark. So an LED at 50%
-looks almost as bright as at 100%. This class hides that, by multiplying the
-brightness by itself. 50% becomes 25%, which looks about half as bright:</p>
+<p>The human eye is more sensitive to changes at a low brightness, so an LED with a
+duty cycle of 50% looks almost as bright as one at 100%. This class compensates
+for this by squaring the brightness. For example, a brightness of 50% results in
+a duty cycle of 25%, which looks about half as bright:</p>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">lamp</span><span class="w"> </span><span class="k">final</span>
 <span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
@@ -2195,7 +2204,7 @@ brightness by itself. 50% becomes 25%, which looks about half as bright:</p>
 <span class="w">    </span><span class="n">brightness</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
 <span class="w">  </span><span class="p">}</span>
 
-<span class="w">  </span><span class="c1">/// From 0 to 100. Looks evenly spaced to your eyes.</span>
+<span class="w">  </span><span class="c1">/// Sets the perceived brightness, from 0 to 100</span>
 <span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">brightness</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">p_percent</span><span class="p">)</span>
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">squared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_percent</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p_percent</span><span class="p">;</span>
@@ -2206,44 +2215,51 @@ brightness by itself. 50% becomes 25%, which looks about half as bright:</p>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_led</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
-<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that a class can store. The class doesn't own
-the channel, it only uses it. <code>[[clang::lifetimebound]]</code> lets the compiler warn
-you if the channel is destroyed before the class.</p>
-<p>Pass any channel to it:</p>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the channel without owning it, so the channel must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if it doesn't.</p>
+<p>The class works with any channel:</p>
 <div class="highlight"><pre><span></span><code><span class="n">lamp</span><span class="w"> </span><span class="nf">desk_lamp</span><span class="p">(</span><span class="n">red</span><span class="p">);</span>
 <span class="n">desk_lamp</span><span class="p">.</span><span class="n">brightness</span><span class="p">(</span><span class="mi">50</span><span class="p">);</span>
 </code></pre></div>
-<p>If your device needs a certain frequency, say so in the class's comments,
-because the other channels share it.</p>
-<p>To turn a class like this into a driver that everyone can use, see <a href="../../contributor_guide/writing_a_driver/">Writing a
-Driver</a>. If you want to support new
+<p>If a device requires a certain frequency, state this in the documentation of the
+class, because the other channels share the same frequency.</p>
+<p>To contribute a class like this to libhal as a driver, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>. To add support for new
 hardware, see <a href="../../contributor_guide/writing_a_driver/#peripherals-and-adapters">Peripherals and
 adapters</a>.</p>
 <h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
 <details class="failure">
-<summary>The motor doesn't turn, or the pin gets hot</summary>
-<p>A pin can only supply a very small current, enough for an LED. A motor needs
-much more. If you connect one directly, its current flows through the tiny
-transistors inside the chip, which overheat and can be destroyed.</p>
-<p>Use a motor driver, and connect the PWM pin to that. It has larger
-transistors, which carry the motor's current instead.</p>
+<summary>Motor doesn't turn when connected directly to an MCU pin</summary>
+<p><strong>Disconnect the pin from the terminals of the motor.</strong> Never connect a
+motor directly to a pin. Use a motor driver instead.</p>
+<p>A pin can only supply a very small current, which is enough for an LED, but
+not for a motor. The current of the motor flows through the small
+transistors inside the chip, which overheat and can be destroyed. A motor
+driver has larger transistors, which supply this current, and is controlled
+by the PWM pin.</p>
 </details>
 <details class="failure">
 <summary>The motor hums, but doesn't turn</summary>
-<p>A motor needs a certain amount of power before it starts to move. Try a
-higher duty cycle. For most motors, 10% isn't enough.</p>
+<p>At a low duty cycle, the torque of the motor is too small to overcome
+<strong>static friction</strong>, which holds the motor and its load in place while
+they're at rest. Increase the duty cycle until the motor starts to move. For
+most motors, 10% isn't enough.</p>
+<p>Once the motor is moving, there is less friction, so a lower duty cycle can
+be enough to keep it moving.</p>
 </details>
 <details class="failure">
 <summary>The LED looks almost as bright at 50% as at 100%</summary>
-<p>That's how eyes work. They notice small changes much better when it's dark.
-The <a href="#using-a-channel-writing-a-class-that-needs-one"><code>lamp</code> class</a> makes
-the steps look even.</p>
+<p>The human eye is more sensitive to changes at a low brightness. The
+<a href="#using-a-channel-writing-a-class-that-needs-one"><code>lamp</code> class</a> compensates
+for this.</p>
 </details>
 <details class="failure">
 <summary>The constructor throws hal::device_or_resource_busy</summary>
-<p>Something else already uses that timer or one of the pins. A timer usually
-has only one job at a time. For example, one that <code>hal::stm32f1::pwm</code> uses
-can't also be a <code>hal::stm32f1::timer</code> or an encoder.</p>
+<p>Another driver is already using the timer or one of the pins. A timer can
+usually only be used by one driver at a time. For example, a timer that's
+used by <code>hal::stm32f1::pwm</code> can't also be used by <code>hal::stm32f1::timer</code> or
+an encoder.</p>
 </details>
 
 
