@@ -12,14 +12,14 @@ pins, so the available pins depend on the peripheral:
 
 | Peripheral | Available pins |
 | --- | --- |
-| [GPIO](gpio.md) | All pins |
+| [GPIO](gpio.md) | Usually all pins |
 | [ADC](adc.md), [PWM](pwm.md), [CAN](canbus.md) | Selected from a list of supported pins |
 | [UART](uart.md), [SPI](spi.md), [I2C](i2c.md) | Usually fixed for each peripheral |
 
 For example, here is how the pins are specified for the drivers of an STM32F103:
 
 ```cpp
-// GPIO: supports every pin
+// GPIO: usually supports every pin
 hal::stm32f1::output_pin led({ .port = 'C', .pin = 13 });
 
 // ADC: selected from a list of pins
