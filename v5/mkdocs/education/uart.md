@@ -88,7 +88,8 @@ bytes at 115,200 baud takes about 9 ms.
 ## 📥 **Receive (RX):** Reading data
 
 Bytes are received automatically in the background, using either interrupts or
-DMA, and stored in the receive buffer. These are the APIs to access them:
+[DMA](dma.md), and stored in the receive buffer. These are the APIs to access
+them:
 
 - `receive_count()` returns the total number of bytes that the port has received
   since it was created.
