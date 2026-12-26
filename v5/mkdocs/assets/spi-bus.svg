@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 312" role="img" aria-labelledby="spi-bus-title" class="spi-bus">
+  <title id="spi-bus-title">A controller connected to a flash memory and a display over SPI. Both devices share the SCK, COPI and CIPO wires. Each device has its own chip select wire, CS1 and CS2.</title>
+  <style>
+    .spi-bus { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .spi-bus .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .spi-bus .end { text-anchor: end; }
+    .spi-bus .chip { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .spi-bus .wire { fill: none; stroke-width: 2.5; }
+    .spi-bus .sck { stroke: #1e88e5; } .spi-bus .copi { stroke: #2e7d32; }
+    .spi-bus .cipo { stroke: #8e24aa; } .spi-bus .select { stroke: #ef6c00; }
+    .spi-bus .dsck { fill: #1e88e5; } .spi-bus .dcopi { fill: #2e7d32; } .spi-bus .dcipo { fill: #8e24aa; }
+  </style>
+  <rect class="chip" x="4" y="30" width="116" height="272" rx="6"/>
+  <text class="name" x="62" y="20">Controller</text>
+  <text class="end" x="112" y="57">SCK</text><text class="end" x="112" y="83">COPI</text>
+  <text class="end" x="112" y="109">CIPO</text><text class="end" x="112" y="137">CS1</text>
+  <text class="end" x="112" y="285">CS2</text>
+  <rect class="chip" x="310" y="30" width="126" height="122" rx="6"/>
+  <text class="name" x="373" y="20">Flash memory</text>
+  <text x="318" y="57">SCK</text><text x="318" y="83">COPI</text>
+  <text x="318" y="109">CIPO</text><text x="318" y="137">CS</text>
+  <rect class="chip" x="310" y="180" width="126" height="122" rx="6"/>
+  <text class="name" x="373" y="172">Display</text>
+  <text x="318" y="207">SCK</text><text x="318" y="233">COPI</text>
+  <text x="318" y="259">CIPO</text><text x="318" y="285">CS</text>
+  <path class="wire sck" d="M120 52H310M180 52V202H310"/>
+  <path class="wire copi" d="M120 78H310M212 78V228H310"/>
+  <path class="wire cipo" d="M120 104H310M244 104V254H310"/>
+  <path class="wire select" d="M120 132H310M120 280H310"/>
+  <circle class="dsck" cx="180" cy="52" r="4.5"/><circle class="dcopi" cx="212" cy="78" r="4.5"/><circle class="dcipo" cx="244" cy="104" r="4.5"/>
+</svg>
