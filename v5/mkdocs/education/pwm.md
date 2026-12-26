@@ -283,8 +283,7 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     most motors, 10% isn't enough.
 
     Once the motor is moving, there is less friction, so a lower duty cycle can
-    be enough to keep it moving. A heavy load also has a large **inertia**, so
-    it takes longer to reach its speed.
+    be enough to keep it moving.
 
 ??? failure "The LED looks almost as bright at 50% as at 100%"
 
