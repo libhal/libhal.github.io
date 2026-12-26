@@ -65,14 +65,18 @@ A few devices also need a parity bit or a second stop bit, which are in the same
 [settings][serial_settings]. Without settings, you get 115,200 baud, no parity
 and one stop bit, which suits most devices.
 
-Which pins a port uses depends on your chip, so look them up in its datasheet.
-For example, these are the pins on an STM32F103:
+Each driver uses certain pins, which are listed in its API docs. For example,
+these are the pins of [`hal::stm32f1::usart`][usart]:
 
 | Port     | TX   | RX   |
 | -------- | ---- | ---- |
 | `usart1` | PA9  | PA10 |
 | `usart2` | PA2  | PA3  |
 | `usart3` | PB10 | PB11 |
+
+To find these pins on your board, look at its **pinout**. That's a picture of
+the board that shows the name of each pin. Also check that your board doesn't
+already use them for something else.
 
 ## 📤 **Transmit (TX):** Sending data
 
@@ -234,3 +238,4 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
 [serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
 [serial_settings]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serial8settingsE
+[usart]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/usart.html#_CPPv4N3hal7stm32f15usartE
