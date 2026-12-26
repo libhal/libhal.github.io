@@ -24,7 +24,7 @@
   - Rules
     - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)
     - [🔗 Interface Guidelines](contributor_guide/interface_design.md)
-    - [‼️ Error Handling Philosophy](contributor_guide/error_handling.md)
+    - [‼️ Error Handling Guidelines](contributor_guide/error_handling.md)
     - [🎨 Style Guide](contributor_guide/style.md)
   - Background
     - [📜 Design Philosophy](contributor_guide/philosophy.md)
