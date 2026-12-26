@@ -1,66 +1,67 @@
 # ⚖️ Policies & FAQ
 
-## 1. **Ensuring Consistency Across Platforms**
+## 🧪 How are the drivers tested?
 
-To maintain a consistent interface across platforms, libhal adopts:
+Every driver is reviewed by a maintainer before it's added to libhal, and its
+code is checked by automated tools.
 
-1. Clearly articulated rules and interface API documentation. This ensures every
-   potential input produces a predictable behavior.
-2. Testing mechanisms that ensure adherence to these standards.
+The most important test is running the driver on real hardware. If a driver
+hasn't been tested on hardware yet, its documentation contains a warning, and an
+issue in its repository tracks the missing test.
 
-While libhal covers the documentation aspect, our CI integration doesn't yet
-encompass all testing facets, simulated or real-world. We are in the process of
-designing a compliance test suitable both for device testing and CI inclusion.
-Presently, the onus is on manual testing and meticulous inspection.
+The documentation of each interface specifies the behavior of its functions,
+including their errors. Every driver has to follow this specification, so your
+application works the same way with each of them.
 
-Regarding unit tests: Although beneficial for purely software libraries, they're
-not always feasible for embedded systems. Once you mock components like i2c or
-input pins, the actual device testing veers towards simulation. This method is
-viable post verifying the device compatibility, solidifying the code behavior
-through unit tests. High-level conceptual and application codes can harness such
-tests, but unit testing often misaligns with low-level drivers.
+If a driver behaves differently, this is a bug. Please report it as an issue in
+the repository of the library.
 
-## 2. **Driver Development in libhal**
+## 🔁 Can I use libhal 4 and libhal 5 together?
 
-> How are these drivers created? Do new products gain immediate support?
+No. The drivers of the two versions aren't compatible with each other, so an
+application can only use one version. libhal 5 is in alpha, so its API can still
+change. The [home page](../index.md#library-versions) lists which versions work
+together.
 
-Our developers craft code by hand. Fully automated firmware driver solutions
-either fall short on efficiency or fail to span multiple devices. However, for
-devices adhering to standards like NMEA or JEDEC, automation holds potential.
-We're also considering tools that process SVD files into bit mask ranges,
-assuming no licensing complications arise.
+## 🏭 Does libhal use code from chip vendors?
 
-## 3. **OEM's Stance on libhal Software**
+No. Many chip vendors provide their own libraries (SDKs), but the licenses of
+these libraries often only allow their use with chips from the same vendor. This
+isn't compatible with an open source library that supports chips from every
+vendor.
 
-> Does libhal have defenses against potential vendor objections?
+libhal's drivers are written from the information in public datasheets and
+reference manuals. Other code is only used if its license allows it, such as
+Apache 2.0.
 
-Using OEM-developed SDKs can be tricky due to restrictive licensing. For
-instance, SDKs from NXP or STM mandate their code only run on their specific
-devices. Some chips might mirror the architecture of another, but licensing can
-inhibit cross-utilization.
+## 📄 Does libhal support devices without public documentation?
 
-Our safeguard? Any software we integrate is crafted by our engineers, strictly
-based on publicly accessible OEM manuals. We're mindful of potential exceptions
-and will handle them case-by-case.
+No, for two reasons:
 
-## 4. **Vendor SDK Utilization in libhal**
+1. The driver could publish confidential information of the manufacturer.
+2. Other contributors couldn't maintain the driver without the documentation of
+   the device.
 
-> How does libhal tackle licensed APIs? What does it mean for the end developer?
+You can still write a driver for the device in your own library, and use it with
+all of libhal's interfaces.
 
-Currently, libhal steers clear of SDKs with confining licenses or those
-misaligned with Apache 2.0 or its equivalents. This includes licenses from NXP
-and STM. However, SDKs from Espressif Systems (with Apache 2.0) and Pico SDK
-are potentially usable so long as they reach our quality bar.
+## 💼 Can I use libhal in a product?
 
-## 5. **Dealing with Devices Lacking Public Manuals**
+Yes. libhal has the [Apache 2.0
+license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows
+commercial use. You don't have to publish your own code. The license contains
+the exact requirements, such as the notice that your product has to include.
 
-Devices without public user manuals will not get a libhal library. Here's
-why:
+## 🛟 Is libhal safe enough for medical devices or cars?
 
-1. It risks unintentional exposure of proprietary device information.
-2. Without a manual, the code operates like a black box, turning debugging into
-   a reverse-engineering puzzle.
+libhal doesn't have a safety certification, which these products require. A
+certification is one of our [long-term
+goals](../contributor_guide/philosophy.md#d3-safe-reliable).
 
-We can craft drivers for such devices, but their source code would remain
-confidential. The libhal organization may perform such work on a contract basis
-but such work would not make it to the open source ecosystem.
+## 🙋 What can I do if my device isn't supported?
+
+- **Write a driver.** [Writing a
+  Driver](../contributor_guide/writing_a_driver.md) explains the process step by
+  step, and the maintainers help you during the review.
+- **Request a driver.** Open an issue in the library that the device belongs to,
+  and include a link to its datasheet.
