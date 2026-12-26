@@ -14,10 +14,10 @@ to where the other receives (**RX**):
 --8<-- "assets/uart-wiring.svg"
 </figure>
 
-The RX and TX wires IDLE at the high voltage. When the UART port begins
-transmitting a byte, the UART pulls the pin's voltage low for one bit, sends
-the 8 bits of the byte, and ends with a high bit. Together, that's called a
-**frame**:
+The TX and RX wires idle at a high voltage. To transmit a byte, the UART pulls
+its TX pin low for one bit, called the **start bit**. Then it sends the 8 bits
+of the byte, and ends with a high bit, called the **stop bit**. Together, that's
+called a **frame**:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/uart-frame.svg"
@@ -44,10 +44,10 @@ sends about 11,500 bytes each second.
 
 ## 🧱 **Serial Port:** Creating one
 
-In libhal, a UART is represented as a serial port with interface
-[`hal::serial`][serial]. Each `hal::serial` needs a **receive buffer**, which
-stores the bytes that are received by the port. For example, here is how to
-create a UART serial port on the STM32F103:
+In libhal, a UART is represented as a serial port, with the
+[`hal::serial`][serial] interface. Each `hal::serial` needs a **receive
+buffer**, which stores the bytes that the port receives. For example, here is
+how to create a serial port on an STM32F103:
 
 ```cpp
 std::array<hal::byte, 128> receive_buffer{};
@@ -57,10 +57,10 @@ hal::stm32f1::usart serial(hal::stm32f1::peripheral::usart2,
                            { .baud_rate = 9600 * Hz });
 ```
 
-On another platform, you'd change the `hal::stm32f1::usart` to the appropriate
-serial port peripheral driver.
+On another platform, replace `hal::stm32f1::usart` with that platform's serial
+port driver.
 
-When connecting to a device, look up the baud rate in your device's datasheet.
+When you connect a device, look up its baud rate in its datasheet.
 A few devices also need a parity bit or a second stop bit, which are in the same
 [settings][serial_settings]. Without settings, you get 115,200 baud, no parity
 and one stop bit, which suits most devices.
@@ -81,16 +81,16 @@ For example, these are the pins on an STM32F103:
 ```cpp
 using namespace std::string_view_literals;
 
-hal::write(gps, "Hello!\n"sv);
-hal::write(gps, { 0xB5, 0x62 });
+hal::write(serial, "Hello!\n"sv);
+hal::write(serial, { 0xB5, 0x62 });
 ```
 
 At 115,200 baud, 100 bytes take almost 9 ms.
 
 ## 📥 **Receive (RX):** Reading data
 
-Bytes are received automatically into the receive buffer in the background
-either via interrupts or DMA. The APIs to access this information are:
+Bytes are received automatically in the background, using either interrupts or
+DMA, and stored in the receive buffer. These are the APIs to access them:
 
 - `receive_count()` is how many bytes have arrived since the port was created.
   It only goes up.
@@ -99,11 +99,11 @@ either via interrupts or DMA. The APIs to access this information are:
 Remember the count of the last byte that you read. Everything after it is new:
 
 ```cpp
-hal::usize next = gps.receive_count();
+hal::usize next = serial.receive_count();
 
 while (true) {
-  auto const buffer = gps.receive_buffer();
-  while (next != gps.receive_count()) {
+  auto const buffer = serial.receive_buffer();
+  while (next != serial.receive_count()) {
     use_byte(buffer[next]);
     next++;
   }
@@ -113,12 +113,17 @@ while (true) {
 
 ### **Circular Buffer:** Why you can't wait too long
 
-The count is allowed to exceed the size of the buffer in order to account for every byte that has been received by the buffer since its creation. This is fine to use directly with the `receive_buffer()` because it's a `hal::circular_span`. When accessing the circular span via `buffer[index]`, if the index exceeds the size, it wraps over.
+The count can exceed the size of the buffer, because it counts every byte that
+the port has received since it was created. You can still use it directly as an
+index, because `receive_buffer()` returns a `hal::circular_span`. If the index
+in `buffer[index]` is past the end of the buffer, it wraps around to the
+beginning.
 
-This also means that new bytes replace the oldest ones. If your program reads too late, you lose data:
+This also means that new bytes replace the oldest ones. If your program reads
+too late, you lose data:
 
 ```cpp
-if ((gps.receive_count() - next) > gps.receive_buffer().size()) {
+if ((serial.receive_count() - next) > serial.receive_buffer().size()) {
   // Some bytes are gone
 }
 ```
@@ -128,7 +133,9 @@ reads. At 115,200 baud, that's about 12 bytes for each millisecond.
 
 ### **Independent Readers:** Reading the same bytes twice
 
-A program may have multiple readers to the same serial port. Each part of your program can have its own `next`, and read the same bytes without disturbing the others.
+A program can have multiple readers of the same serial port. Each part of your
+program can have its own `next`, and read the same bytes without disturbing the
+others.
 
 ### **Interrupts:** Reacting right away
 
@@ -181,7 +188,7 @@ if the port is destroyed before the class.
 This reads everything that has arrived:
 
 ```cpp
-byte_reader reader(gps);
+byte_reader reader(serial);
 
 while (auto const value = reader.read()) {
   use_byte(*value);
