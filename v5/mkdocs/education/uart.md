@@ -9,6 +9,10 @@ to talk to devices such as GPS receivers and Bluetooth modules.
 Each wire carries data in one direction. So what one device sends (**TX**) goes
 to where the other receives (**RX**):
 
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/uart-wiring.svg"
+</figure>
+
 | Your platform | The other device |
 | --- | --- |
 | TX | RX |
