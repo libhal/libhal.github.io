@@ -40,12 +40,26 @@ while (true) {
 }
 ```
 
+This is the circuit. Inside the chip, an output has two transistors, which work
+like switches. Only one of them is on at a time. Red is a high voltage, and blue
+is a low one:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-output.svg"
+</figure>
+
+- **`level(true)`** connects the pin to 3.3 V. Current flows through the
+  resistor and the LED to ground, so the LED turns on.
+- **`level(false)`** connects the pin to ground. Now both ends of the circuit
+  are at 0 V, so no current flows, and the LED is off.
+
 `led.level()` without a value tells you the pin's level. So
 `led.level(not led.level())` changes it to the opposite.
 
-Many boards connect their LED between the pin and the supply voltage. Then the
-LED is on when the pin is **low**. This is called **active low**. If your LED
-does the opposite of what you expect, this is probably why.
+Many boards do it the other way around, and connect their LED between the pin
+and the supply voltage. Then the LED is on when the pin is **low**. This is
+called **active low**. If your LED does the opposite of what you expect, this is
+probably why.
 
 ### **Current Limits:** What a microcontroller's pin can't do
 
@@ -76,8 +90,7 @@ limit.
 
 An input is a [`hal::input_pin`][input_pin], and one of the most common things
 to connect to it is a button. This is a typical button circuit with a pull-up
-resistor. Red is a high voltage, blue is a low one, and the resistor fades from
-red to blue when the voltage drops across it:
+resistor. The resistor fades from red to blue when the voltage drops across it:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/gpio-button.svg"
@@ -226,9 +239,9 @@ how to sleep until somebody presses the button.
 ## 🤝 **Open Drain:** Sharing a wire
 
 Sometimes several devices use the same wire, such as an alarm that any of them
-can set off. A normal output is called **push-pull**. It has two transistors,
-which work like switches: one connects the wire to the supply voltage, and the
-other connects it to ground.
+can set off. A normal output, like the one for the LED above, is called
+**push-pull**. One of its transistors connects the wire to the supply voltage,
+and the other connects it to ground.
 
 If one device pulls the wire high while another pulls it low, that's a **short
 circuit**:

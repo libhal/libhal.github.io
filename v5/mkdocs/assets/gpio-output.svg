@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="gpio-output-title" class="gpio-output">
+  <title id="gpio-output-title">An output pin of a microcontroller, connected to ground through a 330 ohm resistor and an LED. Two transistors inside the chip work like switches. When the level is true, the upper one connects the pin to 3.3 volts, so current flows and the LED is on. When the level is false, the lower one connects the pin to ground, so no current flows and the LED is off.</title>
+  <style>
+    .gpio-output { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-output .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-output .middle { text-anchor: middle; }
+    .gpio-output .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-output .mid { fill: none; stroke: #957098; stroke-width: 3; }
+    .gpio-output .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-output .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-output .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .drop { fill: url(#gpio-output-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .empty { fill: #1e88e5; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .redpin { fill: #c62828; }
+    .gpio-output .bluepin { fill: #1565c0; }
+    .gpio-output .red-arrow { fill: #e53935; }
+    .gpio-output .blue-arrow { fill: #1e88e5; }
+    .gpio-output .lit { fill: #fdd835; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .light { fill: none; stroke: #f9a825; stroke-width: 2; }
+    .gpio-output .light-tip { fill: #f9a825; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-output-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="106" y="16">led.level(true)</text>
+  <rect class="part" x="6" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="59" y="48">Microcontroller</text>
+  <text class="middle" x="40" y="72">3.3 V</text>
+  <text class="middle" x="40" y="232">Ground</text>
+  <path class="off" d="M40 138V162L54 184M40 188V202M24 202H56M30 208H50M36 214H44"/>
+  <text x="60" y="178">Off</text>
+  <path class="high" d="M28 80H52M40 80V138H152V152"/>
+  <text x="54" y="112">On</text>
+  <path class="mid" d="M152 184V196"/>
+  <path class="low" d="M152 214V226M136 226H168M142 232H162M148 238H156"/>
+  <path class="red-arrow" d="M35 103H45L40 113ZM73 133V143L83 138ZM131 133V143L141 138Z"/>
+  <rect class="redpin" x="104" y="130" width="16" height="16" rx="2"/>
+  <rect class="drop" x="143" y="152" width="18" height="32"/>
+  <path class="lit" d="M142 196H162L152 213ZM142 213H162"/>
+  <path class="light" d="M166 200L174 192M170 208L178 200"/>
+  <path class="light-tip" d="M178 188L176 196L170 190ZM182 196L180 204L174 198Z"/>
+  <text x="188" y="209">LED</text>
+  <text x="124" y="128">Pin</text>
+  <text x="168" y="173">330 Ω</text>
+  <text class="name" x="332" y="16">led.level(false)</text>
+  <rect class="part" x="232" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="285" y="48">Microcontroller</text>
+  <text class="middle" x="266" y="72">3.3 V</text>
+  <text class="middle" x="266" y="232">Ground</text>
+  <path class="off" d="M254 80H278M266 80V92L280 114M266 118V138"/>
+  <text x="286" y="108">Off</text>
+  <path class="low" d="M266 202V138H378V152M378 184V196M378 214V226M250 202H282M256 208H276M262 214H270M362 226H394M368 232H388M374 238H382"/>
+  <text x="280" y="174">On</text>
+  <rect class="bluepin" x="330" y="130" width="16" height="16" rx="2"/>
+  <rect class="empty" x="369" y="152" width="18" height="32"/>
+  <path class="part" d="M368 196H388L378 213ZM368 213H388"/>
+  <text x="396" y="209">LED</text>
+  <text x="350" y="128">Pin</text>
+  <text x="394" y="173">330 Ω</text>
+</svg>
