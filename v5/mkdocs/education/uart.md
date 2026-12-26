@@ -113,17 +113,20 @@ while (true) {
 }
 ```
 
-### **Circular Buffer:** When received data is overwritten
+### **Circular Buffer:** Reaching the end of the buffer
 
-The count can exceed the size of the buffer, because it counts every byte that
-the port has received since it was created. You can still use it directly as an
-index, because `receive_buffer()` returns a `hal::circular_span`. If the index
-in `buffer[index]` is past the end of the buffer, it wraps around to the
-beginning.
+When the number of received bytes exceeds the size of the receive buffer, the
+port starts again at the beginning of the buffer and overwrites the oldest data.
+This is called a **circular buffer**.
 
-This also means that new bytes overwrite the oldest ones. If more bytes arrive
-between two reads than the buffer can store, the oldest unread bytes are lost.
-To detect this, compare the number of unread bytes with the size of the buffer:
+The receive count isn't reset when this happens, so it can be larger than the
+size of the buffer. You can still use it directly as an index, because
+`receive_buffer()` returns a `hal::circular_span`. If the index in
+`buffer[index]` is past the end of the buffer, it wraps around to the beginning.
+
+If more bytes arrive between two reads than the buffer can store, the oldest
+unread bytes are lost. To detect this, compare the number of unread bytes with
+the size of the buffer:
 
 ```cpp
 if ((serial.receive_count() - next) > serial.receive_buffer().size()) {
