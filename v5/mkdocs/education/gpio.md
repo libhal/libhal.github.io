@@ -149,6 +149,15 @@ You can choose from three settings:
 | `pull_down` | The pin is low | A button that connects to the supply voltage |
 | `none` | The pin floats | A wire that something else always pulls high or low, such as a sensor's output |
 
+With `none`, nothing sets the level of PB4 until you press the button. Your
+program could read high or low:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-built-in-none.svg"
+</figure>
+
+So don't use `none` for a button, unless your circuit has a resistor of its own.
+
 Not every pin can do all of these. If yours can't, you get a
 `hal::operation_not_supported` exception.
 
