@@ -1,32 +1,32 @@
 # PWM: Pulse Width Modulation
 
 PWM turns a pin on and off very quickly, which can simulate an average between
-the two. The longer the pin is on each time, the higher the average. You can use
-it to dim an LED, change the speed of a motor, or move a servo.
+the two levels. The longer the pin is on each time, the higher the average. It's
+used to dim LEDs, control the speed of motors, and move servos.
 
 ## ⚙️ **Duty Cycle:** How PWM works
 
-A digital pin only has two states: low (0 V) and high, such as 3.3 V. PWM
-switches between them over and over:
+A digital pin only has two levels: low (0 V) and high, such as 3.3 V. PWM
+alternates between them repeatedly:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/pwm-duty-cycle.svg"
 </figure>
 
-Two numbers describe the signal:
+The signal has two properties:
 
-- The **frequency** is how often it repeats each second. The time for one
-  repetition is called the **period**. At 1 kHz (1,000 times each second), the
-  period is 1 ms.
-- The **duty cycle** is how much of each period the pin is high, as a
-  percentage.
+- The **frequency** is the number of repetitions per second. The duration of one
+  repetition is called the **period**. At 1 kHz (1,000 repetitions per second),
+  the period is 1 ms.
+- The **duty cycle** is the percentage of each period during which the pin is
+  high.
 
 At a duty cycle of 25%, a 3.3 V pin is high for a quarter of the time, so its
-average voltage is about 0.8 V. A motor or your eyes can't follow the fast
-changes, and only notice the average.
+average voltage is about 0.8 V. Motors and the human eye can't follow these fast
+changes, and only respond to the average.
 
-The pin itself never outputs 0.8 V. If a chip needs a steady voltage, use a DAC,
-such as a [`hal::dac16`][dac16].
+The pin itself never outputs 0.8 V. If a device requires a constant voltage, use
+a DAC, which is represented by the [`hal::dac16`][dac16] interface.
 
 !!! example "Try it: the PWM Simulator"
 
@@ -57,12 +57,12 @@ what it's used for.
 
 ## 🧱 **Channels:** Creating a PWM
 
-In libhal, a [`hal::pwm16`][pwm16] is a group of outputs that share one
-frequency. Each output is a [`hal::pwm16_channel`][pwm16_channel] with its own
-duty cycle.
+In libhal, the [`hal::pwm16`][pwm16] interface represents a group of outputs
+that share one frequency. Each output is a
+[`hal::pwm16_channel`][pwm16_channel], which has its own duty cycle.
 
-For example, this uses timer 3 of an STM32F103 to control two LEDs, on pins PB4
-and PB5. On another chip, only the driver changes:
+For example, here is how to control two LEDs with timer 3 of an STM32F103, on
+pins PB4 and PB5:
 
 ```cpp
 using hal::stm32f1::timer3;
@@ -73,13 +73,17 @@ hal::pwm16_channel red = pwm.channel<timer3::pb4>();
 hal::pwm16_channel green = pwm.channel<timer3::pb5>();
 ```
 
-On many chips, only some pins can do PWM, because each one is connected to a
-certain timer. Your chip's datasheet lists them. The STM32F1's driver checks
-this for you: if you list a pin that the timer can't use, your program doesn't
-compile.
+On another platform, replace `hal::stm32f1::pwm` with that platform's PWM
+driver.
 
-The outputs can be pins of your microcontroller, or of a chip that adds more of
-them. For example:
+On many chips, only some of the pins support PWM, because each one is connected
+to a certain timer. The supported pins are listed in the driver's [API
+docs](https://libhal.github.io/api/). The STM32F1's driver verifies the pins
+when your program is compiled, so a pin that the timer doesn't support results
+in a compile error.
+
+The outputs can belong to your microcontroller, or to a separate chip that
+provides additional PWM outputs. For example:
 
 | Driver | Outputs | Frequency |
 | --- | --- | --- |
@@ -98,8 +102,8 @@ them. For example:
 
 ## 💡 **Percentages:** Setting the duty cycle
 
-A duty cycle is a [`hal::upercent16`][upercent16], a percentage from 0% to 100%.
-You can make one in different ways, depending on the numbers that you have:
+A duty cycle is represented by a [`hal::upercent16`][upercent16], which is a
+percentage from 0% to 100%. It can be created in several ways:
 
 ```cpp
 red.duty_cycle(hal::upercent16(knob.read()));  // An ADC's reading
@@ -107,25 +111,27 @@ red.duty_cycle(0.25f);                         // A constant, 0.0 to 1.0
 red.duty_cycle(hal::scale{ 25, 100 });         // 25 out of 100
 ```
 
-- **[`hal::upercent16`][upercent16]** takes a number from 0 to 65,535, where
-  65,535 is 100%. A `hal::adc16` returns numbers in the same range.
-- **A decimal number**, such as `0.25f`, is the easiest to read. Only use it as
-  a constant, which is a number that you write in your code. The compiler
-  converts it, so it costs nothing when your program runs.
-- **[`hal::scale`][scale]** works with whole numbers, so it's fast. It says
-  which value means 100%. Use it for numbers that change while your program
-  runs.
+- **[`hal::upercent16`][upercent16]** takes a value from 0 to 65,535, where
+  65,535 is 100%. A `hal::adc16` returns values in the same range.
+- **A decimal number**, such as `0.25f`, is the easiest to read. It should only
+  be used as a constant, which is a number that's written directly in your code.
+  The compiler converts it, so there is no cost at run time.
+- **[`hal::scale`][scale]** uses integer math, which is fast. Its second
+  parameter is the value that represents 100%. Use it for values that change at
+  run time.
 
-!!! warning "Don't calculate with decimal numbers while your program runs"
+!!! warning "Avoid floating-point calculations at run time"
 
     Decimal numbers (`float` and `double`) are called **floating-point**
-    numbers. Many microcontrollers have no hardware to calculate with them, so
-    the compiler adds functions that do it in software. Those are slow, and make
-    your program larger. Use whole numbers and `hal::scale` instead.
+    numbers. Many microcontrollers have no hardware for floating-point
+    calculations, so the compiler adds functions that perform them in software.
+    These functions are slow, and increase the size of your program. Use
+    integers and `hal::scale` instead.
 
-A value that's too large becomes 100%, and one that's too small becomes 0%.
+Values above the range are limited to 100%, and values below it are limited to
+0%.
 
-This makes an LED slowly brighter:
+This code gradually increases the brightness of an LED:
 
 ```cpp
 for (hal::u16 percent = 0; percent <= 100; percent++) {
@@ -135,13 +141,14 @@ for (hal::u16 percent = 0; percent <= 100; percent++) {
 ```
 
 After `duty_cycle()` returns, the pin's signal keeps that duty cycle until you
-set another one. Your program can do something else in the meantime.
+set another one. Your program can perform other work in the meantime.
 
 ### **Synchronized Outputs:** Changing several together
 
-If you set three outputs one after another, they can change in different
-periods. That matters for some things, such as the three wires of some motors.
-`duty_cycles()` changes them all at once:
+If several outputs are set one after another, they can change in different
+periods. This is a problem for some applications, such as motors that are
+controlled with three wires. `duty_cycles()` changes all of the outputs at the
+same time:
 
 ```cpp
 pwm.channels().duty_cycles(std::array<hal::upercent16, 3>{ 0.1f, 0.5f, 0.9f });
@@ -149,48 +156,49 @@ pwm.channels().duty_cycles(std::array<hal::upercent16, 3>{ 0.1f, 0.5f, 0.9f });
 
 ## 🎚️ **Frequency:** Choosing the right one
 
-The best frequency depends on what you connect:
+The ideal frequency depends on the device:
 
 | Device | Frequency | Why |
 | --- | --- | --- |
-| LED | 1 kHz or more | Below about 100 Hz, you can see it flicker |
-| Motor | About 20 kHz | People can't hear it. Lower frequencies make the motor whine. |
-| RC servo | 50 Hz | It's what servos expect. See [RC Servo](#rc-servo-moving-to-an-angle). |
+| LED | 1 kHz or more | Flickering is visible below about 100 Hz |
+| Motor | About 20 kHz | Lower frequencies cause an audible whine |
+| RC servo | 50 Hz | The standard frequency for servos. See [RC Servo](#rc-servo-moving-to-an-angle). |
 
 ```cpp
 pwm.frequency(20 * kHz);
 ```
 
-The hardware can't make every frequency exactly, so it uses the closest one that
-it can. `frequency()` without a value tells you what you got.
+The hardware can't generate every frequency exactly, so the driver uses the
+closest one that's possible. `frequency()` without a parameter returns the
+actual frequency.
 
 ### **Resolution:** Why a higher frequency has fewer steps
 
-A PWM can't make every duty cycle, only a certain number of steps. This is its
-**resolution**. It depends on how often the timer counts in one period, and at a
-higher frequency, each period is shorter. For example, the timer of an STM32F103
-counts 72 million times each second. At 20 kHz, that's 3,600 counts for each
-period, so there are 3,600 different duty cycles. At 1 kHz, there are more than
-65,000.
+A PWM output only supports a limited number of different duty cycles, which is
+called its **resolution**. It's determined by how many times the timer counts
+during one period. A higher frequency has a shorter period, and therefore fewer
+counts. For example, the timer of an STM32F103 counts 72 million times per
+second. At 20 kHz, there are 3,600 counts per period, which allows 3,600
+different duty cycles. At 1 kHz, there are more than 65,000.
 
 ### **Shared Frequency:** Why all channels have the same one
 
 All channels of a `hal::pwm16` use the same timer, so they have the same
-frequency. If you need two frequencies, such as for an LED and a servo, use two
-timers.
+frequency. If your application requires two frequencies, such as for an LED and
+a servo, use two timers.
 
 ## 🦾 **RC Servo:** Moving to an angle
 
-An RC servo is a motor that turns to an angle and stays there. It measures how
-long each pulse is: 1 ms means one end of its range, and 2 ms means the other.
-Anything in between is an angle in between:
+An RC servo is a motor that moves to a certain angle and holds it. The angle is
+determined by the length of each pulse. A pulse of 1 ms moves the servo to one
+end of its range, and a pulse of 2 ms moves it to the other end:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/pwm-servo.svg"
 </figure>
 
-You don't have to calculate the length of the pulse. `hal::actuator::rc_servo`,
-from `libhal-actuator`, does it for you:
+The `hal::actuator::rc_servo` driver, from `libhal-actuator`, calculates the
+length of the pulse for each angle:
 
 ```cpp
 hal::stm32f1::pwm<hal::stm32f1::timer3::pb4> pwm({ .frequency = 50 * Hz });
@@ -200,16 +208,17 @@ hal::actuator::rc_servo servo(pwm.channels()[0],
 servo.position(90 * deg);  // The middle
 ```
 
-Servos aren't all the same. Some only turn 90°, which is what the driver expects
-if you don't set `max_position`. Others need shorter or longer pulses. Look up
-the range and the pulse widths in your servo's datasheet, and pass them as
+The range and the pulse widths vary between servos. Some servos only turn 90°,
+which is the driver's default for `max_position`, and others require shorter or
+longer pulses. Look up these values in your servo's datasheet, and pass them as
 [settings][rc_servo].
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
-Your eyes notice small changes much better when it's dark. So an LED at 50%
-looks almost as bright as at 100%. This class hides that, by multiplying the
-brightness by itself. 50% becomes 25%, which looks about half as bright:
+The human eye is more sensitive to changes at a low brightness, so an LED with a
+duty cycle of 50% looks almost as bright as one at 100%. This class compensates
+for this by squaring the brightness. For example, a brightness of 50% results in
+a duty cycle of 25%, which looks about half as bright:
 
 ```cpp
 class lamp final
@@ -221,7 +230,7 @@ public:
     brightness(0);
   }
 
-  /// From 0 to 100. Looks evenly spaced to your eyes.
+  /// Sets the perceived brightness, from 0 to 100
   void brightness(hal::u16 p_percent)
   {
     hal::u16 const squared = p_percent * p_percent;
@@ -233,22 +242,22 @@ private:
 };
 ```
 
-[`hal::ref`][ref] is a reference that a class can store. The class doesn't own
-the channel, it only uses it. `[[clang::lifetimebound]]` lets the compiler warn
-you if the channel is destroyed before the class.
+[`hal::ref`][ref] is a reference that can be stored in a class. The class uses
+the channel without owning it, so the channel must outlive the class.
+`[[clang::lifetimebound]]` allows the compiler to warn you if it doesn't.
 
-Pass any channel to it:
+The class works with any channel:
 
 ```cpp
 lamp desk_lamp(red);
 desk_lamp.brightness(50);
 ```
 
-If your device needs a certain frequency, say so in the class's comments,
-because the other channels share it.
+If a device requires a certain frequency, state this in the documentation of the
+class, because the other channels share the same frequency.
 
-To turn a class like this into a driver that everyone can use, see [Writing a
-Driver](../contributor_guide/writing_a_driver.md). If you want to support new
+To contribute a class like this to libhal as a driver, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). To add support for new
 hardware, see [Peripherals and
 adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
@@ -256,29 +265,31 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "The motor doesn't turn, or the pin gets hot"
 
-    A pin can only supply a very small current, enough for an LED. A motor needs
-    much more. If you connect one directly, its current flows through the tiny
-    transistors inside the chip, which overheat and can be destroyed.
+    A pin can only supply a very small current, which is enough for an LED, but
+    not for a motor. If a motor is connected directly to a pin, its current
+    flows through the small transistors inside the chip, which overheat and can
+    be destroyed.
 
-    Use a motor driver, and connect the PWM pin to that. It has larger
-    transistors, which carry the motor's current instead.
+    Connect the PWM pin to a motor driver instead. It has larger transistors,
+    which supply the current of the motor.
 
 ??? failure "The motor hums, but doesn't turn"
 
-    A motor needs a certain amount of power before it starts to move. Try a
-    higher duty cycle. For most motors, 10% isn't enough.
+    A motor requires a minimum amount of power to start moving. Increase the
+    duty cycle. For most motors, 10% isn't enough.
 
 ??? failure "The LED looks almost as bright at 50% as at 100%"
 
-    That's how eyes work. They notice small changes much better when it's dark.
-    The [`lamp` class](#using-a-channel-writing-a-class-that-needs-one) makes
-    the steps look even.
+    The human eye is more sensitive to changes at a low brightness. The
+    [`lamp` class](#using-a-channel-writing-a-class-that-needs-one) compensates
+    for this.
 
 ??? failure "The constructor throws hal::device_or_resource_busy"
 
-    Something else already uses that timer or one of the pins. A timer usually
-    has only one job at a time. For example, one that `hal::stm32f1::pwm` uses
-    can't also be a `hal::stm32f1::timer` or an encoder.
+    Another driver is already using the timer or one of the pins. A timer can
+    usually only be used by one driver at a time. For example, a timer that's
+    used by `hal::stm32f1::pwm` can't also be used by `hal::stm32f1::timer` or
+    an encoder.
 
 [dac16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E
 [pca9685]: https://github.com/libhal/libhal-expander/blob/main/v2/modules/pca9685.cppm
