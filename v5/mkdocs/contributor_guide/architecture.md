@@ -1,198 +1,204 @@
 # 🏗️ Design Decisions
 
-These are the big decisions behind libhal 5, and the reason for each one. Read
-this if you wonder why libhal works the way it does, or before you suggest
-changing it.
+This page describes the most important design decisions of libhal 5, and the
+reasons for each one. Read it to understand why libhal works the way it does, or
+before you propose a change to it.
 
-Several of them changed since libhal 4. [What
-changed](#what-changed-since-libhal-4) lists those, and the [libhal 4
-page](https://libhal.github.io/4/contributor_guide/architecture/) has the
-original reasons.
+Several decisions have changed since libhal 4. They're listed in [What changed
+since libhal 4](#what-changed-since-libhal-4), and the original reasons are on
+the [libhal 4 page](https://libhal.github.io/4/contributor_guide/architecture/).
 
 ## 🔗 Interfaces with virtual functions
 
-**Drivers and applications only know interfaces, and find out which driver they
-have when the program runs.**
+**Drivers and applications use interfaces, and the actual driver is selected at
+run time.**
 
-C++ can also decide this when the program is compiled, with templates. That
-saves the cost of a virtual function call, but almost everything that uses a
-driver has to become a template too. Then it takes longer to compile, the error
-messages are harder to read, and you can't choose a driver while the program
-runs.
+C++ can also select the driver at compile time, with templates. This avoids the
+cost of a virtual function call, but almost all of the code that uses a driver
+then has to be a template too. This increases compile times, results in error
+messages that are harder to read, and prevents a program from selecting a driver
+at run time.
 
 The cost is small. On an STM32F103 at 72 MHz, setting a pin takes about 30 clock
 cycles with a normal function call, and 34 with a virtual one.
 
 [Interface Guidelines](interface_design.md) explains how virtual functions work,
-and how we design interfaces.
+and how libhal's interfaces are designed.
 
 ## 🚨 Exceptions for errors
 
 **libhal reports errors with C++ exceptions, not with return values.**
 
-Almost anything can fail. A pin may be on another chip that's connected over
-I2C, so even turning on an LED can go wrong. If every function returned an
-error, all of the code between the driver and the application would have to
-check for it and pass it on, even if it can't do anything about it.
+Almost every operation can fail. For example, a pin can belong to another chip
+that's connected over I2C, so even turning on an LED can result in an error. If
+every function returned an error code, all of the code between the driver and
+the application would have to check for errors and pass them on, even if it
+can't handle them.
 
-With exceptions, only two places need to care: the one that finds the problem,
-and the one that solves it. Everything in between stays simple, and pays nothing
-when nothing goes wrong.
+With exceptions, only the code that detects the error and the code that handles
+it are involved. The code in between remains simple, and has no additional cost
+if there is no error.
 
-People often avoid exceptions on microcontrollers, because they used to be slow
-and large. We measured them, and wrote our own library for them,
+Exceptions are often avoided on microcontrollers, because the implementations of
+most compilers are large and slow. libhal has its own implementation,
 [libexcept](https://github.com/libhal/libexcept#performance). On an STM32F103,
-it needs about 3.6 kB, and throws about 14 times faster than the compiler's own
-version.
+it requires about 3.6 kB, and throws an exception about 14 times faster than the
+compiler's own implementation.
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
 ## ⏳ Functions wait until they're done
 
-**A libhal function returns when its work is finished. The application chooses
-what happens while it waits.**
+**A libhal function returns when its operation is complete. The application
+determines what the processor does in the meantime.**
 
-There are other ways to do this. A function could return right away and call you
-back later, or it could be a coroutine, a function that can pause. We built an
-early version of libhal 5 with coroutines, and removed them again:
+There are alternatives to this design. A function could return immediately and
+run a callback when the operation is complete, or it could be a coroutine, which
+is a function that can be suspended and resumed. An early version of libhal 5
+used coroutines, but they were removed for two reasons:
 
-- **They spread everywhere.** If a driver uses a coroutine, everything that
-  calls it has to be one too.
-- **They make programs larger.** Our USB demo went from 64 kB to 41 kB without
-  them.
+- **They affect all of the calling code.** If a driver function is a coroutine,
+  every function that calls it has to be a coroutine too.
+- **They increase the size of programs.** Without coroutines, the size of the
+  USB demo decreased from 64 kB to 41 kB.
 
-Now a driver simply calls `hal::sleep_for()` or waits on a `hal::notifier`. On a
-small microcontroller, that puts the processor to sleep. With an operating
-system, it lets other threads run. The driver is the same for both.
+In the current design, a driver calls `hal::sleep_for()` or waits for a
+`hal::notifier`. On a small microcontroller, this puts the processor to sleep.
+With an operating system, it allows other threads to run. The code of the driver
+is the same in both cases.
 
 [How Waiting Works](../user_guide/waiting.md) explains the details.
 
 ## 🔔 Callbacks are objects
 
-**To react to an interrupt, you pass an object with a function for the interrupt
-to call. The driver only keeps its address.**
+**To handle an interrupt, an application passes an object with a callback
+function to the driver. The driver only stores the address of the object.**
 
-libhal 4 used `hal::callback`, which stores a copy of any function or lambda.
-That has a fixed size, so every driver needed room for the largest one, and a
-lambda that captured too much didn't compile.
+libhal 4 used `hal::callback`, which stores a copy of a function or lambda. Its
+size is fixed, so every driver had to reserve enough memory for the largest
+supported lambda, and a lambda with too many captures didn't compile.
 
-An object can hold as much as it needs, and your application decides where it
-lives. In return, it must exist for as long as the interrupt can call it. The
-`hal::subscription` that you get back takes care of that: when it's destroyed,
-the callback is removed.
+A callback object can have any size, and the application determines where it's
+stored. In return, it must exist for as long as the interrupt can call it. The
+driver returns a `hal::subscription`, which removes the callback when it's
+destroyed.
 
 ## 🔢 Integers instead of floating point
 
 **Measurements are 64-bit integers in small units, such as microvolts.**
 
-Many microcontrollers can't calculate with floating-point numbers in hardware,
-so it takes a lot of time and memory. Integers are 2 to 5 times faster on those.
+Many microcontrollers don't have floating-point hardware, so floating-point
+calculations require a lot of time and memory. On these microcontrollers,
+integers are 2 to 5 times faster.
 
-We chose 64 bits because 32 are too few. The power of 5 V at 100 mA, in the
-small units that we use, is already too large for them. The [Driver
-Guidelines](driver_guidelines.md#integers) have the measurements.
+The integers have 64 bits, because the range of 32 bits is too small. For
+example, the calculation of the power for 5 V and 100 mA already exceeds it in
+these units. The measurements are in the [Driver
+Guidelines](driver_guidelines.md#integers).
 
 ## 📏 A library for units
 
-**Values have their unit in their type, with
+**The type of a value includes its unit, which is implemented with
 [mp-units](https://github.com/mpusz/mp-units).**
 
-A `hal::hertz` can't be confused with a number of kilohertz or volts, because
-that doesn't compile. This finds mistakes that are otherwise hard to notice, and
-it costs nothing when the program runs.
+For example, a `hal::hertz` can't be used as a value in kilohertz or volts by
+mistake, because the program doesn't compile. This prevents errors that are
+otherwise difficult to detect, and has no cost at run time.
 
-libhal 4 didn't use a units library, because none of them were easy enough to
-use at the time.
+libhal 4 didn't use a units library, because the available libraries were too
+difficult to use at the time.
 
 ## 📦 Drivers without the heap
 
-**You create a driver by calling its constructor, and choose where it's stored.
-No driver allocates memory by itself.**
+**A driver is created by calling its constructor, and the application determines
+where it's stored. Drivers never allocate memory.**
 
-Many small systems don't have a heap, which is memory that a program can ask for
-while it runs. Others only allow it when the program starts, because asking for
-memory later can fail.
+Many small systems don't have a heap, which is memory that a program can
+allocate at run time. Other systems only allow allocations when the program
+starts, because later allocations can fail.
 
-Creating drivers directly also lets the compiler check how long they exist, and
-warn you if one uses something that's already gone.
+This also allows the compiler to analyze the lifetime of the drivers, and to
+report a warning if a driver uses an object that has been destroyed.
 
 ## 🧩 Helpers outside of interfaces
 
-**An interface only has what drivers must implement. Everything else is a normal
-function in `libhal-util`.**
+**An interface only contains the functions that drivers must implement. All
+other functionality is provided by free functions in `libhal-util`.**
 
-For example, `hal::i2c` only has `transaction()`. `hal::write()` and
-`hal::read()` call it, and work with every I2C driver. We can add helpers
-without touching the interface, and a program only contains the ones it uses.
+For example, the only function of `hal::i2c` is `transaction()`. `hal::write()`
+and `hal::read()` call this function, and work with every I2C driver. New
+helpers can be added without changing the interface, and a program only contains
+the helpers that it uses.
 
 ## 🗂️ Many small libraries
 
-**The interfaces are in their own library, `libhal`, which should change as
-little as possible.**
+**The interfaces are in a separate library, `libhal`, which changes as rarely as
+possible.**
 
 Every other library depends on it. If the interfaces, helpers and drivers were
-in one library, each new driver would be a new version of everything. Now a
-sensor driver can change without anyone else noticing.
+in a single library, each new driver would require a new version of the whole
+library. With separate libraries, a change to a sensor driver doesn't affect the
+other libraries.
 
 [Ecosystem Organization](organization.md) lists the libraries.
 
 ## 🚚 Conan and compiled packages
 
-**You get our libraries, and even the compiler, with Conan. They're already
-compiled.**
+**The libraries and the compiler are distributed as precompiled Conan
+packages.**
 
-C++ has no standard way to add a library, and tools from chip vendors often only
-work with their own chips. With Conan, everybody gets the same compiler and the
-same settings on every computer.
+C++ has no standard package manager, and the tools of chip vendors often only
+support their own chips. With Conan, every developer uses the same compiler and
+the same settings on every computer.
 
-Our packages are compiled for each processor that we support, so building an
-application only takes as long as its own code. libhal 4 started without that,
-and compiled everything each time.
+The packages are compiled for each supported processor, so building an
+application only compiles the code of the application. Early versions of libhal
+4 didn't have precompiled packages, so every library had to be compiled too.
 
 ## ✨ Modern C++
 
-**We use new C++ features as soon as our compiler supports them, if they make
-libhal safer or easier to use.**
+**libhal uses new C++ features as soon as its compiler supports them, if they
+make libhal safer or easier to use.**
 
-libhal 5 needs C++23, and uses modules (`import hal;`) instead of headers. For
-now, it only works with LLVM 23, because it's the first compiler that has
-everything we need. The [Style Guide](style.md) explains how we use these
-features.
+libhal 5 needs C++23, and uses modules (`import hal;`) instead of headers. It
+currently only supports LLVM 23, which is the first compiler that supports all
+of the required features. The [Style Guide](style.md) explains how these
+features are used.
 
-We can do this because the compiler comes with Conan. Nobody has to wait until
-their computer or their chip vendor gets a new one.
+This is possible because the compiler is distributed with Conan, so developers
+don't depend on the compiler of their operating system or chip vendor.
 
 ## 🧾 Our own register definitions
 
-**We write down the registers of a chip ourselves, instead of using the vendor's
-files.**
+**libhal defines the registers of each chip itself, instead of using the files
+of the vendor.**
 
-Vendor files use the same names for different things. If a program used the
-files of two chips, they wouldn't work together. Many also have licenses that
-only allow them for the vendor's own chips.
+The files of different chips define the same names with different contents, so a
+program can't use the files of two chips at the same time. Many of these files
+also have licenses that only allow their use with the vendor's own chips.
 
-We take the information from the public reference manuals, and only write down
-the registers that a driver uses.
+The definitions are based on the public reference manuals, and only contain the
+registers that a driver uses.
 
 ## 🏷️ The version in the namespace
 
 **Everything is in a namespace with its major version, such as
 `hal::inline v5`.**
 
-You never have to write the `v5`. It's there so that code for libhal 4 and
-libhal 5 can't be mixed up when a program is linked. The
-[Style Guide](style.md#s46-versioned-inline-namespaces) has the rules.
+The namespace is inline, so your code doesn't have to include the `v5`. It
+prevents code for libhal 4 and libhal 5 from being linked together by mistake.
+The [Style Guide](style.md#s46-versioned-inline-namespaces) has the rules.
 
 ## 🧪 Tests
 
-**The most important test of a driver is on real hardware.** Unit tests are for
-code that doesn't need any, such as math. We write them with
-[Boost.UT](https://github.com/boost-ext/ut), because it's small, compiles
-quickly and has no macros.
+**The most important test of a driver is performed on real hardware.** Unit
+tests are used for code that doesn't depend on hardware, such as calculations.
+They're written with [Boost.UT](https://github.com/boost-ext/ut), because it's
+small, compiles quickly and doesn't use macros.
 
-All of our libraries share the same automatic checks, which are in the
-[ci](https://github.com/libhal/ci) repository. When we improve them, every
-library benefits.
+All of the libraries use the same automated checks, which are defined in the
+[ci](https://github.com/libhal/ci) repository, so an improvement applies to
+every library.
 
 ## 🔄 What changed since libhal 4
 
@@ -208,6 +214,7 @@ library benefits.
 
 ## 💡 Suggest a change
 
-Open an issue in [libhal](https://github.com/libhal/libhal/issues). Explain what
-problem you have, not only what you'd change. The best arguments are numbers,
-such as the size and speed of both versions on a real chip.
+To propose a change, open an issue in
+[libhal](https://github.com/libhal/libhal/issues). Describe the problem as well
+as your solution. If possible, include measurements, such as the size and speed
+of both versions on a real chip.
