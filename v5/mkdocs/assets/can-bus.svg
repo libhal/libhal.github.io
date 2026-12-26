@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 206" role="img" aria-labelledby="can-bus-title" class="can-bus">
+  <title id="can-bus-title">Three devices, a main board, a motor and a battery, connected to the same two wires, CANH and CANL. A 120 ohm resistor connects the two wires at each end.</title>
+  <style>
+    .can-bus { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .can-bus .name { font-weight: bold; text-anchor: middle; }
+    .can-bus .middle { text-anchor: middle; }
+    .can-bus .chip { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-bus .wire { fill: none; stroke-width: 2.5; }
+    .can-bus .h { stroke: #ef6c00; } .can-bus .l { stroke: #1e88e5; }
+    .can-bus .dh { fill: #ef6c00; } .can-bus .dl { fill: #1e88e5; }
+    .can-bus .part { fill: var(--md-default-bg-color, #fff); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <rect class="chip" x="62" y="8" width="92" height="46" rx="6"/><text class="name" x="108" y="36">Main board</text>
+  <rect class="chip" x="174" y="8" width="92" height="46" rx="6"/><text class="name" x="220" y="36">Motor</text>
+  <rect class="chip" x="286" y="8" width="92" height="46" rx="6"/><text class="name" x="332" y="36">Battery</text>
+  <path class="wire h" d="M24 96H416M92 54V96M204 54V96M316 54V96"/>
+  <path class="wire l" d="M24 156H416M124 54V156M236 54V156M348 54V156"/>
+  <circle class="dh" cx="92" cy="96" r="4.5"/><circle class="dh" cx="204" cy="96" r="4.5"/><circle class="dh" cx="316" cy="96" r="4.5"/>
+  <circle class="dl" cx="124" cy="156" r="4.5"/><circle class="dl" cx="236" cy="156" r="4.5"/><circle class="dl" cx="348" cy="156" r="4.5"/>
+  <path class="wire h" d="M24 96V108M416 96V108"/><path class="wire l" d="M24 144V156M416 144V156"/>
+  <rect class="part" x="16" y="106" width="16" height="40"/><rect class="part" x="408" y="106" width="16" height="40"/>
+  <text x="40" y="131">120 Ω</text><text x="364" y="131">120 Ω</text>
+  <text class="middle" x="280" y="90">CANH</text><text class="middle" x="280" y="174">CANL</text>
+  <text class="middle" x="220" y="200">A resistor at each end, and none in between</text>
+</svg>
