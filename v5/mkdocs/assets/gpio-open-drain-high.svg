@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-high-title" class="gpio-open-drain-high">
-  <title id="gpio-open-drain-high-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Both devices let go, so the resistor pulls the wire high, and no current flows.</title>
+  <title id="gpio-open-drain-high-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Both devices release the wire, so the resistor pulls the wire high, and no current flows.</title>
   <style>
     .gpio-open-drain-high { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .gpio-open-drain-high .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
@@ -10,8 +10,8 @@
     .gpio-open-drain-high .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-open-drain-high .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
   </style>
-  <text class="name" x="80" y="16">A lets go</text>
-  <text class="name" x="360" y="16">B lets go</text>
+  <text class="name" x="80" y="16">A releases</text>
+  <text class="name" x="360" y="16">B releases</text>
   <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
   <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
   <path class="high" d="M60 118V142"/>
