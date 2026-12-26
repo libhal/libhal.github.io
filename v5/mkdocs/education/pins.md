@@ -1,73 +1,75 @@
 # Finding Your Pins
 
-Before you connect something to your chip, you need to know two things: which of
-its pins can do the job, and where those pins are on your board.
+To connect a device to your chip, you need to know which pins the peripheral
+supports, and where those pins are located on your board. This page explains how
+to find both.
 
-## 🔎 **Peripheral Pins:** Which pins can I use?
+## 🔎 **Peripheral Pins:** Finding the pins that a peripheral supports
 
-A **peripheral** is a part of the chip that does a certain job, such as
-measuring a voltage. Inside the chip, most peripherals are only connected to a
-few of the pins. So it depends on what you want to use:
+A **peripheral** is a part of the chip that performs a certain function, such as
+measuring a voltage. Most peripherals are only connected to a few of the chip's
+pins, so the available pins depend on the peripheral:
 
-| Peripheral | Which pins you can use |
+| Peripheral | Available pins |
 | --- | --- |
-| [GPIO](gpio.md) | Any pin |
-| [ADC](adc.md), [PWM](pwm.md), [CAN](canbus.md) | You choose from a list |
-| UART, [SPI](spi.md), [I2C](i2c.md) | Each one usually has its own fixed pins |
+| [GPIO](gpio.md) | All pins |
+| [ADC](adc.md), [PWM](pwm.md), [CAN](canbus.md) | Selected from a list of supported pins |
+| [UART](uart.md), [SPI](spi.md), [I2C](i2c.md) | Usually fixed for each peripheral |
 
-You can see this in your code. For example, this is how it looks on an
-STM32F103:
+For example, here is how the pins are specified for the drivers of an STM32F103:
 
 ```cpp
-// GPIO: any pin
+// GPIO: supports every pin
 hal::stm32f1::output_pin led({ .port = 'C', .pin = 13 });
 
-// ADC: a pin from the list
+// ADC: selected from a list of pins
 hal::stm32f1::adc::channel knob(adc1, hal::stm32f1::adc_pins::pb0);
 
-// SPI: spi1 always uses the same pins, so you don't name them
+// SPI: spi1 has fixed pins, so they aren't specified
 hal::stm32f1::spi spi(hal::stm32f1::peripheral::spi1);
 ```
 
-**Look up the pins of your chip in the API docs.** Each family of chips has a
-page that lists the pins of every peripheral:
+The pins that each driver supports are listed in the API docs. Each family of
+chips has a page for them:
 
 - [STM32F1](https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/peripheral_pins.html)
 
-??? question "Why not look in the chip's datasheet?"
+??? question "Why not use the datasheet of the chip?"
 
-    A datasheet lists every pin that the chip can use. Our drivers don't support
-    all of them, so your code could use other pins than the ones that you
-    connected. The page in the API docs only lists the pins that the drivers
-    support.
+    A datasheet lists every pin that the chip supports, but the drivers don't
+    support all of them. If a device is connected to a pin that the driver
+    doesn't use, it doesn't work. The page in the API docs only lists the pins
+    that the drivers support.
 
-    If you need a pin that isn't there, open an issue in the library that has
-    the driver.
+    If your project requires a pin that isn't listed, open an issue in the
+    library that provides the driver.
 
-## 🗺️ **Pinout:** Where is that pin on my board?
+## 🗺️ **Pinout:** Locating a pin on your board
 
-PB4 is the chip's name for a pin: pin 4 of port B. Boards often have another
-name printed next to it, such as D2. A **pinout** is a picture of the board that
-shows both names. This is the pinout of a made-up board:
+Every pin has a name on the chip, such as PB4, which is pin 4 of port B. Boards
+often have a different name printed next to the pin, such as D2. A **pinout** is
+a diagram of the board that shows both names. For example, this is the pinout of
+a fictional board:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/board-pinout.svg"
 </figure>
 
-So if your code uses PB4, you connect your wire to the pin that says D2.
+If your code uses PB4, the wire is connected to the pin labeled D2 on this
+board.
 
-To find the pinout of your board, search for the board's name and "pinout". Use
-the one from the company that makes the board if you can. Boards that look the
-same can have different pins.
+To find the pinout of your board, search for the name of the board and "pinout".
+If possible, use the pinout from the manufacturer of the board, because boards
+that look the same can have different pins.
 
-The pinout often shows which pins are already connected to something on the
-board, such as its LED. Choose other pins if you can.
+The pinout often also shows which pins are already connected to a component of
+the board, such as an LED. Avoid using these pins for other purposes.
 
-## 📦 **Board Libraries:** Using the names on the board
+## 📦 **Board Libraries:** Using the pin names of the board
 
-If there's a libhal library for your board, you don't have to look up any pins.
-Its functions have the names that are printed on the board. For example,
-`libhal-micromod` is for SparkFun's MicroMod boards:
+If libhal has a library for your board, you don't need to look up the pins,
+because the functions of the library use the names of the board. For example,
+`libhal-micromod` supports SparkFun's MicroMod boards:
 
 ```cpp
 hal::micromod::initialize_platform();
@@ -76,15 +78,15 @@ auto led = hal::micromod::led();
 auto knob = hal::micromod::a0();
 ```
 
-[Ecosystem Organization](../contributor_guide/organization.md) lists all of the
-libraries.
+All of the libraries are listed in [Ecosystem
+Organization](../contributor_guide/organization.md).
 
-## 🚦 **Claimed Pins:** When two drivers want the same pin
+## 🚦 **Claimed Pins:** When two drivers use the same pin
 
-A pin can only do one job at a time. The first driver that uses a pin claims it.
-If another driver needs the same one, its constructor throws
-`hal::device_or_resource_busy`.
+A pin can only be used by one driver at a time. The constructor of a driver
+claims its pins. If a pin is already claimed by another driver, the constructor
+throws `hal::device_or_resource_busy`.
 
-This can be surprising if you didn't name the pin yourself, because it's one of
-a driver's fixed pins. Look up the pins of both drivers, and then use another
-pin or another peripheral.
+This can also happen with a pin that isn't specified in your code, because some
+drivers have fixed pins. To resolve the conflict, look up the pins of both
+drivers, and use a different pin or peripheral.
