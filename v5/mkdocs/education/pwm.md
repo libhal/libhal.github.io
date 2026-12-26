@@ -67,7 +67,7 @@ pins PB4 and PB5:
 ```cpp
 using hal::stm32f1::timer3;
 
-hal::stm32f1::pwm<timer3::pb4, timer3::pb5> pwm({ .frequency = 1 * kHz });
+hal::stm32f1::pwm<timer3::pb4, timer3::pb5> pwm({ .frequency = 10 * kHz });
 
 hal::pwm16_channel red = pwm.channel<timer3::pb4>();
 hal::pwm16_channel green = pwm.channel<timer3::pb5>();
@@ -125,8 +125,8 @@ red.duty_cycle(hal::scale{ 25, 100 });         // 25 out of 100
     Decimal numbers (`float` and `double`) are called **floating-point**
     numbers. Many microcontrollers have no hardware for floating-point
     calculations, so the compiler adds functions that perform them in software.
-    These functions are slow, and increase the size of your program. Use
-    integers and `hal::scale` instead.
+    These functions are slow, and increase the size of your program. Prefer to
+    use integers and `hal::scale` instead.
 
 Values above the range are limited to 100%, and values below it are limited to
 0%.
@@ -151,7 +151,8 @@ controlled with three wires. `duty_cycles()` changes all of the outputs at the
 same time:
 
 ```cpp
-pwm.channels().duty_cycles(std::array<hal::upercent16, 3>{ 0.1f, 0.5f, 0.9f });
+pwm.channels().duty_cycles(
+  std::to_array<hal::upercent16>({ 0.1f, 0.5f, 0.9f }));
 ```
 
 ## 🎚️ **Frequency:** Choosing the right one
@@ -160,7 +161,7 @@ The ideal frequency depends on the device:
 
 | Device | Frequency | Why |
 | --- | --- | --- |
-| LED | 1 kHz or more | Flickering is visible below about 100 Hz |
+| LED | About 10 kHz | At lower frequencies, even at 1 kHz, flickering can be visible when the LED or your eyes move |
 | Motor | About 20 kHz | Lower frequencies cause an audible whine |
 | RC servo | 50 Hz | The standard frequency for servos. See [RC Servo](#rc-servo-moving-to-an-angle). |
 
@@ -263,20 +264,27 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ## 🔧 **Troubleshooting:** When something goes wrong
 
-??? failure "The motor doesn't turn, or the pin gets hot"
+??? failure "Motor doesn't turn when connected directly to an MCU pin"
+
+    **Disconnect the pin from the terminals of the motor.** Never connect a
+    motor directly to a pin. Use a motor driver instead.
 
     A pin can only supply a very small current, which is enough for an LED, but
-    not for a motor. If a motor is connected directly to a pin, its current
-    flows through the small transistors inside the chip, which overheat and can
-    be destroyed.
-
-    Connect the PWM pin to a motor driver instead. It has larger transistors,
-    which supply the current of the motor.
+    not for a motor. The current of the motor flows through the small
+    transistors inside the chip, which overheat and can be destroyed. A motor
+    driver has larger transistors, which supply this current, and is controlled
+    by the PWM pin.
 
 ??? failure "The motor hums, but doesn't turn"
 
-    A motor requires a minimum amount of power to start moving. Increase the
-    duty cycle. For most motors, 10% isn't enough.
+    At a low duty cycle, the torque of the motor is too small to overcome
+    **static friction**, which holds the motor and its load in place while
+    they're at rest. Increase the duty cycle until the motor starts to move. For
+    most motors, 10% isn't enough.
+
+    Once the motor is moving, there is less friction, so a lower duty cycle can
+    be enough to keep it moving. A heavy load also has a large **inertia**, so
+    it takes longer to reach its speed.
 
 ??? failure "The LED looks almost as bright at 50% as at 100%"
 
