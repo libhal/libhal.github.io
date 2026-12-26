@@ -957,10 +957,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#interrupts-reacting-right-away" class="md-nav__link">
+  <a href="#interrupts-responding-as-soon-as-a-pin-changes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🔔 Interrupts: Reacting right away
+        🔔 Interrupts: Responding as soon as a pin changes
       
     </span>
   </a>
@@ -1866,9 +1866,9 @@ You're not viewing the latest version.
 
 
 <h1 id="gpio-general-purpose-inputoutput">GPIO: General Purpose Input/Output</h1>
-<p>A GPIO pin is a pin of a chip that your program controls. As an <strong>output</strong>, it
-can turn something on or off, such as an LED. As an <strong>input</strong>, it can tell you
-if something is on or off, such as a button.</p>
+<p>A GPIO pin is a pin of a chip that your program can control directly. An
+<strong>output</strong> turns something on or off, such as an LED. An <strong>input</strong> reads whether
+something is on or off, such as a button.</p>
 <h2 id="logic-levels-high-and-low">↕️ <strong>Logic Levels:</strong> High and low</h2>
 <p>A pin has two <strong>logic levels</strong>:</p>
 <ul>
@@ -1879,16 +1879,17 @@ if something is on or off, such as a button.</p>
 <p>In code, high is <code>true</code> and low is <code>false</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Check the voltage before you connect something</p>
-<p>Many chips use 3.3 V, and 5 V on one of their pins can destroy them. Inside
-the chip, a pin is often connected to the supply voltage by a small diode.
-If the pin's voltage is higher than the supply, current flows through that
-diode, and too much of it burns the diode out. An even higher voltage breaks
-through the thin insulation inside the chip's transistors.</p>
-<p>Look up which voltages your chip allows in its datasheet.</p>
+<p>Many chips use 3.3 V, and connecting a voltage of 5 V to one of their pins
+can destroy them. Inside the chip, a pin is often connected to the supply
+voltage by a small diode. If the voltage of the pin is higher than the
+supply voltage, current flows through this diode, and a large current
+destroys it. An even higher voltage breaks down the insulation inside the
+chip's transistors.</p>
+<p>The voltages that a pin supports are listed in the chip's datasheet.</p>
 </div>
 <h2 id="output-pins-turning-something-on">💡 <strong>Output Pins:</strong> Turning something on</h2>
-<p>An output is a <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE"><code>hal::output_pin</code></a>. For example, this blinks an LED
-on pin PC13 of an STM32F103. On another chip, only the first line changes:</p>
+<p>An output is represented by the <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE"><code>hal::output_pin</code></a> interface. For
+example, here is how to blink an LED on pin PC13 of an STM32F103:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">led</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="p">});</span>
 
 <span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -1898,38 +1899,196 @@ on pin PC13 of an STM32F103. On another chip, only the first line changes:</p>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>led.level()</code> without a value tells you the pin's level. So
-<code>led.level(not led.level())</code> changes it to the opposite.</p>
-<p>Many boards connect their LED between the pin and the supply voltage. Then the
-LED is on when the pin is <strong>low</strong>. This is called <strong>active low</strong>. If your LED
-does the opposite of what you expect, this is probably why.</p>
-<h3 id="current-limits-what-a-microcontrollers-pin-cant-do"><strong>Current Limits:</strong> What a microcontroller's pin can't do</h3>
-<p>A <code>hal::output_pin</code> can be anything that turns on and off. It could be a pin of
-your microcontroller, a pin of a chip that adds more pins, or an industrial
-relay board that switches large machines. What you can connect to it depends on
-which one it is, so look up its limits in its datasheet.</p>
-<p>A microcontroller's own pins only supply a small current. How much is different
-for each chip. For example, a pin of an STM32F103 can survive 25 mA at most. The
-current flows through a tiny transistor inside the chip, which heats up. With
-too much current, it gets so hot that it's destroyed. So stay well below the
-limit.</p>
+<p>On another platform, replace <code>hal::stm32f1::output_pin</code> with that platform's
+output pin driver.</p>
+<p>The following circuit shows how the pin controls the LED. An output has two
+transistors inside the chip, which act as switches, and only one of them is on
+at a time. Red represents a high voltage, and blue represents a low voltage:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="gpio-output-title" class="gpio-output">
+  <title id="gpio-output-title">An output pin of a microcontroller, connected to ground through a 330 ohm resistor and an LED. Two transistors inside the chip work like switches. When the level is true, the upper one connects the pin to 3.3 volts, so current flows and the LED is on. When the level is false, the lower one connects the pin to ground, so no current flows and the LED is off.</title>
+  <style>
+    .gpio-output { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-output .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-output .middle { text-anchor: middle; }
+    .gpio-output .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-output .mid { fill: none; stroke: #957098; stroke-width: 3; }
+    .gpio-output .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-output .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-output .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .drop { fill: url(#gpio-output-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .empty { fill: #1e88e5; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .redpin { fill: #c62828; }
+    .gpio-output .bluepin { fill: #1565c0; }
+    .gpio-output .red-arrow { fill: #e53935; }
+    .gpio-output .blue-arrow { fill: #1e88e5; }
+    .gpio-output .lit { fill: #fdd835; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-output .light { fill: none; stroke: #f9a825; stroke-width: 2; }
+    .gpio-output .light-tip { fill: #f9a825; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-output-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="106" y="16">led.level(true)</text>
+  <rect class="part" x="6" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="59" y="48">Microcontroller</text>
+  <text class="middle" x="40" y="72">3.3 V</text>
+  <text class="middle" x="40" y="232">Ground</text>
+  <path class="off" d="M40 162L54 184"/>
+  <path class="high" d="M40 138V162"/>
+  <path class="low" d="M40 188V202M24 202H56M30 208H50M36 214H44"/>
+  <text x="60" y="178">Off</text>
+  <path class="high" d="M28 80H52M40 80V138H152V152"/>
+  <text x="54" y="112">On</text>
+  <path class="mid" d="M152 184V196"/>
+  <path class="low" d="M152 214V226M136 226H168M142 232H162M148 238H156"/>
+  <path class="red-arrow" d="M35 103H45L40 113ZM73 133V143L83 138ZM131 133V143L141 138Z"/>
+  <rect class="redpin" x="104" y="130" width="16" height="16" rx="2"/>
+  <rect class="drop" x="143" y="152" width="18" height="32"/>
+  <path class="lit" d="M142 196H162L152 213ZM142 213H162"/>
+  <path class="light" d="M166 200L174 192M170 208L178 200"/>
+  <path class="light-tip" d="M178 188L176 196L170 190ZM182 196L180 204L174 198Z"/>
+  <text x="188" y="209">LED</text>
+  <text x="124" y="128">Pin</text>
+  <text x="168" y="173">330 Ω</text>
+  <text class="name" x="332" y="16">led.level(false)</text>
+  <rect class="part" x="232" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="285" y="48">Microcontroller</text>
+  <text class="middle" x="266" y="72">3.3 V</text>
+  <text class="middle" x="266" y="232">Ground</text>
+  <path class="off" d="M266 92L280 114"/>
+  <path class="high" d="M254 80H278M266 80V92"/>
+  <path class="low" d="M266 118V138"/>
+  <text x="286" y="108">Off</text>
+  <path class="low" d="M266 202V138H378V152M378 184V196M378 214V226M250 202H282M256 208H276M262 214H270M362 226H394M368 232H388M374 238H382"/>
+  <text x="280" y="174">On</text>
+  <rect class="bluepin" x="330" y="130" width="16" height="16" rx="2"/>
+  <rect class="empty" x="369" y="152" width="18" height="32"/>
+  <path class="part" d="M368 196H388L378 213ZM368 213H388"/>
+  <text x="396" y="209">LED</text>
+  <text x="350" y="128">Pin</text>
+  <text x="394" y="173">330 Ω</text>
+</svg>
+
+</figure>
+
 <ul>
-<li><strong>An LED</strong> needs a resistor in series. Once an LED is on, it hardly limits the
-  current itself, so without a resistor, it takes more than the LED and the pin
-  can survive. 330 Ω works for most LEDs. An LED that's already on your board
-  has one.</li>
-<li><strong>A motor, relay or pump</strong> needs much more current than these pins can supply.
-  Use a driver board, and let the pin switch that. Its larger transistors carry
-  the current instead of the pin. When a motor or a relay turns off, its coil
-  also creates a short spike of high voltage, which driver boards are made to
+<li><strong><code>level(true)</code></strong> connects the pin to 3.3 V. Current flows through the
+  resistor and the LED to ground, so the LED turns on.</li>
+<li><strong><code>level(false)</code></strong> connects the pin to ground. Both ends of the circuit are
+  then at 0 V, so no current flows, and the LED is off.</li>
+</ul>
+<p><code>led.level()</code> without a parameter returns the current level of the pin, so
+<code>led.level(not led.level())</code> toggles the pin.</p>
+<p>On many boards, the LED is connected between the pin and the supply voltage
+instead:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="gpio-active-low-title" class="gpio-active-low">
+  <title id="gpio-active-low-title">An output pin of a microcontroller, connected to 3.3 volts through an LED and a 330 ohm resistor. When the level is true, the upper transistor inside the chip connects the pin to 3.3 volts, so both ends of the circuit are at the same voltage, no current flows and the LED is off. When the level is false, the lower transistor connects the pin to ground, so current flows through the LED into the pin, and the LED is on.</title>
+  <style>
+    .gpio-active-low { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-active-low .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-active-low .middle { text-anchor: middle; }
+    .gpio-active-low .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-active-low .mid { fill: none; stroke: #957098; stroke-width: 3; }
+    .gpio-active-low .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-active-low .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-active-low .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .drop { fill: url(#gpio-active-low-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .redpin { fill: #c62828; }
+    .gpio-active-low .bluepin { fill: #1565c0; }
+    .gpio-active-low .blue-arrow { fill: #1e88e5; }
+    .gpio-active-low .lit { fill: #fdd835; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .light { fill: none; stroke: #f9a825; stroke-width: 2; }
+    .gpio-active-low .light-tip { fill: #f9a825; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-active-low-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="106" y="16">led.level(true)</text>
+  <rect class="part" x="6" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="59" y="48">Microcontroller</text>
+  <text class="middle" x="40" y="72">3.3 V</text>
+  <text class="middle" x="40" y="232">Ground</text>
+  <path class="off" d="M40 162L54 184"/>
+  <path class="high" d="M40 138V162"/>
+  <path class="low" d="M40 188V202M24 202H56M30 208H50M36 214H44"/>
+  <text x="60" y="178">Off</text>
+  <path class="high" d="M28 80H52M40 80V138H152V113M152 96V86M152 54V46M140 46H164"/>
+  <text x="54" y="112">On</text>
+  <rect class="redpin" x="104" y="130" width="16" height="16" rx="2"/>
+  <rect class="full" x="143" y="54" width="18" height="32"/>
+  <path class="part" d="M142 96H162L152 113ZM142 113H162"/>
+  <text x="170" y="109">LED</text>
+  <text x="124" y="158">Pin</text>
+  <text class="middle" x="152" y="38">3.3 V</text>
+  <text x="168" y="75">330 Ω</text>
+  <text class="name" x="332" y="16">led.level(false)</text>
+  <rect class="part" x="232" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="285" y="48">Microcontroller</text>
+  <text class="middle" x="266" y="72">3.3 V</text>
+  <text class="middle" x="266" y="232">Ground</text>
+  <path class="off" d="M266 92L280 114"/>
+  <path class="high" d="M254 80H278M266 80V92"/>
+  <path class="low" d="M266 118V138"/>
+  <text x="286" y="108">Off</text>
+  <path class="high" d="M366 46H390M378 46V54"/>
+  <path class="mid" d="M378 86V96"/>
+  <path class="low" d="M378 113V138H266V202M250 202H282M256 208H276M262 214H270"/>
+  <text x="280" y="174">On</text>
+  <path class="blue-arrow" d="M367 133V143L357 138ZM309 133V143L299 138ZM261 165H271L266 175Z"/>
+  <rect class="bluepin" x="330" y="130" width="16" height="16" rx="2"/>
+  <rect class="drop" x="369" y="54" width="18" height="32"/>
+  <path class="lit" d="M368 96H388L378 113ZM368 113H388"/>
+  <path class="light" d="M392 100L400 92M396 108L404 100"/>
+  <path class="light-tip" d="M404 88L402 96L396 90ZM408 96L406 104L400 98Z"/>
+  <text x="414" y="109">LED</text>
+  <text x="350" y="158">Pin</text>
+  <text class="middle" x="378" y="38">3.3 V</text>
+  <text x="394" y="75">330 Ω</text>
+</svg>
+
+</figure>
+
+<p>In this circuit, the LED is on when the pin is <strong>low</strong>, because current flows
+from the supply through the LED and into the pin. When the pin is high, both
+ends of the circuit are at 3.3 V, so no current flows. This is called <strong>active
+low</strong>. If an LED turns on when your program sets the pin to <code>false</code> (low), it's
+connected this way.</p>
+<h3 id="current-limits-what-a-microcontrollers-pin-cant-do"><strong>Current Limits:</strong> What a microcontroller's pin can't do</h3>
+<p>A <code>hal::output_pin</code> can represent anything that can be turned on and off, such
+as a pin of your microcontroller, a pin of a chip that provides additional pins,
+or an industrial relay board that switches large machines. The limits of each
+one are listed in its datasheet.</p>
+<p>The pins of a microcontroller can only supply a small current, and the maximum
+depends on the chip. For example, the absolute maximum for a pin of an STM32F103
+is 25 mA. The current flows through a small transistor inside the chip and heats
+it up, so a larger current overheats the transistor and destroys it. The current
+should stay well below the maximum.</p>
+<ul>
+<li><strong>An LED</strong> requires a resistor in series. An LED barely limits the current
+  that flows through it, so without a resistor, the current exceeds the maximum
+  of the LED and the pin. A 330 Ω resistor is suitable for most LEDs. The LEDs
+  that are built into a board already have one.</li>
+<li><strong>A motor, relay or pump</strong> requires much more current than a pin can supply.
+  Use a driver board, which is controlled by the pin, and has larger transistors
+  that supply the current. When a motor or a relay turns off, its coil also
+  generates a short spike of high voltage, which driver boards are designed to
   handle.</li>
 </ul>
 <p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all" target="_blank">Open SparkFun's LED tutorial</a></p>
 <h2 id="input-pins-reading-a-button">🔘 <strong>Input Pins:</strong> Reading a button</h2>
-<p>An input is a <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE"><code>hal::input_pin</code></a>, and one of the most common things
-to connect to it is a button. This is a typical button circuit with a pull-up
-resistor. Red is a high voltage, blue is a low one, and the resistor fades from
-red to blue when the voltage drops across it:</p>
+<p>An input is represented by the <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE"><code>hal::input_pin</code></a> interface, and is
+commonly used to read a button. The following is a typical button circuit with a
+pull-up resistor. The resistor fades from red to blue when there is a voltage
+drop across it:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="gpio-button-title" class="gpio-button">
   <title id="gpio-button-title">A button between a pin and ground, with a pull-up resistor from the pin to 3.3 volts. When the button isn't pressed, the resistor pulls the pin high. When it's pressed, the button connects the pin to ground, so the pin is low.</title>
@@ -1939,7 +2098,6 @@ red to blue when the voltage drops across it:</p>
     .gpio-button .middle { text-anchor: middle; }
     .gpio-button .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-button .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
-    .gpio-button .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-button .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-button .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-button .redpin { fill: #c62828; }
@@ -1962,10 +2120,10 @@ red to blue when the voltage drops across it:</p>
   <rect class="redpin" x="18" y="120" width="68" height="32" rx="4"/>
   <text class="on" x="52" y="141">Pin: high</text>
   <circle class="high" cx="140" cy="170" r="6"/>
-  <circle class="off" cx="140" cy="202" r="6"/>
+  <circle class="low" cx="140" cy="202" r="6"/>
   <path class="part bar" d="M157 168V204M157 186H171M171 178V194"/>
   <text x="181" y="191">Button</text>
-  <path class="off" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
+  <path class="low" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
   <text class="middle" x="140" y="262">Ground</text>
   <text class="name" x="330" y="16">Pressed</text>
   <text class="middle" x="360" y="42">3.3 V</text>
@@ -1987,20 +2145,78 @@ red to blue when the voltage drops across it:</p>
 </figure>
 
 <ul>
-<li><strong>When you don't press the button,</strong> the pin is only connected to the
-  <strong>pull-up resistor</strong>. The resistor gently pulls the pin up to 3.3 V, so the
-  pin is high.</li>
-<li><strong>When you press the button,</strong> it connects the pin straight to ground. That's
-  much stronger than the resistor, so the pin goes low.</li>
+<li><strong>When the button isn't pressed,</strong> the pin is only connected to the <strong>pull-up
+  resistor</strong>, which pulls it up to 3.3 V, so the pin is high.</li>
+<li><strong>When the button is pressed,</strong> it connects the pin directly to ground. The
+  button has a much lower resistance than the pull-up resistor, so the pin goes
+  low.</li>
 </ul>
-<p>Without the resistor, the pin wouldn't be connected to anything until you press
-the button. Its level could then be high or low, and change by itself. This is
-called a <strong>floating</strong> pin.</p>
+<p>Without a pull resistor, the pin isn't connected to anything while the button
+isn't pressed. This is called a <strong>floating</strong> pin. In the following circuit, the
+button connects the pin to 3.3 V:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 186" role="img" aria-labelledby="gpio-floating-title" class="gpio-floating">
+  <title id="gpio-floating-title">A button between a pin and 3.3 volts, with no resistor. When the button isn't pressed, nothing is connected to the pin, so it floats. Its wire is drawn as red and blue static, because its voltage can be anything. When the button is pressed, it connects the pin to 3.3 volts, so the pin is high.</title>
+  <style>
+    .gpio-floating { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-floating .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-floating .middle { text-anchor: middle; }
+    .gpio-floating .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-floating .static { fill: none; stroke: url(#gpio-floating-static); stroke-width: 9; }
+    .gpio-floating .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-floating .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-floating .redpin { fill: #c62828; }
+    .gpio-floating .unknown { fill: #616161; }
+    .gpio-floating .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <defs>
+    <pattern id="gpio-floating-static" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#82608d"/>
+      <path fill="#e53935" d="M0 0h6v3h-6zM9 0h3v3h-3zM18 0h3v3h-3zM0 3h3v3h-3zM6 3h6v3h-6zM18 3h6v3h-6zM15 6h3v3h-3zM21 6h3v3h-3zM0 9h9v3h-9zM12 9h3v3h-3zM3 12h9v3h-9zM18 12h3v3h-3zM3 15h3v3h-3zM12 15h3v3h-3zM3 18h3v3h-3zM9 18h3v3h-3zM18 18h3v3h-3zM0 21h3v3h-3zM15 21h3v3h-3z"/>
+      <path fill="#ffcdd2" d="M15 0h3v3h-3zM3 3h3v3h-3zM12 3h3v3h-3zM9 6h3v3h-3zM21 9h3v3h-3zM15 12h3v3h-3zM0 15h3v3h-3zM12 18h3v3h-3z"/>
+      <path fill="#8e24aa" d="M12 0h3v3h-3zM21 0h3v3h-3zM18 15h3v3h-3zM21 18h3v3h-3z"/>
+      <path fill="#bbdefb" d="M6 0h3v3h-3zM0 6h3v3h-3zM6 6h3v3h-3zM15 9h6v3h-6zM0 12h3v3h-3zM21 12h3v3h-3zM15 15h3v3h-3zM9 21h3v3h-3zM21 21h3v3h-3z"/>
+      <path fill="#1e88e5" d="M15 3h3v3h-3zM3 6h3v3h-3zM12 6h3v3h-3zM18 6h3v3h-3zM9 9h3v3h-3zM12 12h3v3h-3zM6 15h6v3h-6zM21 15h3v3h-3zM0 18h3v3h-3zM6 18h3v3h-3zM15 18h3v3h-3zM3 21h6v3h-6zM12 21h3v3h-3zM18 21h3v3h-3z"/>
+    </pattern>
+  </defs>
+  <text class="name" x="110" y="16">Not pressed</text>
+  <text class="middle" x="140" y="42">3.3 V</text>
+  <path class="high" d="M128 50H152M140 50V66"/>
+  <circle class="high" cx="140" cy="72" r="6"/>
+  <path class="static" d="M140 110V146H86"/>
+  <circle class="static" style="stroke-width: 5" cx="140" cy="104" r="6"/>
+  <path class="part bar" d="M157 70V106M157 88H171M171 80V96"/>
+  <text x="181" y="93">Button</text>
+  <rect class="unknown" x="18" y="130" width="68" height="32" rx="4"/>
+  <text class="on" x="52" y="151">Pin: ?</text>
+  <text class="middle" x="140" y="172">Floating</text>
+  <text class="name" x="330" y="16">Pressed</text>
+  <text class="middle" x="360" y="42">3.3 V</text>
+  <path class="high" d="M348 50H372M360 50V66M360 110V146H306"/>
+  <circle class="high" cx="360" cy="72" r="6"/>
+  <circle class="high" cx="360" cy="104" r="6"/>
+  <path class="part bar" d="M369 88H383M383 80V96"/>
+  <path class="high bar" d="M369 70V106"/>
+  <text x="393" y="93">Button</text>
+  <rect class="redpin" x="238" y="130" width="68" height="32" rx="4"/>
+  <text class="on" x="272" y="151">Pin: high</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>When the button isn't pressed,</strong> the voltage of the pin is undefined. An
+  input uses almost no current, so electrical noise from a nearby wire or your
+  hand is enough to change its voltage. The pin can be high or low, and can
+  change at any time, which the picture shows as static.</li>
+<li><strong>When the button is pressed,</strong> it connects the pin to 3.3 V, so the pin is
+  high.</li>
+</ul>
 <h3 id="pull-up-and-pull-down-using-the-chips-own-resistors"><strong>Pull-up and Pull-down:</strong> Using the chip's own resistors</h3>
-<p>Most microcontrollers have pull-up resistors built in, so you don't have to add
-one to your circuit. You only connect the button. Many also have <strong>pull-down</strong>
-resistors, which do the opposite. They pull the pin low, for a button that
-connects to the supply voltage:</p>
+<p>Most microcontrollers have built-in pull-up resistors, so your circuit doesn't
+need an external one. Many also have built-in <strong>pull-down</strong> resistors, which
+pull the pin low, and are used with buttons that connect the pin to the supply
+voltage:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 254" role="img" aria-labelledby="gpio-built-in-title" class="gpio-built-in">
   <title id="gpio-built-in-title">Two microcontrollers with a resistor inside. With a pull-up, the resistor connects the pin to 3.3 volts, and a button outside of the chip connects the pin to ground. With a pull-down, the resistor connects the pin to ground, and the button connects the pin to 3.3 volts. In both, a Schmitt trigger inside the chip reads the pin and passes its level on as the signal PB4.</title>
@@ -2010,7 +2226,6 @@ connects to the supply voltage:</p>
     .gpio-built-in .middle { text-anchor: middle; }
     .gpio-built-in .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-built-in .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
-    .gpio-built-in .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-built-in .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-built-in .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-built-in .redpin { fill: #c62828; }
@@ -2036,10 +2251,10 @@ connects to the supply voltage:</p>
   <rect class="redpin" x="104" y="122" width="16" height="16" rx="2"/>
   <text x="124" y="122">Pin</text>
   <circle class="high" cx="146" cy="158" r="6"/>
-  <circle class="off" cx="146" cy="190" r="6"/>
+  <circle class="low" cx="146" cy="190" r="6"/>
   <path class="part bar" d="M163 156V192M163 174H177M177 166V182"/>
   <text x="185" y="179">Button</text>
-  <path class="off" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
+  <path class="low" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
   <text class="middle" x="146" y="248">Ground</text>
   <text class="name" x="334" y="16">Pull-down</text>
   <rect class="chip" x="234" y="30" width="106" height="218" rx="6"/>
@@ -2056,8 +2271,8 @@ connects to the supply voltage:</p>
   <rect class="bluepin" x="332" y="122" width="16" height="16" rx="2"/>
   <text x="345" y="152">Pin</text>
   <text class="middle" x="374" y="42">3.3 V</text>
-  <path class="off" d="M362 50H386M374 50V64"/>
-  <circle class="off" cx="374" cy="70" r="6"/>
+  <path class="high" d="M362 50H386M374 50V64"/>
+  <circle class="high" cx="374" cy="70" r="6"/>
   <circle class="low" cx="374" cy="102" r="6"/>
   <path class="part bar" d="M391 68V104M391 86H405M405 78V94"/>
   <text x="413" y="91">Button</text>
@@ -2065,8 +2280,8 @@ connects to the supply voltage:</p>
 
 </figure>
 
-<p>When you press the button, the pin changes to the opposite level. With a
-pull-up, it goes low. With a pull-down, it goes high:</p>
+<p>When the button is pressed, the pin changes to the opposite level. With a
+pull-up resistor, it goes low. With a pull-down resistor, it goes high:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 254" role="img" aria-labelledby="gpio-built-in-pressed-title" class="gpio-built-in-pressed">
   <title id="gpio-built-in-pressed-title">The same two microcontrollers while their buttons are pressed. With the pull-up, the button connects the pin to ground, so the pin and the signal PB4 are low. With the pull-down, the button connects the pin to 3.3 volts, so the pin and the signal PB4 are high. In both, the voltage drops from 3.3 volts to 0 across the resistor.</title>
@@ -2141,12 +2356,25 @@ pull-up, it goes low. With a pull-down, it goes high:</p>
 
 <div class="admonition info">
 <p class="admonition-title">What's the triangle?</p>
-<p>The triangle is a <strong>Schmitt trigger</strong>. It turns the voltage on the pin into
-a clear high or low, which your program can read. Here, that signal is
-called PB4, which is the name of the pin.</p>
+<p><figure style="width: 100%; max-width: 160px; margin: 0.5em auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 84" role="img" aria-labelledby="schmitt-trigger-title" class="schmitt-trigger">
+  <title id="schmitt-trigger-title">The symbol of a Schmitt trigger: a triangle with a small loop inside, and a wire on each side.</title>
+  <style>
+    .schmitt-trigger { display: block; width: 100%; margin: auto; }
+    .schmitt-trigger .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 3; stroke-linejoin: round; }
+    .schmitt-trigger .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <path class="part" d="M154 42H110M54 42H6"/>
+  <path class="part" d="M110 8V76L54 42Z"/>
+  <path class="loop" d="M76 50H94V34H104M86 50V34H94"/>
+</svg></p>
+</figure>
+<p>The triangle is a <strong>Schmitt trigger</strong>, which converts the voltage of the pin
+into a definite high or low level that your program can read. In these
+pictures, the resulting signal is called PB4, which is the name of the pin.</p>
 </div>
-<p>In your code, you ask for the resistor that you want. This turns on the pull-up
-of PB4:</p>
+<p>The resistor is selected in the settings of the input pin. For example, here is
+how to enable the pull-up resistor of PB4:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">input_pin</span><span class="w"> </span><span class="n">button</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">},</span>
 <span class="w">                               </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">resistor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">pull_up</span><span class="w"> </span><span class="p">});</span>
 
@@ -2155,7 +2383,7 @@ of PB4:</p>
 <span class="w">  </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">button</span><span class="p">.</span><span class="n">level</span><span class="p">());</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>You can choose from three settings:</p>
+<p>There are three settings:</p>
 <table>
 <thead>
 <tr>
@@ -2182,14 +2410,83 @@ of PB4:</p>
 </tr>
 </tbody>
 </table>
-<p>Not every pin can do all of these. If yours can't, you get a
-<code>hal::operation_not_supported</code> exception.</p>
+<p>With <code>none</code>, the level of PB4 is undefined while the button isn't pressed, so
+your program can read either high or low:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 170" role="img" aria-labelledby="gpio-built-in-none-title" class="gpio-built-in-none">
+  <title id="gpio-built-in-none-title">A microcontroller whose pin has no pull resistor, with a button between the pin and 3.3 volts. When the button isn't pressed, the pin floats, so the signal PB4 inside the chip can be high or low. When the button is pressed, the pin and the signal PB4 are high.</title>
+  <style>
+    .gpio-built-in-none { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-built-in-none .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-built-in-none .middle { text-anchor: middle; }
+    .gpio-built-in-none .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-built-in-none .static { fill: none; stroke: url(#gpio-built-in-none-static); stroke-width: 9; }
+    .gpio-built-in-none .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in-none .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-built-in-none .redpin { fill: #c62828; }
+    .gpio-built-in-none .unknown { fill: #616161; }
+    .gpio-built-in-none .on { fill: #fff; text-anchor: middle; }
+    .gpio-built-in-none .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in-none .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <pattern id="gpio-built-in-none-static" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#82608d"/>
+      <path fill="#e53935" d="M0 0h6v3h-6zM9 0h3v3h-3zM18 0h3v3h-3zM0 3h3v3h-3zM6 3h6v3h-6zM18 3h6v3h-6zM15 6h3v3h-3zM21 6h3v3h-3zM0 9h9v3h-9zM12 9h3v3h-3zM3 12h9v3h-9zM18 12h3v3h-3zM3 15h3v3h-3zM12 15h3v3h-3zM3 18h3v3h-3zM9 18h3v3h-3zM18 18h3v3h-3zM0 21h3v3h-3zM15 21h3v3h-3z"/>
+      <path fill="#ffcdd2" d="M15 0h3v3h-3zM3 3h3v3h-3zM12 3h3v3h-3zM9 6h3v3h-3zM21 9h3v3h-3zM15 12h3v3h-3zM0 15h3v3h-3zM12 18h3v3h-3z"/>
+      <path fill="#8e24aa" d="M12 0h3v3h-3zM21 0h3v3h-3zM18 15h3v3h-3zM21 18h3v3h-3z"/>
+      <path fill="#bbdefb" d="M6 0h3v3h-3zM0 6h3v3h-3zM6 6h3v3h-3zM15 9h6v3h-6zM0 12h3v3h-3zM21 12h3v3h-3zM15 15h3v3h-3zM9 21h3v3h-3zM21 21h3v3h-3z"/>
+      <path fill="#1e88e5" d="M15 3h3v3h-3zM3 6h3v3h-3zM12 6h3v3h-3zM18 6h3v3h-3zM9 9h3v3h-3zM12 12h3v3h-3zM6 15h6v3h-6zM21 15h3v3h-3zM0 18h3v3h-3zM6 18h3v3h-3zM15 18h3v3h-3zM3 21h6v3h-6zM12 21h3v3h-3zM18 21h3v3h-3z"/>
+    </pattern>
+  </defs>
+  <text class="name" x="106" y="16">Not pressed</text>
+  <rect class="chip" x="6" y="30" width="106" height="134" rx="6"/>
+  <text class="middle" x="59" y="54">Microcontroller</text>
+  <path class="static" d="M146 108V130H94V92H82M54 92H46"/>
+  <path class="part" d="M82 76V108L54 92Z"/>
+  <path class="loop" d="M65 96H74V88H79M70 96V88H74"/>
+  <rect class="unknown" x="11" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="29" y="97">PB4</text>
+  <rect class="unknown" x="104" y="122" width="16" height="16" rx="2"/>
+  <text x="117" y="154">Pin</text>
+  <text class="middle" x="146" y="42">3.3 V</text>
+  <path class="high" d="M134 50H158M146 50V64"/>
+  <circle class="high" cx="146" cy="70" r="6"/>
+  <circle class="static" style="stroke-width: 5" cx="146" cy="102" r="6"/>
+  <path class="part bar" d="M163 68V104M163 86H177M177 78V94"/>
+  <text x="185" y="91">Button</text>
+  <text class="name" x="334" y="16">Pressed</text>
+  <rect class="chip" x="234" y="30" width="106" height="134" rx="6"/>
+  <text class="middle" x="287" y="54">Microcontroller</text>
+  <path class="high" d="M374 108V130H322V92H310M282 92H274"/>
+  <path class="part" d="M310 76V108L282 92Z"/>
+  <path class="loop" d="M293 96H302V88H307M298 96V88H302"/>
+  <rect class="redpin" x="239" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="257" y="97">PB4</text>
+  <rect class="redpin" x="332" y="122" width="16" height="16" rx="2"/>
+  <text x="345" y="154">Pin</text>
+  <text class="middle" x="374" y="42">3.3 V</text>
+  <path class="high" d="M362 50H386M374 50V64"/>
+  <circle class="high" cx="374" cy="70" r="6"/>
+  <circle class="high" cx="374" cy="102" r="6"/>
+  <path class="part bar" d="M383 86H397M397 78V94"/>
+  <path class="high bar" d="M383 68V104"/>
+  <text x="406" y="91">Button</text>
+</svg>
+
+</figure>
+
+<p>For this reason, <code>none</code> isn't suitable for a button, unless the circuit has an
+external pull resistor.</p>
+<p>Not every pin supports all of these settings. If a setting isn't supported, the
+constructor throws <code>hal::operation_not_supported</code>.</p>
 <p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/pull-up-resistors/all" target="_blank">Open SparkFun's pull-up resistor tutorial</a></p>
 <h3 id="debouncing-counting-presses"><strong>Debouncing:</strong> Counting presses</h3>
-<p>The metal parts inside a button bounce when they touch, like a ball on the
-floor. For a few milliseconds, the pin changes between high and low many times.
-If you count each change, one press becomes several.</p>
-<p>So wait until it has settled. This is called <strong>debouncing</strong>:</p>
+<p>The metal contacts inside a button bounce when they touch, so the pin alternates
+between high and low for a few milliseconds. A program that counts each change
+would detect several presses instead of one.</p>
+<p>Preventing this is called <strong>debouncing</strong>. One way to do it is to read the button
+at an interval that's longer than the bouncing:</p>
 <div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="kt">bool</span><span class="w"> </span><span class="n">was_pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 
@@ -2202,14 +2499,14 @@ If you count each change, one press becomes several.</p>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">20</span><span class="n">ms</span><span class="p">);</span><span class="w">  </span><span class="c1">// Longer than the bouncing</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="interrupts-reacting-right-away">🔔 <strong>Interrupts:</strong> Reacting right away</h2>
-<p>The code above looks at the button 50 times each second. That's fine for some
-applications, but not for all of them. If your program is also busy with other
-work, it looks at the button less often and could miss a press. Other signals
-are so short that even 50 times each second isn't enough.</p>
-<p>A <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> tells you when a
-pin changes, even if your program is busy or asleep. You choose which change
-matters:</p>
+<h2 id="interrupts-responding-as-soon-as-a-pin-changes">🔔 <strong>Interrupts:</strong> Responding as soon as a pin changes</h2>
+<p>The code above reads the button 50 times per second, which is sufficient for
+some applications. If your program also performs other work, it reads the button
+less often and can miss a press. Other signals are too short to be detected at
+this rate.</p>
+<p>A <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> runs a callback
+when the level of a pin changes, even if your program is busy or sleeping. The
+trigger determines which change runs the callback:</p>
 <table>
 <thead>
 <tr>
@@ -2222,12 +2519,12 @@ matters:</p>
 <tr>
 <td><code>falling</code></td>
 <td>From high to low</td>
-<td>Pressing the button from the picture</td>
+<td>Pressing the button in the pull-up circuit</td>
 </tr>
 <tr>
 <td><code>rising</code></td>
 <td>From low to high</td>
-<td>Letting go of it</td>
+<td>Releasing the button</td>
 </tr>
 <tr>
 <td><code>both</code></td>
@@ -2243,23 +2540,22 @@ matters:</p>
 </code></pre></div>
 <p><a href="../../user_guide/interfaces/#interrupts">Interrupts</a> shows how to count pulses
 with it. <a href="../../user_guide/waiting/#wait-for-an-event">How Waiting Works</a> shows
-how to sleep until somebody presses the button.</p>
+how to sleep until the button is pressed.</p>
 <details class="question">
 <summary>Can several pins have an interrupt at the same time?</summary>
-<p>Yes, on most chips. Often several pins even share one interrupt. When it
-runs, the driver reads a register that says which pin changed, and calls the
-callback of that pin. You don't have to do anything for this.</p>
-<p>Some chips do have limits, so check your chip's reference manual. For
-example, an STM32F103 can only watch one port for each pin number. So PA0
-and PB0 can't both have an interrupt, but PA0 and PB1 can.</p>
+<p>Yes, on most chips. If several pins share one interrupt, the driver reads a
+register to determine which pin changed, and runs the callback of that pin.</p>
+<p>Some chips have limitations, which are described in their reference manual.
+For example, an STM32F103 can only monitor one port for each pin number, so
+PA0 and PB0 can't both have an interrupt, but PA0 and PB1 can.</p>
 </details>
 <h2 id="open-drain-sharing-a-wire">🤝 <strong>Open Drain:</strong> Sharing a wire</h2>
-<p>Sometimes several devices use the same wire, such as an alarm that any of them
-can set off. A normal output is called <strong>push-pull</strong>. It has two transistors,
-which work like switches: one connects the wire to the supply voltage, and the
-other connects it to ground.</p>
-<p>If one device pulls the wire high while another pulls it low, that's a <strong>short
-circuit</strong>:</p>
+<p>Several devices can share the same wire, such as an alarm signal that any of
+them can activate. A normal output, like the one for the LED above, is called
+<strong>push-pull</strong>. One of its transistors connects the wire to the supply voltage,
+and the other connects it to ground.</p>
+<p>If one device pulls the wire high while another pulls it low, this creates a
+<strong>short circuit</strong>:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-short-circuit-title" class="gpio-short-circuit">
   <title id="gpio-short-circuit-title">Two devices that share a wire. Device A connects the wire to 3.3 volts, and device B connects it to ground. A large current flows from 3.3 volts through device A, the wire and device B to ground, and nothing limits it. The voltage falls along the way, from 3.3 volts to 0.</title>
@@ -2286,12 +2582,16 @@ circuit</strong>:</p>
   <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
   <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
   <text class="middle" x="60" y="48">3.3 V</text>
-  <path class="off" d="M60 118V142L74 164M60 168V182"/>
-  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <path class="off" d="M60 142L74 164"/>
+  <path class="high" d="M60 118V142"/>
+  <path class="low" d="M60 168V182"/>
+  <path class="low" d="M44 182H76M50 188H70M56 194H64"/>
   <text class="middle" x="60" y="212">Ground</text>
   <text x="80" y="158">Off</text>
   <text class="middle" x="380" y="48">3.3 V</text>
-  <path class="off" d="M368 56H392M380 56V70L366 92M380 96V118"/>
+  <path class="off" d="M380 70L366 92"/>
+  <path class="high" d="M368 56H392M380 56V70"/>
+  <path class="low" d="M380 96V118"/>
   <text class="end" x="358" y="86">Off</text>
   <path class="current" d="M60 56V118H380V182"/>
   <path class="high" d="M46 56H74"/>
@@ -2307,17 +2607,16 @@ circuit</strong>:</p>
 
 </figure>
 
-<p>The wire connects
-the supply voltage of device A to the ground of device B, with almost no
-resistance in between. Resistance is what limits a current, so a very large one
-flows. It goes through a transistor in each device, which overheats and can be
-destroyed.</p>
+<p>The wire connects the supply voltage of device A to the ground of device B with
+almost no resistance in between, so nothing limits the current. The resulting
+large current flows through a transistor in each device, which overheats and can
+be destroyed.</p>
 <p>An <strong>open drain</strong> output prevents this. It only has the transistor to ground, so
-it can pull the wire low, or let it go. When every device lets go, a pull-up
-resistor pulls the wire high:</p>
+it can either pull the wire low or release it. When every device releases the
+wire, a pull-up resistor pulls it high:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-high-title" class="gpio-open-drain-high">
-  <title id="gpio-open-drain-high-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Both devices let go, so the resistor pulls the wire high, and no current flows.</title>
+  <title id="gpio-open-drain-high-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Both devices release the wire, so the resistor pulls the wire high, and no current flows.</title>
   <style>
     .gpio-open-drain-high { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .gpio-open-drain-high .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
@@ -2326,19 +2625,22 @@ resistor pulls the wire high:</p>
     .gpio-open-drain-high .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-open-drain-high .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-open-drain-high .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-open-drain-high .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
   </style>
-  <text class="name" x="80" y="16">A lets go</text>
-  <text class="name" x="360" y="16">B lets go</text>
+  <text class="name" x="80" y="16">A releases</text>
+  <text class="name" x="360" y="16">B releases</text>
   <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
   <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
   <path class="high" d="M60 118V142"/>
-  <path class="off" d="M60 142L74 164M60 168V182"/>
-  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <path class="off" d="M60 142L74 164"/>
+  <path class="low" d="M60 168V182"/>
+  <path class="low" d="M44 182H76M50 188H70M56 194H64"/>
   <text x="80" y="158">Off</text>
   <text class="middle" x="60" y="212">Ground</text>
   <path class="high" d="M380 118V142"/>
-  <path class="off" d="M380 142L394 164M380 168V182"/>
-  <path class="off" d="M364 182H396M370 188H390M376 194H384"/>
+  <path class="off" d="M380 142L394 164"/>
+  <path class="low" d="M380 168V182"/>
+  <path class="low" d="M364 182H396M370 188H390M376 194H384"/>
   <text x="400" y="158">Off</text>
   <text class="middle" x="380" y="212">Ground</text>
   <path class="high" d="M208 34H232M220 34V48M220 90V118M60 119.5V118H380V119.5"/>
@@ -2351,10 +2653,10 @@ resistor pulls the wire high:</p>
 
 </figure>
 
-<p>When any of them pulls the wire low, the wire is low:</p>
+<p>When at least one device pulls the wire low, the wire is low:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-open-drain-low-title" class="gpio-open-drain-low">
-  <title id="gpio-open-drain-low-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Device A lets go and device B connects the wire to ground, so the wire is low. Only a small current flows, because it has to go through the resistor.</title>
+  <title id="gpio-open-drain-low-title">Two devices with open drain outputs that share a wire. A pull-up resistor connects the wire to 3.3 volts. Device A releases the wire, and device B connects it to ground, so the wire is low. Only a small current flows, because it has to go through the resistor.</title>
   <style>
     .gpio-open-drain-low { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .gpio-open-drain-low .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
@@ -2372,12 +2674,13 @@ resistor pulls the wire high:</p>
       <stop offset="0.9" stop-color="#1e88e5"/>
     </linearGradient>
   </defs>
-  <text class="name" x="80" y="16">A lets go</text>
+  <text class="name" x="80" y="16">A releases</text>
   <text class="name" x="360" y="16">B pulls low</text>
   <rect class="part" x="10" y="28" width="140" height="192" rx="6"/>
   <rect class="part" x="290" y="28" width="140" height="192" rx="6"/>
-  <path class="off" d="M60 142L74 164M60 168V182"/>
-  <path class="off" d="M44 182H76M50 188H70M56 194H64"/>
+  <path class="off" d="M60 142L74 164"/>
+  <path class="low" d="M60 168V182"/>
+  <path class="low" d="M44 182H76M50 188H70M56 194H64"/>
   <text x="80" y="158">Off</text>
   <text class="middle" x="60" y="212">Ground</text>
   <path class="high" d="M208 34H232M220 34V48"/>
@@ -2396,22 +2699,23 @@ resistor pulls the wire high:</p>
 
 </figure>
 
-<p>The only way from the supply voltage to ground is through the resistor, so the
-current is always small. It doesn't matter how many devices pull the wire low at
-the same time.</p>
-<p>In your code, you ask for an open drain output in the pin's settings:</p>
+<p>The current from the supply voltage to ground has to flow through the resistor,
+which limits it to a small value, regardless of how many devices pull the wire
+low at the same time.</p>
+<p>Open drain is enabled in the settings of the output pin:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">alarm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">},</span>
 <span class="w">                               </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">resistor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">pin_resistor</span><span class="o">::</span><span class="n">pull_up</span><span class="p">,</span>
 <span class="w">                                 </span><span class="p">.</span><span class="n">open_drain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="p">});</span>
 
-<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// Set off the alarm</span>
-<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span><span class="w">   </span><span class="c1">// Let go</span>
+<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// Activate the alarm</span>
+<span class="n">alarm</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span><span class="w">   </span><span class="c1">// Release the wire</span>
 </code></pre></div>
-<p><a href="../i2c/">I2C</a> works this way, so that many devices can share two wires.</p>
+<p><a href="../i2c/">I2C</a> uses open drain outputs, which allow many devices to share two
+wires.</p>
 <h2 id="using-pins-writing-a-class-that-needs-them">🛠️ <strong>Using Pins:</strong> Writing a class that needs them</h2>
-<p>If several pins belong together, put them in a class. This one controls a small
-traffic light. It has a red, a yellow and a green LED, and only one of them is
-on at a time:</p>
+<p>A class can control several pins that are used together. This class controls a
+small traffic light with a red, a yellow and a green LED, and turns on one of
+them at a time:</p>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">traffic_light</span><span class="w"> </span><span class="k">final</span>
 <span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
@@ -2455,13 +2759,14 @@ on at a time:</p>
 <span class="p">};</span>
 </code></pre></div>
 <ul>
-<li><strong><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a></strong> is a reference that a class can store. The class doesn't
-  own the pins, it only uses them. It takes interfaces, so it works with the
-  pins of any platform.</li>
-<li><strong><code>[[clang::lifetimebound]]</code></strong> lets the compiler warn you if a pin is
+<li><strong><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a></strong> is a reference that can be stored in a class. The class
+  uses the pins without owning them, so the pins must outlive the class. Because
+  the references are to interfaces, the class works with the pins of any
+  platform.</li>
+<li><strong><code>[[clang::lifetimebound]]</code></strong> allows the compiler to warn you if a pin is
   destroyed before the class that uses it.</li>
 </ul>
-<p>Create the pins first, and then pass them in:</p>
+<p>The pins are created first, and then passed to the class:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">red</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">});</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">yellow</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">});</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">green</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">});</span>
@@ -2477,30 +2782,30 @@ on at a time:</p>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">5</span><span class="n">s</span><span class="p">);</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>You can try this yourself. Connect each LED between its pin and ground, with its
-own 330 Ω resistor in series.</p>
-<p>To turn a class like this into a driver that everyone can use, see <a href="../../contributor_guide/writing_a_driver/">Writing a
-Driver</a>.</p>
-<p>Do your pins come from something that libhal doesn't support yet, such as a chip
-that adds more pins? See <a href="../../contributor_guide/writing_a_driver/#implement-a-pin">Implement a
-pin</a>.</p>
+<p>To build this circuit, connect each LED between its pin and ground, with a
+separate 330 Ω resistor in series.</p>
+<p>To contribute a class like this to libhal as a driver, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>. To add support for pins that
+libhal doesn't support yet, such as the pins of an I/O expander, see <a href="../../contributor_guide/writing_a_driver/#implement-a-pin">Implement
+a pin</a>.</p>
 <h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
 <details class="failure">
-<summary>The input changes by itself</summary>
-<p>It's probably floating. Turn on a pull-up or pull-down resistor, and check
-that your ground is connected to the device's ground.</p>
+<summary>The input changes while nothing is connected</summary>
+<p>The pin is likely floating. Enable a pull-up or pull-down resistor, and
+check that the ground of the device is connected to the ground of your
+platform.</p>
 </details>
 <details class="failure">
 <summary>The constructor throws hal::device_or_resource_busy</summary>
-<p>Another driver already uses that pin. Check your other drivers, because some
-of them use pins that you don't name. For example, <code>hal::stm32f1::spi</code>
-always uses PA5, PA6 and PA7 for <code>spi1</code>.</p>
+<p>Another driver is already using the pin. Some drivers use pins that aren't
+named in your code. For example, <code>hal::stm32f1::spi</code> always uses PA5, PA6
+and PA7 for <code>spi1</code>.</p>
 </details>
 <details class="failure">
-<summary>The output works, but the device doesn't turn on</summary>
-<p>Measure the pin with a multimeter. If it changes between 0 V and 3.3 V, your
-code works. The device may need more current or a higher voltage than a
-microcontroller's pin can supply.</p>
+<summary>The level of the output changes, but the device doesn't turn on</summary>
+<p>If the voltage of the pin changes between 0 V and 3.3 V when you measure it
+with a multimeter, your code works. The device may require more current or a
+higher voltage than a pin of a microcontroller can supply.</p>
 </details>
 
 
