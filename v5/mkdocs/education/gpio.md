@@ -57,9 +57,16 @@ is a low one:
 `led.level(not led.level())` changes it to the opposite.
 
 Many boards do it the other way around, and connect their LED between the pin
-and the supply voltage. Then the LED is on when the pin is **low**. This is
-called **active low**. If your LED does the opposite of what you expect, this is
-probably why.
+and the supply voltage:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-active-low.svg"
+</figure>
+
+Now the LED is on when the pin is **low**, because the current flows through the
+LED and into the pin. When the pin is high, both ends of the circuit are at 3.3
+V, so no current flows. This is called **active low**. If your LED does the
+opposite of what you expect, this is probably why.
 
 ### **Current Limits:** What a microcontroller's pin can't do
 
