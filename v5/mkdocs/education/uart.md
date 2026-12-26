@@ -60,23 +60,15 @@ hal::stm32f1::usart serial(hal::stm32f1::peripheral::usart2,
 On another platform, replace `hal::stm32f1::usart` with that platform's serial
 port driver.
 
-When you connect a device, look up its baud rate in its datasheet.
-A few devices also need a parity bit or a second stop bit, which are in the same
+When you connect a device, look up its baud rate in its datasheet. A few devices
+also need a parity bit or a second stop bit. You can set those in the same
 [settings][serial_settings]. Without settings, you get 115,200 baud, no parity
 and one stop bit, which suits most devices.
 
-Each driver uses certain pins, which are listed in its API docs. For example,
-these are the pins of [`hal::stm32f1::usart`][usart]:
-
-| Port     | TX   | RX   |
-| -------- | ---- | ---- |
-| `usart1` | PA9  | PA10 |
-| `usart2` | PA2  | PA3  |
-| `usart3` | PB10 | PB11 |
-
-To find these pins on your board, look at its **pinout**. That's a picture of
-the board that shows the name of each pin. Also check that your board doesn't
-already use them for something else.
+Which pins a port uses depends on the driver, so look them up in the driver's
+[API docs](https://libhal.github.io/api/). To find those pins on your board,
+look at its **pinout**, which is a picture of the board that shows the name of
+each pin.
 
 ## 📤 **Transmit (TX):** Sending data
 
@@ -150,8 +142,8 @@ bytes stop arriving, or when half of the buffer is full.
 <!-- TODO(libhal/libhal-arm-mcu#330): Show hal::stm32f1::usart::interrupt here
      once it's merged. -->
 
-The first driver for it, for the STM32F1, is still
-[in review](https://github.com/libhal/libhal-arm-mcu/pull/330).
+No driver supports this yet. The first one is still [in
+review](https://github.com/libhal/libhal-arm-mcu/pull/330).
 
 ## 🛠️ **Using a Serial Port:** Writing a class that needs one
 
@@ -223,9 +215,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "The constructor throws hal::operation_not_supported"
 
-    Your chip can't make that baud rate, or the driver can't use that
-    peripheral. For example, `hal::stm32f1::usart` only works with `usart1`,
-    `usart2` and `usart3`.
+    Your chip can't make that baud rate, or the driver doesn't support that
+    port. Its API docs list the ports that it supports.
 
 ??? failure "The device has a port named RS-232"
 
@@ -238,4 +229,3 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 [serial]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE
 [serial_interrupt]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal16serial_interruptE
 [serial_settings]: https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serial8settingsE
-[usart]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/usart.html#_CPPv4N3hal7stm32f15usartE
