@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="board-pinout-title" class="board-pinout">
+  <title id="board-pinout-title">The pinout of a made-up board. The names printed on the board are 3V3, GND, A0, A1, TX, RX, D2 and D3. Next to each one is the chip's name for that pin: 3.3 volts, ground, PA0, PA1, PA9, PA10, PB4 and PB5.</title>
+  <style>
+    .board-pinout { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .board-pinout .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .board-pinout .board { fill: #1b5e20; stroke: #0b3d0f; stroke-width: 2; }
+    .board-pinout .printed { fill: #fff; font-weight: bold; }
+    .board-pinout .end { text-anchor: end; }
+    .board-pinout .hole { fill: #fff; stroke: #fbc02d; stroke-width: 4; }
+    .board-pinout .chip { fill: #212121; }
+    .board-pinout .leg { fill: none; stroke: #bdbdbd; stroke-width: 2; }
+    .board-pinout .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .board-pinout .tag { fill: #1565c0; }
+    .board-pinout .supply { fill: #c62828; }
+    .board-pinout .ground { fill: #424242; }
+    .board-pinout .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <text class="name" x="58" y="16">On the chip</text>
+  <text class="name" x="220" y="16">On the board</text>
+  <text class="name" x="382" y="16">On the chip</text>
+  <rect class="board" x="128" y="28" width="184" height="192" rx="8"/>
+  <path class="leg" d="M190 106H198M190 118H198M190 130H198M190 142H198M242 106H250M242 118H250M242 130H250M242 142H250"/>
+  <rect class="chip" x="198" y="98" width="44" height="52" rx="3"/>
+  <text class="on" x="220" y="129">Chip</text>
+  <path class="wire" d="M94 56H140"/>
+  <circle class="hole" cx="144" cy="56" r="6"/>
+  <text class="printed" x="157" y="61">3V3</text>
+  <rect class="supply" x="22" y="43" width="72" height="26" rx="4"/>
+  <text class="on" x="58" y="61">3.3 V</text>
+  <path class="wire" d="M300 56H346"/>
+  <circle class="hole" cx="296" cy="56" r="6"/>
+  <text class="printed end" x="283" y="61">TX</text>
+  <rect class="tag" x="346" y="43" width="72" height="26" rx="4"/>
+  <text class="on" x="382" y="61">PA9</text>
+  <path class="wire" d="M94 101H140"/>
+  <circle class="hole" cx="144" cy="101" r="6"/>
+  <text class="printed" x="157" y="106">GND</text>
+  <rect class="ground" x="22" y="88" width="72" height="26" rx="4"/>
+  <text class="on" x="58" y="106">Ground</text>
+  <path class="wire" d="M300 101H346"/>
+  <circle class="hole" cx="296" cy="101" r="6"/>
+  <text class="printed end" x="283" y="106">RX</text>
+  <rect class="tag" x="346" y="88" width="72" height="26" rx="4"/>
+  <text class="on" x="382" y="106">PA10</text>
+  <path class="wire" d="M94 146H140"/>
+  <circle class="hole" cx="144" cy="146" r="6"/>
+  <text class="printed" x="157" y="151">A0</text>
+  <rect class="tag" x="22" y="133" width="72" height="26" rx="4"/>
+  <text class="on" x="58" y="151">PA0</text>
+  <path class="wire" d="M300 146H346"/>
+  <circle class="hole" cx="296" cy="146" r="6"/>
+  <text class="printed end" x="283" y="151">D2</text>
+  <rect class="tag" x="346" y="133" width="72" height="26" rx="4"/>
+  <text class="on" x="382" y="151">PB4</text>
+  <path class="wire" d="M94 191H140"/>
+  <circle class="hole" cx="144" cy="191" r="6"/>
+  <text class="printed" x="157" y="196">A1</text>
+  <rect class="tag" x="22" y="178" width="72" height="26" rx="4"/>
+  <text class="on" x="58" y="196">PA1</text>
+  <path class="wire" d="M300 191H346"/>
+  <circle class="hole" cx="296" cy="191" r="6"/>
+  <text class="printed end" x="283" y="196">D3</text>
+  <rect class="tag" x="346" y="178" width="72" height="26" rx="4"/>
+  <text class="on" x="382" y="196">PB5</text>
+</svg>
