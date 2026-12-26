@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 186" role="img" aria-labelledby="gpio-floating-title" class="gpio-floating">
+  <title id="gpio-floating-title">A button between a pin and 3.3 volts, with no resistor. When the button isn't pressed, nothing is connected to the pin, so it floats. Its wire is drawn as red and blue static, because its voltage can be anything. When the button is pressed, it connects the pin to 3.3 volts, so the pin is high.</title>
+  <style>
+    .gpio-floating { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-floating .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-floating .middle { text-anchor: middle; }
+    .gpio-floating .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-floating .static { fill: none; stroke: url(#gpio-floating-static); stroke-width: 9; }
+    .gpio-floating .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-floating .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-floating .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-floating .redpin { fill: #c62828; }
+    .gpio-floating .unknown { fill: #616161; }
+    .gpio-floating .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <defs>
+    <pattern id="gpio-floating-static" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#82608d"/>
+      <path fill="#e53935" d="M0 0h6v3h-6zM9 0h3v3h-3zM18 0h3v3h-3zM0 3h3v3h-3zM6 3h6v3h-6zM18 3h6v3h-6zM15 6h3v3h-3zM21 6h3v3h-3zM0 9h9v3h-9zM12 9h3v3h-3zM3 12h9v3h-9zM18 12h3v3h-3zM3 15h3v3h-3zM12 15h3v3h-3zM3 18h3v3h-3zM9 18h3v3h-3zM18 18h3v3h-3zM0 21h3v3h-3zM15 21h3v3h-3z"/>
+      <path fill="#ffcdd2" d="M15 0h3v3h-3zM3 3h3v3h-3zM12 3h3v3h-3zM9 6h3v3h-3zM21 9h3v3h-3zM15 12h3v3h-3zM0 15h3v3h-3zM12 18h3v3h-3z"/>
+      <path fill="#8e24aa" d="M12 0h3v3h-3zM21 0h3v3h-3zM18 15h3v3h-3zM21 18h3v3h-3z"/>
+      <path fill="#bbdefb" d="M6 0h3v3h-3zM0 6h3v3h-3zM6 6h3v3h-3zM15 9h6v3h-6zM0 12h3v3h-3zM21 12h3v3h-3zM15 15h3v3h-3zM9 21h3v3h-3zM21 21h3v3h-3z"/>
+      <path fill="#1e88e5" d="M15 3h3v3h-3zM3 6h3v3h-3zM12 6h3v3h-3zM18 6h3v3h-3zM9 9h3v3h-3zM12 12h3v3h-3zM6 15h6v3h-6zM21 15h3v3h-3zM0 18h3v3h-3zM6 18h3v3h-3zM15 18h3v3h-3zM3 21h6v3h-6zM12 21h3v3h-3zM18 21h3v3h-3z"/>
+    </pattern>
+  </defs>
+  <text class="name" x="110" y="16">Not pressed</text>
+  <text class="middle" x="140" y="42">3.3 V</text>
+  <path class="off" d="M128 50H152M140 50V66"/>
+  <circle class="off" cx="140" cy="72" r="6"/>
+  <path class="static" d="M140 110V146H86"/>
+  <circle class="static" style="stroke-width: 5" cx="140" cy="104" r="6"/>
+  <path class="part bar" d="M157 70V106M157 88H171M171 80V96"/>
+  <text x="181" y="93">Button</text>
+  <rect class="unknown" x="18" y="130" width="68" height="32" rx="4"/>
+  <text class="on" x="52" y="151">Pin: ?</text>
+  <text class="middle" x="140" y="172">Floating</text>
+  <text class="name" x="330" y="16">Pressed</text>
+  <text class="middle" x="360" y="42">3.3 V</text>
+  <path class="high" d="M348 50H372M360 50V66M360 110V146H306"/>
+  <circle class="high" cx="360" cy="72" r="6"/>
+  <circle class="high" cx="360" cy="104" r="6"/>
+  <path class="part bar" d="M369 88H383M383 80V96"/>
+  <path class="high bar" d="M369 70V106"/>
+  <text x="393" y="93">Button</text>
+  <rect class="redpin" x="238" y="130" width="68" height="32" rx="4"/>
+  <text class="on" x="272" y="151">Pin: high</text>
+</svg>

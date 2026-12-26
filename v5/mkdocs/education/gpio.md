@@ -89,9 +89,20 @@ red to blue when the voltage drops across it:
 - **When you press the button,** it connects the pin straight to ground. That's
   much stronger than the resistor, so the pin goes low.
 
-Without the resistor, the pin wouldn't be connected to anything until you press
-the button. Its level could then be high or low, and change by itself. This is
-called a **floating** pin.
+Without a resistor, the pin isn't connected to anything until you press the
+button. This is called a **floating** pin. Here, the button connects the pin to
+3.3 V:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/gpio-floating.svg"
+</figure>
+
+- **When you don't press the button,** nothing sets the pin's voltage. An input
+  uses almost no current, so even a little electrical noise from a nearby wire
+  or your hand can change it. The pin can be high or low, and change by itself.
+  The picture shows that as static.
+- **When you press the button,** it connects the pin to 3.3 V, so the pin is
+  high.
 
 ### **Pull-up and Pull-down:** Using the chip's own resistors
 
