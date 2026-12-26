@@ -1,16 +1,18 @@
 # 🪤 Error Handling
 
-Sooner or later, a wire comes loose, a chip loses power, or a device stops
-answering. When that happens, libhal throws an **exception**. This page explains
-what your application can do about it.
+Hardware can fail while your program is running. For example, a wire can come
+loose, a chip can lose power, or a device can stop responding. libhal reports
+these errors by throwing an **exception**. This page explains how your
+application can handle them.
 
-[Error Handling Guidelines](../contributor_guide/error_handling.md) is the page
-for people who write drivers.
+If you're writing a driver, see [Error Handling
+Guidelines](../contributor_guide/error_handling.md).
 
 ## 🎣 **Try and Catch:** Catching an error
 
-Suppose that a room has two temperature sensors, in case one of them breaks.
-This function uses the second one if the first doesn't answer:
+For example, consider a room with two temperature sensors, one of which is a
+backup. This function reads the backup sensor if the main sensor doesn't
+respond:
 
 ```cpp
 hal::nanokelvin read_room(hal::temperature_sensor& p_main,
@@ -24,17 +26,18 @@ hal::nanokelvin read_room(hal::temperature_sensor& p_main,
 }
 ```
 
-- **`try`** marks the code that may fail.
-- **`catch`** runs if that code throws the type that it names. Here, that's
-  [`hal::no_such_device`][no_such_device], which means that nothing answered.
+- **`try`** contains the code that can throw an exception.
+- **`catch`** contains the code that runs if an exception of the specified type
+  is thrown. In this example, the type is
+  [`hal::no_such_device`][no_such_device], which means that no device responded.
 
-If nothing goes wrong, the `catch` part is skipped.
+If no exception is thrown, the `catch` block is skipped.
 
 ## 🧗 **Unwinding:** What happens when something throws
 
-An exception doesn't go back to the line that caused it. It leaves one function
-after another, until it finds a `catch` with the right type. This is called
-**unwinding**:
+When an exception is thrown, the current function stops, and so does each
+function that called it, until one of them has a `catch` block with a matching
+type. This is called **unwinding**:
 
 ```mermaid
 %%{init: {"sequence": {"messageAlign": "left"}, "themeVariables": {"signalColor": "#808080"}}}%%
@@ -44,58 +47,59 @@ sequenceDiagram
   participant B as I2C driver
   A->>S: read()
   S->>B: transaction()
-  Note over B: Nothing answers
+  Note over B: No response
   B-->>S: Throws
   Note over S: No catch here
   S-->>A: Passes through
   Note over A: catch runs
 ```
 
-The rest of `transaction()` and `read()` never runs. Objects that were created
-in them are destroyed on the way, so a lock is unlocked, for example.
+The remaining code of `transaction()` and `read()` doesn't run. The objects that
+these functions created are destroyed, so a lock that was locked is unlocked,
+for example.
 
-If no function has a `catch` for it, your program ends. See [Terminate
+If no function catches the exception, your program terminates. See [Terminate
 Handler](#terminate-handler-when-nothing-catches-it).
 
 ## 🏷️ **Exception Types:** What they mean
 
-The type of an exception tells you what kind of problem it is. These are the
-ones that you're most likely to see:
+The type of an exception describes the cause of the error. These are the most
+common types:
 
-| Type | What happened | What you can do |
+| Type | Cause | Possible solutions |
 | --- | --- | --- |
-| [`hal::no_such_device`][no_such_device] | Nothing answered | Check the power, the wiring and the address |
-| [`hal::timed_out`][timed_out] | It took too long | Try again, or reset the device |
-| [`hal::io_error`][io_error] | The data was damaged on the way | Try again. If it keeps happening, look for loose or long wires. |
-| [`hal::device_or_resource_busy`][busy] | Two parts of your program use the same thing, such as a pin | Fix your program |
-| [`hal::operation_not_supported`][not_supported] | The hardware can't do what you asked for | Choose other settings |
-| [`hal::argument_out_of_domain`][out_of_domain] | You passed a value that's never valid | Fix your program |
+| [`hal::no_such_device`][no_such_device] | No device responded | Check the power, the wiring and the address |
+| [`hal::timed_out`][timed_out] | The operation took too long | Try again, or reset the device |
+| [`hal::io_error`][io_error] | The data was corrupted during the transfer | Try again. If it happens repeatedly, check for loose or long wires. |
+| [`hal::device_or_resource_busy`][busy] | Two parts of your program use the same resource, such as a pin | Correct your program |
+| [`hal::operation_not_supported`][not_supported] | The hardware doesn't support the requested operation or settings | Use different settings |
+| [`hal::argument_out_of_domain`][out_of_domain] | A parameter has a value that's never valid | Correct your program |
 
-The [API docs][error_api] have the full list. A function's own documentation
-lists what it can throw, and when.
+The full list is in the [API docs][error_api]. The documentation of each
+function lists the exceptions that it can throw, and their causes.
 
-Every one of them is also a [`hal::exception`][exception]. Catch that if you
-would do the same thing for every problem:
+All of these types are derived from [`hal::exception`][exception]. Catch this
+type if your application handles every error in the same way:
 
 ```cpp
 try {
   heater.level(sensor.read() < target);
 } catch (hal::exception const&) {
-  // Whatever went wrong, off is safe
+  // Turning off the heater is safe for every error
   heater.level(false);
 }
 ```
 
 ## 📍 **Recovery:** Where to catch
 
-**Catch an exception where you know what to do about it. Everywhere else, let it
-pass.**
+**Only catch an exception in code that can handle the error.**
 
-It's tempting to put a `try` around every call. That makes your program larger
-and harder to read, and most of those places can't do anything useful:
+A `try` block around every call makes your program larger and harder to read,
+and most of this code can't handle the error in a useful way. For example, this
+code hides the error from the rest of the program:
 
 ```cpp
-// ❌ Now nobody knows that the temperature is wrong
+// ❌ The display shows an old temperature, without any indication
 try {
   temperature = sensor.read();
 } catch (hal::exception const&) {
@@ -103,14 +107,16 @@ try {
 update_display(temperature);
 ```
 
-Ask what your application should do instead. A thermostat can turn off the
-heater. A robot can stop its motors. That code is usually in one place, close to
-the top of your program, and one `try` around the main loop is often enough.
+Consider how your application should respond to an error. For example, a
+thermostat can turn off its heater, and a robot can stop its motors. This
+response is usually implemented in one place, close to the main loop, so a
+single `try` block around the main loop is often sufficient.
 
 ### **Retries:** Trying again
 
-Some problems go away by themselves. Try a few times, and then give up, because
-a broken wire stays broken:
+Some errors are temporary, such as electrical noise. The operation can be
+retried a few times, but the number of attempts should be limited, because other
+errors, such as a broken wire, are permanent:
 
 ```cpp
 hal::nanokelvin read_with_retries(hal::temperature_sensor& p_sensor)
@@ -122,17 +128,18 @@ hal::nanokelvin read_with_retries(hal::temperature_sensor& p_sensor)
       hal::sleep_for(10ms);
     }
   }
-  // The last try. If this one fails too, the caller finds out.
+  // The last attempt. If it fails, the exception is passed to the caller.
   return p_sensor.read();
 }
 ```
 
 ### **Instance:** Finding out which device failed
 
-The simplest way is to give each device its own `try`, as in the first example.
+The simplest way is to use a separate `try` block for each device, as in the
+first example.
 
-`instance()` returns the address of the object that threw the exception. You can
-compare it to the address of your own objects:
+Alternatively, `instance()` returns the address of the object that threw the
+exception, which can be compared to the addresses of your objects:
 
 ```cpp
 try {
@@ -145,19 +152,19 @@ try {
 }
 ```
 
-That object isn't always the one that you called. If a sensor doesn't answer on
-an I2C bus, it's the bus that notices, so `instance()` is the bus. For that
-case, `hal::no_such_device` has an `address`, which is the sensor's address on
-the bus.
+This isn't always the object that your code called. For example, if a sensor on
+an I2C bus doesn't respond, the exception is thrown by the driver of the bus, so
+`instance()` returns the address of the bus. In this case, the `address` of the
+`hal::no_such_device` exception contains the sensor's address on the bus.
 
 !!! warning "Only compare the address"
 
-    Don't use it to call functions. The object may not exist anymore.
+    Don't use the returned address to access the object, because the object may
+    have been destroyed.
 
 ### **Error Names:** Printing the error
 
-`what()` returns the name of the exception, which helps when you're looking for
-a problem:
+`what()` returns the name of the exception, which is useful for debugging:
 
 ```cpp
 } catch (hal::exception const& p_error) {
@@ -167,45 +174,45 @@ a problem:
 
 ## 💥 **Terminate Handler:** When nothing catches it
 
-If nothing catches an exception, C++ calls your **terminate handler**, and your
-program ends. In a new application, that's `terminate_handler()` in
-`runtime.cpp`. It blinks the status LED, so that you can see that something is
-wrong.
+If an exception isn't caught, C++ calls the **terminate handler**, and the
+program ends. In a new application, this is the function `terminate_handler()`
+in `runtime.cpp`, which blinks the status LED to indicate an error.
 
-You can change what it does. Think about what your hardware should do when the
-program stops:
+Your application can replace this handler. It should bring the hardware into a
+defined state:
 
-- **Make it safe first.** Turn off motors, heaters, and anything else that could
-  hurt someone or break.
-- **Then stop or start again.** A handler can wait forever, or restart the
-  processor with `hal::cortex_m::reset()`. A device that nobody can reach should
-  probably restart.
+- **Make the hardware safe first.** Turn off motors, heaters, and everything
+  else that can cause injuries or damage.
+- **Then stop or restart.** The handler can wait forever, or restart the
+  processor, for example with `hal::cortex_m::reset()`. A restart is usually the
+  better option for a device that isn't accessible to its users.
 
-The handler must never return, and it shouldn't use anything that can fail. The
-problem that ended your program may still be there.
+The handler must never return. It shouldn't call functions that can throw,
+because the cause of the original error may still be present.
 
 ## ⏱️ **Performance:** What exceptions cost
 
-If nothing goes wrong, an exception costs no time at all. Your code doesn't have
-to check for an error after each call, so it's often a little faster than code
-that does.
+If no exception is thrown, there is no run-time cost. The code doesn't have to
+check for an error after each call, so it's often slightly faster than code that
+uses error codes.
 
-When something does go wrong, it takes longer. For example, on an STM32F103 at
-72 MHz, it takes about 60 microseconds to throw an exception and catch it four
-functions up. Each extra function adds to that. The [libexcept
-benchmarks](https://github.com/libhal/libexcept#performance) have all of the
-numbers.
+Throwing an exception takes longer than returning an error code. For example, on
+an STM32F103 at 72 MHz, it takes about 60 microseconds to throw an exception and
+catch it four functions up. Each additional function increases this time. The
+[libexcept benchmarks](https://github.com/libhal/libexcept#performance) contain
+all of the measurements.
 
-So use them for problems, not for things that happen all the time. If a function
-often has nothing to return, such as a serial port with no new data, it
-shouldn't throw for that.
+Exceptions should therefore only be used for errors, not for conditions that
+occur regularly. For example, a function that checks a serial port for new data
+shouldn't throw an exception if there is none.
 
 ## 📋 **Rules:** Throwing in your own code
 
-- **Never let an exception leave a callback** that an interrupt calls. Nothing
-  could catch it, so your program would end. The same is true for destructors.
-- **Throw a type that says what's wrong**, not an `int`. You can use the `hal`
-  types, or make your own from `std::exception`:
+- **An exception must never leave a callback** that's called by an interrupt. It
+  can't be caught, so it would terminate the program. The same applies to
+  destructors.
+- **Throw a type that describes the error**, not an `int`. Use one of the `hal`
+  types, or derive your own type from `std::exception`:
 
     ```cpp
     struct door_blocked : public std::exception
@@ -217,9 +224,9 @@ shouldn't throw for that.
     };
     ```
 
-- **Return an error code to C libraries.** They don't know about exceptions, so
-  one must not pass through their code. `error_code()` gives you a number for
-  each type:
+- **Return an error code to C libraries.** C code doesn't support exceptions, so
+  an exception must not pass through it. `error_code()` returns a number for
+  each type of exception:
 
     ```cpp
     int read_callback()
