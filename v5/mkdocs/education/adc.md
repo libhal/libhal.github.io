@@ -213,7 +213,7 @@ for (int i = 0; i < 16; i++) {
 auto const average = sum / 16;
 ```
 
-The number of readings should be a power of two, such as 8, 16 or 32, because
+Prefer a power of two for the number of readings, such as 8, 16 or 32, because
 the processor can divide by those the fastest.
 
 ## 🎙️ **Sample Rate:** Sampling at a constant rate
