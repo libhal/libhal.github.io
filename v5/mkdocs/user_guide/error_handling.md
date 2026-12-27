@@ -187,9 +187,11 @@ void terminate_handler() noexcept
 }
 ```
 
-**Don't call functions that can throw**, such as functions that turn off a relay
-with an output pin. The cause of the original error may still be present, and
-nothing can catch a second exception.
+**Only call functions that never throw.** For example, if a relay powers a
+machine, you may want to turn it off before the reset, so that the machine
+stops. Only do this if you know that controlling the relay's output pin can't
+fail. Throwing an exception inside the terminate handler is dangerous, because
+nothing can catch it, and the reset may never happen.
 
 ### **Startup:** Recovering after the reset
 
