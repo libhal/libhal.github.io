@@ -23,7 +23,7 @@
     
     
       
-        <title>🪤 Error Handling in libhal - libhal</title>
+        <title>🪤 Error Handling - libhal</title>
       
     
     
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#error-handling-in-libhal" class="md-skip">
+        <a href="#error-handling" class="md-skip">
           Skip to content
         </a>
       
@@ -136,7 +136,7 @@ You're not viewing the latest version.
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              🪤 Error Handling in libhal
+              🪤 Error Handling
             
           </span>
         </div>
@@ -636,7 +636,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    🪤 Error Handling in libhal
+    🪤 Error Handling
   
 
     
@@ -654,7 +654,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    🪤 Error Handling in libhal
+    🪤 Error Handling
   
 
     
@@ -680,10 +680,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-to-use-exceptions-in-c" class="md-nav__link">
+  <a href="#try-and-catch-catching-an-error" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How to use exceptions in C++
+        🎣 Try and Catch: Catching an error
       
     </span>
   </a>
@@ -691,10 +691,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#halexception-hierarchy" class="md-nav__link">
+  <a href="#unwinding-what-happens-when-something-throws" class="md-nav__link">
     <span class="md-ellipsis">
       
-        hal::exception hierarchy
+        🧗 Unwinding: What happens when something throws
       
     </span>
   </a>
@@ -702,10 +702,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#expectation-from-libhal-libraries" class="md-nav__link">
+  <a href="#exception-types-what-they-mean" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Expectation from libhal libraries
+        🏷️ Exception Types: What they mean
       
     </span>
   </a>
@@ -713,54 +713,127 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-do-you-know-what-throws-what" class="md-nav__link">
+  <a href="#recovery-where-to-catch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How Do You Know What Throws What?
+        📍 Recovery: Where to catch
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📍 Recovery: Where to catch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#retries-trying-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retries: Trying again
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#knowing-when-to-catch-an-error" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#instance-finding-out-which-device-failed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Knowing when to catch an error
+        Instance: Finding out which device failed
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#when-to-catch-halexception" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#error-names-printing-the-error" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When to catch hal::exception
+        Error Names: Printing the error
       
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#using-halexceptioninstance" class="md-nav__link">
+  <a href="#terminate-handler-when-nothing-catches-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Using hal::exception::instance()
+        💥 Terminate Handler: When nothing catches it
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="💥 Terminate Handler: When nothing catches it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#startup-recovering-after-the-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Startup: Recovering after the reset
       
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#why-you-shouldnt-throw-an-int-or-other-primitives" class="md-nav__link">
+  <a href="#performance-why-libhal-uses-exceptions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why you shouldn't throw an int or other primitives
+        ⏱️ Performance: Why libhal uses exceptions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⏱️ Performance: Why libhal uses exceptions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchmark-measured-on-an-stm32f103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmark: Measured on an STM32F103
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-to-throw-errors-not-regular-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to Throw: Errors, not regular events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-throwing-in-your-own-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📋 Rules: Throwing in your own code
       
     </span>
   </a>
@@ -1859,163 +1932,358 @@ You're not viewing the latest version.
   
 
 
-<h1 id="error-handling-in-libhal">🪤 Error Handling in libhal</h1>
-<p>libhal utilizes C++ exception handling for transmitting errors. C++ exceptions
-were chosen over other error handling mechanisms because they:</p>
+<h1 id="error-handling">🪤 Error Handling</h1>
+<p>Hardware can fail while your program is running. For example, a wire can come
+loose, a chip can lose power, or a device can stop responding. libhal reports
+these errors by throwing an <strong>exception</strong>. This page explains how your
+application can handle them.</p>
+<p>If you're writing a driver, see <a href="../../contributor_guide/error_handling/">Error Handling
+Guidelines</a>.</p>
+<h2 id="try-and-catch-catching-an-error">🎣 <strong>Try and Catch:</strong> Catching an error</h2>
+<p>For example, consider a freezer that stores vaccines. If its temperature sensor
+fails, the freezer must still keep the vaccines at the correct temperature, so
+it has a second sensor as a backup. This function reads the backup sensor if the
+main sensor doesn't respond:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="nf">read_freezer</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_main</span><span class="p">,</span>
+<span class="w">                             </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_backup</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">p_main</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">no_such_device</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">p_backup</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong><code>try</code></strong> contains the code that can throw an exception.</li>
+<li><strong><code>catch</code></strong> contains the code that runs if an exception of the specified type
+  is thrown. In this example, the type is
+  <a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal14no_such_deviceE"><code>hal::no_such_device</code></a>, which means that no device responded.</li>
+</ul>
+<p>If no exception is thrown, the <code>catch</code> block is skipped.</p>
+<h2 id="unwinding-what-happens-when-something-throws">🧗 <strong>Unwinding:</strong> What happens when something throws</h2>
+<p>When an exception is thrown, the current function stops, and so does each
+function that called it, until one of them has a <code>catch</code> block with a matching
+type. This is called <strong>unwinding</strong>:</p>
+<figure style="width: 100%; max-width: 430px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 354" role="img" aria-labelledby="exception-unwinding-title" class="exception-unwinding">
+  <title id="exception-unwinding-title">Three boxes, like steps that go down to the right. The first is the function read_freezer. Its try block reads the main sensor, and its catch block reads the backup sensor. An arrow labeled read goes from it down to the temperature sensor, p_main. An arrow labeled transaction goes from the temperature sensor down to the I2C driver. The I2C driver throws hal::no_such_device, because no device responded. A line goes from this throw straight up, through the temperature sensor, whose driver has no catch, to the catch block.</title>
+  <style>
+    .exception-unwinding { display: block; width: 100%; max-width: 430px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .bold { font-size: 14px; font-weight: bold; }
+    .exception-unwinding .small { font-size: 12px; }
+    .exception-unwinding .code { font: 12px var(--md-code-font-family, monospace); }
+    .exception-unwinding .strong { font-weight: bold; }
+    .exception-unwinding .title { font-size: 14px; font-weight: bold; }
+    .exception-unwinding .middle { text-anchor: middle; }
+    .exception-unwinding .end { text-anchor: end; }
+    .exception-unwinding .part { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .exception-unwinding .keyword { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .exception-unwinding .call { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .exception-unwinding .tip { fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .error { fill: none; stroke: #8e24aa; stroke-width: 3; }
+    .exception-unwinding .error-box { fill: none; stroke: #8e24aa; stroke-width: 2; }
+  </style>
+  <rect class="part" x="4" y="8" width="384" height="114" rx="6"/>
+  <text class="code title" x="16" y="30">read_freezer()</text>
+  <rect class="keyword" x="14" y="42" width="168" height="50" rx="5"/>
+  <text class="code strong" x="24" y="62">try</text>
+  <text class="code" x="24" y="81">return p_main.read();</text>
+  <rect class="error-box" x="194" y="42" width="184" height="50" rx="5"/>
+  <text class="code strong" x="204" y="62">catch</text>
+  <text class="code" x="204" y="81">return p_backup.read();</text>
+  <rect class="part" x="58" y="162" width="330" height="72" rx="6"/>
+  <text class="bold" x="72" y="192">Temperature sensor</text>
+  <text class="code" x="208" y="192">p_main</text>
+  <text class="small" x="72" y="215">Its driver has no catch, so it stops too</text>
+  <rect class="part" x="112" y="274" width="276" height="72" rx="6"/>
+  <text class="bold" x="126" y="304">I2C driver</text>
+  <text class="small" x="126" y="327">No device responded</text>
+  <path class="call" d="M34 122V198H49"/>
+  <path class="tip" d="M47 192V204L58 198Z"/>
+  <text class="code" x="44" y="147">read()</text>
+  <path class="call" d="M86 234V310H103"/>
+  <path class="tip" d="M101 304V316L112 310Z"/>
+  <text class="code" x="96" y="259">transaction()</text>
+  <path class="error" d="M346 297V103"/>
+  <path fill="#8e24aa" d="M339 105H353L346 92Z"/>
+  <rect class="error-box" x="316" y="297" width="60" height="26" rx="5"/>
+  <text class="code middle" x="346" y="314">throw</text>
+  <text class="code end" x="336" y="147">hal::no_such_device</text>
+</svg>
+
+</figure>
+
+<p>The remaining code of <code>transaction()</code> and <code>read()</code> doesn't run. The objects that
+these functions created are destroyed, so a lock that was locked is unlocked,
+for example.</p>
+<p>If no function catches the exception, your program terminates. See <a href="#terminate-handler-when-nothing-catches-it">Terminate
+Handler</a>.</p>
+<h2 id="exception-types-what-they-mean">🏷️ <strong>Exception Types:</strong> What they mean</h2>
+<p>The type of an exception describes the cause of the error. These are the most
+common types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Cause</th>
+<th>Possible solutions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal14no_such_deviceE"><code>hal::no_such_device</code></a></td>
+<td>No device responded</td>
+<td>Check the power, the wiring and the address</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9timed_outE"><code>hal::timed_out</code></a></td>
+<td>The operation took too long</td>
+<td>Try again, or reset the device</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal8io_errorE"><code>hal::io_error</code></a></td>
+<td>The data was corrupted during the transfer</td>
+<td>Try again. If it happens repeatedly, check for loose or long wires.</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal23device_or_resource_busyE"><code>hal::device_or_resource_busy</code></a></td>
+<td>Two parts of your program use the same resource, such as a pin</td>
+<td>Correct your program</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal23operation_not_supportedE"><code>hal::operation_not_supported</code></a></td>
+<td>The hardware doesn't support the requested operation or settings</td>
+<td>Use different settings</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal22argument_out_of_domainE"><code>hal::argument_out_of_domain</code></a></td>
+<td>A parameter has a value that's never valid</td>
+<td>Correct your program</td>
+</tr>
+</tbody>
+</table>
+<p>The full list is in the <a href="https://libhal.github.io/api/libhal/main/error.html">API docs</a>. The documentation of each
+function lists the exceptions that it can throw, and their causes.</p>
+<p>All of these types are derived from <a href="https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE"><code>hal::exception</code></a>. Catch this
+type if your application handles every error in the same way:</p>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">heater</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">sensor</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">target</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Turning off the heater is safe for every error</span>
+<span class="w">  </span><span class="n">heater</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="recovery-where-to-catch">📍 <strong>Recovery:</strong> Where to catch</h2>
+<p><strong>Only catch an exception in code that can handle the error.</strong></p>
+<p>A <code>try</code> block around every call makes your program larger and harder to read,
+and most of this code can't handle the error in a useful way. For example, this
+code hides the error from the rest of the program:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ The display shows an old temperature, without any indication</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sensor</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+<span class="n">update_display</span><span class="p">(</span><span class="n">temperature</span><span class="p">);</span>
+</code></pre></div>
+<p>Consider how your application should respond to an error. For example, a
+thermostat can turn off its heater, and a robot can stop its motors. This
+response is usually implemented in one place, close to the main loop, so a
+single <code>try</code> block around the main loop is often sufficient.</p>
+<h3 id="retries-trying-again"><strong>Retries:</strong> Trying again</h3>
+<p>Some errors are temporary, such as electrical noise. The operation can be
+retried a few times, but the number of attempts should be limited, because other
+errors, such as a broken wire, are permanent:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="nf">read_with_retries</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_sensor</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">tries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">tries</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="n">tries</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">p_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">io_error</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// The last attempt. If it fails, the exception is passed to the caller.</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">p_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="instance-finding-out-which-device-failed"><strong>Instance:</strong> Finding out which device failed</h3>
+<p>The simplest way is to use a separate <code>try</code> block for each device, as in the
+first example.</p>
+<p>Alternatively, <code>instance()</code> returns the address of the object that threw the
+exception, which can be compared to the addresses of your objects:</p>
+<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">left_wheel</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="n">speed</span><span class="p">);</span>
+<span class="w">  </span><span class="n">right_wheel</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="n">speed</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p_error</span><span class="p">.</span><span class="n">instance</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">&amp;</span><span class="n">left_wheel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"The left motor failed</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>This isn't always the object that your code called. For example, if a sensor on
+an I2C bus doesn't respond, the exception is thrown by the driver of the bus, so
+<code>instance()</code> returns the address of the bus. In this case, the <code>address</code> of the
+<code>hal::no_such_device</code> exception contains the sensor's address on the bus.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only compare the address</p>
+<p>Don't use the returned address to access the object, because the object may
+have been destroyed.</p>
+</div>
+<h3 id="error-names-printing-the-error"><strong>Error Names:</strong> Printing the error</h3>
+<p><code>what()</code> returns the name of the exception, which is useful for debugging:</p>
+<div class="highlight"><pre><span></span><code><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">p_error</span><span class="p">.</span><span class="n">what</span><span class="p">());</span><span class="w">  </span><span class="c1">// hal::timed_out</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="terminate-handler-when-nothing-catches-it">💥 <strong>Terminate Handler:</strong> When nothing catches it</h2>
+<p>If an exception isn't caught, C++ calls the <strong>terminate handler</strong>, and the
+program ends. In a new application, this is the function <code>terminate_handler()</code>
+in <code>runtime.cpp</code>. It blinks the status LED forever, which is useful during
+development, because you can see that the program crashed.</p>
+<p>A finished device should recover without help. Replace the handler with one that
+does two things:</p>
 <ol>
-<li>Improve code performance by separating error handling code from normal
-   code, thus enhancing the performance of the normal code by reducing the
-   cost of calling functions that could fail.</li>
-<li>Make error handling easier by allowing the user to wrap multiple blocks of
-   code within a handler distinguished by the type/category.</li>
-<li>Reduce the binary size of libraries and applications by:</li>
-<li>Using a single algorithm to allocate, construct, and transport errors
-      and direct the CPU to the appropriate error handling code.</li>
-<li>Eliminating the need for functions to contain error return paths when
-      participating in error propagation.</li>
-<li>Providing an error path using unwind instructions, a compressed form of
-      machine instructions that simulate the epilog of a function, but without
-      the requirement to return objects on the stack.</li>
-<li>Although handler code can increase the code size compared to plain code
-   (if/else/switch), the number of error handling blocks (<code>catch</code> blocks) is
-   typically much smaller compared to the cost of a distributed error handling
-   approach (<code>result&lt;T, E&gt;</code>, returning error codes, <code>optional/nil/null</code>).</li>
-<li>Offer additional space in which they could be significantly improved upon
-   beyond their current performance.</li>
+<li><strong>Save what happened</strong>, so that you can find the cause later. For example,
+   save a number that identifies the part of the program that failed. Use memory
+   that keeps its data during a reset, such as the backup registers of some
+   chips.</li>
+<li><strong>Reset the processor</strong>, for example, with <code>hal::cortex_m::reset()</code>. The
+   program then starts again from the beginning.</li>
 </ol>
-<p>With that out of the way, let's delve into how libhal manages errors.</p>
-<h2 id="how-to-use-exceptions-in-c">How to use exceptions in C++</h2>
-<p>Let's start with signaling an error. This can be done by writing the following
-bit of code:</p>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">check_if_device_is_valid</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">expected_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xAD</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Get ID info from device ...</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">expected_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">retrieved_id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">     </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">no_such_device</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">expected_id</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">terminate_handler</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">save_crash_info</span><span class="p">();</span><span class="w">  </span><span class="c1">// Your own function</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">reset</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>And to catch the thrown error you do this following:</p>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">bar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">check_if_device_is_valid</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">no_such_device</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// do something using the error info.</span>
+<p><strong>Only call functions that never throw.</strong> For example, if a relay powers a
+machine, you may want to turn it off before the reset, so that the machine
+stops. Only do this if you know that controlling the relay's output pin can't
+fail. Throwing an exception inside the terminate handler is dangerous, because
+nothing can catch it, and the reset may never happen.</p>
+<h3 id="startup-recovering-after-the-reset"><strong>Startup:</strong> Recovering after the reset</h3>
+<p>Design your application so that a reset can occur at any time. When it starts,
+it should first put all of the hardware into a known state. For example, a robot
+can turn the power of its motors and sensors off and on again:</p>
+<div class="highlight"><pre><span></span><code><span class="n">device_power</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">100</span><span class="n">ms</span><span class="p">);</span>
+<span class="n">device_power</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+</code></pre></div>
+<p>This also resets the device that caused the error. Then the application can
+print the saved information, and continue as usual.</p>
+<h2 id="performance-why-libhal-uses-exceptions">⏱️ <strong>Performance:</strong> Why libhal uses exceptions</h2>
+<p><strong>If errors are rare, exceptions are faster than returning errors.</strong> The usual
+alternative is a result type, such as <code>std::expected</code>, which contains either a
+value or an error:</p>
+<ul>
+<li><strong>When a call succeeds</strong>, exceptions cost nothing. With a result type, every
+  function has to check the result of each call, even if there's no error.</li>
+<li><strong>When a call fails</strong>, an exception costs more, because the program has to
+  look up how to leave each function on the way to the <code>catch</code> block.</li>
+</ul>
+<h3 id="benchmark-measured-on-an-stm32f103"><strong>Benchmark:</strong> Measured on an STM32F103</h3>
+<p>All of the numbers in this section were measured on an STM32F103, which has an
+Arm Cortex-M3 processor. They're different on other chips.</p>
+<p>These are the times for a call that goes through 10 functions, at 72 MHz:</p>
+<table>
+<thead>
+<tr>
+<th>Result of the call</th>
+<th>Exception</th>
+<th><code>std::expected</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success</td>
+<td>413 cycles</td>
+<td>554 cycles</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>12,373 cycles (172 µs)</td>
+<td>529 cycles</td>
+</tr>
+</tbody>
+</table>
+<p>Each success saves 141 cycles, and each failure costs 11,844 more. In this
+example, <strong>exceptions are faster if fewer than 1 in 85 calls fail</strong>.</p>
+<p>This number depends on the clock speed and on how many functions the error goes
+through. On the STM32F103, exceptions are faster if fewer calls fail than this:</p>
+<table>
+<thead>
+<tr>
+<th>Depth of the call</th>
+<th>STM32F103 at 72 MHz</th>
+<th>STM32F103 at 8 MHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 function</td>
+<td>1 in 912 calls</td>
+<td>1 in 755 calls</td>
+</tr>
+<tr>
+<td>10 functions</td>
+<td>1 in 85 calls</td>
+<td>1 in 52 calls</td>
+</tr>
+<tr>
+<td>50 functions</td>
+<td>1 in 67 calls</td>
+<td>1 in 40 calls</td>
+</tr>
+</tbody>
+</table>
+<p>Hardware errors are usually much rarer than that. For example, if a program
+reads a sensor 100 times per second, and one read fails every hour, then only 1
+in 360,000 calls fails.</p>
+<p>The <a href="https://github.com/libhal/libexcept#performance">libexcept benchmarks</a>
+explain how these times were measured.</p>
+<h3 id="when-to-throw-errors-not-regular-events"><strong>When to Throw:</strong> Errors, not regular events</h3>
+<ul>
+<li><strong>Throw an exception for errors</strong>, such as a device that doesn't respond.</li>
+<li><strong>Return a value for conditions that occur regularly.</strong> For example, a
+  function that checks a serial port for new data shouldn't throw an exception
+  if there is none.</li>
+<li><strong>Plan for the time of a throw</strong> if your program has to react to an error
+  within a fixed time, such as in a control loop.</li>
+</ul>
+<h2 id="rules-throwing-in-your-own-code">📋 <strong>Rules:</strong> Throwing in your own code</h2>
+<ul>
+<li><strong>An exception must never leave a callback</strong> that's called by an interrupt. It
+  can't be caught, so it would terminate the program. The same applies to
+  destructors.</li>
+<li>
+<p><strong>Throw a type that describes the error</strong>, not an <code>int</code>. Use one of the <code>hal</code>
+  types, or derive your own type from <code>std::exception</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">door_blocked</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="k">const</span><span class="o">*</span><span class="w"> </span><span class="n">what</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"door_blocked"</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
+<span class="p">};</span>
 </code></pre></div>
-<p>Note that this is a simplified example.</p>
-<p>The <code>throw</code> keyword functions similarly to other languages, where you can
-throw or raise an error object. This exits the function's scope without
-returning normally. This action causes the system to revert the CPU's state
-back to the state of the try scope. The exception mechanism then moves the
-CPU's program counter to the correct catch block based on the thrown type. In
-this case, since we threw <code>hal::no_such_device</code>, the catch block for that type
-will be selected. If no catch blocks are present with a valid error type in any
-scope from which the error object was thrown, then <code>std::terminate()</code> is called.</p>
-<p>Everything within the scope of the try block is no longer valid memory. The
-significance of this is that the exception unwinding mechanism can and must
-skip spending cycles on constructing and bubbling objects from a lower stack
-frame to a higher one. Since the thrown object is the only thing that escapes
-the scope, any information needed for error handling should be copied to the
-thrown object as it is being thrown.</p>
-<h2 id="halexception-hierarchy"><code>hal::exception</code> hierarchy</h2>
-<p>libhal has a hierarchy of errors, which looks like the following:</p>
-<div class="highlight"><pre><span></span><code>hal::exception
-├── hal::no_such_device
-│   └── hal::stm32f1::i2c_core_dump_io_error
-├── hal::io_error
-│   └── hal::lpc40::i2c_core_dump_io_error
-├── hal::timed_out
-├── ...
-└── hal::unknown
-</code></pre></div>
-<p><code>hal::exception</code> is the base exception for all libhal exceptions and is
-typically not thrown directly. Its descendants are thrown instead, most having
-a 1-to-1 correspondence with the enumerated constants in <code>std::errc</code>.
-<code>std::errc</code> follows the POSIX error codes, providing a reasonable approximation
-of the types of errors hardware might encounter. An exception to this rule is
-<code>hal::unknown</code>, which represents an unknown error, used when the exact error is
-undetermined. Such cases should be rare in code.</p>
-<p>To see the full list of exception types available, refer to
-the <a href="https://libhal.github.io/3.0/api/libhal/error.html#error">error API docs</a>.
-It is important to consult this documentation to understand which exceptions
-should be thrown and under what circumstances they can be recovered from.</p>
-<h2 id="expectation-from-libhal-libraries">Expectation from libhal libraries</h2>
-<p>libhal libraries and utilities are required to only use only the direct
-descendants of <code>hal::exception</code> or a more derived exception with additional
-information.</p>
-<p>Exceptions outside of the <code>hal::exception</code> hierarchy may still be thrown from a libhal library if it comes from a call to a user defined callback. The user is allowed to throw any types they wish, although care should be taken in choosing the types to be thrown. This is useful for application code that wants to bypass
-catch blocks provided by libhal libraries.</p>
-<h2 id="how-do-you-know-what-throws-what">How Do You Know What Throws What?</h2>
-<p>C++ does not currently have a mechanism to inform the user at compile time if
-an uncaught exception will terminate your application. Therefore, to know what
-may be thrown from a function, you'll need to consult the API documentation
-for the function. All libhal interfaces have strict requirements for their
-implementations to throw very specific <code>hal::exception</code> derived types.</p>
-<h2 id="knowing-when-to-catch-an-error">Knowing when to catch an error</h2>
-<p>First and foremost, accept that your application may encounter an exception
-that will terminate it. Plan with this possibility in mind. Use
-hal::set_exception to set the terminate handler function as needed for your
-application, such as saving state information and resetting the device.</p>
-<p>With this in mind, ONLY catch the errors you know how to handle. If you do not
-know how to handle an error, allow it to propagate to higher levels in the
-call chain. This gives higher-level code the opportunity to handle errors.</p>
-<p>Do not encase each function in a try/catch block, as this is detrimental to
-code size and degrades the performance of the unwind mechanism by providing it
-more scopes to search through.</p>
-<h2 id="when-to-catch-halexception">When to catch <code>hal::exception</code></h2>
-<p><code>hal::exception</code> should only be caught when code wants to swallow all possible
-exceptions from libhal OR when translating exceptions from C++ to a C API that
-needs an error code that roughly follows <code>std::errc</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">c_callback</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</li>
+<li>
+<p><strong>Return an error code to C libraries.</strong> C code doesn't support exceptions, so
+  an exception must not pass through it. <code>error_code()</code> returns a number for
+  each type of exception:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">read_callback</span><span class="p">()</span>
+<span class="p">{</span>
 <span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">foo</span><span class="p">();</span>
-<span class="w">    </span><span class="n">bar</span><span class="p">();</span>
-<span class="w">    </span><span class="n">baz</span><span class="p">();</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">read_next_block</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_error</span><span class="p">.</span><span class="n">error_code</span><span class="p">());</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="using-halexceptioninstance">Using <code>hal::exception::instance()</code></h2>
-<div class="highlight"><pre><span></span><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">read_timeout</span><span class="p">();</span>
-<span class="w">  </span><span class="n">bandwidth_timeout</span><span class="p">();</span>
-<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_exception</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">&amp;</span><span class="n">read_timeout</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p_exception</span><span class="p">.</span><span class="n">instance</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"X"</span><span class="p">);</span>
-<span class="w">    </span><span class="n">read_complete</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="c1">// TODO: Replace this exceptional bandwidth timeout with a variant that</span>
-<span class="w">  </span><span class="c1">// simply returns if the timeout has occurred. This is not its intended</span>
-<span class="w">  </span><span class="c1">// purpose but does demonstrates proper usage of `p_exception.instance()`.</span>
-<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">&amp;</span><span class="n">bandwidth_timeout</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p_exception</span><span class="p">.</span><span class="n">instance</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">   +  |"</span><span class="p">);</span>
-<span class="w">    </span><span class="n">bandwidth_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">create_timeout</span><span class="p">(</span><span class="n">counter</span><span class="p">,</span><span class="w"> </span><span class="n">graph_cutoff</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">throw</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>In this case, <code>read_timeout</code> and <code>bandwidth_timeout</code> are callable objects that
-live in a scope above the try block allowing them to be modified and updated in
-the error handling block. Because both of these objects can throw an exception, we may want to know which one throw the exception. We can use the <code>instance()</code> function to get the address of the object that threw an exception. If the instance does not match anything in scope, then it may have been from an object that was lower in the stack and is no longer valid.</p>
-<p>Note the comment or <code>bandwidth_timeout</code>. <code>bandwidth_timeout</code> is apart of the normal control flow and should not be reporting errors to move along the normal control flow. <code>read_timeout</code> on the other hand does report an actual error in this context. This example is taken from <code>libhal-esp8266/demos/applications/at_benchmark.cpp</code>.</p>
-<div class="admonition caution">
-<p class="admonition-title">Caution</p>
-<p>DO NOT USE <code>const_cast</code> and <code>reinterpret_cast</code> to FORCE an address from <code>instance()</code> into a pointer to some other type and then attempt to use it. This is strong undefined behavior. ONLY use the address returned from instance as a means to compare it to other objects.</p>
-</div>
-<h2 id="why-you-shouldnt-throw-an-int-or-other-primitives">Why you shouldn't throw an <code>int</code> or other primitives</h2>
-<p>Application callbacks are allowed to throw whatever type they wish although
-care should be taken to consider a good type to throw.</p>
-<p>Throwing <code>int</code> is generally a bad choice because it gives little to no
-information about what the kind of error is. And if such a choice was used, it
-probably means that the int encodes an error code, meaning many sections of
-code would need to catch it, check if its their error code, and rethrow it, if
-it is not the correct error code. This resulting in a large number of catch blocks.</p>
+</li>
+</ul>
 
 
 
