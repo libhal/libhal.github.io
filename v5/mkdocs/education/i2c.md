@@ -48,7 +48,8 @@ it high again:
 
 Without these resistors, the wires never return to high, and the bus doesn't
 work. Most sensor boards already have them. Otherwise, connect a resistor to
-each wire, for example with 4.7 kΩ.
+each wire. [Pull-up Size](#pull-up-size-choosing-the-resistors) explains which
+value to use.
 
 ### **Transactions:** Exchanging data on the bus
 
@@ -213,6 +214,65 @@ datasheet, and use the lowest one.
 For this reason, the `hal::i2c` interface has no function to change the clock
 rate. A device driver only has information about its own device, but your
 application knows every device on the bus.
+
+### **Pull-up Size:** Choosing the resistors
+
+The wires of the bus and the pins of the chips store a small amount of charge,
+like a capacitor. When a wire is released, its pull-up resistor has to charge it
+before it's high. A smaller resistor charges it faster:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-rise.svg"
+</figure>
+
+The graph shows a bus with a capacitance of 100 pF, for example a few devices
+with short wires. More devices and longer wires increase the capacitance.
+
+- **If the resistor is too large**, the wire isn't high yet when the bit is
+  read, so transactions fail or return incorrect data.
+- **If the resistor is too small**, too much current flows through it for a chip
+  to pull the wire low. With a 3.3 V supply, use at least 1 kΩ.
+
+Start with these values:
+
+| Clock rate | Resistor | Limit for 100 pF |
+| --- | --- | --- |
+| 100 kHz | 4.7 kΩ | 11 kΩ |
+| 400 kHz | 2.2 kΩ | 3.5 kΩ |
+
+Many sensor boards have their own pull-up resistors. On the same bus, these are
+in parallel, so they act like a single smaller resistor. For example, two boards
+with 4.7 kΩ each result in 2.35 kΩ.
+
+??? info "The equations for the pull-up resistors"
+
+    The **rise time** is the time that a wire takes to rise from 30% to 70% of
+    the supply voltage. It depends on the resistor and the capacitance of the
+    bus:
+
+    <div>
+    <math display="block"><msub><mi>t</mi><mtext>rise</mtext></msub><mo>=</mo><mn>0.85</mn><mo>×</mo><msub><mi>R</mi><mtext>pull-up</mtext></msub><mo>×</mo><msub><mi>C</mi><mtext>bus</mtext></msub></math>
+    </div>
+
+    The I2C standard limits the rise time to 1,000 ns at 100 kHz, and to 300 ns
+    at 400 kHz. This determines the largest resistor:
+
+    <div>
+    <math display="block"><msub><mi>R</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>t</mi><mtext>limit</mtext></msub></mrow><mrow><mn>0.85</mn><mo>×</mo><msub><mi>C</mi><mtext>bus</mtext></msub></mrow></mfrac></math>
+    </div>
+
+    For 400 kHz and 100 pF, the largest resistor is 3.5 kΩ.
+
+    The smallest resistor depends on the current that a chip can conduct to
+    ground. Every device supports at least 3 mA, at which the wire must be below
+    0.4 V:
+
+    <div>
+    <math display="block"><msub><mi>R</mi><mtext>min</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>supply</mtext></msub><mo>-</mo><mn>0.4</mn><mtext>&nbsp;V</mtext></mrow><mrow><mn>3</mn><mtext>&nbsp;mA</mtext></mrow></mfrac></math>
+    </div>
+
+    With a 3.3 V supply, the smallest resistor is 970 Ω. For more details, see
+    [TI's application note][ti_pull_up].
 
 ## 🔍 **Probing:** Finding the devices on the bus
 
@@ -449,6 +509,7 @@ for another controller.
 [probe]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal5probeERN3hal3i2cEN3hal4byteE
 [read]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt6size_tEEN3hal4readENSt5arrayIN3hal4byteE13bytes_to_readEERN3hal3i2cEN3hal4byteE
 [retrying_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12retrying_i2cE
+[ti_pull_up]: https://www.ti.com/lit/an/slva689/slva689.pdf
 [thread_safe_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I0EN3hal15thread_safe_i2cE
 [timed_out]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9timed_outE
 [try_again]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal30resource_unavailable_try_againE
