@@ -232,7 +232,7 @@ before it's high. A smaller resistor charges it faster:
 </figure>
 
 The graph shows a bus with a capacitance of 100 pF, for example a few devices
-with short wires. A wire is high once it reaches 70% of the supply voltage,
+with short wires. A wire is **high** once it reaches 70% of the supply voltage,
 which is the dashed line. More devices and longer wires increase the
 capacitance.
 
@@ -375,22 +375,24 @@ almost every device:
 ```cpp
 constexpr hal::byte address = 0x48;
 
-// Write: set register 1 to 0x01
-hal::write(i2c, address, { 0x01, 0x01 });
+// Write: set register 0x01 to 0xA1
+hal::write(i2c, address, { 0x01, 0xA1 });
 
-// Write, then read: 2 bytes, register 0
-auto const data = hal::write_then_read<2>(i2c, address, { 0x00 });
+// Write, then read: 2 bytes from register 0x00
+std::array<hal::byte, 2> const data =
+  hal::write_then_read<2>(i2c, address, { 0x00 });
 
 // Read: 2 bytes, without a register
-auto const again = hal::read<2>(i2c, address);
+std::array<hal::byte, 2> const again = hal::read<2>(i2c, address);
 ```
 
 - [`hal::write()`][write] transmits bytes. The first byte is usually the number
   of the register, and the following bytes are its new value.
 - [`hal::write_then_read()`][write_then_read] transmits the number of a
-  register, and then reads its value. The template parameter, `<2>`, is the
-  number of bytes to read.
-- [`hal::read()`][read] only reads bytes. It's used for devices with a single
+  register, and then reads its value. It returns the bytes in a `std::array`,
+  and the template parameter, `<2>`, is the number of bytes to read.
+- [`hal::read()`][read] only reads bytes, and also returns them in a
+  `std::array`. It's used for devices with a single
   register, and for devices that can read the previously selected register
   again, such as the TMP102.
 
