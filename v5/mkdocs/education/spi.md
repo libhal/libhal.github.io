@@ -82,10 +82,14 @@ its device.
 
 There are two kinds of drivers for an SPI bus:
 
-| Driver | How it works | Good for |
+| Driver | How it works | During a transfer |
 | --- | --- | --- |
-| A driver for the chip's SPI peripheral, such as `hal::stm32f1::spi` | The peripheral transfers the bytes. If the driver uses [DMA](dma.md), the processor can sleep or run other code during the transfer. | Almost everything |
-| [`hal::bit_bang_spi`][bit_bang_spi] | The processor controls ordinary pins in software. This is much slower, for example about 180 kHz on an STM32F103. | Platforms without an available SPI peripheral |
+| A driver for the chip's SPI peripheral, such as `hal::stm32f1::spi` | The peripheral transfers the bytes | If the driver uses [DMA](dma.md), the processor can run other threads, or sleep to save power. Otherwise, it's busy until the transfer is complete. |
+| [`hal::bit_bang_spi`][bit_bang_spi] | The processor controls ordinary pins in software | The processor is busy until the transfer is complete |
+
+Prefer the driver for the SPI peripheral, because it's much faster.
+`hal::bit_bang_spi` is for platforms without an available SPI peripheral. On an
+STM32F103, for example, it's limited to about 180 kHz.
 
 ### **Clock Rate and Mode:** Choosing the settings
 
