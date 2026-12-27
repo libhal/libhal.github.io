@@ -20,7 +20,8 @@ own chip select wire:
 | **CIPO** | Controller in, peripheral out | MISO, SDO, DOUT |
 | **CS** | Chip select. The controller pulls it low to select the device. | SS, NSS |
 
-A device ignores the bus while its CS wire is high. Only the selected device
+CS is **active low**: a device is selected while its CS wire is low, and ignores
+the bus while the wire is high. Only the selected device
 responds, so the devices on an SPI bus don't need addresses.
 
 SPI is **full duplex**, which means that data is transmitted and received at the
