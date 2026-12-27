@@ -2042,13 +2042,13 @@ tracks this.</p>
 <h2 id="percentages-setting-the-duty-cycle">💡 <strong>Percentages:</strong> Setting the duty cycle</h2>
 <p>A duty cycle is represented by a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a>, which is a
 percentage from 0% to 100%. It can be created in several ways:</p>
-<div class="highlight"><pre><span></span><code><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">()));</span><span class="w">  </span><span class="c1">// An ADC's reading</span>
-<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span><span class="w">                         </span><span class="c1">// A constant, 0.0 to 1.0</span>
-<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span><span class="w">         </span><span class="c1">// 25 out of 100</span>
+<div class="highlight"><pre><span></span><code><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span><span class="w">            </span><span class="c1">// An ADC's reading</span>
+<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span><span class="w">                  </span><span class="c1">// A constant, 0.0 to 1.0</span>
+<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// 25 out of 100</span>
 </code></pre></div>
 <ul>
-<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a></strong> takes a value from 0 to 65,535, where
-  65,535 is 100%. A <code>hal::adc16</code> returns values in the same range.</li>
+<li><strong>A <code>hal::upercent16</code></strong> can be used directly, such as the reading of a
+  <a href="../adc/"><code>hal::adc16</code></a>.</li>
 <li><strong>A decimal number</strong>, such as <code>0.25f</code>, is the easiest to read. It should only
   be used as a constant, which is a number that's written directly in your code.
   The compiler converts it, so there is no cost at run time.</li>

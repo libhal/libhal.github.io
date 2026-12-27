@@ -2490,7 +2490,7 @@ the LLM may not tell you.</p>
 <tr>
 <td>ADC</td>
 <td><code>hal::adc16</code></td>
-<td>If it has fewer than 16 bits, use <code>hal::upscale()</code> to fill all 16. For a 12-bit ADC, that's <code>hal::upscale&lt;hal::u16, 12&gt;(value)</code>.</td>
+<td>It returns a percentage. If it has fewer than 16 bits, use <code>hal::upscale()</code> to fill all 16. For a 12-bit ADC, that's <code>hal::upercent16(hal::upscale&lt;hal::u16, 12&gt;(value))</code>.</td>
 </tr>
 <tr>
 <td>CAN</td>

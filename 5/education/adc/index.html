@@ -2078,7 +2078,7 @@ pin, so the voltage of the pin depends on the position of the knob:</p>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="w"> </span><span class="nf">adc1</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">knob</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
 </code></pre></div>
 <p>On another platform, replace <code>hal::stm32f1::adc</code> with that platform's ADC
 driver.</p>
@@ -2086,10 +2086,12 @@ driver.</p>
 is created once, and a <strong>channel</strong> is created for each pin. The lock protects
 the ADC if several threads use its channels. If your program has a single
 thread, use a <code>hal::no_op_lock</code>.</p>
-<p><strong>A <code>hal::adc16</code> always returns a value from 0 to 65,535</strong>, even if the ADC has
-a lower resolution. For example, the ADC of an STM32F103 has 12 bits, and its
-driver scales each reading to 16 bits. This allows your code to work with any
-ADC, regardless of its resolution.</p>
+<p><strong>A reading is a percentage of the reference voltage.</strong> A
+<a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a> stores it as a number from 0 to 65,535, and
+<code>reading.value()</code> returns this number. The range is the same for every ADC, even
+if it has a lower resolution. For example, the ADC of an STM32F103 has 12 bits,
+and its driver scales each reading to 16 bits. This allows your code to work
+with any ADC, regardless of its resolution.</p>
 <details class="question">
 <summary>Why doesn't the interface provide the resolution?</summary>
 <p>Every program and driver would then have to read the resolution and use it
@@ -2098,16 +2100,13 @@ common source of bugs. With a fixed range, 65,535 always means 100%.</p>
 <p>The resolution still affects the readings. A 12-bit ADC has 4,096 different
 values, so they're about 16 apart.</p>
 </details>
-<p>For ADCs with a higher resolution, such as the ones in weighing scales, there's
-also the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E"><code>hal::adc24</code></a> interface. It returns a value from 0 to
-16,777,215.</p>
 <h2 id="rescaling-converting-a-reading-to-another-unit">🔢 <strong>Rescaling:</strong> Converting a reading to another unit</h2>
-<p><code>hal::rescale()</code> converts a value from one range to another. Its parameters are
-the value with its current range, and the new range:</p>
+<p><code>hal::rescale()</code> converts a percentage to a value in another range. Its
+parameters are the percentage, and the values for 0% and 100%:</p>
 <div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">angular</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">deg</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">mV</span><span class="p">;</span>
 
-<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
 
 <span class="c1">// An angle: the knob turns 270 degrees</span>
 <span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">270</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">;</span>
@@ -2121,9 +2120,9 @@ directly to a servo's <code>position()</code> function, but passing <code>voltag
 compile.</p>
 <p>The conversion only uses integer math, so it's also fast on processors without
 floating-point hardware.</p>
-<p>A percentage, such as the brightness of an LED, doesn't require a conversion,
-because <code>hal::upercent16</code> uses the same range as <code>hal::adc16</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">led</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">()));</span>
+<p>The brightness of an LED is also a percentage, so it doesn't require a
+conversion:</p>
+<div class="highlight"><pre><span></span><code><span class="n">led</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
 </code></pre></div>
 <h3 id="voltage-divider-measuring-a-higher-voltage"><strong>Voltage Divider:</strong> Measuring a higher voltage</h3>
 <p>A battery often has a higher voltage than the ADC allows. For example, four AA
@@ -2230,8 +2229,8 @@ than the diodes inside most chips, so the current flows through it and not
 through the chip.</p>
 </div>
 <p>With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
-voltage that the maximum reading represents:</p>
-<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">battery_pin</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
+voltage that a reading of 100% represents:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">battery_pin</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
 <span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">battery_voltage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
 </code></pre></div>
 <p>Choose the resistors for the highest voltage that the battery can have. New
@@ -2243,9 +2242,9 @@ higher resistance, and change the range in the code to match.</p>
 is constant. The average of several readings reduces this noise:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="w">  </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">().</span><span class="n">value</span><span class="p">();</span>
 <span class="p">}</span>
-<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
 </code></pre></div>
 <p>Prefer a power of two for the number of readings, such as 8, 16 or 32, because
 the processor can divide by those the fastest.</p>
@@ -2296,8 +2295,9 @@ between:</p>
 <p>Your program must finish processing a block before the next one is full, which
 takes 32 ms in this example. Otherwise, samples are lost and <code>read_blocks()</code>
 throws <code>hal::io_error</code>. Larger blocks allow more time.</p>
-<p>The samples also range from 0 to 65,535, but the bits below the ADC's resolution
-can have any value. For a 12-bit ADC, ignore the lowest 4 bits.</p>
+<p>Each sample is a number from 0 to 65,535, where 65,535 is 100%. The bits below
+the ADC's resolution can have any value. For a 12-bit ADC, ignore the lowest 4
+bits.</p>
 <div class="admonition tip">
 <p class="admonition-title">Choosing the sample rate</p>
 <p>The highest frequency that you can measure is half of the sample rate. This
@@ -2323,8 +2323,7 @@ from above:</p>
 
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">microvolts</span><span class="w"> </span><span class="n">voltage</span><span class="p">()</span>
 <span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">m_pin</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">m_pin</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 
 <span class="w">  </span><span class="c1">/// Returns true below 1.1 V per AA battery</span>
@@ -2357,10 +2356,10 @@ adapters</a>.</p>
 <summary>The reading changes while nothing is connected</summary>
 <p>This is normal, and it doesn't damage the chip. A pin that isn't connected
 is floating, so its voltage is affected by electrical noise. Connect it to
-ground, and the reading should be close to 0.</p>
+ground, and the reading should be close to 0%.</p>
 </details>
 <details class="failure">
-<summary>The reading is always 0 or 65,535</summary>
+<summary>The reading is always 0% or 100%</summary>
 <p>The voltage is outside of the ADC's range, or the wrong pin is connected.
 Measure the voltage of the pin with a multimeter.</p>
 </details>
