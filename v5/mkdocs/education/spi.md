@@ -182,8 +182,9 @@ and never continues, which is called a **deadlock**.
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
-A class can contain all of the commands of a device. Its constructor sets the
-clock rate and the mode that the device requires with `configure()`:
+This class reads the ID of a flash memory. Its constructor sets the clock rate
+with `configure()`, and `read_id()` transmits the command from above. The rest
+of your program only calls `read_id()`, and doesn't have to know the command:
 
 ```cpp
 class flash_memory final
