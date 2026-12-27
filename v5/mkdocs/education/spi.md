@@ -100,19 +100,39 @@ the others:
 - **`clock_rate`** is the maximum clock rate of the device, which is listed in
   its datasheet. The bus uses the closest rate that doesn't exceed it. The
   default is 1 MHz.
-- **`bus_mode`** determines the polarity and phase of the clock, which define
-  when each bit is read. There are four modes, `m0` to `m3`, and most devices
-  use `m0`, the default. Datasheets often specify the mode as **CPOL** and
-  **CPHA**:
-
-| Mode | CPOL | CPHA |
-| --- | --- | --- |
-| `hal::spi_mode::m0` | 0 | 0 |
-| `hal::spi_mode::m1` | 0 | 1 |
-| `hal::spi_mode::m2` | 1 | 0 |
-| `hal::spi_mode::m3` | 1 | 1 |
+- **`bus_mode`** determines the level of SCK between transfers, and the edge on
+  which each bit is read. Most devices use `m0`, the default.
 
 `flash.clock_rate()` returns the actual clock rate of the channel.
+
+### **SPI Modes:** When each bit is read
+
+The mode of an SPI device is a combination of two settings, which are usually
+listed in its datasheet:
+
+- **CPOL**, the clock polarity, is the level of SCK while no data is
+  transferred: 0 is low, and 1 is high.
+- **CPHA**, the clock phase, determines which edge of each clock pulse is used
+  to read a bit: 0 is the first edge, and 1 is the second. The next bit is put
+  on the wire on the other edge.
+
+This diagram shows the same four bits in each mode. The arrows mark the edges on
+which the bits are read:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/spi-modes.svg"
+</figure>
+
+| Mode | CPOL | CPHA | SCK between transfers | Bits are read on the |
+| --- | --- | --- | --- | --- |
+| `hal::spi_mode::m0` | 0 | 0 | Low | Rising edge |
+| `hal::spi_mode::m1` | 0 | 1 | Low | Falling edge |
+| `hal::spi_mode::m2` | 1 | 0 | High | Falling edge |
+| `hal::spi_mode::m3` | 1 | 1 | High | Rising edge |
+
+If the datasheet only contains a timing diagram, compare it with the one above.
+The controller and the device have to use the same mode. Otherwise, bits are
+read while the data is changing, and the received data is incorrect.
 
 ## 💬 **Chip Select:** Communicating with a device directly
 
