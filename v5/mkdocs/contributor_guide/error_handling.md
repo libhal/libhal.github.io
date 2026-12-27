@@ -280,8 +280,9 @@ If your driver catches exceptions, follow these rules:
   catch unexpected errors. They're only acceptable if the exception is always
   rethrown, as in the CAN driver.
 - **Limit the number of attempts.** A device that's broken never responds.
-- **Never ignore an exception.** With an empty `catch` block, the application
-  can't detect that the device doesn't work.
+- **Never silence an exception.** An empty `catch` block hides the error, so the
+  application can't detect that the device doesn't work. If the driver can't
+  recover, let the exception pass through to the application.
 
 ## ⚡ Interrupts
 
