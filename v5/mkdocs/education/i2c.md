@@ -475,12 +475,17 @@ purple:
 ??? failure "hal::device_or_resource_busy: two threads use the bus"
 
     Thread 1 is in the middle of a transaction when thread 2 starts another one
-    on the same bus. The driver can only perform one transaction at a time, so
-    thread 2 gets an exception, and thread 1 isn't affected:
+    on the same bus, but the bus can only perform one transaction at a time:
 
     <figure style="width: 100%; max-width: 560px">
     --8<-- "assets/i2c-two-threads.svg"
     </figure>
+
+    A driver throws this exception if it detects the second transaction, but not
+    every driver can. Others, such as the drivers for the STM32F1, usually throw
+    `hal::resource_unavailable_try_again`, because the bus is in use. The
+    transactions can also disturb each other, so don't rely on an exception. Use
+    a [lock](#locks-sharing-a-bus-between-threads) instead.
 
 A failed transaction isn't retried automatically. Your application determines
 how to respond, for example by trying again, using a backup device, or stopping.

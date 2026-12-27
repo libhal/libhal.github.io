@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="i2c-two-threads-title" class="i2c-two-threads">
-  <title id="i2c-two-threads-title">Thread 1 has a transaction in progress. Thread 2 starts another transaction on the same bus before it is complete, which throws an exception immediately.</title>
+  <title id="i2c-two-threads-title">Thread 1 has a transaction in progress. Thread 2 starts another transaction on the same bus before it is complete.</title>
   <style>
     .i2c-two-threads { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-two-threads .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -23,7 +23,7 @@
   <rect class="controller" x="84" y="16" width="300" height="34" rx="4"/>
   <text x="234" y="37">Transaction in progress</text>
   <rect class="problem" x="200" y="66" width="14" height="34" rx="4"/>
-  <text class="left" x="224" y="87">Starts a transaction, which throws</text>
+  <text class="left" x="224" y="87">Starts another transaction</text>
   <path class="time" d="M84 116H424M418 111l6 5-6 5"/>
   <text x="254" y="133">Time</text>
 </svg>
