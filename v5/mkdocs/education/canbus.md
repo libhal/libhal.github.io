@@ -16,28 +16,30 @@ A device transmits a bit by changing the voltage difference between the two
 wires, which is called a **differential signal**:
 
 - **A 0 is dominant:** the device connects CANH to its supply voltage, and CANL
-  to ground. This drives the wires apart, so the difference is about 2 V.
+  to ground. Current flows through the resistors between the wires, and drives
+  the wires apart. The difference is about 2 V.
 - **A 1 is recessive:** the device releases both wires. The resistors between
-  the wires pull them back together, so the difference is about 0 V.
+  the wires bring them back to the same voltage, so the difference is about 0 V.
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/can-dominant.svg"
 </figure>
 
-This is similar to [I2C](i2c.md), where a pull-up resistor pulls a wire high
-after it's released. On a CAN bus, the resistors connect the two wires to each
-other instead of to the supply voltage. They're the [termination
-resistors](#termination-preventing-reflections) at the ends of the bus.
+This simplified circuit has three kinds of resistors:
 
-??? question "Why is CANH at 3.5 V instead of 5 V?"
+- **45 Ω:** the switches are transistors, which have a small resistance. This is
+  why CANH is at 3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
+- **120 Ω:** the [termination resistors](#termination-preventing-reflections) at
+  the two ends of the bus. They're similar to the pull-up resistors of
+  [I2C](i2c.md), but they connect the two wires to each other instead of to the
+  supply voltage.
+- **The large resistors to 2.5 V**, which are inside every device. The 120 Ω
+  resistors only make the released wires equal. The large resistors keep both of
+  them at about 2.5 V, so that they don't [float](gpio.md#gpio-floating-title).
+  They're too weak to affect a 0.
 
-    The switches are transistors, which don't conduct perfectly. In this
-    example, about 1.5 V drops across each of them while current flows, and the
-    remaining 2 V is across the resistors.
-
-    While the wires are released, each device also weakly pulls both of them to
-    about 2.5 V. The voltages depend on the device, but only the difference
-    between the wires matters.
+The voltages depend on the device, but only the difference between the wires
+matters.
 
 Electrical noise affects both wires almost equally, so the difference between
 them stays the same. This allows CAN to work close to sources of noise, such as
