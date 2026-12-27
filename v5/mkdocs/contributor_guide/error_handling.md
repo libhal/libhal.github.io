@@ -36,7 +36,12 @@ The following three sections describe each option.
 then doesn't need to check its parameters, and can't fail because of them.**
 
 For example, the TCA9548A connects one I2C bus to eight others, which are called
-ports 0 to 7. Its driver could have the following API:
+ports 0 to 7. **It can connect any number of these ports at the same time.** To
+select them, the driver sends a single byte, in which each bit stands for one
+port.
+
+A simple API has one function that connects a port, and another one that
+disconnects it:
 
 ```cpp
 // ❌ What should these do if p_port is 9?
@@ -44,18 +49,28 @@ void connect(hal::u8 p_port);
 void disconnect(hal::u8 p_port);
 ```
 
-The actual driver has a single function instead, which takes one bit for each
-port:
+This API has two problems:
+
+- **It allows invalid values.** There is no port 9, but a `hal::u8` can be 9, so
+  the driver has to check the value and report an error.
+- **It hides what the device can do.** To connect ports 2 and 5, an application
+  has to call `connect()` twice, and each call sends a byte. The device could
+  connect both with one byte.
+
+The device uses one bit for each port, so the API can do the same:
 
 ```cpp
 // ✅ Every value is valid
 void ports(std::bitset<8> p_ports);
 
-mux.ports(0b0000'0100);  // Only port 2
+mux.ports(0b0010'0100);  // Connect ports 2 and 5, and disconnect the others
 ```
 
-This API can't represent a port 9. It's also faster, because it can change all
-of the ports with a single transaction.
+A `std::bitset<8>` has exactly one bit for each port, so it can't represent a
+port 9. This function also changes all of the ports with a single byte.
+
+Before you design an API, read in the datasheet how the device represents its
+settings. A type that matches it often has no invalid values.
 
 Other types that prevent errors are:
 
