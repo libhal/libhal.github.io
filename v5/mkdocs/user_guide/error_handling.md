@@ -231,11 +231,11 @@ Each success saves 141 cycles, and each failure costs 11,844 more. In this
 example, **exceptions are faster if fewer than 1 in 85 calls fail**. This number
 depends on the clock speed and on how many functions the error goes through:
 
-| Functions | At 72 MHz | At 8 MHz |
+| Depth of the call | At 72 MHz | At 8 MHz |
 | --- | --- | --- |
-| 1 | 1 in 912 calls | 1 in 755 calls |
-| 10 | 1 in 85 calls | 1 in 52 calls |
-| 50 | 1 in 67 calls | 1 in 40 calls |
+| 1 function | 1 in 912 calls | 1 in 755 calls |
+| 10 functions | 1 in 85 calls | 1 in 52 calls |
+| 50 functions | 1 in 67 calls | 1 in 40 calls |
 
 Hardware errors are usually much rarer than that. For example, if a program
 reads a sensor 100 times per second, and one read fails every hour, then only 1
