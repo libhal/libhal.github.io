@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 228" role="img" aria-labelledby="can-bus-off-title" class="can-bus-off">
+  <title id="can-bus-off-title">The error counter of a device over time. It is 0 until the errors start, and then increases with every failed message. Above 255, the device is bus-off: it is disconnected from the bus, and send() throws an exception. When the program calls bus_on(), the counter returns to 0 and the device is connected again.</title>
+  <style>
+    .can-bus-off { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .can-bus-off .name { font-weight: bold; }
+    .can-bus-off .middle { text-anchor: middle; }
+    .can-bus-off .end { text-anchor: end; }
+    .can-bus-off .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .can-bus-off .canh { stroke: #f57c00; } .can-bus-off .canl { stroke: #0097a7; } .can-bus-off .bus { stroke: #43a047; } .can-bus-off .own { stroke: #808080; }
+    .can-bus-off .tcanh { fill: #f57c00; } .can-bus-off .tcanl { fill: #0097a7; }
+    .can-bus-off .dot { fill: #43a047; } .can-bus-off .wrong { fill: #8e24aa; }
+    .can-bus-off .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-bus-off .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .can-bus-off .part { fill: #808080; fill-opacity: 0.16; }
+    .can-bus-off .ok { fill: #43a047; fill-opacity: 0.3; }
+    .can-bus-off .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .can-bus-off .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .can-bus-off .tip { fill: #ab47bc; }
+  </style>
+  <rect class="problem" x="220.8" y="24" width="125.2" height="146" rx="4"/>
+  <path class="axis" d="M52 20V170H430"/>
+  <path class="limit" d="M52 40.5H430"/>
+  <text class="end" x="44" y="44.5078">255</text>
+  <text class="end" x="44" y="174">0</text>
+  <text class="name" x="4" y="14">Error counter</text>
+  <path class="wire bus" d="M52.0 170.0L112.0 170.0L112.0 165.9L115.4 165.9L115.4 161.9L118.8 161.9L118.8 157.8L122.2 157.8L122.2 153.8L125.6 153.8L125.6 149.7L129.0 149.7L129.0 145.6L132.4 145.6L132.4 141.6L135.8 141.6L135.8 137.5L139.2 137.5L139.2 133.4L142.6 133.4L142.6 129.4L146.0 129.4L146.0 125.3L149.4 125.3L149.4 121.2L152.8 121.2L152.8 117.2L156.2 117.2L156.2 113.1L159.6 113.1L159.6 109.1L163.0 109.1L163.0 105.0L166.4 105.0L166.4 100.9L169.8 100.9L169.8 96.9L173.2 96.9L173.2 92.8L176.6 92.8L176.6 88.8L180.0 88.8L180.0 84.7L183.4 84.7L183.4 80.6L186.8 80.6L186.8 76.6L190.2 76.6L190.2 72.5L193.6 72.5L193.6 68.4L197.0 68.4L197.0 64.4L200.4 64.4L200.4 60.3L203.8 60.3L203.8 56.2L207.2 56.2L207.2 52.2L210.6 52.2L210.6 48.1L214.0 48.1L214.0 44.1L217.4 44.1L217.4 40.0L220.8 40.0L346.0 40.0L346.0 170.0L428.0 170.0"/>
+  <text class="name middle" x="283.4" y="92">Bus-off</text>
+  <text class="middle" x="283.4" y="110">send() throws</text>
+  <path class="mark" d="M112 170V186M346 170V186"/>
+  <text class="middle" x="112" y="202">The errors start</text>
+  <text class="name middle" x="346" y="202">bus_on()</text>
+  <text class="middle" x="241" y="222">Time</text>
+</svg>

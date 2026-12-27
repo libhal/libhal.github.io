@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 200" role="img" aria-labelledby="can-acknowledgment-title" class="can-acknowledgment">
+  <title id="can-acknowledgment-title">The parts of a CAN message: the ID, the length, the data, a checksum and an acknowledgment bit. With a second device on the bus, that device transmits a 0 in the acknowledgment bit. With a single device, the bit stays 1, so the device transmits the message again.</title>
+  <style>
+    .can-acknowledgment { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .can-acknowledgment .name { font-weight: bold; }
+    .can-acknowledgment .middle { text-anchor: middle; }
+    .can-acknowledgment .end { text-anchor: end; }
+    .can-acknowledgment .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .can-acknowledgment .canh { stroke: #f57c00; } .can-acknowledgment .canl { stroke: #0097a7; } .can-acknowledgment .bus { stroke: #43a047; } .can-acknowledgment .own { stroke: #808080; }
+    .can-acknowledgment .tcanh { fill: #f57c00; } .can-acknowledgment .tcanl { fill: #0097a7; }
+    .can-acknowledgment .dot { fill: #43a047; } .can-acknowledgment .wrong { fill: #8e24aa; }
+    .can-acknowledgment .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-acknowledgment .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .can-acknowledgment .part { fill: #808080; fill-opacity: 0.16; }
+    .can-acknowledgment .ok { fill: #43a047; fill-opacity: 0.3; }
+    .can-acknowledgment .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .can-acknowledgment .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .can-acknowledgment .tip { fill: #ab47bc; }
+  </style>
+  <text class="name" x="8" y="16">With a second device</text>
+  <rect class="part" x="8" y="26" width="73" height="34" rx="4"/>
+  <text class="middle" x="44.5" y="47">ID</text>
+  <rect class="part" x="84" y="26" width="69" height="34" rx="4"/>
+  <text class="middle" x="118.5" y="47">Length</text>
+  <rect class="part" x="156" y="26" width="107" height="34" rx="4"/>
+  <text class="middle" x="209.5" y="47">Data</text>
+  <rect class="part" x="266" y="26" width="91" height="34" rx="4"/>
+  <text class="middle" x="311.5" y="47">Checksum</text>
+  <rect class="ok" x="360" y="26" width="72" height="34" rx="4"/>
+  <text class="name middle" x="396" y="47">ACK 0</text>
+  <text class="end" x="432" y="76">The second device transmits a 0</text>
+  <text class="name" x="8" y="108">With a single device</text>
+  <rect class="part" x="8" y="118" width="73" height="34" rx="4"/>
+  <text class="middle" x="44.5" y="139">ID</text>
+  <rect class="part" x="84" y="118" width="69" height="34" rx="4"/>
+  <text class="middle" x="118.5" y="139">Length</text>
+  <rect class="part" x="156" y="118" width="107" height="34" rx="4"/>
+  <text class="middle" x="209.5" y="139">Data</text>
+  <rect class="part" x="266" y="118" width="91" height="34" rx="4"/>
+  <text class="middle" x="311.5" y="139">Checksum</text>
+  <rect class="problem" x="360" y="118" width="72" height="34" rx="4"/>
+  <text class="name middle" x="396" y="139">ACK 1</text>
+  <path class="mark" d="M396 156V176H45V166"/>
+  <path class="tip" d="M38 168H52L45 156Z"/>
+  <text class="middle" x="216" y="193">No device responds, so the message is transmitted again</text>
+</svg>

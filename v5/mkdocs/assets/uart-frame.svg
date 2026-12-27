@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 150" role="img" aria-labelledby="uart-frame-title" class="uart-frame">
+  <title id="uart-frame-title">The letter A sent over a serial port. The wire is high when idle. A low start bit comes first, then the eight data bits, lowest bit first: 1, 0, 0, 0, 0, 0, 1, 0. A high stop bit ends it.</title>
+  <style>
+    .uart-frame { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .uart-frame .middle { text-anchor: middle; }
+    .uart-frame .start { fill: #ef6c00; opacity: 0.3; }
+    .uart-frame .data { fill: #1565c0; opacity: 0.22; }
+    .uart-frame .stop { fill: #2e7d32; opacity: 0.3; }
+    .uart-frame .wave { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+    .uart-frame .bit { font-weight: bold; text-anchor: middle; }
+  </style>
+  <rect class="start" x="40" y="24" width="36" height="66"/>
+  <rect class="data" x="76" y="24" width="288" height="66"/>
+  <rect class="stop" x="364" y="24" width="36" height="66"/>
+  <path class="wave" d="M4 34H40V80H76V34H112V80H292V34H328V80H364V34H436"/>
+  <text class="bit" x="94" y="62">1</text><text class="bit" x="130" y="62">0</text>
+  <text class="bit" x="166" y="62">0</text><text class="bit" x="202" y="62">0</text>
+  <text class="bit" x="238" y="62">0</text><text class="bit" x="274" y="62">0</text>
+  <text class="bit" x="310" y="62">1</text><text class="bit" x="346" y="62">0</text>
+  <text class="middle" x="58" y="108">Start</text>
+  <text class="middle" x="220" y="108">8 data bits, lowest first</text>
+  <text class="middle" x="382" y="108">Stop</text>
+  <text class="middle" x="220" y="138">The letter "A" is 0x41, or 0100 0001 in binary</text>
+</svg>

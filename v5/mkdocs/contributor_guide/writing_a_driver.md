@@ -525,7 +525,7 @@ These are the interfaces to implement for the most common peripherals:
 | I2C | `hal::i2c` | The [STM32F1's driver](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp) is an example to start from |
 | SPI | `hal::raw_spi_bus`, not `hal::spi_channel` | It only has to move bytes. `hal::spi_bus_manager` does the rest for every platform. |
 | PWM | `hal::pwm16` | Its [API docs][pwm16] list the rules |
-| ADC | `hal::adc16` | If it has fewer than 16 bits, use `hal::upscale()` to fill all 16. For a 12-bit ADC, that's `hal::upscale<hal::u16, 12>(value)`. |
+| ADC | `hal::adc16` | It returns a percentage. If it has fewer than 16 bits, use `hal::upscale()` to fill all 16. For a 12-bit ADC, that's `hal::upercent16(hal::upscale<hal::u16, 12>(value))`. |
 | CAN | `hal::can_transceiver` and the other CAN interfaces | Give each one its own nested class, so that applications only pay for the ones they use |
 
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It

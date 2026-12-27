@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" role="img" aria-labelledby="adc-buffer-amplifier-title" class="adc-buffer-amplifier">
+  <title id="adc-buffer-amplifier-title">A buffer amplifier between a sensor and a pin. The sensor is connected to the positive input of an op-amp. The output of the op-amp is connected to the pin and back to its own negative input. The op-amp is supplied with 3.3 volts.</title>
+  <style>
+    .adc-buffer-amplifier { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-buffer-amplifier .middle { text-anchor: middle; }
+    .adc-buffer-amplifier .on { fill: #fff; text-anchor: middle; }
+    .adc-buffer-amplifier .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .adc-buffer-amplifier .sign { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-buffer-amplifier .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-buffer-amplifier .mid { fill: none; stroke: #82618d; stroke-width: 3; stroke-linejoin: round; }
+    .adc-buffer-amplifier .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-buffer-amplifier .box { fill: #82618d; }
+  </style>
+  <text class="middle" x="146" y="13">3.3 V</text>
+  <path class="high" d="M134 20H158M146 20V51"/>
+  <path class="low" d="M146 101V112M132 112H160M137 118H155M142 124H150"/>
+  <text x="166" y="122">Ground</text>
+  <path class="mid" d="M68 58H115M187 76H258M226 76V142H92V94H115"/>
+  <circle class="box" cx="226" cy="76" r="4.5"/>
+  <path class="part" d="M116 34V118L188 76Z"/>
+  <path class="sign" d="M122 58H132M127 53V63M122 94H132"/>
+  <rect class="box" x="4" y="44" width="66" height="28" rx="4"/>
+  <text class="on" x="37" y="63">Sensor</text>
+  <rect class="box" x="258" y="62" width="66" height="28" rx="4"/>
+  <text class="on" x="291" y="81">Pin</text>
+</svg>
