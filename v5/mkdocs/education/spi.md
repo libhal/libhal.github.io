@@ -131,8 +131,8 @@ which the bits are read:
 | `hal::spi_mode::m3` | 1 | 1 | High | Rising edge |
 
 If the datasheet only contains a timing diagram, compare it with the one above.
-The controller and the device have to use the same mode. Otherwise, bits are
-read while the data is changing, and the received data is incorrect.
+The controller and the device have to use the same mode. Otherwise, bits can be
+read while the data is changing, which results in incorrect data.
 
 ## 💬 **Chip Select:** Communicating with a device directly
 
