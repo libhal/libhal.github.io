@@ -208,21 +208,50 @@ device_power.level(true);
 This also resets the device that caused the error. Then the application can
 print the saved information, and continue as usual.
 
-## ⏱️ **Performance:** What exceptions cost
+## ⏱️ **Performance:** Why libhal uses exceptions
 
-If no exception is thrown, there is no run-time cost. The code doesn't have to
-check for an error after each call, so it's often slightly faster than code that
-uses error codes.
+**If errors are rare, exceptions are faster than returning errors.** The usual
+alternative is a result type, such as `std::expected`, which contains either a
+value or an error:
 
-Throwing an exception takes longer than returning an error code. For example, on
-an STM32F103 at 72 MHz, it takes about 60 microseconds to throw an exception and
-catch it four functions up. Each additional function increases this time. The
-[libexcept benchmarks](https://github.com/libhal/libexcept#performance) contain
-all of the measurements.
+- **When a call succeeds**, exceptions cost nothing. With a result type, every
+  function has to check the result of each call, even if there's no error.
+- **When a call fails**, an exception costs more, because the program has to
+  look up how to leave each function on the way to the `catch` block.
 
-Exceptions should therefore only be used for errors, not for conditions that
-occur regularly. For example, a function that checks a serial port for new data
-shouldn't throw an exception if there is none.
+For example, these are the times for a call that goes through 10 functions, on
+an STM32F103 at 72 MHz:
+
+| Result of the call | Exception | `std::expected` |
+| --- | --- | --- |
+| Success | 413 cycles | 554 cycles |
+| Failure | 12,373 cycles (172 µs) | 529 cycles |
+
+Each success saves 141 cycles, and each failure costs 11,844 more. In this
+example, **exceptions are faster if fewer than 1 in 85 calls fail**. This number
+depends on the clock speed and on how many functions the error goes through:
+
+| Functions | At 72 MHz | At 8 MHz |
+| --- | --- | --- |
+| 1 | 1 in 912 calls | 1 in 755 calls |
+| 10 | 1 in 85 calls | 1 in 52 calls |
+| 50 | 1 in 67 calls | 1 in 40 calls |
+
+Hardware errors are usually much rarer than that. For example, if a program
+reads a sensor 100 times per second, and one read fails every hour, then only 1
+in 360,000 calls fails.
+
+The [libexcept benchmarks](https://github.com/libhal/libexcept#performance)
+explain how these times were measured.
+
+### **When to Throw:** Errors, not regular events
+
+- **Throw an exception for errors**, such as a device that doesn't respond.
+- **Return a value for conditions that occur regularly.** For example, a
+  function that checks a serial port for new data shouldn't throw an exception
+  if there is none.
+- **Plan for the time of a throw** if your program has to react to an error
+  within a fixed time, such as in a control loop.
 
 ## 📋 **Rules:** Throwing in your own code
 
