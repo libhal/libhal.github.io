@@ -232,17 +232,89 @@ arrive between two calls.
 
 ### **Interrupts:** Responding as soon as a message arrives
 
-A `hal::can_interrupt` runs a callback as soon as a message arrives. It only
-supports one callback at a time. To share it between several drivers, use a
-[`hal::can_interrupt_dispatcher`][dispatcher]:
+A finder only finds a message when your program calls `find()`. A
+`hal::can_interrupt` runs your code as soon as a message arrives, even if the
+program is doing something else. The CPU pauses the program, runs a function of
+yours, which is called the **callback**, and then continues the program.
+
+To write a callback, create a class that inherits from
+[`hal::can_receive_callback`][can_receive_callback]. This one stores the speed
+of a motor, which arrives as two bytes:
+
+```cpp
+class speed_reader final : public hal::can_receive_callback
+{
+public:
+  std::atomic<hal::u16> rpm = 0;
+
+private:
+  void callback(hal::can_message const& p_message) noexcept override
+  {
+    rpm = static_cast<hal::u16>((p_message.payload[0] << 8) |
+                                p_message.payload[1]);
+  }
+};
+```
+
+The callback can run at any time, even while the program reads `rpm`.
+`std::atomic` ensures that the program never reads a value that is only partly
+written.
+
+Then create the interrupt, and pass the callback to `on_receive()`:
+
+```cpp
+hal::stm32f1::can::interrupt interrupt(can);
+speed_reader left;
+
+// Call left.callback() for each message with the ID 0x241
+auto const subscription =
+  interrupt.on_receive(left, { .id = 0x241, .mask = 0x1FFF'FFFF });
+
+while (true) {
+  show_speed(left.rpm);
+  hal::sleep_for(100ms);
+}
+```
+
+- **The second argument selects the messages** that the callback receives. Each
+  1 bit in `mask` is a bit of the ID that must match, so `0x1FFF'FFFF` only
+  allows the ID `0x241`. Without this argument, the callback receives every
+  message.
+- **The hardware filters still apply.** The callback only receives messages that
+  a [filter](#filters-receiving-messages) allows, such as
+  `filters[0].allow(0x241)`.
+- **Keep the subscription** for as long as you need the callback. When the
+  subscription is destroyed, the callback is removed.
+
+The program is paused while the callback runs, so keep the callback short, and
+never wait or call `send()` in it. An exception that leaves the callback
+terminates the program. For more about callbacks, see
+[Interrupts](../user_guide/interfaces.md#interrupts).
+
+### **Dispatchers:** Using multiple callbacks
+
+A `hal::can_interrupt` only supports one callback at a time. If a second one is
+added, `on_receive()` throws `hal::subscription_busy`. A
+[`hal::can_interrupt_dispatcher`][dispatcher] divides the interrupt into
+multiple **slots**. Each slot is a `hal::can_interrupt` with its own callback
+and its own IDs:
 
 ```cpp
 hal::stm32f1::can::interrupt interrupt(can);
 hal::can_interrupt_dispatcher<2> dispatcher(interrupt);
 
-left_motor motor1(transceiver, dispatcher[0]);
-right_motor motor2(transceiver, dispatcher[1]);
+speed_reader left;
+speed_reader right;
+
+auto const left_subscription =
+  dispatcher[0].on_receive(left, { .id = 0x241, .mask = 0x1FFF'FFFF });
+auto const right_subscription =
+  dispatcher[1].on_receive(right, { .id = 0x242, .mask = 0x1FFF'FFFF });
 ```
+
+Some drivers take a `hal::can_interrupt` in their constructor, and call
+`on_receive()` themselves. To use several of these drivers, pass a different
+slot to each one.
 
 ## 🚨 **Bus-Off:** When a device disconnects itself
 
@@ -325,9 +397,10 @@ right.speed(300);
 ```
 
 If the class has to respond to messages as soon as they arrive, its constructor
-can also take a `hal::can_interrupt`. It should never take a
-`hal::can_bus_manager`, because changing the baud rate affects every other
-device on the bus.
+can also take a
+[`hal::can_interrupt`](#interrupts-responding-as-soon-as-a-message-arrives). It
+should never take a `hal::can_bus_manager`, because changing the baud rate
+affects every other device on the bus.
 
 To contribute a class like this to libhal as a driver, see [Writing a
 Driver](../contributor_guide/writing_a_driver.md). To add support for new
@@ -413,6 +486,7 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 [can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
 [can_interrupt]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE
 [can_message_finder]: https://libhal.github.io/api/libhal-util/main/can.html#_CPPv4N3hal18can_message_finderE
+[can_receive_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_receive_callbackE
 [can_transceiver]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE
 [dispatcher]: https://libhal.github.io/api/libhal-util/main/can.html#_CPPv4I_NSt6size_tEEN3hal24can_interrupt_dispatcherE
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
