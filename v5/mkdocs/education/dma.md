@@ -72,9 +72,6 @@ received data before new data overwrites it. This is what the
 copier.copy({ received_data }, { saved_data });
 ```
 
-A memory copier can't send data to a device on a bus, such as a display on SPI.
-The SPI driver does that, and it can use DMA for the transfer.
-
 The [STM32F1
 demos](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/demos/platforms/stm32f103c8.cpp)
 contain an implementation that uses a
