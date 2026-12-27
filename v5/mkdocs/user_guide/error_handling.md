@@ -40,7 +40,7 @@ When an exception is thrown, the current function stops, and so does each
 function that called it, until one of them has a `catch` block with a matching
 type. This is called **unwinding**:
 
-<figure style="width: 100%; max-width: 560px">
+<figure style="width: 100%; max-width: 430px">
 --8<-- "assets/exception-unwinding.svg"
 </figure>
 
