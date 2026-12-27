@@ -43,7 +43,7 @@
   <!-- Controller -->
   <rect class="box" x="2" y="68" width="124" height="106" rx="8"/>
   <text class="name" x="12" y="90">Your platform</text>
-  <text class="small" x="12" y="107">Controller</text>
+  <text class="small" x="12" y="107">I2C controller</text>
   <text class="small end" x="118" y="132">SDA</text>
   <text class="small end" x="118" y="160">SCL</text>
   <!-- Devices -->

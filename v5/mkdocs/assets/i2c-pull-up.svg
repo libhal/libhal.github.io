@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 256" role="img" aria-labelledby="i2c-pull-up-title" class="i2c-pull-up">
-  <title id="i2c-pull-up-title">One wire of an I2C bus, with a pull-up resistor to 3.3 volts. On the left, the device releases the wire, so the resistor pulls it high and no current flows. On the right, the device connects the wire to ground, so it is low, and the voltage drops across the resistor.</title>
+  <title id="i2c-pull-up-title">One wire of an I2C bus, with a pull-up resistor to 3.3 volts. On the left, every chip releases the wire, so the resistor pulls it high and no current flows. On the right, a chip connects the wire to ground, so it is low, and the voltage drops across the resistor.</title>
   <style>
     .i2c-pull-up { display: block; width: 100%; max-width: 640px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-pull-up .name { font-size: 14px; font-weight: bold; }
@@ -31,7 +31,8 @@
   <text class="left" x="130" y="172">Off</text>
   <path class="low" d="M94 200H126M100 206H120M106 212H114"/>
   <circle class="high-dot" cx="110" cy="120" r="5"/>
-  <text class="end" x="88" y="172">Device</text>
+  <text class="end" x="88" y="164">Any</text>
+  <text class="end" x="88" y="180">chip</text>
   <text x="110" y="248">The wire is high</text>
   <text class="name" x="330" y="16">Pulled low</text>
   <text x="330" y="38">3.3 V</text>
@@ -44,6 +45,7 @@
   <text class="left" x="346" y="172">On</text>
   <path class="low" d="M314 200H346M320 206H340M326 212H334"/>
   <circle class="low-dot" cx="330" cy="120" r="5"/>
-  <text class="end" x="308" y="172">Device</text>
+  <text class="end" x="308" y="164">Any</text>
+  <text class="end" x="308" y="180">chip</text>
   <text x="330" y="248">The wire is low</text>
 </svg>

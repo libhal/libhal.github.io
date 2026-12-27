@@ -13,15 +13,13 @@ Many kinds of chips use it:
 I2C is slow, often 100 or 400 kHz. Chips that transfer a lot of data, such as
 large displays, usually use [SPI](spi.md) instead.
 
-## ⚙️ **Controller and Devices:** How I2C works
+## ⚙️ **I2C Controller and Devices:** How the bus works
 
 Every device connects to the same two wires, which are called a **bus**:
 
 - **SDA** (serial data) carries the data, one bit at a time.
-- **SCL** (serial clock) controls when each bit is read. On its **rising edge**,
-  when SCL goes from low to high, the receiver reads one bit from SDA. After its
-  **falling edge**, when SCL goes from high to low, the transmitter changes SDA
-  to the next bit.
+- **SCL** (serial clock) carries the clock, which controls when each bit is
+  read.
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-bus.svg"
@@ -30,17 +28,19 @@ Every device connects to the same two wires, which are called a **bus**:
 Additional devices connect to the same two wires. Each device also requires
 power and ground, which aren't shown in the picture.
 
-Your platform is the **controller**, which starts every transaction and
-generates the clock. The chips are **devices**, which only respond when the
-controller addresses them. Older documents call them "master" and "slave".
+Your platform is the **I2C controller**, which starts every transaction and
+generates the clock. The other chips are **I2C devices**, which only respond
+when the controller addresses them. Older documents call them "master" and
+"slave".
 
 The controller selects a device by its **address**, which is a number from 0 to
 127. Every device on a bus must have a different address. The address of a
 device is listed in its datasheet.
 
 Both wires also require a **pull-up resistor**, which connects the wire to the
-supply voltage. A device can only pull a wire low, by connecting it to ground.
-When every device releases the wire, the resistor pulls it high again:
+supply voltage. The controller and the devices can only pull a wire low, by
+connecting it to ground. When all of them release the wire, the resistor pulls
+it high again:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-pull-up.svg"
@@ -65,10 +65,12 @@ This is the shortest possible transaction, which only transmits the address
 --8<-- "assets/i2c-waveform.svg"
 </figure>
 
+- **Bits:** on the **rising edge** of SCL, when it goes from low to high, the
+  receiver reads one bit from SDA. The arrows mark these edges. After the
+  **falling edge**, when SCL goes from high to low, the transmitter changes SDA
+  to the next bit.
 - **Start and stop:** SDA changes while SCL is high, which never happens within
   a byte.
-- **Bits:** the arrows mark the rising edges of SCL, where the receiver reads
-  SDA. SDA only changes while SCL is low, so that it's stable when it's read.
 - **Read/write bit:** this bit follows the address. A 0 means that the
   controller will write, and a 1 means that it will read.
 - **ACK:** after 8 bits, the transmitter releases SDA, and the receiver pulls it
