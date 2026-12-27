@@ -172,9 +172,9 @@ creates a **short circuit**:
 --8<-- "assets/spi-short-circuit.svg"
 </figure>
 
-In this example, the flash memory connects the wire to its supply voltage, and
-the display connects it to ground. Nothing limits the current, so it can destroy
-both chips.
+In this example, both CS wires are low. The flash memory connects CIPO to its
+supply voltage, and the display connects it to ground. Nothing limits the
+current, so it can destroy both chips.
 
 The manager prevents this. With a `hal::no_op_lock`, it throws
 `hal::device_or_resource_busy`. With a real lock, the thread waits for itself
