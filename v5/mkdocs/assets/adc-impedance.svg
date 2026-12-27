@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 204" role="img" aria-labelledby="adc-impedance-title" class="adc-impedance">
+  <title id="adc-impedance-title">On the left, a signal reaches the pin through its impedance. Inside the ADC, a switch connects the pin to a small capacitor. On the right, the voltage of the capacitor over time. With a low impedance, it reaches the voltage of the signal long before the ADC measures it. With a high impedance, it's still rising when the ADC measures it, so the reading is too low.</title>
+  <style>
+    .adc-impedance { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-impedance .name { font-weight: bold; }
+    .adc-impedance .middle { text-anchor: middle; }
+    .adc-impedance .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 4; stroke-linecap: round; }
+    .adc-impedance .bar { fill: url(#adc-impedance-fade); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-impedance .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .adc-impedance .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-impedance .pin { fill: #82618d; }
+    .adc-impedance .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-impedance .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-impedance .fast { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-impedance .slow { fill: none; stroke: #ef6c00; stroke-width: 2.5; }
+    .adc-impedance .fastdot { fill: #1e88e5; }
+    .adc-impedance .slowdot { fill: #ef6c00; }
+  </style>
+  <defs>
+    <linearGradient id="adc-impedance-fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+  </defs>
+  <path class="high" d="M4 76H24"/>
+  <rect class="bar" x="24" y="67" width="44" height="18"/>
+  <text class="middle" x="46" y="58">Impedance</text>
+  <text x="2" y="104">Signal</text>
+  <path class="mid" d="M69 76H121M149 76H168V107"/>
+  <rect class="chip" x="96" y="26" width="100" height="150" rx="6"/>
+  <text class="name middle" x="146" y="46">ADC</text>
+  <rect class="pin" x="88" y="68" width="16" height="16" rx="2"/>
+  <text x="66" y="104">Pin</text>
+  <circle class="mid" cx="126" cy="76" r="4"/>
+  <circle class="mid" cx="146" cy="76" r="4"/>
+  <path class="part" style="stroke-width: 3" d="M124 69H148"/>
+  <path class="part" d="M155 109H181M155 117H181"/>
+  <path class="low" d="M168 119V134M154 134H182M160 140H176M165 146H171"/>
+  <text class="middle" x="146" y="167">Capacitor</text>
+  <text class="name" x="226" y="16">Voltage of the capacitor</text>
+  <text x="226" y="49">Voltage of the signal</text>
+  <path class="limit" d="M226 56H448M400 56V176"/>
+  <path class="axis" d="M226 56V176H448"/>
+  <path class="fast" d="M226 176.0L232 144.0L238 120.5L244 103.3L250 90.7L256 81.4L262 74.6L268 69.7L274 66.0L280 63.3L286 61.4L292 59.9L298 58.9L304 58.1L310 57.6L316 57.1L322 56.8L328 56.6L334 56.4L340 56.3L346 56.2L352 56.2L358 56.1L364 56.1L370 56.1L376 56.1L382 56.0L388 56.0L394 56.0L400 56.0"/>
+  <path class="slow" d="M226 176.0L232 170.0L238 164.2L244 158.8L250 153.6L256 148.7L262 144.0L268 139.5L274 135.3L280 131.3L286 127.5L292 123.9L298 120.5L304 117.3L310 114.2L316 111.2L322 108.5L328 105.8L334 103.3L340 100.9L346 98.6L352 96.5L358 94.5L364 92.5L370 90.7L376 88.9L382 87.3L388 85.7L394 84.2L400 82.8"/>
+  <circle class="fastdot" cx="400" cy="56" r="5"/>
+  <circle class="slowdot" cx="400" cy="82.8" r="5"/>
+  <text x="300" y="75">Low impedance</text>
+  <text x="298" y="152">High impedance</text>
+  <text x="409" y="87.8">Too low</text>
+  <text x="226" y="194">Time</text>
+  <text x="450" y="194" style="text-anchor: end">The ADC measures</text>
+</svg>

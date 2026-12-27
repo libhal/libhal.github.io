@@ -10,6 +10,7 @@
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🔌 Hardware
   - [GPIO](education/gpio.md)
+  - [Finding Your Pins](education/pins.md)
   - [PWM](education/pwm.md)
   - [ADC](education/adc.md)
   - [UART](education/uart.md)

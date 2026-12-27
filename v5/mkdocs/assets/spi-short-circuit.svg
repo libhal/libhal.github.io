@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 328" role="img" aria-labelledby="spi-short-circuit-title" class="spi-short-circuit">
+  <title id="spi-short-circuit-title">The same SPI bus, with CS1 and CS2 both low, so both devices are selected. The flash memory transmits a 1, which connects the CIPO wire to 3.3 volts. The display transmits a 0, which connects it to ground. A large current flows from 3.3 volts through the flash memory, the CIPO wire and the display to ground.</title>
+  <style>
+    .spi-short-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .spi-short-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .spi-short-circuit .big { font-weight: bold; }
+    .spi-short-circuit .middle { text-anchor: middle; }
+    .spi-short-circuit .end { text-anchor: end; }
+    .spi-short-circuit .chip { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .spi-short-circuit .wire { fill: none; stroke-width: 2.5; }
+    .spi-short-circuit .other { opacity: 0.4; }
+    .spi-short-circuit .sck { stroke: #f57c00; } .spi-short-circuit .copi { stroke: #0097a7; }
+    .spi-short-circuit .cipo { stroke: #43a047; }
+    .spi-short-circuit .dsck { fill: #f57c00; } .spi-short-circuit .dcopi { fill: #0097a7; }
+    .spi-short-circuit .current { fill: none; stroke: url(#spi-short-circuit-voltage); stroke-width: 6; stroke-linejoin: round; }
+    .spi-short-circuit .arrow { fill: url(#spi-short-circuit-voltage); }
+    .spi-short-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .spi-short-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+  </style>
+  <defs>
+    <linearGradient id="spi-short-circuit-voltage" gradientUnits="userSpaceOnUse" x1="0" y1="104" x2="0" y2="254">
+      <stop offset="0.05" stop-color="#e53935"/>
+      <stop offset="0.95" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <rect class="chip" x="4" y="30" width="116" height="292" rx="6"/>
+  <text class="name" x="62" y="20">Controller</text>
+  <text class="end" x="112" y="53">SCK</text>
+  <text class="end" x="112" y="77">COPI</text>
+  <text class="end" x="112" y="109">CIPO</text>
+  <text class="end" x="112" y="137">CS1</text>
+  <text class="end" x="112" y="287">CS2</text>
+  <rect class="chip" x="310" y="30" width="126" height="118" rx="6"/>
+  <text class="name" x="373" y="20">Flash memory</text>
+  <text x="318" y="53">SCK</text>
+  <text x="318" y="77">COPI</text>
+  <text x="318" y="98">CIPO</text>
+  <text x="318" y="137">CS</text>
+  <text class="end" x="428" y="137">Transmits 1</text>
+  <rect class="chip" x="310" y="180" width="126" height="142" rx="6"/>
+  <text class="name" x="373" y="172">Display</text>
+  <text x="318" y="203">SCK</text>
+  <text x="318" y="227">COPI</text>
+  <text x="318" y="248">CIPO</text>
+  <text x="318" y="287">CS</text>
+  <text class="end" x="428" y="203">Transmits 0</text>
+  <path class="wire other sck" d="M120 48H310M180 48V198H310"/>
+  <path class="wire other copi" d="M120 72H310M212 72V222H310"/>
+  <circle class="dsck other" cx="180" cy="48" r="4.5"/><circle class="dcopi other" cx="212" cy="72" r="4.5"/>
+  <path class="low" d="M120 132H310M120 282H310"/>
+  <text class="middle" x="150" y="126">Low</text><text class="middle" x="150" y="276">Low</text>
+  <path class="wire cipo" d="M120 104H244"/>
+  <text class="middle" x="405" y="50">3.3 V</text>
+  <path class="current" d="M405 58V104H244V254H405V284"/>
+  <path class="high" d="M391 58H419"/>
+  <path class="low" d="M389 284H421M395 290H415M401 296H409"/>
+  <text class="middle" x="405" y="314">Ground</text>
+  <path class="arrow" d="M395 74H415L405 94ZM288 94V114L268 104ZM234 156H254L244 176ZM268 244V264L288 254ZM395 260H415L405 280Z"/>
+  <text class="big" x="258" y="160">Large</text><text class="big" x="258" y="176">current</text>
+</svg>

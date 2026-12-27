@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 246" role="img" aria-labelledby="i2c-bus-in-use-title" class="i2c-bus-in-use">
+  <title id="i2c-bus-in-use-title">Two reasons that a transaction cannot start. In the first one, SDA is already low, so it cannot fall from high to low. In the second one, another controller is transmitting.</title>
+  <style>
+    .i2c-bus-in-use { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-bus-in-use .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-bus-in-use .sda { stroke: #0097a7; }
+    .i2c-bus-in-use .scl { stroke: #f57c00; }
+    .i2c-bus-in-use .dot { fill: #0097a7; }
+    .i2c-bus-in-use .arrow { fill: #f57c00; }
+    .i2c-bus-in-use .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-bus-in-use .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-bus-in-use .name { font-weight: bold; }
+    .i2c-bus-in-use .left { text-anchor: start; }
+    .i2c-bus-in-use .end { text-anchor: end; }
+    .i2c-bus-in-use .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .i2c-bus-in-use .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .i2c-bus-in-use .expected { stroke-dasharray: 1 6; }
+    .i2c-bus-in-use .own { stroke: #808080; }
+    .i2c-bus-in-use .time { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <text class="name left" x="56" y="15">A wire is stuck low</text>
+  <text class="name left" x="56" y="122">Another controller is using the bus</text>
+  <rect class="problem" x="56" y="24" width="369" height="38" rx="4"/>
+  <path class="wire sda expected" d="M60 31L235 31L238 55"/>
+  <path class="wire sda" d="M60 55L421 55"/>
+  <path class="wire scl" d="M60 76L421 76"/>
+  <text class="end" x="30" y="47">SDA</text>
+  <text class="end" x="30" y="88">SCL</text>
+  <rect class="problem" x="56" y="130" width="369" height="85" rx="4"/>
+  <path class="wire sda" d="M60 138L69 138L72 162L103 162L106 138L171 138L174 162L205 162L208 138L239 138L242 162L307 162L310 138L375 138L378 162L421 162"/>
+  <path class="wire scl" d="M60 207L83 207L87 183L98 183L101 207L117 207L121 183L132 183L135 207L151 207L155 183L166 183L169 207L185 207L189 183L200 183L203 207L219 207L223 183L234 183L237 207L253 207L257 183L268 183L271 207L287 207L291 183L302 183L305 207L321 207L325 183L336 183L339 207L355 207L359 183L370 183L373 207L389 207L393 183L404 183L407 207L421 207"/>
+  <text class="end" x="30" y="154">SDA</text>
+  <text class="end" x="30" y="199">SCL</text>
+  <path class="mark" d="M232 24V88M232 130V222"/>
+  <text class="name" x="232" y="240">Your program starts a transaction</text>
+</svg>

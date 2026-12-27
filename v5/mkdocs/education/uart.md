@@ -65,10 +65,9 @@ in its datasheet, and pass them to the driver as
 [`hal::serial::settings`][serial_settings]. The default settings are 115,200
 baud, no parity and one stop bit, which work with most devices.
 
-The pins that a port uses are determined by its driver, and are listed in the
-driver's [API docs](https://libhal.github.io/api/). To locate those pins on your
-board, refer to the board's **pinout**, which is a diagram that shows the name
-of each pin.
+The pins that a port uses are determined by its driver. [Finding Your
+Pins](pins.md) explains how to look them up, and how to locate them on your
+board.
 
 ## 📤 **Transmit (TX):** Sending data
 
