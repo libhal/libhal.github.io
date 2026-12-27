@@ -64,13 +64,16 @@ To resolve a conflict, use a different peripheral. For example, if `usart1` and
 
 ## 🖼️ **Memory Copier:** Copying memory
 
-DMA can also copy data from one location in memory to another, such as an image
-to the memory of a display. This is what the
+DMA can also copy data from one location in RAM to another, such as saving
+received data before new data overwrites it. This is what the
 [`hal::memory_copier`][memory_copier] interface is for:
 
 ```cpp
-copier.copy({ new_picture }, { display_memory });
+copier.copy({ received_data }, { saved_data });
 ```
+
+A memory copier can't send data to a device on a bus, such as a display on SPI.
+The SPI driver does that, and it can use DMA for the transfer.
 
 The [STM32F1
 demos](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/demos/platforms/stm32f103c8.cpp)
