@@ -10,13 +10,14 @@ Guidelines](../contributor_guide/error_handling.md).
 
 ## 🎣 **Try and Catch:** Catching an error
 
-For example, consider a room with two temperature sensors, one of which is a
-backup. This function reads the backup sensor if the main sensor doesn't
-respond:
+For example, consider a freezer that stores vaccines. If its temperature sensor
+fails, the freezer must still keep the vaccines at the correct temperature, so
+it has a second sensor as a backup. This function reads the backup sensor if the
+main sensor doesn't respond:
 
 ```cpp
-hal::nanokelvin read_room(hal::temperature_sensor& p_main,
-                          hal::temperature_sensor& p_backup)
+hal::nanokelvin read_freezer(hal::temperature_sensor& p_main,
+                             hal::temperature_sensor& p_backup)
 {
   try {
     return p_main.read();
@@ -39,20 +40,7 @@ When an exception is thrown, the current function stops, and so does each
 function that called it, until one of them has a `catch` block with a matching
 type. This is called **unwinding**:
 
-```mermaid
-%%{init: {"sequence": {"messageAlign": "left"}, "themeVariables": {"signalColor": "#808080"}}}%%
-sequenceDiagram
-  participant A as Your code
-  participant S as Sensor driver
-  participant B as I2C driver
-  A->>S: read()
-  S->>B: transaction()
-  Note over B: No response
-  B-->>S: Throws
-  Note over S: No catch here
-  S-->>A: Passes through
-  Note over A: catch runs
-```
+--8<-- "assets/exception-unwinding.svg"
 
 The remaining code of `transaction()` and `read()` doesn't run. The objects that
 these functions created are destroyed, so a lock that was locked is unlocked,
@@ -176,19 +164,45 @@ an I2C bus doesn't respond, the exception is thrown by the driver of the bus, so
 
 If an exception isn't caught, C++ calls the **terminate handler**, and the
 program ends. In a new application, this is the function `terminate_handler()`
-in `runtime.cpp`, which blinks the status LED to indicate an error.
+in `runtime.cpp`. It blinks the status LED forever, which is useful during
+development, because you can see that the program crashed.
 
-Your application can replace this handler. It should bring the hardware into a
-defined state:
+A finished device should recover without help. Replace the handler with one that
+does two things:
 
-- **Make the hardware safe first.** Turn off motors, heaters, and everything
-  else that can cause injuries or damage.
-- **Then stop or restart.** The handler can wait forever, or restart the
-  processor, for example with `hal::cortex_m::reset()`. A restart is usually the
-  better option for a device that isn't accessible to its users.
+1. **Save what happened**, so that you can find the cause later. For example,
+   save a number that identifies the part of the program that failed. Use memory
+   that keeps its data during a reset, such as the backup registers of some
+   chips.
+2. **Reset the processor**, for example, with `hal::cortex_m::reset()`. The
+   program then starts again from the beginning.
 
-The handler must never return. It shouldn't call functions that can throw,
-because the cause of the original error may still be present.
+```cpp
+void terminate_handler() noexcept
+{
+  save_crash_info();  // Your own function
+  hal::cortex_m::reset();
+}
+```
+
+**Don't call functions that can throw**, such as functions that turn off a relay
+with an output pin. The cause of the original error may still be present, and
+nothing can catch a second exception.
+
+### **Startup:** Recovering after the reset
+
+Design your application so that a reset can occur at any time. When it starts,
+it should first put all of the hardware into a known state. For example, a robot
+can turn the power of its motors and sensors off and on again:
+
+```cpp
+device_power.level(false);
+hal::sleep_for(100ms);
+device_power.level(true);
+```
+
+This also resets the device that caused the error. Then the application can
+print the saved information, and continue as usual.
 
 ## ⏱️ **Performance:** What exceptions cost
 

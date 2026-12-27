@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" role="img" aria-labelledby="exception-unwinding-title" class="exception-unwinding">
+  <title id="exception-unwinding-title">Three boxes, like steps that go down to the right. An arrow labeled read goes from your function, which contains a try and a catch, down to the sensor driver. An arrow labeled transaction goes from the sensor driver down to the I2C driver. The I2C driver throws hal::no_such_device, because no device responded. A line goes from this throw straight up, through the sensor driver, which has no catch, to the catch in your function.</title>
+  <style>
+    .exception-unwinding { display: block; width: 100%; max-width: 560px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .bold { font-size: 14px; font-weight: bold; }
+    .exception-unwinding .small { font-size: 12px; }
+    .exception-unwinding .code { font: 12px var(--md-code-font-family, monospace); }
+    .exception-unwinding .middle { text-anchor: middle; }
+    .exception-unwinding .end { text-anchor: end; }
+    .exception-unwinding .part { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .exception-unwinding .keyword { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .exception-unwinding .call { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .exception-unwinding .tip { fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .error { fill: none; stroke: #8e24aa; stroke-width: 3; }
+    .exception-unwinding .error-box { fill: none; stroke: #8e24aa; stroke-width: 2; }
+  </style>
+  <rect class="part" x="8" y="8" width="424" height="76" rx="6"/>
+  <text class="bold" x="22" y="30">Your function</text>
+  <rect class="keyword" x="20" y="44" width="44" height="26" rx="5"/>
+  <text class="code middle" x="42" y="61">try</text>
+  <rect class="part" x="78" y="128" width="354" height="60" rx="6"/>
+  <text class="bold" x="92" y="153">Sensor driver</text>
+  <text class="small" x="92" y="174">No catch, so it stops too</text>
+  <rect class="part" x="148" y="232" width="284" height="60" rx="6"/>
+  <text class="bold" x="162" y="257">I2C driver</text>
+  <text class="small" x="162" y="278">No device responded</text>
+  <path class="call" d="M42 84V158H69"/>
+  <path class="tip" d="M67 152V164L78 158Z"/>
+  <text class="code" x="52" y="111">read()</text>
+  <path class="call" d="M112 188V262H139"/>
+  <path class="tip" d="M137 256V268L148 262Z"/>
+  <text class="code" x="122" y="215">transaction()</text>
+  <path class="error" d="M382 248V81"/>
+  <path fill="#8e24aa" d="M375 83H389L382 70Z"/>
+  <rect class="error-box" x="352" y="44" width="60" height="26" rx="5"/>
+  <text class="code middle" x="382" y="61">catch</text>
+  <rect class="error-box" x="352" y="248" width="60" height="26" rx="5"/>
+  <text class="code middle" x="382" y="265">throw</text>
+  <text class="code end" x="372" y="111">hal::no_such_device</text>
+</svg>
