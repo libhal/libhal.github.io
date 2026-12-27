@@ -216,6 +216,18 @@ auto const average = sum / 16;
 Prefer a power of two for the number of readings, such as 8, 16 or 32, because
 the processor can divide by those the fastest.
 
+??? question "Why is a power of two faster?"
+
+    Dividing by 16 is the same as shifting the bits of a positive number 4
+    places to the right, because 16 is 2⁴. Processors can shift in a single
+    instruction. Other divisions take longer, and small processors such as the
+    Cortex-M0+ have no division instruction, so they call a function instead.
+
+    Prefer to write `sum / 16` instead of `sum >> 4`. The compiler replaces the
+    division with a shift for you, and the code still shows that it calculates
+    an average. Use an unsigned type for the sum, because signed numbers need
+    extra instructions to round negative values correctly.
+
 ## 🎙️ **Sample Rate:** Sampling at a constant rate
 
 Audio and vibration measurements require a constant time between samples. If
