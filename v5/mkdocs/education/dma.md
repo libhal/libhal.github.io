@@ -29,15 +29,16 @@ it's often faster if the processor transfers them.
 ## 🧱 **Drivers:** Using DMA in your application
 
 A driver that supports DMA uses it automatically, so your application usually
-doesn't have to configure it. For example, these are the drivers for the STM32F1
-that use DMA:
+doesn't have to configure it. These are common uses:
 
-| Driver | What DMA does |
+| Peripheral | What DMA does |
 | --- | --- |
-| `hal::stm32f1::usart` | Stores received bytes in the receive buffer |
-| `hal::stm32f1::spi` | Transmits and receives |
-| [`hal::stm32f1::dma_i2c`][dma_i2c] | Transmits and receives |
-| `hal::stm32f1::adc::stream` | Stores samples in memory |
+| [UART](uart.md) | Stores received bytes in the receive buffer |
+| [SPI](spi.md) and [I2C](i2c.md) | Transmits and receives data |
+| [ADC](adc.md) | Stores samples in memory at a constant rate |
+
+Which drivers use DMA depends on the chip, and is explained in each driver's API
+docs.
 
 Most drivers wait until the transfer is complete. Your application determines
 what the processor does during this time, which is explained in [How Waiting
@@ -48,21 +49,18 @@ Works](../user_guide/waiting.md).
 A DMA controller has several **channels**, and each channel performs one
 transfer at a time. On many chips, each channel only supports certain
 peripherals, so two drivers may need the same channel. The channels of each
-peripheral are listed in the chip's reference manual. For example, an
-STM32F103C8 has seven channels.
+peripheral are listed in the chip's reference manual.
 
-The driver determines what happens if its channel is already in use. On the
-STM32F1:
+The driver determines what happens if its channel is already in use:
 
-- `hal::stm32f1::spi` only claims its channels during a transfer. If a channel
-  is in use, the processor transfers the bytes instead, which is slower.
-- `hal::stm32f1::usart` and `hal::stm32f1::adc::stream` claim their channel for
-  as long as they exist. If it's already in use, their constructor throws
-  `hal::device_or_resource_busy`.
+- **Its constructor throws an exception**, such as
+  `hal::device_or_resource_busy`, if it needs the channel for as long as it
+  exists.
+- **The processor transfers the data instead**, if the driver only needs the
+  channel during a transfer. This is slower, but it works.
 
-To resolve this conflict, use a different peripheral. For example, `usart1` and
-`i2c2` of an STM32F103 share channel 5, but `usart2` and `i2c2` don't share a
-channel.
+To resolve a conflict, use a different peripheral. For example, if `usart1` and
+`i2c2` need the same channel, use `usart2` instead of `usart1`.
 
 ## 🖼️ **Memory Copier:** Copying memory
 
@@ -83,5 +81,4 @@ To use DMA in your own driver, see [Drivers that use
 DMA](../contributor_guide/arm/arm_cortex_m_bringup.md#drivers-that-use-dma).
 
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
-[dma_i2c]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/i2c.html#_CPPv4N3hal7stm32f17dma_i2cE
 [memory_copier]: https://libhal.github.io/api/libhal/main/memory_copier.html#_CPPv4N3hal13memory_copierE
