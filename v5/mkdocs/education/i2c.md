@@ -264,8 +264,8 @@ with 4.7 kΩ each result in 2.35 kΩ.
     For 400 kHz and 100 pF, the largest resistor is 3.5 kΩ.
 
     The smallest resistor depends on the current that a chip can conduct to
-    ground. Every device supports at least 3 mA, at which the wire must be below
-    0.4 V:
+    ground. The I2C standard requires at least 3 mA, with the wire at 0.4 V or
+    less:
 
     <div>
     <math display="block"><msub><mi>R</mi><mtext>min</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>supply</mtext></msub><mo>-</mo><mn>0.4</mn><mtext>&nbsp;V</mtext></mrow><mrow><mn>3</mn><mtext>&nbsp;mA</mtext></mrow></mfrac></math>
