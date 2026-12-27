@@ -1,91 +1,143 @@
-# I2C
+# I2C: Inter-Integrated Circuit
 
-I2C is a way for a platform to talk to many chips over the same two wires. Most
-small sensors use it, and so do many small displays and memory chips.
+I2C is a bus that connects a microcontroller to many chips with only two wires.
+Many kinds of chips use it:
 
-This page explains how I2C works, how to use it with libhal, and what to check
-when a chip doesn't answer. It helps to read
-[Fundamentals of libhal](../user_guide/fundamentals.md) first.
+- sensors
+- small displays
+- memory chips with a low capacity, for example to store settings
+- real-time clocks, which keep track of the date and time
+- battery chargers and monitors
+- expanders, which add more pins, ADC channels or PWM channels
 
-## 🔌 How it works
+I2C is slow, often 100 or 400 kHz. Chips that transfer a lot of data, such as
+large displays, usually use [SPI](spi.md) instead.
 
-Every chip connects to the same two wires, called a **bus**:
+## ⚙️ **I2C Controller and Devices:** How the bus works
+
+Every device connects to the same two wires, which are called a **bus**:
 
 - **SDA** (serial data) carries the data, one bit at a time.
-- **SCL** (serial clock) switches between low and high to say when to read each
-  bit.
+- **SCL** (serial clock) carries the clock, which controls when each bit is
+  read.
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-bus.svg"
 </figure>
 
-The bus runs past every chip, and each chip connects to both wires. To add
-another chip, you connect it to the same two wires. (Chips also need power and
-ground, which the picture leaves out.)
+Additional devices connect to the same two wires. Each device also requires
+power and ground, which aren't shown in the picture.
 
-Your platform is the **controller**. It starts every conversation and drives the
-clock. The chips are **devices**, and they only answer when the controller calls
-them. Older documents say "master" and "slave" instead.
+Your platform is the **I2C controller**, which starts every transaction and
+generates the clock. The other chips are **I2C devices**, which only respond
+when the controller addresses them. Older documents call them "master" and
+"slave".
 
-The controller calls a device by its **address**, a number from 0 to 127. Every
-device on a bus needs a different one. You can find a chip's address in its
-datasheet, the document where its manufacturer explains how to use it.
+The controller selects a device by its **address**, which is a number from 0 to
+127. Every device on a bus must have a different address. The address of a
+device is listed in its datasheet.
 
-Both wires also need a **pull-up resistor**, which connects the wire to the
-supply voltage. Devices can only pull a wire low, so without these resistors
-nothing brings it back up to high, and the bus doesn't work. Most sensor boards
-already have them. If yours doesn't, 4.7 kΩ on each wire is a common choice.
+Both wires also require a **pull-up resistor**, which connects the wire to the
+supply voltage. The controller and the devices can only pull a wire low, by
+connecting it to ground. When all of them release the wire, the resistor pulls
+it high again:
 
-### Transactions
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-pull-up.svg"
+</figure>
 
-One conversation on the bus is called a **transaction**. The controller sends an
-address, and the device with that address answers with an **acknowledgement**
-(ACK). Then the bytes follow, and whoever receives a byte acknowledges it.
+Without these resistors, the wires never return to high, and the bus doesn't
+work. Most sensor boards already have them. Otherwise, connect a resistor to
+each wire. [Pull-up Size](#pull-up-size-choosing-the-resistors) explains which
+value to use.
 
-Most chips keep their settings and results in numbered bytes called
-**registers**. To change one, the controller writes the register's number, then
-its new value. This transaction puts a TMP102 to sleep by writing `0x01` to
-register 1:
+### **Transactions:** Exchanging data on the bus
 
-```mermaid
+A single exchange of data on the bus is called a **transaction**. The controller
+transmits an address, and the device with that address responds with an
+**acknowledgment** (ACK). The data bytes follow, and the receiver acknowledges
+each one.
+
+Each byte is transmitted one bit at a time, and each bit takes one clock pulse.
+This is the shortest possible transaction, which only transmits the address
+`0x48`:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-waveform.svg"
+</figure>
+
+- **Bits:** on the **rising edge** of SCL, when it goes from low to high, the
+  receiver reads one bit from SDA. The arrows mark these edges. After the
+  **falling edge**, when SCL goes from high to low, the transmitter changes SDA
+  to the next bit.
+- **Start and stop:** SDA changes while SCL is high, which never happens within
+  a byte.
+- **Read/write bit:** this bit follows the address. A 0 means that the
+  controller will write, and a 1 means that it will read.
+- **ACK:** after 8 bits, the transmitter releases SDA, and the receiver pulls it
+  low to acknowledge the byte. If SDA stays high, it's called a **NACK**, for
+  example because no device has this address.
+
+### **Register Access:** Writing and reading registers
+
+Most devices store their settings and results in numbered locations called
+**registers**. These diagrams show a transaction with one byte per row. The bits
+from the device have a green background:
+
+=== "Write a register"
+
+    The controller writes the number of the register, followed by its new value.
+    This transaction writes `0xA5` to register `0x01`:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-write-waveform.svg"
+    </figure>
+
+=== "Read a register"
+
+    The controller writes the number of the register. Then it transmits a second
+    start, and addresses the device again to read the value. This transaction
+    reads two bytes from register `0x5C`:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-read-waveform.svg"
+    </figure>
+
+    The controller responds to the last byte with a NACK, which tells the device
+    to stop transmitting.
+
+<!-- The same transactions as sequence diagrams, in case we want them back.
+     Replace ~~ with two hyphens, which would end this comment.
+
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
 sequenceDiagram
   participant C as Controller
   participant T as TMP102
   C->>T: Address 0x48, to write
-  T-->>C: ACK
+  T~~>>C: ACK
   C->>T: 0x01 (the register)
-  T-->>C: ACK
+  T~~>>C: ACK
   C->>T: 0x01 (the new value)
-  T-->>C: ACK
-```
+  T~~>>C: ACK
 
-To read a register, the controller writes its number, then calls the device
-again to read the value. This transaction reads the temperature, which is in
-register 0:
-
-```mermaid
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
 sequenceDiagram
   participant C as Controller
   participant T as TMP102
   C->>T: Address 0x48, to write
-  T-->>C: ACK
+  T~~>>C: ACK
   C->>T: 0x00 (the register)
-  T-->>C: ACK
+  T~~>>C: ACK
   C->>T: Address 0x48, to read
-  T-->>C: ACK
+  T~~>>C: ACK
   T->>C: 0x19
-  C-->>T: ACK
+  C~~>>T: ACK
   T->>C: 0x00 (the last byte)
-```
-
-The controller doesn't acknowledge the last byte. That's how the device knows to
-stop.
-
-### See it on the wires
+-->
 
 !!! example "Try it: the I2C Bus Visualizer"
 
-    Watch what SDA and SCL do during each transaction, one bit at a time. The
+    See the state of SDA and SCL during each transaction, one bit at a time. The
     visualizer runs in your browser and simulates a light sensor and an
     accelerometer, so you don't need any hardware.
 
@@ -96,9 +148,9 @@ stop.
     1. Under **Quick Fill**, choose **Light Sensor: Write CONFIG = 0x01 (power
        on)**, then press **Write**. The green marks are the ACKs.
     2. Press **Read Register** to read the light level. This is a write, then a
-       read, like the second transaction above.
+       read, like in **Read a register** above.
     3. Under **Quick Fill**, choose **No Device: Probe 0x10**, then press
-       **Write**. No chip has that address, so nothing answers.
+       **Write**. No device has that address, so there is no response.
 
 ### Learn more about I2C
 
@@ -113,11 +165,12 @@ the wires.
 
 [Open SparkFun's I2C tutorial](https://learn.sparkfun.com/tutorials/i2c/all){ .md-button .md-button--primary target=_blank }
 
-## 🧱 Create the bus
+## 🧱 **Bus Drivers:** Creating the bus
 
-In libhal, an I2C bus is a [`hal::i2c`][i2c]. Your platform's library has a
-driver for its I2C hardware, and you give that to the drivers of the chips on
-the bus. This connects two sensors to an STM32F103:
+In libhal, an I2C bus is represented by the [`hal::i2c`][i2c] interface. The
+library of your platform provides a driver for its I2C peripheral, which is
+passed to the driver of each device on the bus. For example, here is how to
+connect two sensors to an STM32F103:
 
 ```cpp
 hal::stm32f1::polled_i2c i2c(hal::stm32f1::peripheral::i2c1, clock);
@@ -126,40 +179,113 @@ hal::sensor::tmp102 temperature(i2c);
 hal::sensor::icm20948 imu(i2c);
 ```
 
-That's often all of the I2C code that an application needs. The device drivers
-do the talking.
+On another platform, replace `hal::stm32f1::polled_i2c` with that platform's I2C
+driver. The pins that it uses are listed in its [API
+docs](https://libhal.github.io/api/).
 
-There are three drivers for an I2C bus today:
+This is often all of the I2C code that an application requires, because the
+device drivers perform the transactions.
 
-| Driver | How it works | Good for |
+These are the available drivers for an I2C bus:
+
+| Driver | How it works | During a transaction |
 | --- | --- | --- |
-| [`hal::stm32f1::polled_i2c`][polled_i2c] | The processor handles every byte | Short transactions, such as reading a sensor |
-| [`hal::stm32f1::dma_i2c`][dma_i2c] | The hardware moves the bytes by [DMA](dma.md) while the processor sleeps or runs other code | Long transactions, such as updating a display |
-| [`hal::bit_bang_i2c`][bit_bang_i2c] | The processor switches two ordinary pins | Platforms with no I2C hardware left |
+| [`hal::stm32f1::polled_i2c`][polled_i2c] | The processor transfers every byte | The processor is busy until the transaction is complete. The driver never yields to other threads. |
+| [`hal::stm32f1::dma_i2c`][dma_i2c] | [DMA](dma.md) transfers the bytes | The processor runs other threads, or sleeps to save power |
+| [`hal::bit_bang_i2c`][bit_bang_i2c] | The processor controls two ordinary pins in software | The processor is busy, as with `polled_i2c` |
 
-### Choose the clock rate
+All three can perform the same transactions. `polled_i2c` is the simplest one,
+because it requires no DMA channels and no [waiter](../user_guide/waiting.md).
+Use `dma_i2c` if your program has other work to do during a transaction, or has
+to save power. `bit_bang_i2c` is for platforms without an available I2C
+peripheral, because it works with any two pins.
 
-The clock rate sets how fast the bus runs. It's 100 kHz unless you change it,
-and every I2C device supports that. Many support 400 kHz, and some support
-1 MHz.
+### **Clock Rate:** Choosing the speed of the bus
+
+The clock rate is the number of bits that the bus transfers per second. The
+default is 100 kHz, which every I2C device supports. Many devices also support
+400 kHz, and some support 1 MHz.
 
 ```cpp
 hal::stm32f1::polled_i2c i2c(
   hal::stm32f1::peripheral::i2c1, clock, { .clock_rate = 400 * kHz });
 ```
 
-**Don't go faster than the slowest device on the bus.** Every device sees every
-transaction, even the ones for other devices. A device that can't keep up can
-misread one, think it's being called, and answer at the wrong time. Look up the
-highest rate of each device in its datasheet, and use the lowest of them.
+**The clock rate must not exceed the maximum of the slowest device on the bus.**
+Every device receives every transaction, including the ones for other devices.
+At a rate that's too high, a device can misread an address as its own, and
+respond at the wrong time. Look up the maximum rate of each device in its
+datasheet, and use the lowest one.
 
-This is why a `hal::i2c` has no function to change the rate. A device driver
-only knows its own chip. Only your application knows every chip on the bus.
+For this reason, the `hal::i2c` interface has no function to change the clock
+rate. A device driver only has information about its own device, but your
+application knows every device on the bus.
 
-## 🔍 Find the devices
+### **Pull-up Size:** Choosing the resistors
 
-[`hal::probe()`][probe] checks whether a device answers at an address. Trying
-every address shows you what's on the bus, which is a good first test of your
+The wires of the bus and the pins of the chips store a small amount of charge,
+like a capacitor. When a wire is released, its pull-up resistor has to charge it
+before it's high. A smaller resistor charges it faster:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-rise.svg"
+</figure>
+
+The graph shows a bus with a capacitance of 100 pF, for example a few devices
+with short wires. A wire is **high** once it reaches 70% of the supply voltage,
+which is the dashed line. More devices and longer wires increase the
+capacitance.
+
+- **If the resistor is too large**, the wire isn't high yet when the bit is
+  read, so transactions fail or return incorrect data.
+- **If the resistor is too small**, too much current flows through it for a chip
+  to pull the wire low. With a 3.3 V supply, use at least 1 kΩ.
+
+Start with these values:
+
+| Clock rate | Resistor | Limit for 100 pF |
+| --- | --- | --- |
+| 100 kHz | 4.7 kΩ | 11 kΩ |
+| 400 kHz | 2.2 kΩ | 3.5 kΩ |
+
+Many sensor boards have their own pull-up resistors. On the same bus, these are
+in parallel, so they act like a single smaller resistor. For example, two boards
+with 4.7 kΩ each result in 2.35 kΩ.
+
+??? info "The equations for the pull-up resistors"
+
+    The **rise time** is the time that a wire takes to rise from 30% to 70% of
+    the supply voltage. It depends on the resistor and the capacitance of the
+    bus:
+
+    <div>
+    <math display="block"><msub><mi>t</mi><mtext>rise</mtext></msub><mo>=</mo><mn>0.85</mn><mo>×</mo><msub><mi>R</mi><mtext>pull-up</mtext></msub><mo>×</mo><msub><mi>C</mi><mtext>bus</mtext></msub></math>
+    </div>
+
+    The I2C standard limits the rise time to 1,000 ns at 100 kHz, and to 300 ns
+    at 400 kHz. This determines the largest resistor:
+
+    <div>
+    <math display="block"><msub><mi>R</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>t</mi><mtext>limit</mtext></msub></mrow><mrow><mn>0.85</mn><mo>×</mo><msub><mi>C</mi><mtext>bus</mtext></msub></mrow></mfrac></math>
+    </div>
+
+    For 400 kHz and 100 pF, the largest resistor is 3.5 kΩ.
+
+    The smallest resistor depends on the current that a chip can conduct to
+    ground. The I2C standard requires at least 3 mA, with the wire at 0.4 V or
+    less:
+
+    <div>
+    <math display="block"><msub><mi>R</mi><mtext>min</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>supply</mtext></msub><mo>-</mo><mn>0.4</mn><mtext>&nbsp;V</mtext></mrow><mrow><mn>3</mn><mtext>&nbsp;mA</mtext></mrow></mfrac></math>
+    </div>
+
+    With a 3.3 V supply, the smallest resistor is 970 Ω. For more details, see
+    [TI's application note][ti_pull_up].
+
+## 🔍 **Probing:** Finding the devices on the bus
+
+[`hal::probe()`][probe] checks if a device responds at an address. Probing every
+address lists all of the devices on the bus, which is also a good test of the
 wiring:
 
 ```cpp
@@ -170,35 +296,36 @@ for (hal::byte address = 0x08; address < 0x78; address++) {
 }
 ```
 
-The loop skips the addresses below `0x08` and from `0x78` up, because the I2C
-standard reserves them for other uses.
+The loop skips the addresses below `0x08` and above `0x77`, because they're
+reserved by the I2C standard.
 
 ??? failure "The address isn't the one in the datasheet"
 
-    Some datasheets put the read or write bit in the address, which gives you
-    two numbers that are twice as large, such as `0x90` to write and `0x91` to
-    read. libhal adds that bit for you. Divide the smaller number by 2 to get
-    the address to use, `0x48`.
+    Some datasheets include the read/write bit in the address. This results in
+    two addresses that are about twice as large, such as `0x90` to write and
+    `0x91` to read. libhal adds this bit automatically, so divide the smaller
+    number by 2 to get the correct address, which is `0x48` in this example.
 
 ??? failure "No device is found"
 
-    Check these in order:
+    Check the following:
 
-    1. The device has power, and its ground is connected to your platform's
-       ground.
-    2. SDA goes to SDA, and SCL goes to SCL. Unlike a serial port's wires, they
+    1. The device has power, and its ground is connected to the ground of your
+       platform.
+    2. SDA is connected to SDA, and SCL to SCL. Unlike the wires of a UART, they
        don't cross.
-    3. The wires are on the pins that the driver uses. For
-       `hal::stm32f1::peripheral::i2c1`, SCL is PB6 and SDA is PB7.
+    3. The wires are connected to the pins that the driver uses, which are
+       listed in its API docs.
     4. Both wires have a pull-up resistor.
 
-### Two devices with the same address
+### **Address Conflicts:** Two devices with the same address
 
-Two devices can't share an address, because both would answer at once. You have
-three options:
+Two devices on the same bus can't have the same address, because both would
+respond at the same time. There are three solutions:
 
-- **Change one of the addresses.** Many chips have a pin for this. A TMP102 has
-  four addresses, depending on what its ADD0 pin is connected to:
+- **Change the address of one device.** Many devices have a pin for this. For
+  example, a TMP102 has four possible addresses, which are selected by the
+  connection of its ADD0 pin:
 
     ```cpp
     using hal::sensor::tmp102;
@@ -209,10 +336,11 @@ three options:
     tmp102 outdoor(i2c, tmp102::address_voltage_high);
     ```
 
-- **Use another bus.** An STM32F103 has two, and `hal::bit_bang_i2c` can make
-  more from ordinary pins.
+- **Use another bus.** Many chips have several I2C peripherals, and
+  `hal::bit_bang_i2c` can create additional buses with ordinary pins.
 - **Add a multiplexer.** This is a chip that connects one bus to several others.
-  With a TCA9548A, each of its eight buses is a `hal::i2c` of its own:
+  For example, a TCA9548A provides eight buses, and each one is a separate
+  `hal::i2c`:
 
     ```cpp
     using hal::expander::tca9548a;
@@ -238,89 +366,156 @@ three options:
         [libhal-expander#68](https://github.com/libhal/libhal-expander/issues/68)
         tracks this.
 
-## 💬 Talk to a device yourself
+## 💬 **Registers:** Communicating with a device directly
 
-If libhal has no driver for your chip, you can talk to it directly. These three
-functions from `libhal-util` cover almost every device:
+If libhal doesn't have a driver for your device, you can communicate with it
+through the bus. These three functions from `libhal-util` are sufficient for
+almost every device:
 
 ```cpp
 constexpr hal::byte address = 0x48;
 
-// Write: set register 1 to 0x01
-hal::write(i2c, address, { std::array<hal::byte, 2>{ 0x01, 0x01 } });
+// Write: set register 0x01 to 0xA1
+hal::write(i2c, address, { 0x01, 0xA1 });
 
-// Write, then read: 2 bytes, register 0
-auto const data =
-  hal::write_then_read<2>(i2c, address, { std::array<hal::byte, 1>{ 0x00 } });
+// Write, then read: 2 bytes from register 0x00
+std::array<hal::byte, 2> const data =
+  hal::write_then_read<2>(i2c, address, { 0x00 });
 
 // Read: 2 bytes, without a register
-auto const again = hal::read<2>(i2c, address);
+std::array<hal::byte, 2> const again = hal::read<2>(i2c, address);
 ```
 
-- [`hal::write()`][write] sends bytes. The first one is usually the number of
-  the register, and the rest are its new value.
-- [`hal::write_then_read()`][write_then_read] sends the number of a register,
-  then reads from it. The `<2>` is how many bytes to read.
-- [`hal::read()`][read] only reads. Few chips need it. Some have just one
-  register, and some, such as the TMP102, read the last register you chose
-  again.
+- [`hal::write()`][write] transmits bytes. The first byte is usually the number
+  of the register, and the following bytes are its new value.
+- [`hal::write_then_read()`][write_then_read] transmits the number of a
+  register, and then reads its value. It returns the bytes in a `std::array`,
+  and the template parameter, `<2>`, is the number of bytes to read.
+- [`hal::read()`][read] only reads bytes, and also returns them in a
+  `std::array`. It's used for devices with a single
+  register, and for devices that can read the previously selected register
+  again, such as the TMP102.
 
-They all call `transaction()`, the only function of a `hal::i2c`. Each returns
-once its transaction is finished.
+All three call `transaction()`, which is the only function of the `hal::i2c`
+interface, and return once the transaction is complete.
 
-The datasheet tells you what the bytes mean. The two bytes from a TMP102 are one
-number that counts in steps of 0.0625 °C, for example.
+The format of the data is described in the device's datasheet. For example, the
+two bytes from a TMP102 contain the temperature in steps of 0.0625 °C.
 
-If you want to use the chip in more than one project, turn this code into a
-driver. [Writing a Driver](../contributor_guide/writing_a_driver.md) does that
-for the TMP102, step by step.
+## 🚨 **Exceptions:** When a transaction fails
 
-## 🚨 When something goes wrong
-
-A transaction that fails throws an exception. Its type tells you where to look:
+A transaction that fails throws an exception. The type of the exception
+indicates the cause:
 
 | Exception | What happened | What to check |
 | --- | --- | --- |
-| [`hal::no_such_device`][no_such_device] | No device answered at that address | The device's power, wiring and address |
-| [`hal::broken_pipe`][broken_pipe] | The device answered, then refused a byte | Whether it's busy, and whether the bytes match its datasheet |
-| [`hal::timed_out`][timed_out] | The transaction took too long | Whether the device holds the clock. See below. |
-| [`hal::io_error`][io_error] | The hardware saw a signal that isn't valid I2C | Loose or long wires, and electrical noise |
-| [`hal::resource_unavailable_try_again`][try_again] | The bus was already in use, or a wire was stuck low | The pull-up resistors, and whether another controller is on the bus |
-| [`hal::device_or_resource_busy`][busy] | Your code was already using the bus | Whether [two threads](#share-a-bus-between-threads) use it at once |
+| [`hal::no_such_device`][no_such_device] | No device responded at that address | The device's power, wiring and address |
+| [`hal::broken_pipe`][broken_pipe] | The device responded, and then rejected a byte | If the device is busy, and if the bytes match its datasheet |
+| [`hal::timed_out`][timed_out] | The transaction took too long | If the device stretches the clock. See [Clock Stretching](#clock-stretching-devices-that-need-more-time). |
+| [`hal::io_error`][io_error] | The hardware detected an invalid signal | Loose or long wires, and electrical noise |
+| [`hal::resource_unavailable_try_again`][try_again] | The bus was already in use, or a wire was stuck low | The pull-up resistors, and if there is another controller on the bus |
+| [`hal::device_or_resource_busy`][busy] | Your program was already using the bus | If [two threads](#locks-sharing-a-bus-between-threads) use the bus at the same time |
 
-A bus doesn't retry a failed transaction by itself. Your application decides
-whether to try again, use a backup or stop. See
-[Error Handling](../user_guide/error_handling.md).
+These examples show what each problem looks like on the bus, with the cause in
+purple:
 
-### Devices that hold the clock
+??? failure "hal::broken_pipe: the device rejects a byte"
 
-A device that needs more time can hold SCL low, and the controller has to wait
-until it lets go. This is called **clock stretching**. If a device never lets
-go, your application gets stuck, so every transaction has a time limit. It's
-twice the time that the bytes take at the bus's clock rate, plus some extra time
-called the **slack**. The slack is 1 ms unless you change it.
+    The device has no register `0x7F`. It acknowledges its address, but responds
+    to the number of the register with a NACK. The controller then ends the
+    transaction:
 
-Most devices never need more than that. If the datasheet of yours says that it
-stretches the clock for longer, raise the slack. An SHT21, for example, can hold
-the clock for 85 ms while it measures, so its bus needs 86 ms:
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-broken-pipe.svg"
+    </figure>
+
+    `progress` in the exception is the number of data bytes that the device
+    acknowledged, which is 0 in this example.
+
+??? failure "hal::timed_out: the device holds the clock for too long"
+
+    The device acknowledges the read, and then holds SCL low because its data
+    isn't ready. The controller can't continue until SCL is high, and the
+    transaction reaches its time limit first:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-timed-out.svg"
+    </figure>
+
+??? failure "hal::io_error: noise on a wire"
+
+    Within a byte, SDA only changes while SCL is low. In this example,
+    electrical noise pulls SDA low for a moment while SCL is high. This looks
+    like a start followed by a stop in the middle of a byte, which isn't valid:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-io-error.svg"
+    </figure>
+
+??? failure "hal::resource_unavailable_try_again: the bus isn't free"
+
+    A start requires both wires to be high, because SDA then changes from high
+    to low. This isn't possible if a wire is stuck low, for example because it
+    has no pull-up resistor. The dotted line shows what SDA should look like. It
+    also isn't possible while another controller is using the bus:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-bus-in-use.svg"
+    </figure>
+
+    Two controllers can also start at the same time. See [Multiple
+    Controllers](#multiple-controllers-sharing-a-bus-with-another-controller).
+
+??? failure "hal::device_or_resource_busy: two threads use the bus"
+
+    Thread 1 is in the middle of a transaction when thread 2 starts another one
+    on the same bus, but the bus can only perform one transaction at a time:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-two-threads.svg"
+    </figure>
+
+    A driver throws this exception if it detects the second transaction, but not
+    every driver can. Others, such as the drivers for the STM32F1, usually throw
+    `hal::resource_unavailable_try_again`, because the bus is in use. The
+    transactions can also disturb each other, so don't rely on an exception. Use
+    a [lock](#locks-sharing-a-bus-between-threads) instead.
+
+A failed transaction isn't retried automatically. Your application determines
+how to respond, for example by trying again, using a backup device, or stopping.
+See [Error Handling](../user_guide/error_handling.md).
+
+### **Clock Stretching:** Devices that need more time
+
+A device that needs more time to respond can hold SCL low, and the controller
+has to wait until the device releases it. This is called **clock stretching**.
+To prevent your application from waiting forever, every transaction has a time
+limit. The limit is twice the time that the bytes take at the clock rate of the
+bus, plus an additional time called the **slack**, which is 1 ms by default.
+
+This is sufficient for most devices. If the datasheet of your device specifies a
+longer clock stretching time, increase the slack. For example, an SHT21 can hold
+the clock for 85 ms during a measurement, so its bus requires a slack of 86 ms:
 
 ```cpp
 hal::stm32f1::polled_i2c i2c(
   hal::stm32f1::peripheral::i2c1, clock, { .slack = 86ms });
 ```
 
-With an operating system, another task can also run in the middle of a
-transaction. Make the slack longer than the longest time that this can take.
+With an operating system, a transaction can also be interrupted by another task.
+In this case, the slack should be longer than the maximum time that the other
+tasks can run.
 
-## 🧵 Share a bus between threads
+## 🧵 **Locks:** Sharing a bus between threads
 
-If one thread uses the bus, its drivers can share it with nothing extra. If two
-threads use it, one could start a transaction in the middle of the other's, and
-both would fail or return wrong data.
+If a single thread uses the bus, its drivers can share the bus directly. If two
+threads use the bus, one thread can start a transaction while the other thread's
+transaction is still in progress. Both transactions would then fail or return
+incorrect data.
 
 A [`hal::thread_safe_i2c`][thread_safe_i2c] prevents this. It's a `hal::i2c`
-that makes each transaction wait for the one before it. Give it a function that
-creates the bus, and a lock. Then give it to your drivers:
+that only starts a transaction once the previous one is complete. Its
+constructor takes a function that creates the bus, and a lock:
 
 ```cpp
 hal::thread_safe_i2c i2c(
@@ -333,27 +528,42 @@ hal::sensor::tmp102 temperature(i2c);
 hal::sensor::icm20948 imu(i2c);
 ```
 
-The bus is created inside `i2c`, and nothing else can reach it. So no thread can
-use it by mistake without waiting for its turn.
+The bus is created inside of the `hal::thread_safe_i2c`, so no thread can access
+the bus directly without the lock.
 
-`mutex` is a [`hal::basic_lock`][basic_lock], which lets one thread in at a
-time. It comes from your operating system's library. With FreeRTOS, use
-[`hal::freertos::mutex`][freertos_mutex] from `libhal-freertos`:
+`mutex` is a [`hal::basic_lock`][basic_lock], which only allows one thread at a
+time to use the bus. The library for your operating system provides one. For
+FreeRTOS, use [`hal::freertos::mutex`][freertos_mutex] from `libhal-freertos`:
 
 ```cpp
 hal::freertos::mutex mutex;
 ```
 
-A `hal::thread_safe_i2c` protects the bus, not the drivers. If two threads use
-the same `temperature` object, they need a lock around it too.
+A `hal::thread_safe_i2c` only protects the bus, not the drivers. If two threads
+use the same `temperature` object, that object also requires a lock.
 
-## 👥 Share a bus with another controller
+## 👥 **Multiple Controllers:** Sharing a bus with another controller
 
-I2C allows more than one controller on a bus, such as two microcontrollers that
-read the same sensor. Only one of them can use the bus at a time. When it's
-taken, a transaction throws `hal::resource_unavailable_try_again`.
+I2C supports multiple controllers on the same bus, such as two microcontrollers
+that read the same sensor. Only one of them can use the bus at a time. If the
+bus is in use by another controller, a transaction throws
+`hal::resource_unavailable_try_again`.
 
-A [`hal::retrying_i2c`][retrying_i2c], from `libhal-util`, tries again for you:
+If two controllers start at the same time, both transmit until their bits are
+different. A controller that transmits a 1 releases SDA, and one that transmits
+a 0 pulls it low, so the 0 wins. The controller that transmitted the 1 reads a
+0, and stops immediately. This is called **arbitration**. In this example,
+controller A addresses `0x48`, and controller B addresses `0x4A`:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-arbitration.svg"
+</figure>
+
+The transaction of controller A continues normally, and the one of controller B
+throws `hal::resource_unavailable_try_again`.
+
+A [`hal::retrying_i2c`][retrying_i2c], from `libhal-util`, retries the
+transaction automatically:
 
 ```cpp
 hal::stm32f1::polled_i2c bus(hal::stm32f1::peripheral::i2c1, clock);
@@ -361,20 +571,21 @@ hal::retrying_i2c i2c(bus, clock);
 hal::sensor::tmp102 temperature(i2c);
 ```
 
-It waits 1 ms between tries. If the bus is still taken after 25 ms, it throws
-`hal::io_error`, because a wire is probably stuck. You can change both times.
+By default, it waits 1 ms between attempts. If the bus is still in use after 25
+ms, it throws `hal::io_error`, because one of the wires is likely stuck low.
+Both times can be changed.
 
-Avoid a second controller when you can. A bus with one controller is simpler,
-and problems on it are easier to find.
+If possible, use a single controller, so that a transaction never has to wait
+for another controller.
 
-## 🛠️ Write your own I2C driver
+## 🛠️ **Using a Bus:** Writing a class that needs one
 
-- **For a chip on the bus:** follow
-  [Writing a Driver](../contributor_guide/writing_a_driver.md), which writes a
-  driver for the TMP102 from this page.
-- **For a new platform:** write a class that implements [`hal::i2c`][i2c]. Its
-  API docs list the rules, such as the time limit and when to throw each
-  exception. The [STM32F1 driver][stm32f1_source] is an example to start from.
+To use a device in several projects, turn its code into a driver. [Writing a
+Driver](../contributor_guide/writing_a_driver.md) explains this step by step,
+and its example is an I2C temperature sensor, the TMP102.
+
+To add support for new hardware, see [Peripherals and
+adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [bit_bang_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12bit_bang_i2cE
@@ -389,7 +600,7 @@ and problems on it are easier to find.
 [probe]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal5probeERN3hal3i2cEN3hal4byteE
 [read]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt6size_tEEN3hal4readENSt5arrayIN3hal4byteE13bytes_to_readEERN3hal3i2cEN3hal4byteE
 [retrying_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12retrying_i2cE
-[stm32f1_source]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp
+[ti_pull_up]: https://www.ti.com/lit/an/slva689/slva689.pdf
 [thread_safe_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I0EN3hal15thread_safe_i2cE
 [timed_out]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9timed_outE
 [try_again]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal30resource_unavailable_try_againE

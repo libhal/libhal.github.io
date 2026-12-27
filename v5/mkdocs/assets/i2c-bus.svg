@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" role="img" aria-labelledby="i2c-bus-title" class="i2c-bus">
-  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to the supply voltage.</title>
+  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to 3.3 volts.</title>
   <style>
     .i2c-bus { display: block; width: 100%; max-width: 640px; margin: auto; font: 14px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .i2c-bus .box { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
@@ -8,18 +8,21 @@
     .i2c-bus .small { font-size: 12.5px; }
     .i2c-bus .middle { text-anchor: middle; }
     .i2c-bus .end { text-anchor: end; }
-    .i2c-bus .sda { stroke: #1e88e5; }
+    .i2c-bus .sda { stroke: #0097a7; }
     .i2c-bus .scl { stroke: #f57c00; }
-    .i2c-bus .supply { stroke: var(--md-default-fg-color--light, #777); }
-    .i2c-bus .sda-dot { fill: #1e88e5; }
+    .i2c-bus .supply { stroke: #e53935; }
+    .i2c-bus .resistor { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .i2c-bus .sda-dot { fill: #0097a7; }
     .i2c-bus .scl-dot { fill: #f57c00; }
   </style>
   <!-- Supply voltage and pull-up resistors -->
-  <path class="wire supply" d="M140 22H190"/>
-  <text x="200" y="27">Supply voltage</text>
-  <path class="wire sda" d="M150 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V128"/>
-  <path class="wire scl" d="M180 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V156"/>
-  <text x="200" y="64">Pull-up resistors</text>
+  <path class="wire supply" d="M140 22H190M150 22V36M180 22V36"/>
+  <text class="middle" x="165" y="14">3.3 V</text>
+  <path class="wire sda" d="M150 72V128"/>
+  <path class="wire scl" d="M180 72V156"/>
+  <rect class="resistor" x="142" y="36" width="16" height="36"/>
+  <rect class="resistor" x="172" y="36" width="16" height="36"/>
+  <text x="200" y="59">Pull-up resistors</text>
   <!-- The bus -->
   <path class="wire sda" d="M126 128H418"/>
   <path class="wire scl" d="M126 156H418"/>
@@ -40,7 +43,7 @@
   <!-- Controller -->
   <rect class="box" x="2" y="68" width="124" height="106" rx="8"/>
   <text class="name" x="12" y="90">Your platform</text>
-  <text class="small" x="12" y="107">Controller</text>
+  <text class="small" x="12" y="107">I2C controller</text>
   <text class="small end" x="118" y="132">SDA</text>
   <text class="small end" x="118" y="160">SCL</text>
   <!-- Devices -->

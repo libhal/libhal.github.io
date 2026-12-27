@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 212" role="img" aria-labelledby="i2c-arbitration-title" class="i2c-arbitration">
+  <title id="i2c-arbitration-title">Two controllers start at the same time. Controller A transmits the address 0x48 and controller B the address 0x4A. The first five bits are the same. During the sixth bit, B transmits a 1 but reads a 0, because A pulls SDA low, so B stops.</title>
+  <style>
+    .i2c-arbitration { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-arbitration .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-arbitration .sda { stroke: #0097a7; }
+    .i2c-arbitration .scl { stroke: #f57c00; }
+    .i2c-arbitration .dot { fill: #0097a7; }
+    .i2c-arbitration .arrow { fill: #f57c00; }
+    .i2c-arbitration .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-arbitration .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-arbitration .name { font-weight: bold; }
+    .i2c-arbitration .left { text-anchor: start; }
+    .i2c-arbitration .end { text-anchor: end; }
+    .i2c-arbitration .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .i2c-arbitration .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .i2c-arbitration .expected { stroke-dasharray: 1 6; }
+    .i2c-arbitration .own { stroke: #808080; }
+    .i2c-arbitration .time { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <rect class="problem" x="271" y="22" width="32" height="184" rx="4"/>
+  <text class="name" x="287" y="15">B stops</text>
+  <path class="wire own" d="M86 42L90 42L93 64L101 64L104 42L135 42L138 64L203 64L206 42L237 42L240 64L384 64"/>
+  <path class="wire own" d="M86 92L90 92L93 114L101 114L104 92L135 92L138 114L203 114L206 92L237 92L240 114L271 114L274 92L384 92"/>
+  <path class="wire sda" d="M86 134L90 134L93 156L101 156L104 134L135 134L138 156L203 156L206 134L237 134L240 156L384 156"/>
+  <text x="117" y="36">1</text>
+  <text x="151" y="36">0</text>
+  <text x="185" y="36">0</text>
+  <text x="219" y="36">1</text>
+  <text x="253" y="36">0</text>
+  <text x="287" y="36">0</text>
+  <text x="321" y="36">0</text>
+  <text x="355" y="36">0</text>
+  <text x="117" y="86">1</text>
+  <text x="151" y="86">0</text>
+  <text x="185" y="86">0</text>
+  <text x="219" y="86">1</text>
+  <text x="253" y="86">0</text>
+  <text x="287" y="86">1</text>
+  <path class="wire scl" d="M86 176L94 176L97 198L115 198L119 176L130 176L133 198L149 198L153 176L164 176L167 198L183 198L187 176L198 176L201 198L217 198L221 176L232 176L235 198L251 198L255 176L266 176L269 198L285 198L289 176L300 176L303 198L319 198L323 176L334 176L337 198L353 198L357 176L368 176L371 198L384 198"/>
+  <circle class="dot" cx="117" cy="134" r="4.5"/>
+  <circle class="dot" cx="151" cy="156" r="4.5"/>
+  <circle class="dot" cx="185" cy="156" r="4.5"/>
+  <circle class="dot" cx="219" cy="134" r="4.5"/>
+  <circle class="dot" cx="253" cy="156" r="4.5"/>
+  <circle class="dot" cx="287" cy="156" r="4.5"/>
+  <circle class="dot" cx="321" cy="156" r="4.5"/>
+  <circle class="dot" cx="355" cy="156" r="4.5"/>
+  <path class="arrow" d="M117 181l6 11h-12z"/>
+  <path class="arrow" d="M151 181l6 11h-12z"/>
+  <path class="arrow" d="M185 181l6 11h-12z"/>
+  <path class="arrow" d="M219 181l6 11h-12z"/>
+  <path class="arrow" d="M253 181l6 11h-12z"/>
+  <path class="arrow" d="M287 181l6 11h-12z"/>
+  <path class="arrow" d="M321 181l6 11h-12z"/>
+  <path class="arrow" d="M355 181l6 11h-12z"/>
+  <text class="end" x="78" y="57">Controller A</text>
+  <text class="end" x="78" y="107">Controller B</text>
+  <text class="end" x="78" y="149">SDA</text>
+  <text class="end" x="78" y="191">SCL</text>
+</svg>
