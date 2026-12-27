@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="i2c-broken-pipe-title" class="i2c-broken-pipe">
+  <title id="i2c-broken-pipe-title">SDA and SCL while a device rejects a byte. The device acknowledges its address, 0x48. The controller then transmits 0x7F, and SDA stays high during the ninth bit, which is a NACK. The controller ends the transaction with a stop.</title>
+  <style>
+    .i2c-broken-pipe { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-broken-pipe .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-broken-pipe .sda { stroke: #0097a7; }
+    .i2c-broken-pipe .scl { stroke: #f57c00; }
+    .i2c-broken-pipe .dot { fill: #0097a7; }
+    .i2c-broken-pipe .arrow { fill: #f57c00; }
+    .i2c-broken-pipe .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-broken-pipe .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-broken-pipe .name { font-weight: bold; }
+    .i2c-broken-pipe .left { text-anchor: start; }
+    .i2c-broken-pipe .end { text-anchor: end; }
+    .i2c-broken-pipe .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .i2c-broken-pipe .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .i2c-broken-pipe .expected { stroke-dasharray: 1 6; }
+    .i2c-broken-pipe .own { stroke: #808080; }
+    .i2c-broken-pipe .time { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <rect class="controller" x="69" y="22" width="236" height="102" rx="4"/>
+  <text class="name" x="187" y="15">Address 0x48</text>
+  <rect class="controller" x="307" y="22" width="32" height="102" rx="4"/>
+  <text class="name" x="323" y="15">Write</text>
+  <rect class="device" x="341" y="22" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="15">ACK</text>
+  <text class="name" x="48" y="15">Start</text>
+  <text x="85" y="38">1</text>
+  <text x="119" y="38">0</text>
+  <text x="153" y="38">0</text>
+  <text x="187" y="38">1</text>
+  <text x="221" y="38">0</text>
+  <text x="255" y="38">0</text>
+  <text x="289" y="38">0</text>
+  <text x="323" y="38">0</text>
+  <text x="357" y="38">0</text>
+  <text class="end" x="30" y="62">SDA</text>
+  <text class="end" x="30" y="108">SCL</text>
+  <path class="wire sda" d="M42 46L52 46L55 70L69 70L72 46L103 46L106 70L171 70L174 46L205 46L208 70L386 70"/>
+  <path class="wire scl" d="M42 92L62 92L65 116L83 116L87 92L98 92L101 116L117 116L121 92L132 92L135 116L151 116L155 92L166 92L169 116L185 116L189 92L200 92L203 116L219 116L223 92L234 92L237 116L253 116L257 92L268 92L271 116L287 116L291 92L302 92L305 116L321 116L325 92L336 92L339 116L355 116L359 92L370 92L373 116L386 116"/>
+  <circle class="dot" cx="85" cy="46" r="4.5"/>
+  <path class="arrow" d="M85 98l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="70" r="4.5"/>
+  <path class="arrow" d="M119 98l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="70" r="4.5"/>
+  <path class="arrow" d="M153 98l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="46" r="4.5"/>
+  <path class="arrow" d="M187 98l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="70" r="4.5"/>
+  <path class="arrow" d="M221 98l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="70" r="4.5"/>
+  <path class="arrow" d="M255 98l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="70" r="4.5"/>
+  <path class="arrow" d="M289 98l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="70" r="4.5"/>
+  <path class="arrow" d="M323 98l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="70" r="4.5"/>
+  <path class="arrow" d="M357 98l6 11h-12z"/>
+  <rect class="controller" x="69" y="154" width="270" height="102" rx="4"/>
+  <text class="name" x="204" y="147">Register 0x7F</text>
+  <rect class="problem" x="341" y="154" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="147">NACK</text>
+  <text class="name" x="403" y="147">Stop</text>
+  <text x="85" y="170">0</text>
+  <text x="119" y="170">1</text>
+  <text x="153" y="170">1</text>
+  <text x="187" y="170">1</text>
+  <text x="221" y="170">1</text>
+  <text x="255" y="170">1</text>
+  <text x="289" y="170">1</text>
+  <text x="323" y="170">1</text>
+  <text x="357" y="170">1</text>
+  <text class="end" x="30" y="194">SDA</text>
+  <text class="end" x="30" y="240">SCL</text>
+  <path class="wire sda" d="M56 202L103 202L106 178L377 178L380 202L401 202L404 178L418 178"/>
+  <path class="wire scl" d="M56 248L83 248L87 224L98 224L101 248L117 248L121 224L132 224L135 248L151 248L155 224L166 224L169 248L185 248L189 224L200 224L203 248L219 248L223 224L234 224L237 248L253 248L257 224L268 224L271 248L287 248L291 224L302 224L305 248L321 248L325 224L336 224L339 248L355 248L359 224L370 224L373 248L387 248L390 224L418 224"/>
+  <circle class="dot" cx="85" cy="202" r="4.5"/>
+  <path class="arrow" d="M85 230l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="178" r="4.5"/>
+  <path class="arrow" d="M119 230l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="178" r="4.5"/>
+  <path class="arrow" d="M153 230l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="178" r="4.5"/>
+  <path class="arrow" d="M187 230l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="178" r="4.5"/>
+  <path class="arrow" d="M221 230l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="178" r="4.5"/>
+  <path class="arrow" d="M255 230l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="178" r="4.5"/>
+  <path class="arrow" d="M289 230l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="178" r="4.5"/>
+  <path class="arrow" d="M323 230l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="178" r="4.5"/>
+  <path class="arrow" d="M357 230l6 11h-12z"/>
+</svg>
