@@ -402,12 +402,6 @@ interface, and return once the transaction is complete.
 The format of the data is described in the device's datasheet. For example, the
 two bytes from a TMP102 contain the temperature in steps of 0.0625 °C.
 
-To use the device in several projects, turn this code into a driver. [Writing a
-Driver](../contributor_guide/writing_a_driver.md) explains how to do this step
-by step, with the TMP102 as its example. To add support for new hardware, see
-[Peripherals and
-adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
-
 ## 🚨 **Exceptions:** When a transaction fails
 
 A transaction that fails throws an exception. The type of the exception
@@ -583,6 +577,15 @@ Both times can be changed.
 
 If possible, use a single controller, so that a transaction never has to wait
 for another controller.
+
+## 🛠️ **Using a Bus:** Writing a class that needs one
+
+To use a device in several projects, turn its code into a driver. [Writing a
+Driver](../contributor_guide/writing_a_driver.md) explains this step by step,
+and its example is an I2C temperature sensor, the TMP102.
+
+To add support for new hardware, see [Peripherals and
+adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [bit_bang_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12bit_bang_i2cE
