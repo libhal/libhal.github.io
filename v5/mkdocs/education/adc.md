@@ -257,9 +257,9 @@ std::array<std::array<hal::u16, 512>, 2> blocks{};
 std::size_t next = 0;
 
 microphone.read_blocks([&](std::span<hal::u16> p_full) -> std::span<hal::u16> {
-  // The first two times, no block is full yet
+  // The block that the ADC just filled. It's empty the first two times.
   if (not p_full.empty()) {
-    save(p_full);
+    write_to_sd_card(p_full);  // Your own function that uses the samples
   }
   if (finished) {
     return {};  // Stops the recording
