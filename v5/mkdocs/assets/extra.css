@@ -91,3 +91,8 @@ a:visited code {
   height: 100%;
   width: 100%;
 }
+
+/* Diagrams that are narrower than the page */
+.md-typeset .mermaid {
+  text-align: center;
+}

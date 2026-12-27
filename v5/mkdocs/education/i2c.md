@@ -45,7 +45,7 @@ register, followed by its new value. For example, this transaction puts a TMP102
 into its sleep mode by writing `0x01` to register 1:
 
 ```mermaid
-%%{init: {"sequence": {"messageAlign": "left"}, "themeVariables": {"signalColor": "#808080"}}}%%
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
 sequenceDiagram
   participant C as Controller
   participant T as TMP102
@@ -62,7 +62,7 @@ addresses the device again to read its value. For example, this transaction
 reads the temperature, which is stored in register 0:
 
 ```mermaid
-%%{init: {"sequence": {"messageAlign": "left"}, "themeVariables": {"signalColor": "#808080"}}}%%
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
 sequenceDiagram
   participant C as Controller
   participant T as TMP102
