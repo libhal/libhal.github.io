@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 384" role="img" aria-labelledby="can-dominant-title" class="can-dominant">
-  <title id="can-dominant-title">A device that transmits a bit, and the two resistors between CANH and CANL. Each switch has a small resistance of 45 ohms. On the left, for a 0, both switches are on, so current flows from 5 volts through the resistors to ground. CANH is at 3.5 volts and CANL at 1.5 volts. On the right, for a 1, both switches are off, and the resistors between the wires make them equal. Inside the device, two large resistors keep both wires at 2.5 volts.</title>
+  <title id="can-dominant-title">A device that transmits a bit, and the two resistors between CANH and CANL. A 45 ohm resistor next to each switch stands for the voltage that the device loses. On the left, for a 0, both switches are on, so current flows from 5 volts through the resistors to ground. CANH is at 3.5 volts and CANL at 1.5 volts. On the right, for a 1, both switches are off, and the resistors between the wires make them equal. Inside the device, two 30 kiloohm resistors keep both wires at 2.5 volts.</title>
   <style>
     .can-dominant { display: block; width: 100%; max-width: 640px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .can-dominant .name { font-size: 14px; font-weight: bold; }
     .can-dominant .bold, .can-dominant .tcanh, .can-dominant .tcanl { font-weight: bold; }
     .can-dominant .left { text-anchor: start; }
+    .can-dominant .end { text-anchor: end; }
     .can-dominant .small { font-size: 12px; }
     .can-dominant .part { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
     .can-dominant .resistor { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
@@ -49,6 +50,8 @@
   <rect class="large" x="80" y="164" width="12" height="24"/>
   <rect class="large" x="80" y="220" width="12" height="24"/>
   <text class="small" x="86" y="209">2.5 V</text>
+  <text class="end small" x="75" y="180">30 kΩ</text>
+  <text class="end small" x="75" y="236">30 kΩ</text>
   <text class="bold" x="30" y="209">Device</text>
   <path class="canh" d="M134 152V182"/>
   <path class="canl" d="M134 226V256"/>
@@ -85,6 +88,8 @@
   <rect class="large" x="304" y="164" width="12" height="24"/>
   <rect class="large" x="304" y="220" width="12" height="24"/>
   <text class="small" x="310" y="209">2.5 V</text>
+  <text class="end small" x="299" y="180">30 kΩ</text>
+  <text class="end small" x="299" y="236">30 kΩ</text>
   <text class="bold" x="254" y="209">Device</text>
   <path class="canh" d="M358 152V182"/>
   <path class="canl" d="M358 226V256"/>

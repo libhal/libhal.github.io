@@ -25,22 +25,25 @@ wires, which is called a **differential signal**:
 --8<-- "assets/can-dominant.svg"
 </figure>
 
-This simplified circuit has three kinds of resistors:
+This simplified circuit has three kinds of resistors. The values are typical for
+a device with a 5 V supply:
 
-- **45 Ω:** the switches are transistors, which have a small resistance. This is
-  why CANH is at 3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
 - **120 Ω:** the [termination resistors](#termination-preventing-reflections) at
   the two ends of the bus. They're similar to the pull-up resistors of
   [I2C](i2c.md), but they connect the two wires to each other instead of to the
   supply voltage.
-- **The large resistors to 2.5 V**, which are inside every device. The 120 Ω
-  resistors only make the released wires equal. The large resistors keep both of
-  them at about 2.5 V, so that they don't
-  [float](gpio.md#input-pins-reading-a-button). They're
-  too weak to affect a 0.
+- **30 kΩ:** resistors inside every device. The 120 Ω resistors only make the
+  released wires equal. The 30 kΩ resistors keep both of them at about 2.5 V, so
+  that they don't [float](gpio.md#input-pins-reading-a-button). They're too
+  large to affect a 0.
+- **45 Ω:** this isn't a real resistor. Each switch is a transistor with a
+  diode, which protects the device from high voltages on the bus. Together, they
+  lose about 1.5 V, the same as a 45 Ω resistor would. This is why CANH is at
+  3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
 
 The voltages depend on the device, but only the difference between the wires
-matters.
+matters. For an example with real values, see the [SN65HVD1050's
+datasheet][sn65hvd1050].
 
 Electrical noise affects both wires almost equally, so the difference between
 them stays the same. This allows CAN to work close to sources of noise, such as
@@ -510,3 +513,4 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 [can_transceiver]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE
 [dispatcher]: https://libhal.github.io/api/libhal-util/main/can.html#_CPPv4I_NSt6size_tEEN3hal24can_interrupt_dispatcherE
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
+[sn65hvd1050]: https://www.ti.com/lit/ds/symlink/sn65hvd1050.pdf
