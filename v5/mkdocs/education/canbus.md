@@ -13,9 +13,20 @@ All devices share the same two wires, **CANH** and **CANL**:
 </figure>
 
 A device transmits a bit by changing the voltage difference between the two
-wires, which is called a **differential signal**. Electrical noise affects both
-wires equally, so the difference between them stays the same. This allows CAN to
-work close to sources of noise, such as motors.
+wires, which is called a **differential signal**:
+
+- **A 0 is dominant:** the device drives the wires apart. The difference is
+  about 2 V.
+- **A 1 is recessive:** the device releases the wires. The difference is about 0
+  V.
+
+Electrical noise affects both wires almost equally, so the difference between
+them stays the same. This allows CAN to work close to sources of noise, such as
+motors:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-differential.svg"
+</figure>
 
 A CAN bus has no central controller. Any device can transmit a message, and
 every other device on the bus receives it.
@@ -34,8 +45,37 @@ A **standard** ID has 11 bits (up to `0x7FF`). An **extended** ID has 29 bits.
 
 If two devices start to transmit at the same time, the message with the lower ID
 is transmitted first, and the other device retries automatically. This is called
-**arbitration**, and no data is lost. The most important messages, such as an
-emergency stop, should have the lowest IDs.
+**arbitration**, and no data is lost.
+
+In this example, device A transmits an emergency stop with the ID `0x010`, while
+device B transmits the speed of a motor with the ID `0x141`. The first bit is
+always a 0, which marks the start of a message:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-arbitration.svg"
+</figure>
+
+Each device compares the bits on the bus with the ones that it transmits. If one
+device transmits a 0 and another a 1, the bus is 0, because a 0 is dominant.
+Device B transmits a 1 but reads a 0, so it stops, and transmits its message
+again after the one from device A.
+
+Use the lowest IDs for the most important messages.
+
+### **Acknowledgment:** Verifying that a message was received
+
+At the end of each message, the transmitter releases the bus for one bit. Every
+other device that received the message correctly transmits a 0 during this bit,
+which is called the **acknowledgment** (ACK). If the bit stays 1, no device
+received the message, and the transmitter tries again:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-acknowledgment.svg"
+</figure>
+
+For this reason, **a CAN bus requires at least two devices**. An acknowledgment
+doesn't mean that the intended device received the message, because any device
+on the bus can transmit it.
 
 ### Learn more about CAN
 
@@ -56,14 +96,33 @@ bits look on the wires.
   bus directly. A transceiver, such as an SN65HVD230, connects its TX and RX
   pins to the bus.
 - **Two 120 Ω resistors**, one at each end of the bus, which are called
-  **termination** resistors. Without them, signals are reflected at the ends of
-  the wires and interfere with the following bits, so devices read incorrect
-  data. To verify the termination, turn off all of the devices, and measure the
-  resistance between CANH and CANL. It should be about 60 Ω.
+  **termination** resistors. See
+  [Termination](#termination-preventing-reflections).
 - **The same baud rate for every device.** A device with a different baud rate
   reads the bits at the wrong times, so it detects every message as corrupted.
   It then transmits an error signal, which interrupts the message for all of the
   devices. Common baud rates are 1 MHz, 500 kHz, 250 kHz and 125 kHz.
+
+### **Termination:** Preventing reflections
+
+Without the resistors, a signal is reflected at the ends of the wires, similar
+to an echo. The reflections interfere with the following bits. A device reads a
+0 if the difference between the wires is above 0.9 V, so it reads some of the
+bits incorrectly, which are marked in purple. This diagram is simplified:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-termination.svg"
+</figure>
+
+To verify the termination, turn off all of the devices, and measure the
+resistance between CANH and CANL:
+
+| Resistance | What it means |
+| --- | --- |
+| About 60 Ω | Correct: there are two resistors |
+| About 120 Ω | One resistor is missing |
+| About 40 Ω | There are three resistors. Remove the one that isn't at an end. |
+| Much higher | Both resistors are missing, or a wire is broken |
 
 ## 🧱 **Interfaces:** Creating the bus
 
@@ -79,7 +138,8 @@ hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
 ```
 
 On another platform, replace `hal::stm32f1::can` with that platform's CAN
-driver.
+driver. By default, the driver of the STM32F1 uses PA11 and PA12. [Finding Your
+Pins](pins.md) explains how to look up the other pins that it supports.
 
 The features of a CAN peripheral are divided into several interfaces. You only
 create the ones that your program needs, which keeps the program small:
@@ -190,9 +250,16 @@ right_motor motor2(transceiver, dispatcher[1]);
 
 ## 🚨 **Bus-Off:** When a device disconnects itself
 
-A CAN device counts its transmission errors. After too many errors, it
-disconnects itself from the bus, so that it doesn't interfere with the other
-devices. This state is called **bus-off**. While a device is in this state,
+A CAN device counts its transmission errors. The counter increases by 8 for each
+error, and decreases by 1 for each message that is transmitted successfully. If
+the counter exceeds 255, the device disconnects itself from the bus, so that it
+doesn't interfere with the other devices. This state is called **bus-off**:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-bus-off.svg"
+</figure>
+
+While a device is in this state, it can't transmit or receive messages, and
 `send()` throws `hal::operation_not_permitted`.
 
 Your application determines when to reconnect:
@@ -205,8 +272,14 @@ try {
 }
 ```
 
+`bus_on()` resets the counter and reconnects the device. The message that failed
+isn't transmitted again, so call `send()` again if it's still relevant.
+
 If this happens repeatedly, check for loose wires, missing termination
 resistors, and devices with a different baud rate.
+
+A missing acknowledgment on its own doesn't cause bus-off, so a device that is
+alone on the bus keeps trying to transmit its messages.
 
 ## 🛠️ **Using the Bus:** Writing a class that needs it
 
@@ -269,19 +342,62 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "send() throws hal::timed_out"
 
-    No other device acknowledges the messages. Each message has to be
-    acknowledged by at least one other device, so **a CAN bus doesn't work with
-    a single device**. Check that another device is connected, and that it has
-    the same baud rate.
+    The messages aren't transmitted successfully. The first calls to `send()`
+    can still return normally, because the CAN peripheral stores a few messages
+    and keeps trying to transmit them. For example, an STM32F103 stores three.
+    Once there is no more space, `send()` throws.
 
-    To test without a second device, set `.loop_back = true` in the settings.
-    The device then receives its own messages.
+    Usually, no other device [acknowledges the
+    messages](#acknowledgment-verifying-that-a-message-was-received). Check the
+    following:
+
+    1. At least one other device is connected and has power.
+    2. Every device has the same baud rate.
+    3. CANH is connected to CANH, and CANL to CANL. Unlike the wires of a UART,
+       they don't cross.
+    4. The transceiver has power, and isn't in standby mode. Many transceivers
+       have a pin for this.
+
+    To test your code without a second device, enable the loopback mode. The
+    device then receives its own messages, and doesn't require an
+    acknowledgment. The filters still apply:
+
+    ```cpp
+    hal::stm32f1::can can(lock, { .baud_rate = 500 * kHz, .loop_back = true });
+    hal::stm32f1::can::identifier_filters filters(can);
+    filters[0].allow(0x141);
+
+    transceiver.send({ .id = 0x141, .length = 1, .payload = { 0x01 } });
+    // The message is now stored in the receive buffer of the transceiver
+    ```
+
+    If this works, your code and the CAN peripheral are fine, and the problem is
+    the transceiver, the wires or the other device.
 
 ??? failure "Messages are transmitted, but none are received"
 
-    Check the filters. Some chips, such as the STM32F103, don't receive any
-    messages until a filter allows them. Extended IDs require an extended
-    filter.
+    The filters likely don't allow the messages. On some chips, such as the
+    STM32F103, no message is received without a filter:
+
+    ```cpp
+    // Incorrect: no filter allows the ID 0x241
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+    hal::can_message_finder motor_status(transceiver, 0x241);
+    ```
+
+    ```cpp
+    // Correct: a filter allows the ID
+    hal::stm32f1::can::identifier_filters filters(can);
+    filters[0].allow(0x241);
+
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+    hal::can_message_finder motor_status(transceiver, 0x241);
+    ```
+
+    Extended IDs require an extended filter, such as
+    `extended_identifier_filters`. To find out which IDs the other devices use,
+    receive all messages with `manager.filter_mode()`, as shown
+    [above](#filters-receiving-messages).
 
 ??? failure "It works on the bench, but not in the robot"
 

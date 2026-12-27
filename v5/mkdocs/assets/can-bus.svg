@@ -6,8 +6,8 @@
     .can-bus .middle { text-anchor: middle; }
     .can-bus .chip { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
     .can-bus .wire { fill: none; stroke-width: 2.5; }
-    .can-bus .h { stroke: #ef6c00; } .can-bus .l { stroke: #1e88e5; }
-    .can-bus .dh { fill: #ef6c00; } .can-bus .dl { fill: #1e88e5; }
+    .can-bus .h { stroke: #f57c00; } .can-bus .l { stroke: #0097a7; }
+    .can-bus .dh { fill: #f57c00; } .can-bus .dl { fill: #0097a7; }
     .can-bus .part { fill: var(--md-default-bg-color, #fff); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
   </style>
   <rect class="chip" x="62" y="8" width="92" height="46" rx="6"/><text class="name" x="108" y="36">Main board</text>
