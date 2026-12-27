@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 384" role="img" aria-labelledby="can-dominant-title" class="can-dominant">
+  <title id="can-dominant-title">A device that transmits a bit, and the two resistors between CANH and CANL. A 45 ohm resistor next to each switch stands for the voltage that the device loses. On the left, for a 0, both switches are on, so current flows from 5 volts through the resistors to ground. CANH is at 3.5 volts and CANL at 1.5 volts. On the right, for a 1, both switches are off, and the resistors between the wires make them equal. Inside the device, two 30 kiloohm resistors keep both wires at 2.5 volts.</title>
+  <style>
+    .can-dominant { display: block; width: 100%; max-width: 640px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .can-dominant .name { font-size: 14px; font-weight: bold; }
+    .can-dominant .bold, .can-dominant .tcanh, .can-dominant .tcanl { font-weight: bold; }
+    .can-dominant .left { text-anchor: start; }
+    .can-dominant .end { text-anchor: end; }
+    .can-dominant .small { font-size: 12px; }
+    .can-dominant .part { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-dominant .resistor { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .can-dominant .high, .can-dominant .low, .can-dominant .canh, .can-dominant .canl { fill: none; stroke-width: 3; }
+    .can-dominant .high { stroke: #e53935; } .can-dominant .low { stroke: #1e88e5; }
+    .can-dominant .canh { stroke: #f57c00; } .can-dominant .canl { stroke: #0097a7; }
+    .can-dominant .tcanh { fill: #f57c00; } .can-dominant .tcanl { fill: #0097a7; }
+    .can-dominant .weak { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-dominant .large { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-dominant .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+  </style>
+  <defs>
+    <linearGradient id="can-dominant-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#f57c00"/>
+      <stop offset="0.9" stop-color="#0097a7"/>
+    </linearGradient>
+    <linearGradient id="can-dominant-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#f57c00"/>
+    </linearGradient>
+    <linearGradient id="can-dominant-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#0097a7"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="108" y="16">0: dominant</text>
+  <rect class="part" x="2" y="60" width="112" height="290" rx="6"/>
+  <text x="28" y="40">5 V</text>
+  <path class="high" d="M16 48H40M28 48V104"/>
+  <path class="low" d="M28 304V364M12 364H44M18 370H38M24 376H32"/>
+  <path class="canh" d="M28 138V152H201"/>
+  <path class="canl" d="M201 256H28V270"/>
+  <rect class="resistor" style="fill: url(#can-dominant-top)" x="19" y="104" width="18" height="34"/>
+  <rect class="resistor" style="fill: url(#can-dominant-bottom)" x="19" y="270" width="18" height="34"/>
+  <text class="left small" x="43" y="125">45 Ω</text>
+  <text class="left small" x="43" y="291">45 Ω</text>
+  <text class="left" x="40" y="87">On</text>
+  <text class="left" x="40" y="328">On</text>
+  <path fill="#e53935" d="M22 80H34L28 90Z"/>
+  <path fill="#1e88e5" d="M22 318H34L28 328Z"/>
+  <path class="weak" d="M86 152V164M86 188V194M86 214V220M86 244V256"/>
+  <rect class="large" x="80" y="164" width="12" height="24"/>
+  <rect class="large" x="80" y="220" width="12" height="24"/>
+  <text class="small" x="86" y="209">2.5 V</text>
+  <text class="end small" x="75" y="180">30 kΩ</text>
+  <text class="end small" x="75" y="236">30 kΩ</text>
+  <text class="bold" x="30" y="209">Device</text>
+  <path class="canh" d="M134 152V182"/>
+  <path class="canl" d="M134 226V256"/>
+  <rect class="resistor" style="fill: url(#can-dominant-voltage)" x="125" y="182" width="18" height="44"/>
+  <path fill="#f57c00" d="M128 164H140L134 174Z"/>
+  <path fill="#0097a7" d="M128 237H140L134 247Z"/>
+  <path class="canh" d="M200 152V182"/>
+  <path class="canl" d="M200 226V256"/>
+  <rect class="resistor" style="fill: url(#can-dominant-voltage)" x="191" y="182" width="18" height="44"/>
+  <path fill="#f57c00" d="M194 164H206L200 174Z"/>
+  <path fill="#0097a7" d="M194 237H206L200 247Z"/>
+  <text class="small" x="167" y="202">120 Ω</text>
+  <text class="small" x="167" y="217">each</text>
+  <text class="tcanh" x="167" y="142">CANH: 3.5 V</text>
+  <text class="tcanl" x="167" y="277">CANL: 1.5 V</text>
+  <text class="bold" x="167" y="308">Difference: 2 V</text>
+  <text class="name" x="332" y="16">1: recessive</text>
+  <rect class="part" x="226" y="60" width="112" height="290" rx="6"/>
+  <text x="252" y="40">5 V</text>
+  <path class="high" d="M240 48H264M252 48V72"/>
+  <path class="low" d="M252 336V364M236 364H268M242 370H262M248 376H256"/>
+  <path class="off" d="M252 72L265 95M252 312L265 335"/>
+  <path class="canh" d="M252 97V104"/>
+  <path class="canl" d="M252 304V312"/>
+  <path class="canh" d="M252 138V152H425"/>
+  <path class="canl" d="M425 256H252V270"/>
+  <rect class="resistor" x="243" y="104" width="18" height="34"/>
+  <rect class="resistor" x="243" y="270" width="18" height="34"/>
+  <text class="left small" x="267" y="125">45 Ω</text>
+  <text class="left small" x="267" y="291">45 Ω</text>
+  <text class="left" x="269" y="87">Off</text>
+  <text class="left" x="269" y="328">Off</text>
+  <path class="weak" d="M310 152V164M310 188V194M310 214V220M310 244V256"/>
+  <rect class="large" x="304" y="164" width="12" height="24"/>
+  <rect class="large" x="304" y="220" width="12" height="24"/>
+  <text class="small" x="310" y="209">2.5 V</text>
+  <text class="end small" x="299" y="180">30 kΩ</text>
+  <text class="end small" x="299" y="236">30 kΩ</text>
+  <text class="bold" x="254" y="209">Device</text>
+  <path class="canh" d="M358 152V182"/>
+  <path class="canl" d="M358 226V256"/>
+  <rect class="resistor" x="349" y="182" width="18" height="44"/>
+  <path class="canh" d="M424 152V182"/>
+  <path class="canl" d="M424 226V256"/>
+  <rect class="resistor" x="415" y="182" width="18" height="44"/>
+  <text class="small" x="391" y="202">120 Ω</text>
+  <text class="small" x="391" y="217">each</text>
+  <text class="tcanh" x="391" y="142">CANH: 2.5 V</text>
+  <text class="tcanl" x="391" y="277">CANL: 2.5 V</text>
+  <text class="bold" x="391" y="308">Difference: 0 V</text>
+</svg>
