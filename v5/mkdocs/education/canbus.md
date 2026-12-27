@@ -225,13 +225,13 @@ For an extended ID, set `.extended = true`.
 so an incorrect `length` never transmits random data. But the message isn't the
 one that you intended. For example, with `.payload = { 0x01, 0x2C }`:
 
-| `length` | Transmitted data | What happens |
+| Length | Transmitted data | What happens |
 | --- | --- | --- |
-| 2 | `01 2C` | Correct |
-| Not set | None | The default is 0, so the message contains no data |
-| 1 | `01` | The second byte is missing |
-| 4 | `01 2C 00 00` | Two additional bytes, which are 0 |
-| More than 8 | Depends on the driver | Invalid, because a message contains up to 8 bytes |
+| `.length = 2` | `01 2C` | Correct |
+| `.length` isn't set | None | The default is 0, so the message contains no data |
+| `.length = 1` | `01` | The second byte is missing |
+| `.length = 4` | `01 2C 00 00` | Two additional bytes, which are 0 |
+| `.length` is more than 8 | Depends on the driver | Invalid, because a message contains up to 8 bytes |
 
 `send()` doesn't throw an exception for a length from 0 to 8, because the CAN
 bus can't know how much data you intended to transmit. The other device might
