@@ -155,6 +155,38 @@ These are the functions for transferring data:
 | `hal::read<2>(channel)` | Receives 2 bytes |
 | `hal::write_then_read<3>(channel, out)` | Transmits data, and then receives 3 bytes |
 
+### **Scopes:** Choosing when CS goes high
+
+The device is selected until the end of the **scope** that contains the
+`std::lock_guard`, which is the closest pair of braces around it. To transmit
+several commands in one function, put each one in its own scope. For example, a
+flash memory only accepts data after a separate command that enables writing:
+
+```cpp
+void write_page(hal::spi_channel& p_flash, std::span<hal::byte const> p_data)
+{
+  {
+    std::lock_guard const selected(p_flash);
+    hal::write(p_flash, { 0x06 });  // Enable writing
+  }  // CS goes high, which completes the command
+
+  {
+    std::lock_guard const selected(p_flash);
+    hal::write(p_flash, { 0x02, 0x00, 0x10, 0x00 });  // Write to 0x001000
+    hal::write(p_flash, { p_data });
+  }  // CS goes high, and the flash memory stores the data
+}
+```
+
+- **First scope:** CS has to go high after `0x06`. Otherwise, the flash memory
+  doesn't recognize `0x02` as a new command.
+- **Second scope:** CS has to stay low between the two transfers, because the
+  command, the address and the data are a single message.
+
+The datasheet of a device shows when CS has to go high for each command. A
+complete driver for a flash memory also erases it before writing, and waits
+until the data is stored.
+
 ## 🧵 **Locks:** Sharing a bus between threads
 
 `hal::no_op_lock` doesn't lock anything, so it's only suitable if a single
@@ -259,10 +291,34 @@ many drivers read the ID of the device first, in order to verify the connection.
     If the mode is correct, reduce the `clock_rate`, for example to 500 kHz. If
     this fixes the problem, the wires may be too long for the higher rate.
 
-??? failure "The response to a command is incorrect, but the rest is correct"
+??? failure "Some commands work, but others are ignored or have an incorrect response"
 
-    The CS wire likely goes high between the command and the response. Use one
-    `std::lock_guard` for both transfers.
+    The wires and the settings are correct, because some commands work. The CS
+    wire likely goes high at the wrong time for the other ones. There are two
+    possible causes:
+
+    **CS goes high too early.** Without a `std::lock_guard`, it goes high after
+    each transfer. The device then discards the command, and doesn't respond to
+    the next transfer:
+
+    ```cpp
+    // Incorrect: CS goes high between the command and the response
+    hal::write(flash, { 0x9F });
+    auto const id = hal::read<1>(flash);
+    ```
+
+    Use one `std::lock_guard` for all of the transfers of a command:
+
+    ```cpp
+    // Correct: CS stays low until the end of the scope
+    std::lock_guard const selected(flash);
+    hal::write(flash, { 0x9F });
+    auto const id = hal::read<1>(flash);
+    ```
+
+    **CS goes high too late.** If two commands share a `std::lock_guard`, the
+    device interprets the second command as data of the first one. Put each
+    command in its [own scope](#scopes-choosing-when-cs-goes-high).
 
 ??? failure "The constructor throws hal::operation_not_supported"
 
