@@ -118,6 +118,11 @@ Always pass `this`, which is the address of your driver. An application can
 compare it to the addresses of its drivers to determine which one threw the
 exception. In a function that isn't a member of a class, pass `nullptr`.
 
+**Don't throw for conditions that occur regularly.** For example, a function
+that checks for new data should return `std::nullopt` if there is none.
+Exceptions are only faster than returned errors [if errors are
+rare](../user_guide/error_handling.md#performance-why-libhal-uses-exceptions).
+
 ## 🏷️ Choose the exception
 
 **Choose the type by how the caller can handle the error.**
