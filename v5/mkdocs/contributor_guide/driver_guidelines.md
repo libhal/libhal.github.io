@@ -427,7 +427,7 @@ order:
 If you can't avoid the error, throw the `hal::exception` type that fits it best,
 and document it with `@throws`.
 
-[Error Handling Philosophy](error_handling.md) explains these in depth.
+[Error Handling Guidelines](error_handling.md) explains these in depth.
 
 ## 🏷️ Familiar names
 
