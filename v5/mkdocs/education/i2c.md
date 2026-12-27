@@ -226,7 +226,9 @@ before it's high. A smaller resistor charges it faster:
 </figure>
 
 The graph shows a bus with a capacitance of 100 pF, for example a few devices
-with short wires. More devices and longer wires increase the capacitance.
+with short wires. A wire is high once it reaches 70% of the supply voltage,
+which is the dashed line. More devices and longer wires increase the
+capacitance.
 
 - **If the resistor is too large**, the wire isn't high yet when the bit is
   read, so transactions fail or return incorrect data.
