@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 84" role="img" aria-labelledby="schottky-diode-title" class="schottky-diode">
+  <title id="schottky-diode-title">The symbol of a Schottky diode: a triangle that points at a bar with bent ends, and a wire on each side. An arrow shows that the current flows in the direction of the triangle.</title>
+  <style>
+    .schottky-diode { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schottky-diode .name { font-weight: bold; }
+    .schottky-diode .middle { text-anchor: middle; }
+    .schottky-diode .on { fill: #fff; text-anchor: middle; }
+    .schottky-diode .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .schottky-diode .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .schottky-diode .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .schottky-diode .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .schottky-diode .arrow { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linecap: round; }
+  </style>
+  <text class="middle" x="80" y="13">Current</text>
+  <path class="arrow" d="M50 22H110M103 17L110 22L103 27"/>
+  <path class="part" style="stroke-width: 3" d="M6 58H62M98 58H154M62 38V78L98 58ZM88 44V38H98V78H108V72"/>
+</svg>
