@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="gpio-active-low-title" class="gpio-active-low">
+  <title id="gpio-active-low-title">An output pin of a microcontroller, connected to 3.3 volts through an LED and a 330 ohm resistor. When the level is true, the upper transistor inside the chip connects the pin to 3.3 volts, so both ends of the circuit are at the same voltage, no current flows and the LED is off. When the level is false, the lower transistor connects the pin to ground, so current flows through the LED into the pin, and the LED is on.</title>
+  <style>
+    .gpio-active-low { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-active-low .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-active-low .middle { text-anchor: middle; }
+    .gpio-active-low .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-active-low .mid { fill: none; stroke: #957098; stroke-width: 3; }
+    .gpio-active-low .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .gpio-active-low .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .gpio-active-low .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .drop { fill: url(#gpio-active-low-voltage); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .full { fill: #e53935; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .redpin { fill: #c62828; }
+    .gpio-active-low .bluepin { fill: #1565c0; }
+    .gpio-active-low .blue-arrow { fill: #1e88e5; }
+    .gpio-active-low .lit { fill: #fdd835; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-active-low .light { fill: none; stroke: #f9a825; stroke-width: 2; }
+    .gpio-active-low .light-tip { fill: #f9a825; }
+  </style>
+  <defs>
+    <linearGradient id="gpio-active-low-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="106" y="16">led.level(true)</text>
+  <rect class="part" x="6" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="59" y="48">Microcontroller</text>
+  <text class="middle" x="40" y="72">3.3 V</text>
+  <text class="middle" x="40" y="232">Ground</text>
+  <path class="off" d="M40 162L54 184"/>
+  <path class="high" d="M40 138V162"/>
+  <path class="low" d="M40 188V202M24 202H56M30 208H50M36 214H44"/>
+  <text x="60" y="178">Off</text>
+  <path class="high" d="M28 80H52M40 80V138H152V113M152 96V86M152 54V46M140 46H164"/>
+  <text x="54" y="112">On</text>
+  <rect class="redpin" x="104" y="130" width="16" height="16" rx="2"/>
+  <rect class="full" x="143" y="54" width="18" height="32"/>
+  <path class="part" d="M142 96H162L152 113ZM142 113H162"/>
+  <text x="170" y="109">LED</text>
+  <text x="124" y="158">Pin</text>
+  <text class="middle" x="152" y="38">3.3 V</text>
+  <text x="168" y="75">330 Ω</text>
+  <text class="name" x="332" y="16">led.level(false)</text>
+  <rect class="part" x="232" y="28" width="106" height="226" rx="6"/>
+  <text class="middle" x="285" y="48">Microcontroller</text>
+  <text class="middle" x="266" y="72">3.3 V</text>
+  <text class="middle" x="266" y="232">Ground</text>
+  <path class="off" d="M266 92L280 114"/>
+  <path class="high" d="M254 80H278M266 80V92"/>
+  <path class="low" d="M266 118V138"/>
+  <text x="286" y="108">Off</text>
+  <path class="high" d="M366 46H390M378 46V54"/>
+  <path class="mid" d="M378 86V96"/>
+  <path class="low" d="M378 113V138H266V202M250 202H282M256 208H276M262 214H270"/>
+  <text x="280" y="174">On</text>
+  <path class="blue-arrow" d="M367 133V143L357 138ZM309 133V143L299 138ZM261 165H271L266 175Z"/>
+  <rect class="bluepin" x="330" y="130" width="16" height="16" rx="2"/>
+  <rect class="drop" x="369" y="54" width="18" height="32"/>
+  <path class="lit" d="M368 96H388L378 113ZM368 113H388"/>
+  <path class="light" d="M392 100L400 92M396 108L404 100"/>
+  <path class="light-tip" d="M404 88L402 96L396 90ZM408 96L406 104L400 98Z"/>
+  <text x="414" y="109">LED</text>
+  <text x="350" y="158">Pin</text>
+  <text class="middle" x="378" y="38">3.3 V</text>
+  <text x="394" y="75">330 Ω</text>
+</svg>

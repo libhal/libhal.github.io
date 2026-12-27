@@ -6,7 +6,6 @@
     .gpio-built-in .middle { text-anchor: middle; }
     .gpio-built-in .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-built-in .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
-    .gpio-built-in .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-built-in .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-built-in .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-built-in .redpin { fill: #c62828; }
@@ -32,10 +31,10 @@
   <rect class="redpin" x="104" y="122" width="16" height="16" rx="2"/>
   <text x="124" y="122">Pin</text>
   <circle class="high" cx="146" cy="158" r="6"/>
-  <circle class="off" cx="146" cy="190" r="6"/>
+  <circle class="low" cx="146" cy="190" r="6"/>
   <path class="part bar" d="M163 156V192M163 174H177M177 166V182"/>
   <text x="185" y="179">Button</text>
-  <path class="off" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
+  <path class="low" d="M146 196V216M130 216H162M136 222H156M142 228H150"/>
   <text class="middle" x="146" y="248">Ground</text>
   <text class="name" x="334" y="16">Pull-down</text>
   <rect class="chip" x="234" y="30" width="106" height="218" rx="6"/>
@@ -52,8 +51,8 @@
   <rect class="bluepin" x="332" y="122" width="16" height="16" rx="2"/>
   <text x="345" y="152">Pin</text>
   <text class="middle" x="374" y="42">3.3 V</text>
-  <path class="off" d="M362 50H386M374 50V64"/>
-  <circle class="off" cx="374" cy="70" r="6"/>
+  <path class="high" d="M362 50H386M374 50V64"/>
+  <circle class="high" cx="374" cy="70" r="6"/>
   <circle class="low" cx="374" cy="102" r="6"/>
   <path class="part bar" d="M391 68V104M391 86H405M405 78V94"/>
   <text x="413" y="91">Button</text>

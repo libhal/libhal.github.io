@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 170" role="img" aria-labelledby="gpio-built-in-none-title" class="gpio-built-in-none">
+  <title id="gpio-built-in-none-title">A microcontroller whose pin has no pull resistor, with a button between the pin and 3.3 volts. When the button isn't pressed, the pin floats, so the signal PB4 inside the chip can be high or low. When the button is pressed, the pin and the signal PB4 are high.</title>
+  <style>
+    .gpio-built-in-none { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .gpio-built-in-none .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .gpio-built-in-none .middle { text-anchor: middle; }
+    .gpio-built-in-none .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .gpio-built-in-none .static { fill: none; stroke: url(#gpio-built-in-none-static); stroke-width: 9; }
+    .gpio-built-in-none .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in-none .bar { stroke-width: 4; stroke-linecap: round; }
+    .gpio-built-in-none .redpin { fill: #c62828; }
+    .gpio-built-in-none .unknown { fill: #616161; }
+    .gpio-built-in-none .on { fill: #fff; text-anchor: middle; }
+    .gpio-built-in-none .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .gpio-built-in-none .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <pattern id="gpio-built-in-none-static" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#82608d"/>
+      <path fill="#e53935" d="M0 0h6v3h-6zM9 0h3v3h-3zM18 0h3v3h-3zM0 3h3v3h-3zM6 3h6v3h-6zM18 3h6v3h-6zM15 6h3v3h-3zM21 6h3v3h-3zM0 9h9v3h-9zM12 9h3v3h-3zM3 12h9v3h-9zM18 12h3v3h-3zM3 15h3v3h-3zM12 15h3v3h-3zM3 18h3v3h-3zM9 18h3v3h-3zM18 18h3v3h-3zM0 21h3v3h-3zM15 21h3v3h-3z"/>
+      <path fill="#ffcdd2" d="M15 0h3v3h-3zM3 3h3v3h-3zM12 3h3v3h-3zM9 6h3v3h-3zM21 9h3v3h-3zM15 12h3v3h-3zM0 15h3v3h-3zM12 18h3v3h-3z"/>
+      <path fill="#8e24aa" d="M12 0h3v3h-3zM21 0h3v3h-3zM18 15h3v3h-3zM21 18h3v3h-3z"/>
+      <path fill="#bbdefb" d="M6 0h3v3h-3zM0 6h3v3h-3zM6 6h3v3h-3zM15 9h6v3h-6zM0 12h3v3h-3zM21 12h3v3h-3zM15 15h3v3h-3zM9 21h3v3h-3zM21 21h3v3h-3z"/>
+      <path fill="#1e88e5" d="M15 3h3v3h-3zM3 6h3v3h-3zM12 6h3v3h-3zM18 6h3v3h-3zM9 9h3v3h-3zM12 12h3v3h-3zM6 15h6v3h-6zM21 15h3v3h-3zM0 18h3v3h-3zM6 18h3v3h-3zM15 18h3v3h-3zM3 21h6v3h-6zM12 21h3v3h-3zM18 21h3v3h-3z"/>
+    </pattern>
+  </defs>
+  <text class="name" x="106" y="16">Not pressed</text>
+  <rect class="chip" x="6" y="30" width="106" height="134" rx="6"/>
+  <text class="middle" x="59" y="54">Microcontroller</text>
+  <path class="static" d="M146 108V130H94V92H82M54 92H46"/>
+  <path class="part" d="M82 76V108L54 92Z"/>
+  <path class="loop" d="M65 96H74V88H79M70 96V88H74"/>
+  <rect class="unknown" x="11" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="29" y="97">PB4</text>
+  <rect class="unknown" x="104" y="122" width="16" height="16" rx="2"/>
+  <text x="117" y="154">Pin</text>
+  <text class="middle" x="146" y="42">3.3 V</text>
+  <path class="high" d="M134 50H158M146 50V64"/>
+  <circle class="high" cx="146" cy="70" r="6"/>
+  <circle class="static" style="stroke-width: 5" cx="146" cy="102" r="6"/>
+  <path class="part bar" d="M163 68V104M163 86H177M177 78V94"/>
+  <text x="185" y="91">Button</text>
+  <text class="name" x="334" y="16">Pressed</text>
+  <rect class="chip" x="234" y="30" width="106" height="134" rx="6"/>
+  <text class="middle" x="287" y="54">Microcontroller</text>
+  <path class="high" d="M374 108V130H322V92H310M282 92H274"/>
+  <path class="part" d="M310 76V108L282 92Z"/>
+  <path class="loop" d="M293 96H302V88H307M298 96V88H302"/>
+  <rect class="redpin" x="239" y="81" width="36" height="22" rx="3"/>
+  <text class="on" x="257" y="97">PB4</text>
+  <rect class="redpin" x="332" y="122" width="16" height="16" rx="2"/>
+  <text x="345" y="154">Pin</text>
+  <text class="middle" x="374" y="42">3.3 V</text>
+  <path class="high" d="M362 50H386M374 50V64"/>
+  <circle class="high" cx="374" cy="70" r="6"/>
+  <circle class="high" cx="374" cy="102" r="6"/>
+  <path class="part bar" d="M383 86H397M397 78V94"/>
+  <path class="high bar" d="M383 68V104"/>
+  <text x="406" y="91">Button</text>
+</svg>
