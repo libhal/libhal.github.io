@@ -45,6 +45,24 @@ The voltages depend on the device, but only the difference between the wires
 matters. For an example with real values, see the [SN65HVD1050's
 datasheet][sn65hvd1050].
 
+??? question "Where does the 2.5 V come from?"
+
+    Each device creates it from its own 5 V supply, with a [voltage
+    divider](adc.md#voltage-divider-measuring-a-higher-voltage). Two equal
+    resistors divide the 5 V in half, and a third resistor connects the result
+    to the wire. Each wire has its own circuit:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/can-middle-voltage.svg"
+    </figure>
+
+    The previous picture shows each of these circuits as a single 30 kΩ resistor
+    to 2.5 V, because they have almost the same effect on the wire.
+
+    These are the values in the [SN65HVD1050's datasheet][sn65hvd1050], under
+    "Equivalent Input and Output Schematic Diagrams". Other devices can use a
+    different circuit.
+
 Electrical noise affects both wires almost equally, so the difference between
 them stays the same. This allows CAN to work close to sources of noise, such as
 motors:

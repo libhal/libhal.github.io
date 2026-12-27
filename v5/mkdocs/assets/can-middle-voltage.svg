@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 222" role="img" aria-labelledby="can-middle-voltage-title" class="can-middle-voltage">
+  <title id="can-middle-voltage-title">The circuit inside a CAN device that sets the voltage of the released wires. There is one circuit for CANH and one for CANL. In each one, two 10 kiloohm resistors in series between 5 volts and ground divide the voltage in half. A 20 kiloohm resistor connects the 2.5 volts between them to the wire.</title>
+  <style>
+    .can-middle-voltage { display: block; width: 100%; max-width: 640px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .can-middle-voltage .bold { font-weight: bold; }
+    .can-middle-voltage .end { text-anchor: end; }
+    .can-middle-voltage .wire { fill: none; stroke-width: 3; }
+    .can-middle-voltage .resistor { stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <defs>
+    <linearGradient id="can-middle-voltage-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+    <linearGradient id="can-middle-voltage-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#82618d"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text x="74" y="16">5 V</text>
+  <path class="wire" stroke="#e53935" d="M62 24H86M74 24V44"/>
+  <path class="wire" stroke="#82618d" d="M74 88V136M74 112H126"/>
+  <path class="wire" stroke="#1e88e5" d="M74 180V202M58 202H90M64 208H84M70 214H78"/>
+  <rect class="resistor" style="fill: url(#can-middle-voltage-top)" x="65" y="44" width="18" height="44"/>
+  <rect class="resistor" style="fill: url(#can-middle-voltage-bottom)" x="65" y="136" width="18" height="44"/>
+  <text class="end" x="58" y="70">10 kΩ</text>
+  <text class="end" x="58" y="162">10 kΩ</text>
+  <text class="end bold" x="62" y="117">2.5 V</text>
+  <circle fill="#82618d" cx="74" cy="112" r="5"/>
+  <path class="wire" stroke="#f57c00" d="M170 112H206"/>
+  <rect class="resistor" style="fill: #82618d" x="126" y="103" width="44" height="18"/>
+  <text x="148" y="95">20 kΩ</text>
+  <text class="bold" style="fill: #f57c00" x="188" y="136">CANH</text>
+  <text x="298" y="16">5 V</text>
+  <path class="wire" stroke="#e53935" d="M286 24H310M298 24V44"/>
+  <path class="wire" stroke="#82618d" d="M298 88V136M298 112H350"/>
+  <path class="wire" stroke="#1e88e5" d="M298 180V202M282 202H314M288 208H308M294 214H302"/>
+  <rect class="resistor" style="fill: url(#can-middle-voltage-top)" x="289" y="44" width="18" height="44"/>
+  <rect class="resistor" style="fill: url(#can-middle-voltage-bottom)" x="289" y="136" width="18" height="44"/>
+  <text class="end" x="282" y="70">10 kΩ</text>
+  <text class="end" x="282" y="162">10 kΩ</text>
+  <text class="end bold" x="286" y="117">2.5 V</text>
+  <circle fill="#82618d" cx="298" cy="112" r="5"/>
+  <path class="wire" stroke="#0097a7" d="M394 112H430"/>
+  <rect class="resistor" style="fill: #82618d" x="350" y="103" width="44" height="18"/>
+  <text x="372" y="95">20 kΩ</text>
+  <text class="bold" style="fill: #0097a7" x="412" y="136">CANL</text>
+</svg>
