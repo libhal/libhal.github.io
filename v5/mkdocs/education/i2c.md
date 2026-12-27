@@ -422,6 +422,66 @@ indicates the cause:
 | [`hal::resource_unavailable_try_again`][try_again] | The bus was already in use, or a wire was stuck low | The pull-up resistors, and if there is another controller on the bus |
 | [`hal::device_or_resource_busy`][busy] | Your program was already using the bus | If [two threads](#locks-sharing-a-bus-between-threads) use the bus at the same time |
 
+These examples show what each problem looks like on the bus, with the cause in
+purple:
+
+??? failure "hal::broken_pipe: the device rejects a byte"
+
+    The device has no register `0x7F`. It acknowledges its address, but responds
+    to the number of the register with a NACK. The controller then ends the
+    transaction:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-broken-pipe.svg"
+    </figure>
+
+    `progress` in the exception is the number of data bytes that the device
+    acknowledged, which is 0 in this example.
+
+??? failure "hal::timed_out: the device holds the clock for too long"
+
+    The device acknowledges the read, and then holds SCL low because its data
+    isn't ready. The controller can't continue until SCL is high, and the
+    transaction reaches its time limit first:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-timed-out.svg"
+    </figure>
+
+??? failure "hal::io_error: noise on a wire"
+
+    Within a byte, SDA only changes while SCL is low. In this example,
+    electrical noise pulls SDA low for a moment while SCL is high. This looks
+    like a start followed by a stop in the middle of a byte, which isn't valid:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-io-error.svg"
+    </figure>
+
+??? failure "hal::resource_unavailable_try_again: the bus isn't free"
+
+    A start requires both wires to be high, because SDA then changes from high
+    to low. This isn't possible if a wire is stuck low, for example because it
+    has no pull-up resistor. The dotted line shows what SDA should look like. It
+    also isn't possible while another controller is using the bus:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-bus-in-use.svg"
+    </figure>
+
+    Two controllers can also start at the same time. See [Multiple
+    Controllers](#multiple-controllers-sharing-a-bus-with-another-controller).
+
+??? failure "hal::device_or_resource_busy: two threads use the bus"
+
+    Thread 1 is in the middle of a transaction when thread 2 starts another one
+    on the same bus. The driver can only perform one transaction at a time, so
+    thread 2 gets an exception, and thread 1 isn't affected:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-two-threads.svg"
+    </figure>
+
 A failed transaction isn't retried automatically. Your application determines
 how to respond, for example by trying again, using a backup device, or stopping.
 See [Error Handling](../user_guide/error_handling.md).
@@ -489,6 +549,19 @@ I2C supports multiple controllers on the same bus, such as two microcontrollers
 that read the same sensor. Only one of them can use the bus at a time. If the
 bus is in use by another controller, a transaction throws
 `hal::resource_unavailable_try_again`.
+
+If two controllers start at the same time, both transmit until their bits are
+different. A controller that transmits a 1 releases SDA, and one that transmits
+a 0 pulls it low, so the 0 wins. The controller that transmitted the 1 reads a
+0, and stops immediately. This is called **arbitration**. In this example,
+controller A addresses `0x48`, and controller B addresses `0x4A`:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-arbitration.svg"
+</figure>
+
+The transaction of controller A continues normally, and the one of controller B
+throws `hal::resource_unavailable_try_again`.
 
 A [`hal::retrying_i2c`][retrying_i2c], from `libhal-util`, retries the
 transaction automatically:

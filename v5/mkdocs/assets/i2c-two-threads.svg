@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="i2c-two-threads-title" class="i2c-two-threads">
+  <title id="i2c-two-threads-title">Thread 1 has a transaction in progress. Thread 2 starts another transaction on the same bus before it is complete, which throws an exception immediately.</title>
+  <style>
+    .i2c-two-threads { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-two-threads .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-two-threads .sda { stroke: #0097a7; }
+    .i2c-two-threads .scl { stroke: #f57c00; }
+    .i2c-two-threads .dot { fill: #0097a7; }
+    .i2c-two-threads .arrow { fill: #f57c00; }
+    .i2c-two-threads .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-two-threads .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-two-threads .name { font-weight: bold; }
+    .i2c-two-threads .left { text-anchor: start; }
+    .i2c-two-threads .end { text-anchor: end; }
+    .i2c-two-threads .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .i2c-two-threads .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .i2c-two-threads .expected { stroke-dasharray: 1 6; }
+    .i2c-two-threads .own { stroke: #808080; }
+    .i2c-two-threads .time { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <text class="name end" x="72" y="37">Thread 1</text>
+  <text class="name end" x="72" y="87">Thread 2</text>
+  <rect class="controller" x="84" y="16" width="300" height="34" rx="4"/>
+  <text x="234" y="37">Transaction in progress</text>
+  <rect class="problem" x="200" y="66" width="14" height="34" rx="4"/>
+  <text class="left" x="224" y="87">Starts a transaction, which throws</text>
+  <path class="time" d="M84 116H424M418 111l6 5-6 5"/>
+  <text x="254" y="133">Time</text>
+</svg>
