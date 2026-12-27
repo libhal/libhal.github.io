@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 256" role="img" aria-labelledby="i2c-pull-up-title" class="i2c-pull-up">
+  <title id="i2c-pull-up-title">One wire of an I2C bus, with a pull-up resistor to 3.3 volts. On the left, the device releases the wire, so the resistor pulls it high and no current flows. On the right, the device connects the wire to ground, so it is low, and the voltage drops across the resistor.</title>
+  <style>
+    .i2c-pull-up { display: block; width: 100%; max-width: 640px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-pull-up .name { font-size: 14px; font-weight: bold; }
+    .i2c-pull-up .left { text-anchor: start; }
+    .i2c-pull-up .end { text-anchor: end; }
+    .i2c-pull-up .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .i2c-pull-up .full { fill: #e53935; }
+    .i2c-pull-up .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .i2c-pull-up .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .i2c-pull-up .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .i2c-pull-up .high-dot { fill: #e53935; }
+    .i2c-pull-up .low-dot, .i2c-pull-up .arrow { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="i2c-pull-up-voltage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="110" y="16">Released</text>
+  <text x="110" y="38">3.3 V</text>
+  <path class="high" d="M98 46H122M110 46V58"/>
+  <rect class="part full" x="101" y="58" width="18" height="42"/>
+  <text class="left" x="126" y="84">Pull-up</text>
+  <rect class="part" x="40" y="138" width="140" height="90" rx="6"/>
+  <path class="high" d="M110 100V158M25 120H195"/>
+  <path class="off" d="M110 158L124 178"/>
+  <path class="low" d="M110 182V200"/>
+  <text class="left" x="130" y="172">Off</text>
+  <path class="low" d="M94 200H126M100 206H120M106 212H114"/>
+  <circle class="high-dot" cx="110" cy="120" r="5"/>
+  <text class="end" x="88" y="172">Device</text>
+  <text x="110" y="248">The wire is high</text>
+  <text class="name" x="330" y="16">Pulled low</text>
+  <text x="330" y="38">3.3 V</text>
+  <path class="high" d="M318 46H342M330 46V58"/>
+  <rect class="part" style="fill: url(#i2c-pull-up-voltage)" x="321" y="58" width="18" height="42"/>
+  <text class="left" x="346" y="84">Pull-up</text>
+  <rect class="part" x="260" y="138" width="140" height="90" rx="6"/>
+  <path class="low" d="M330 100V200M245 120H415"/>
+  <path class="arrow" d="M325 104H335L330 114ZM325 176H335L330 186Z"/>
+  <text class="left" x="346" y="172">On</text>
+  <path class="low" d="M314 200H346M320 206H340M326 212H334"/>
+  <circle class="low-dot" cx="330" cy="120" r="5"/>
+  <text class="end" x="308" y="172">Device</text>
+  <text x="330" y="248">The wire is low</text>
+</svg>

@@ -39,10 +39,16 @@ The controller selects a device by its **address**, which is a number from 0 to
 device is listed in its datasheet.
 
 Both wires also require a **pull-up resistor**, which connects the wire to the
-supply voltage. Devices can only pull a wire low, so without these resistors,
-the wires never return to high, and the bus doesn't work. Most sensor boards
-already have them. Otherwise, connect a resistor to each wire, for example with
-4.7 kΩ.
+supply voltage. A device can only pull a wire low, by connecting it to ground.
+When every device releases the wire, the resistor pulls it high again:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-pull-up.svg"
+</figure>
+
+Without these resistors, the wires never return to high, and the bus doesn't
+work. Most sensor boards already have them. Otherwise, connect a resistor to
+each wire, for example with 4.7 kΩ.
 
 ### **Transactions:** Exchanging data on the bus
 
