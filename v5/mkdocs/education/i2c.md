@@ -82,6 +82,23 @@ transmitting.
 
 ### See it on the wires
 
+Each byte is transmitted one bit at a time, and each bit takes one clock pulse.
+This is the shortest possible transaction, which only transmits the address of
+the TMP102:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/i2c-waveform.svg"
+</figure>
+
+- **Start and stop:** SDA changes while SCL is high. This only happens at the
+  start and the end of a transaction.
+- **Bits:** SDA changes while SCL is low, and the receiver reads it while SCL is
+  high. The dots mark where each bit is read.
+- **Read/write bit:** this bit follows the address. A 0 means that the
+  controller will write, and a 1 means that it will read.
+- **ACK:** after 8 bits, the controller releases SDA, and the device pulls it
+  low to acknowledge the byte. If no device has this address, SDA stays high.
+
 !!! example "Try it: the I2C Bus Visualizer"
 
     See the state of SDA and SCL during each transaction, one bit at a time. The

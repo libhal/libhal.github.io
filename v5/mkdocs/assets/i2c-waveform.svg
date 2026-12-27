@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 190" role="img" aria-labelledby="i2c-wave-title" class="i2c-wave">
+  <title id="i2c-wave-title">SDA and SCL during a transaction. SDA falls while SCL is high, which is the start. Nine bits follow, one for each clock pulse: the address 0x48 as 1001000, a 0 for a write, and a 0 from the TMP102 as the ACK. SDA rises while SCL is high, which is the stop.</title>
+  <style>
+    .i2c-wave { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-wave .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-wave .sda { stroke: #1e88e5; }
+    .i2c-wave .scl { stroke: #f57c00; }
+    .i2c-wave .dot { fill: #1e88e5; }
+    .i2c-wave .platform { fill: #808080; fill-opacity: 0.16; }
+    .i2c-wave .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-wave .name { font-weight: bold; }
+    .i2c-wave .end { text-anchor: end; }
+  </style>
+  <!-- What the bits mean -->
+  <rect class="platform" x="69" y="24" width="236" height="140" rx="4"/>
+  <text class="name" x="187" y="17">Address 0x48</text>
+  <rect class="platform" x="307" y="24" width="32" height="140" rx="4"/>
+  <text class="name" x="323" y="17">Write</text>
+  <rect class="device" x="341" y="24" width="32" height="140" rx="4"/>
+  <text class="name" x="357" y="17">ACK</text>
+  <text class="name" x="50" y="17">Start</text>
+  <text class="name" x="401" y="17">Stop</text>
+  <text x="204" y="182">From the controller</text>
+  <text x="387" y="182">From the TMP102</text>
+  <!-- The value of each bit -->
+  <text x="88" y="44">1</text>
+  <text x="122" y="44">0</text>
+  <text x="156" y="44">0</text>
+  <text x="190" y="44">1</text>
+  <text x="224" y="44">0</text>
+  <text x="258" y="44">0</text>
+  <text x="292" y="44">0</text>
+  <text x="326" y="44">0</text>
+  <text x="360" y="44">0</text>
+  <!-- The wires -->
+  <text class="end" x="34" y="84">SDA</text>
+  <text class="end" x="34" y="144">SCL</text>
+  <path class="wire sda" d="M42 62L54 62L57 96L69 96L72 62L103 62L106 96L171 96L174 62L205 62L208 96L398 96L401 62L416 62"/>
+  <path class="wire scl" d="M42 122L63 122L66 156L78 156L81 122L95 122L98 156L112 156L115 122L129 122L132 156L146 156L149 122L163 122L166 156L180 156L183 122L197 122L200 156L214 156L217 122L231 122L234 156L248 156L251 122L265 122L268 156L282 156L285 122L299 122L302 156L316 156L319 122L333 122L336 156L350 156L353 122L367 122L370 156L384 156L387 122L416 122"/>
+  <!-- A dot marks where each bit is read -->
+  <circle class="dot" cx="88" cy="62" r="5"/>
+  <circle class="dot" cx="122" cy="96" r="5"/>
+  <circle class="dot" cx="156" cy="96" r="5"/>
+  <circle class="dot" cx="190" cy="62" r="5"/>
+  <circle class="dot" cx="224" cy="96" r="5"/>
+  <circle class="dot" cx="258" cy="96" r="5"/>
+  <circle class="dot" cx="292" cy="96" r="5"/>
+  <circle class="dot" cx="326" cy="96" r="5"/>
+  <circle class="dot" cx="360" cy="96" r="5"/>
+</svg>
