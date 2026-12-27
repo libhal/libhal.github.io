@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dma-direct-memory-access-development-guide" class="md-skip">
+        <a href="#dma-direct-memory-access" class="md-skip">
           Skip to content
         </a>
       
@@ -1103,10 +1103,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#channels" class="md-nav__link">
+  <a href="#dma-controller-how-dma-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Channels
+        ⚙️ DMA Controller: How DMA works
       
     </span>
   </a>
@@ -1114,44 +1114,22 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#ram-blocks" class="md-nav__link">
+  <a href="#drivers-using-dma-in-your-application" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ram blocks
+        🧱 Drivers: Using DMA in your application
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#implementing-halplatformsetup_dma_transferdma" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Implementing hal::&lt;platform&gt;::setup_dma_transfer(dma)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Implementing hal::&lt;platform&gt;::setup_dma_transfer(dma)">
+    <nav class="md-nav" aria-label="🧱 Drivers: Using DMA in your application">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#implementing-the-dma-structure" class="md-nav__link">
+  <a href="#channels-sharing-the-dma-controller" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Implementing the dma structure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#implementing-the-setup_dma_transfer-function" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Implementing the setup_dma_transfer function
+        Channels: Sharing the DMA controller
       
     </span>
   </a>
@@ -1160,6 +1138,17 @@ You're not viewing the latest version.
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-copier-copying-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🖼️ Memory Copier: Copying memory
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1832,244 +1821,109 @@ You're not viewing the latest version.
   
 
 
-<h1 id="dma-direct-memory-access-development-guide">⏩ DMA: Direct Memory Access Development Guide</h1>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>These docs use libhal v4 and do not represent v5.</p>
-</div>
-<p>DMA is a key feature in many microcontrollers. DMA allows data to be transferred
-from one location to another without the need for the CPU to perform the copy.
-This can be used to transfer large amounts of data from one place in memory to
-another place. It can also be used to automatically transfer data to a
-peripheral.</p>
-<p>As an example, lets consider an peripheral implementation of <code>hal::spi</code>. In order to write an spi driver without DMA, the CPU has to load a register used by the peripheral with data, then wait for the data to be shifted out of the device, before another byte can be put in. This means that the CPU has to baby sit the spi peripheral for each and every byte that is transferred. Whereas with DMA all that is needed is to tell the controller:</p>
-<ol>
-<li>The address of source data</li>
-<li>The address of the destination data</li>
-<li>The length of the transfer</li>
-<li>The word width of the source &amp; destination (8-bit, 16-bit, 32-bit)</li>
-<li>[optional] The endianness of the transfer</li>
-<li>And whether or not to increment the source and/or the destination address</li>
-</ol>
-<p>After that, just fire it off and it will do the work of loading the data register for you until it finishes. On completion, an interrupt will be invoked that indicates to the application that the transfer has completed.</p>
-<p>And that about it for simplicity. There are typically other configurations such as:</p>
-<ol>
-<li>Stride/stride-length: how many words lengths to skip in the input or output sequence. For example, if you had two dacs and PCM16 with L/R data alternating in the array like so, <code>u16l0, u16r0, u16l1, u16_r1, ..., u16_ln, u16_rn</code>, then the left side dac could start at address 0 with a stride length of 2 to skip the right side data. The same logic can be used to setup the right dac.</li>
-<li>Circular mode: DMA channels acts like a ring buffer allowing it to jump back to the start of the buffer when it reaches the end. This is very useful for <code>hal::serial</code> implementations.</li>
-<li>Burst size: allows a DMA controller to keep control over the bus for multiple cycles in order to ensure that data is sent without any break time.</li>
-</ol>
-<h2 id="channels">Channels</h2>
-<p>DMA controllers generally have a fixed set of DMA channels. These channels can
-operate independently, and allows for multiple transfer to occur at the "same"
-time.</p>
-<p>Channels can be used for a period of time or can be occupied for the lifetime of a driver. In general, DMA channels shouldn't be help for the lifetime of the
-driver as that would limit the number of available DMA channels that can be used by other drivers. An explicit exception to this is <code>hal::serial</code> which requires that its implementation is backed by a buffer. It is common to see
-uart implementations where there is only a single byte register for the uart data that is overwritten when the next byte is received. In order to not lose bytes, either an interrupt service routine is needed or DMA can be used fill up a buffer of bytes. Interrupts, although fast, still require cpu attention where as DMA handle this work for the cpu.</p>
-<p>The number of channels is limited and thus it is possible for there to be more drivers that require a DMA channel than DMA channels available. In these cases, the function for setting up DMA MUST busy wait until a DMA channel is made available before returning. In general, when designing an application, it is important to be mindful of the number of DMA channels a device has and how many drivers need channels. If the number of device drivers that use 1 or more DMA channels is greater than the number of channels, then the application developer must be mindful of this and design around this constraint.</p>
-<h2 id="ram-blocks">Ram blocks</h2>
-<p>When the cpu access memory from ram, it will use the device's address and data bus to make the transfer occur. DMA is no different. If DMA attempts to access the same resource as the cpu, then either the cpu or the DMA controller will stall until the other device is finished.</p>
-<p>A lot of devices will separate their memory into multiple ram blocks. The reason, with respect to DMA, is that having multiple ram blocks allow DMA to access one block of ram while the cpu works with ram in another ram block. If an application can design itself around this, it will help with the performance of the cpu and DMA when performing any sort of work.</p>
-<p>For example, lets say you want to make an MP3 player project. Gaps in audio can cause audio distortions and artifacts like clicks and pops. Gaps can be prevented by always ensuring that audio is making its way to the DAC. To ensure that there is always audio available to be streamed through the DAC a double buffering approach is used, where one buffer is actively being streamed out to the DAC and the other buffer is being filled with the new audio data. A dedicated thread is provided for audio decoding and audio streaming. The audio stream thread takes a buffer of audio data, sets up DMA for the transfer and then blocks its own thread. The audio decoder can now fill the other buffer with decoded mp3 data. Now consider this, lets assume that the buffers are both on the same RAM chip. In this case, whenever the DMA and cpu attempt to access the ram block, one of them will be stalled waiting for the other to finish. This can reduce performance and potentially result in audio artifacts. If these buffers are located in different ram blocks, then the DMA can access the ram block without stalling the CPU and vise-versa.</p>
-<p>Note that this also depends on if your system is a "Single Bus System" or a "Multi Bus System".</p>
+<h1 id="dma-direct-memory-access">DMA: Direct Memory Access</h1>
+<p>DMA is a feature of many chips that transfers data without using the processor.</p>
+<h2 id="dma-controller-how-dma-works">⚙️ <strong>DMA Controller:</strong> How DMA works</h2>
+<p>For example, consider a transmission of 8 bytes over SPI. The SPI peripheral can
+only store one or two bytes at a time, so each byte has to be written to it as
+soon as there is space. Without DMA, the processor has to do this:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="dma-title" class="dma-timeline">
+  <title id="dma-title">Sending 8 bytes. Without DMA, the processor copies each byte and waits for it to be sent. With DMA, the processor starts the transfer, then sleeps or does other work while the DMA controller moves all 8 bytes, and an interrupt tells it that the transfer is done.</title>
+  <style>
+    .dma-timeline { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .dma-timeline .name { font-size: 14px; font-weight: bold; }
+    .dma-timeline .middle { text-anchor: middle; }
+    .dma-timeline .busy { fill: #c62828; } .dma-timeline .work { fill: #1565c0; } .dma-timeline .dma { fill: #2e7d32; }
+    .dma-timeline .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .dma-timeline .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <text class="name" x="4" y="16">Without DMA</text>
+  <text x="4" y="46">Processor</text>
+  <g class="busy"><rect x="84" y="24" width="41" height="34"/><rect x="128" y="24" width="41" height="34"/><rect x="172" y="24" width="41" height="34"/><rect x="216" y="24" width="41" height="34"/><rect x="260" y="24" width="41" height="34"/><rect x="304" y="24" width="41" height="34"/><rect x="348" y="24" width="41" height="34"/><rect x="392" y="24" width="41" height="34"/></g>
+  <g class="on"><text x="104" y="46">1</text><text x="148" y="46">2</text><text x="192" y="46">3</text><text x="236" y="46">4</text><text x="280" y="46">5</text><text x="324" y="46">6</text><text x="368" y="46">7</text><text x="412" y="46">8</text></g>
+  <text class="name" x="4" y="92">With DMA</text>
+  <text x="4" y="122">Processor</text>
+  <rect class="work" x="84" y="100" width="46" height="34"/><text class="on" x="107" y="122">Start</text>
+  <rect class="free" x="131" y="101" width="254" height="32"/><text class="middle" x="258" y="122">Free, or asleep</text>
+  <rect class="work" x="386" y="100" width="47" height="34"/><text class="on" x="409" y="122">Done</text>
+  <text x="4" y="164">DMA</text>
+  <g class="dma"><rect x="130" y="142" width="29" height="34"/><rect x="162" y="142" width="29" height="34"/><rect x="194" y="142" width="29" height="34"/><rect x="226" y="142" width="29" height="34"/><rect x="258" y="142" width="29" height="34"/><rect x="290" y="142" width="29" height="34"/><rect x="322" y="142" width="29" height="34"/><rect x="354" y="142" width="29" height="34"/></g>
+  <g class="on"><text x="144" y="164">1</text><text x="176" y="164">2</text><text x="208" y="164">3</text><text x="240" y="164">4</text><text x="272" y="164">5</text><text x="304" y="164">6</text><text x="336" y="164">7</text><text x="368" y="164">8</text></g>
+  <text class="middle" x="220" y="212">Sending 8 bytes. Each number is one byte.</text>
+</svg>
+
+</figure>
+
+<p>With DMA, the program configures the source, the destination and the length of
+the transfer. The <strong>DMA controller</strong> then performs the transfer, and generates
+an interrupt when it's complete.</p>
+<p>This has two advantages:</p>
 <ul>
-<li><strong>Single Bus System:</strong> If there is only one data and address bus shared by all components, then even with multiple RAM blocks, access to these blocks is serialized through the single bus. In this case, the DMA and CPU cannot truly operate in parallel when accessing different blocks, as the single bus must arbitrate between them. This can still lead to stalls, though the overall impact might be reduced if the arbiter is efficient.</li>
-<li><strong>Multiple Bus System:</strong> Some more complex systems might employ multiple buses (e.g., a separate bus for DMA and CPU). This architecture can allow truly concurrent access to different RAM blocks, significantly reducing or eliminating stalls because each master has its own path to memory.</li>
+<li><strong>The processor is available.</strong> It can run other code, or sleep in order to
+  save power.</li>
+<li><strong>Received data isn't lost.</strong> The DMA controller stores each byte as it
+  arrives, even if the program is busy.</li>
 </ul>
-<h2 id="implementing-halplatformsetup_dma_transferdma">Implementing <code>hal::&lt;platform&gt;::setup_dma_transfer(dma)</code></h2>
-<p>All parts of this section require the user manual for your particular device.</p>
-<h3 id="implementing-the-dma-structure">Implementing the <code>dma</code> structure</h3>
-<p>The <code>dma</code> structure should include fields for every possible configuration that the dma.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Channel selection should not be a field in the dam structure. The channel selected should be determined by the <code>setup_dma_transfer</code> call based on
-which channels are available. Some dma devices provide a priority for each channel. The current philosophy is to ignore this priority system and simply provide the first channel that is available and if possible make the priority of all channels the same.</p>
-</div>
-<p>Here is an example dma structure from <code>libhal-lpc40</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">dma_transfer_type</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="c1">/// Flow Control: DMA controller</span>
-<span class="w">  </span><span class="n">memory_to_memory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b000</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: DMA controller</span>
-<span class="w">  </span><span class="n">memory_to_peripheral</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b001</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: DMA controller</span>
-<span class="w">  </span><span class="n">peripheral_to_memory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b010</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: DMA controller</span>
-<span class="w">  </span><span class="n">peripheral_to_peripheral</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b011</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: Destination Peripheral</span>
-<span class="w">  </span><span class="n">peripheral_to_peripheral_dp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b100</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: Destination Peripheral</span>
-<span class="w">  </span><span class="n">memory_to_peripheral_dp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b101</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: Source Peripheral</span>
-<span class="w">  </span><span class="n">peripheral_to_memory_sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b110</span><span class="p">,</span>
-<span class="w">  </span><span class="c1">/// Flow Control: Source Peripheral</span>
-<span class="w">  </span><span class="n">peripheral_to_peripheral_sp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b111</span>
-<span class="p">};</span>
-
-<span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">dma_transfer_width</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">bit_8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b000</span><span class="p">,</span>
-<span class="w">  </span><span class="n">bit_16</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b001</span><span class="p">,</span>
-<span class="w">  </span><span class="n">bit_32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b010</span><span class="p">,</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">dma</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="o">*</span><span class="w"> </span><span class="n">source</span><span class="p">;</span>
-<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="k">volatile</span><span class="o">*</span><span class="w"> </span><span class="n">destination</span><span class="p">;</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
-<span class="w">  </span><span class="c1">// With every transfer, increment the address of the source location. Set to</span>
-<span class="w">  </span><span class="c1">// true to move forward through the length of the transaction. Set to false</span>
-<span class="w">  </span><span class="c1">// to keep the address the same for the entire length of the transfer. Set</span>
-<span class="w">  </span><span class="c1">// false is usually used when the address is a peripheral driver and the</span>
-<span class="w">  </span><span class="c1">// register you are reading from updates. Set to true when you want to</span>
-<span class="w">  </span><span class="c1">// transfer a sequence of data, an array, from ram to a peripheral or another</span>
-<span class="w">  </span><span class="c1">// area of memory.</span>
-<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">source_increment</span><span class="p">;</span>
-<span class="w">  </span><span class="c1">// Same as source_increment but with the destination address.</span>
-<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">destination_increment</span><span class="p">;</span>
-<span class="w">  </span><span class="n">dma_transfer_width</span><span class="w"> </span><span class="n">source_transfer_width</span><span class="p">;</span>
-<span class="w">  </span><span class="n">dma_transfer_width</span><span class="w"> </span><span class="n">destination_transfer_width</span><span class="p">;</span>
-<span class="w">  </span><span class="n">dma_transfer_type</span><span class="w"> </span><span class="n">transfer_type</span><span class="p">;</span>
-<span class="p">};</span>
+<p>DMA isn't always faster. Configuring a transfer takes time, so for a few bytes,
+it's often faster if the processor transfers them.</p>
+<h2 id="drivers-using-dma-in-your-application">🧱 <strong>Drivers:</strong> Using DMA in your application</h2>
+<p>A driver that supports DMA uses it automatically, so your application usually
+doesn't have to configure it. These are common uses:</p>
+<table>
+<thead>
+<tr>
+<th>Peripheral</th>
+<th>What DMA does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../uart/">UART</a></td>
+<td>Stores received bytes in the receive buffer</td>
+</tr>
+<tr>
+<td><a href="../spi/">SPI</a> and <a href="../i2c/">I2C</a></td>
+<td>Transmits and receives data</td>
+</tr>
+<tr>
+<td><a href="../adc/">ADC</a></td>
+<td>Stores samples in memory at a constant rate</td>
+</tr>
+</tbody>
+</table>
+<p>Which drivers use DMA depends on the chip, and is explained in each driver's API
+docs.</p>
+<p>Most drivers wait until the transfer is complete. Your application determines
+what the processor does during this time, which is explained in <a href="../../user_guide/waiting/">How Waiting
+Works</a>.</p>
+<h3 id="channels-sharing-the-dma-controller"><strong>Channels:</strong> Sharing the DMA controller</h3>
+<p>A DMA controller has several <strong>channels</strong>, and each channel performs one
+transfer at a time. On many chips, each channel only supports certain
+peripherals, so two drivers may need the same channel. The channels of each
+peripheral are listed in the chip's reference manual.</p>
+<p>The driver determines what happens if its channel is already in use:</p>
+<ul>
+<li><strong>Its constructor throws an exception</strong>, such as
+  <code>hal::device_or_resource_busy</code>, if it needs the channel for as long as it
+  exists.</li>
+<li><strong>The processor transfers the data instead</strong>, if the driver only needs the
+  channel during a transfer. This is slower, but it works.</li>
+</ul>
+<p>To resolve a conflict, use a different peripheral. For example, if <code>usart1</code> and
+<code>i2c2</code> need the same channel, use <code>usart2</code> instead of <code>usart1</code>.</p>
+<h2 id="memory-copier-copying-memory">🖼️ <strong>Memory Copier:</strong> Copying memory</h2>
+<p>DMA can also copy data from one location in RAM to another, such as saving
+received data before new data overwrites it. This is what the
+<a href="https://libhal.github.io/api/libhal/main/memory_copier.html#_CPPv4N3hal13memory_copierE"><code>hal::memory_copier</code></a> interface is for:</p>
+<div class="highlight"><pre><span></span><code><span class="n">copier</span><span class="p">.</span><span class="n">copy</span><span class="p">({</span><span class="w"> </span><span class="n">received_data</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">saved_data</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p>Removed from the example above are the source and destination request number fields which are specific to the <code>lpc40</code> series. The burst count is also not present as well. If you're devices has such fields and are required to work, then add them to your data structure. Reading the above code should give you an idea of what a user must do in order to establish a dma transfer.</p>
-<p>Note the technique of using a strongly typed enumeration classes as binary control patterns. When making enumeration classes for each of your configuration parameters, it is wise to give the unique constants defined in the datasheet as the constants defined in the enum class. This way, the code for <code>setup_dma_transfer()</code> does not have to perform a translation from the value of the enum class to a value that the dma hardware can understand.</p>
-<p>When implementing the structure do the following:</p>
-<ol>
-<li>Open datasheet and search for the "DMA" section. Generally there will be a short synopsis about the device and what it supports.</li>
-<li>Read/skim the section on DMA. Locate the registers for controlling DMA and note what configurations it supports.</li>
-<li>Copy the dma structure above.</li>
-<li>Update the <code>dma_transfer_type</code> enum class fields with the set of values that match your device. If the enum class value codes cannot fit in std::uint8_t then the smallest size unsigned number that can fit your codes. If your device does not require or use such a construct, then simply delete the <code>dma_transfer_type</code> and <code>dma_transfer_type</code> field from the <code>dma</code> structure.</li>
-<li>Update <code>dma_transfer_width</code> enum class with the binary codes for your device's DMA transfer width.</li>
-<li>Add any other fields that are available for your dma besides channel selection.</li>
-</ol>
-<h3 id="implementing-the-setup_dma_transfer-function">Implementing the <code>setup_dma_transfer</code> function</h3>
-<p>The dma code should look like the following. Read the comments to get an idea of what is necessary to make this work.</p>
-<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">dma_channel_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
-
-<span class="c1">// We need to provide memory to hold the callbacks for each dma channel. When</span>
-<span class="c1">// the dma transfer is finished, an interrupt will be invoked. That interrupt</span>
-<span class="c1">// handler will invoke the dma callback in this list.</span>
-<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">callback</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">dma_channel_count</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dma_callbacks</span><span class="p">{</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">default_interrupt_handler</span><span class="p">,</span>
-<span class="p">};</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">handle_dma_interrupt</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
-<span class="kt">void</span><span class="w"> </span><span class="nf">initialize_dma</span><span class="p">();</span>
-
-<span class="c1">// Atomic flag for acquiring the dma</span>
-<span class="n">std</span><span class="o">::</span><span class="n">atomic_flag</span><span class="w"> </span><span class="n">dma_busy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ATOMIC_FLAG_INIT</span><span class="p">;</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">setup_dma_transfer</span><span class="p">(</span><span class="n">dma</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_configuration</span><span class="p">,</span>
-<span class="w">                        </span><span class="n">hal</span><span class="o">::</span><span class="n">callback</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_interrupt_callback</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="c1">// Step 1.</span>
-<span class="w">  </span><span class="c1">//</span>
-<span class="w">  </span><span class="c1">// Compose the configuration, control, and whatever other registers you need</span>
-<span class="w">  </span><span class="c1">// to setup the dma.</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">config_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">control_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Step 2.</span>
-<span class="w">  </span><span class="c1">//</span>
-<span class="w">  </span><span class="c1">// Acquire atomic lock using spin lock</span>
-<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">dma_busy</span><span class="p">.</span><span class="n">test_and_set</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_acquire</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">continue</span><span class="p">;</span><span class="w">  </span><span class="c1">// spin lock</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Step 3.</span>
-<span class="w">  </span><span class="c1">//</span>
-<span class="w">  </span><span class="c1">// Initialize dma (this should be a one shot and should return early if the</span>
-<span class="w">  </span><span class="c1">// dma has already been initialized).</span>
-<span class="w">  </span><span class="c1">// Ensure that this call does not throw an exception, if so, use</span>
-<span class="w">  </span><span class="n">initialize_dma</span><span class="p">();</span>
-
-<span class="w">  </span><span class="c1">// Step 4.</span>
-<span class="w">  </span><span class="c1">//</span>
-<span class="w">  </span><span class="c1">// Busy wait until a channel is available</span>
-<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Step 5.</span>
-<span class="w">    </span><span class="c1">//</span>
-<span class="w">    </span><span class="c1">// Check for an available channel.</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">available_channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... get available channel ... */</span>
-
-<span class="w">    </span><span class="c1">// Lets assume that if the channel number is above 8 then all channels are</span>
-<span class="w">    </span><span class="c1">// available.</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">available_channel</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="c1">// Step 6.</span>
-<span class="w">      </span><span class="c1">//</span>
-<span class="w">      </span><span class="c1">// Copy callback to the callback array</span>
-<span class="w">      </span><span class="n">dma_callbacks</span><span class="p">[</span><span class="n">available_channel</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_interrupt_callback</span><span class="p">;</span>
-
-<span class="w">      </span><span class="c1">// Step 7.</span>
-<span class="w">      </span><span class="c1">//</span>
-<span class="w">      </span><span class="c1">// Get &amp; setup dma channel</span>
-<span class="w">      </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">dma_channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_dma_channel_register</span><span class="p">(</span><span class="n">available_channel</span><span class="p">);</span>
-
-<span class="w">      </span><span class="n">dma_channel</span><span class="o">-&gt;</span><span class="n">source_address</span><span class="w"> </span><span class="o">=</span>
-<span class="w">        </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_configuration</span><span class="p">.</span><span class="n">source</span><span class="p">);</span>
-<span class="w">      </span><span class="n">dma_channel</span><span class="o">-&gt;</span><span class="n">destination_address</span><span class="w"> </span><span class="o">=</span>
-<span class="w">        </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_configuration</span><span class="p">.</span><span class="n">destination</span><span class="p">);</span>
-<span class="w">      </span><span class="n">dma_channel</span><span class="o">-&gt;</span><span class="n">control</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">control_value</span><span class="p">;</span>
-
-<span class="w">      </span><span class="c1">// Step 8.</span>
-<span class="w">      </span><span class="c1">//</span>
-<span class="w">      </span><span class="c1">// Start dma transfer</span>
-<span class="w">      </span><span class="n">dma_channel</span><span class="o">-&gt;</span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_value</span><span class="p">;</span>
-<span class="w">      </span><span class="k">break</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Step 9. Release lock</span>
-<span class="w">  </span><span class="n">dma_busy</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
-<span class="p">}</span>
-
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">initialize_dma</span><span class="p">()</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="c1">// You can use the fact that the dma is powered on to determine if the device</span>
-<span class="w">  </span><span class="c1">// has already been initialized.</span>
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_on</span><span class="p">(</span><span class="n">peripheral</span><span class="o">::</span><span class="n">gpdma</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Otherwise power it on</span>
-<span class="w">  </span><span class="n">power_on</span><span class="p">(</span><span class="n">peripheral</span><span class="o">::</span><span class="n">gpdma</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Turn on interrupts</span>
-<span class="w">  </span><span class="n">initialize_interrupts</span><span class="p">();</span>
-
-<span class="w">  </span><span class="c1">// enable the dma interrupt</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">enable_interrupt</span><span class="p">(</span><span class="n">irq</span><span class="o">::</span><span class="n">dma</span><span class="p">,</span><span class="w"> </span><span class="n">handle_dma_interrupt</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Replace this code with what enables the dma</span>
-<span class="w">  </span><span class="n">dma_reg</span><span class="o">-&gt;</span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">handle_dma_interrupt</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="c1">// The zero count from the LSB tells you where the least significant 1 is</span>
-<span class="w">  </span><span class="c1">// located. This allows the handled DMA interrupt callback to start at 0 and</span>
-<span class="w">  </span><span class="c1">// end at the last bit.</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">countr_zero</span><span class="p">(</span><span class="n">dma_reg</span><span class="o">-&gt;</span><span class="n">interrupt_status</span><span class="p">);</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">clear_mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// NOTE: This may not be necessary on your device</span>
-<span class="w">  </span><span class="n">dma_reg</span><span class="o">-&gt;</span><span class="n">interrupt_terminal_count_clear</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clear_mask</span><span class="p">;</span>
-<span class="w">  </span><span class="n">dma_reg</span><span class="o">-&gt;</span><span class="n">interrupt_error_clear</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clear_mask</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Call this channel's callback</span>
-<span class="w">  </span><span class="n">dma_callbacks</span><span class="p">[</span><span class="n">status</span><span class="p">]();</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Take the above code and update the code to fit the needs of your device.</p>
+<p>The <a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/demos/platforms/stm32f103c8.cpp">STM32F1
+demos</a>
+contain an implementation that uses a
+<a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE"><code>hal::stm32f1::dma_channel</code></a>.</p>
+<p>To use DMA in your own driver, see <a href="../../contributor_guide/arm/arm_cortex_m_bringup/#drivers-that-use-dma">Drivers that use
+DMA</a>.</p>
 
 
 
