@@ -2618,8 +2618,7 @@ connect two sensors to an STM32F103:</p>
 <span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">icm20948</span><span class="w"> </span><span class="nf">imu</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
 </code></pre></div>
 <p>On another platform, replace <code>hal::stm32f1::polled_i2c</code> with that platform's I2C
-driver. The pins that it uses are listed in its <a href="https://libhal.github.io/api/">API
-docs</a>.</p>
+driver. To find the pins that it uses, see <a href="../pins/">Finding Your Pins</a>.</p>
 <p>This is often all of the I2C code that an application requires, because the
 device drivers perform the transactions.</p>
 <p>These are the available drivers for an I2C bus:</p>
@@ -2799,8 +2798,7 @@ number by 2 to get the correct address, which is <code>0x48</code> in this examp
    platform.</li>
 <li>SDA is connected to SDA, and SCL to SCL. Unlike the wires of a UART, they
    don't cross.</li>
-<li>The wires are connected to the pins that the driver uses, which are
-   listed in its API docs.</li>
+<li>The wires are connected to the <a href="../pins/">pins</a> that the driver uses.</li>
 <li>Both wires have a pull-up resistor.</li>
 </ol>
 </details>

@@ -2012,10 +2012,9 @@ port driver.</p>
 in its datasheet, and pass them to the driver as
 <a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serial8settingsE"><code>hal::serial::settings</code></a>. The default settings are 115,200
 baud, no parity and one stop bit, which work with most devices.</p>
-<p>The pins that a port uses are determined by its driver, and are listed in the
-driver's <a href="https://libhal.github.io/api/">API docs</a>. To locate those pins on your
-board, refer to the board's <strong>pinout</strong>, which is a diagram that shows the name
-of each pin.</p>
+<p>The pins that a port uses are determined by its driver. <a href="../pins/">Finding Your
+Pins</a> explains how to look them up, and how to locate them on your
+board.</p>
 <h2 id="transmit-tx-sending-data">📤 <strong>Transmit (TX):</strong> Sending data</h2>
 <p><code>hal::write()</code> transmits text or bytes, and returns once all of the data has
 been transmitted:</p>

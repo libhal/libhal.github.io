@@ -2002,8 +2002,8 @@ pins PB4 and PB5:</p>
 <p>On another platform, replace <code>hal::stm32f1::pwm</code> with that platform's PWM
 driver.</p>
 <p>On many chips, only some of the pins support PWM, because each one is connected
-to a certain timer. The supported pins are listed in the driver's <a href="https://libhal.github.io/api/">API
-docs</a>. The STM32F1's driver verifies the pins
+to a certain timer. <a href="../pins/">Finding Your Pins</a> explains how to look up the
+supported pins. The STM32F1's driver verifies the pins
 when your program is compiled, so a pin that the timer doesn't support results
 in a compile error.</p>
 <p>The outputs can belong to your microcontroller, or to a separate chip that
