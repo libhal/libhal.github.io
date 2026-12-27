@@ -120,15 +120,15 @@ If libhal doesn't have a driver for your device, you can communicate with it
 through its channel. Most devices expect a command, and then transmit a
 response. For example, the command `0x9F` reads the [JEDEC
 ID](https://docs.buspirate.com/docs/devices/spi-flash-chips/) of an [SPI flash
-memory](https://en.wikipedia.org/wiki/Flash_memory#Serial_flash), such as the
-W25Q series. The first byte identifies the manufacturer, and the other two
-usually the type of memory and its capacity:
+memory](https://en.wikipedia.org/wiki/Flash_memory#Serial_flash), which
+identifies its manufacturer. Winbond, which makes the W25Q series, has the ID
+`0xEF`:
 
 ```cpp
-std::array<hal::byte, 3> read_id(hal::spi_channel& p_flash)
+hal::byte read_id(hal::spi_channel& p_flash)
 {
   std::lock_guard const selected(p_flash);
-  return hal::write_then_read<3>(p_flash, { 0x9F });
+  return hal::write_then_read<1>(p_flash, { 0x9F })[0];
 }
 ```
 
@@ -207,10 +207,10 @@ public:
     m_channel->configure({ .clock_rate = 10 * MHz });
   }
 
-  std::array<hal::byte, 3> read_id()
+  hal::byte read_id()
   {
     std::lock_guard const selected(*m_channel);
-    return hal::write_then_read<3>(*m_channel, { 0x9F });
+    return hal::write_then_read<1>(*m_channel, { 0x9F })[0];
   }
 
 private:

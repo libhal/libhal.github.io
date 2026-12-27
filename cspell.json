@@ -186,7 +186,8 @@
     "veltor",
     "vtable",
     "winget",
-    "Xtensa"
+    "Xtensa",
+    "Winbond"
   ],
   "ignorePaths": [
     "build/",
