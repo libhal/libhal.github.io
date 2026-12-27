@@ -1,15 +1,27 @@
 # I2C: Inter-Integrated Circuit
 
 I2C is a bus that connects a microcontroller to many chips with only two wires.
-It's commonly used for small sensors, small displays and memory chips.
+Many kinds of chips use it:
+
+- sensors
+- small displays
+- memory chips with a low capacity, for example to store settings
+- real-time clocks, which keep track of the date and time
+- battery chargers and monitors
+- expanders, which add more pins, ADC channels or PWM channels
+
+I2C is slow, often 100 or 400 kHz. Chips that transfer a lot of data, such as
+large displays, usually use [SPI](spi.md) instead.
 
 ## ⚙️ **Controller and Devices:** How I2C works
 
 Every device connects to the same two wires, which are called a **bus**:
 
 - **SDA** (serial data) carries the data, one bit at a time.
-- **SCL** (serial clock) alternates between low and high to indicate when each
-  bit is read.
+- **SCL** (serial clock) controls when each bit is read. On its **rising edge**,
+  when SCL goes from low to high, the receiver reads one bit from SDA. After its
+  **falling edge**, when SCL goes from high to low, the transmitter changes SDA
+  to the next bit.
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-bus.svg"
@@ -93,12 +105,28 @@ the TMP102:
 - **Start and stop:** SDA changes while SCL is high, which never happens within
   a byte. Reading a register needs a second start, before the device is
   addressed again.
-- **Bits:** SDA changes while SCL is low, and the receiver reads it while SCL is
-  high. The dots mark where each bit is read.
+- **Bits:** the arrows mark the rising edges of SCL, where the receiver reads
+  SDA. SDA only changes while SCL is low, so that it's stable when it's read.
 - **Read/write bit:** this bit follows the address. A 0 means that the
   controller will write, and a 1 means that it will read.
 - **ACK:** after 8 bits, the controller releases SDA, and the device pulls it
-  low to acknowledge the byte. If no device has this address, SDA stays high.
+  low to acknowledge the byte. If no device has this address, SDA stays high,
+  which is called a **NACK**.
+
+These are the two transactions from above, with one byte per row. The bits from
+the TMP102 are green:
+
+=== "Write a register"
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-write-waveform.svg"
+    </figure>
+
+=== "Read a register"
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/i2c-read-waveform.svg"
+    </figure>
 
 !!! example "Try it: the I2C Bus Visualizer"
 
@@ -161,9 +189,9 @@ These are the available drivers for an I2C bus:
 
 ### **Clock Rate:** Choosing the speed of the bus
 
-The clock rate determines the speed of the bus. The default is 100 kHz, which
-every I2C device supports. Many devices also support 400 kHz, and some support 1
-MHz.
+The clock rate is the number of bits that the bus transfers per second. The
+default is 100 kHz, which every I2C device supports. Many devices also support
+400 kHz, and some support 1 MHz.
 
 ```cpp
 hal::stm32f1::polled_i2c i2c(
@@ -399,8 +427,8 @@ By default, it waits 1 ms between attempts. If the bus is still in use after 25
 ms, it throws `hal::io_error`, because one of the wires is likely stuck low.
 Both times can be changed.
 
-If possible, use a single controller. This makes the bus simpler, and its
-problems easier to find.
+If possible, use a single controller, so that a transaction never has to wait
+for another controller.
 
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [bit_bang_i2c]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal12bit_bang_i2cE

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" role="img" aria-labelledby="i2c-bus-title" class="i2c-bus">
-  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to the supply voltage.</title>
+  <title id="i2c-bus-title">Two wires, SDA and SCL, run from your platform past a TMP102 and an ICM-20948. Each chip connects to both wires. A pull-up resistor connects each wire to 3.3 volts.</title>
   <style>
     .i2c-bus { display: block; width: 100%; max-width: 640px; margin: auto; font: 14px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .i2c-bus .box { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
@@ -16,7 +16,7 @@
   </style>
   <!-- Supply voltage and pull-up resistors -->
   <path class="wire supply" d="M140 22H190"/>
-  <text x="200" y="27">Supply voltage</text>
+  <text class="middle" x="165" y="14">3.3 V</text>
   <path class="wire sda" d="M150 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V128"/>
   <path class="wire scl" d="M180 22V38l7 4-14 7 14 7-14 7 14 7-14 7 7 4V156"/>
   <text x="200" y="64">Pull-up resistors</text>

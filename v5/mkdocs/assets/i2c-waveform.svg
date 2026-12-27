@@ -1,50 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 190" role="img" aria-labelledby="i2c-wave-title" class="i2c-wave">
-  <title id="i2c-wave-title">SDA and SCL during a transaction. SDA falls while SCL is high, which is the start. Nine bits follow, one for each clock pulse: the address 0x48 as 1001000, a 0 for a write, and a 0 from the TMP102 as the ACK. SDA rises while SCL is high, which is the stop.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 168" role="img" aria-labelledby="i2c-waveform-title" class="i2c-waveform">
+  <title id="i2c-waveform-title">SDA and SCL during a transaction. SDA falls while SCL is high, which is the start. Nine bits follow, one for each clock pulse: the address 0x48 as 1001000, a 0 for a write, and a 0 from the TMP102 as the ACK. Each bit is read on the rising edge of SCL. SDA rises while SCL is high, which is the stop.</title>
   <style>
-    .i2c-wave { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
-    .i2c-wave .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    .i2c-wave .sda { stroke: #1e88e5; }
-    .i2c-wave .scl { stroke: #f57c00; }
-    .i2c-wave .dot { fill: #1e88e5; }
-    .i2c-wave .platform { fill: #808080; fill-opacity: 0.16; }
-    .i2c-wave .device { fill: #43a047; fill-opacity: 0.3; }
-    .i2c-wave .name { font-weight: bold; }
-    .i2c-wave .end { text-anchor: end; }
+    .i2c-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-waveform .sda { stroke: #1e88e5; }
+    .i2c-waveform .scl { stroke: #f57c00; }
+    .i2c-waveform .dot { fill: #1e88e5; }
+    .i2c-waveform .arrow { fill: #f57c00; }
+    .i2c-waveform .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-waveform .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-waveform .name { font-weight: bold; }
+    .i2c-waveform .left { text-anchor: start; }
+    .i2c-waveform .end { text-anchor: end; }
   </style>
-  <!-- What the bits mean -->
-  <rect class="platform" x="69" y="24" width="236" height="140" rx="4"/>
-  <text class="name" x="187" y="17">Address 0x48</text>
-  <rect class="platform" x="307" y="24" width="32" height="140" rx="4"/>
-  <text class="name" x="323" y="17">Write</text>
-  <rect class="device" x="341" y="24" width="32" height="140" rx="4"/>
-  <text class="name" x="357" y="17">ACK</text>
-  <text class="name" x="50" y="17">Start</text>
-  <text class="name" x="401" y="17">Stop</text>
-  <text x="204" y="182">From the controller</text>
-  <text x="387" y="182">From the TMP102</text>
-  <!-- The value of each bit -->
-  <text x="88" y="44">1</text>
-  <text x="122" y="44">0</text>
-  <text x="156" y="44">0</text>
-  <text x="190" y="44">1</text>
-  <text x="224" y="44">0</text>
-  <text x="258" y="44">0</text>
-  <text x="292" y="44">0</text>
-  <text x="326" y="44">0</text>
-  <text x="360" y="44">0</text>
-  <!-- The wires -->
-  <text class="end" x="34" y="84">SDA</text>
-  <text class="end" x="34" y="144">SCL</text>
-  <path class="wire sda" d="M42 62L54 62L57 96L69 96L72 62L103 62L106 96L171 96L174 62L205 62L208 96L398 96L401 62L416 62"/>
-  <path class="wire scl" d="M42 122L63 122L66 156L78 156L81 122L95 122L98 156L112 156L115 122L129 122L132 156L146 156L149 122L163 122L166 156L180 156L183 122L197 122L200 156L214 156L217 122L231 122L234 156L248 156L251 122L265 122L268 156L282 156L285 122L299 122L302 156L316 156L319 122L333 122L336 156L350 156L353 122L367 122L370 156L384 156L387 122L416 122"/>
-  <!-- A dot marks where each bit is read -->
-  <circle class="dot" cx="88" cy="62" r="5"/>
-  <circle class="dot" cx="122" cy="96" r="5"/>
-  <circle class="dot" cx="156" cy="96" r="5"/>
-  <circle class="dot" cx="190" cy="62" r="5"/>
-  <circle class="dot" cx="224" cy="96" r="5"/>
-  <circle class="dot" cx="258" cy="96" r="5"/>
-  <circle class="dot" cx="292" cy="96" r="5"/>
-  <circle class="dot" cx="326" cy="96" r="5"/>
-  <circle class="dot" cx="360" cy="96" r="5"/>
+  <!-- Row 1 -->
+  <rect class="controller" x="69" y="22" width="236" height="122" rx="4"/>
+  <text class="name" x="187" y="15">Address 0x48</text>
+  <rect class="controller" x="307" y="22" width="32" height="122" rx="4"/>
+  <text class="name" x="323" y="15">Write</text>
+  <rect class="device" x="341" y="22" width="32" height="122" rx="4"/>
+  <text class="name" x="357" y="15">ACK</text>
+  <text class="name" x="48" y="15">Start</text>
+  <text class="name" x="403" y="15">Stop</text>
+  <text x="85" y="38">1</text>
+  <text x="119" y="38">0</text>
+  <text x="153" y="38">0</text>
+  <text x="187" y="38">1</text>
+  <text x="221" y="38">0</text>
+  <text x="255" y="38">0</text>
+  <text x="289" y="38">0</text>
+  <text x="323" y="38">0</text>
+  <text x="357" y="38">0</text>
+  <text class="end" x="30" y="67">SDA</text>
+  <text class="end" x="30" y="123">SCL</text>
+  <path class="wire sda" d="M42 46L52 46L55 80L69 80L72 46L103 46L106 80L171 80L174 46L205 46L208 80L401 80L404 46L418 46"/>
+  <path class="wire scl" d="M42 102L62 102L65 136L83 136L87 102L98 102L101 136L117 136L121 102L132 102L135 136L151 136L155 102L166 102L169 136L185 136L189 102L200 102L203 136L219 136L223 102L234 102L237 136L253 136L257 102L268 102L271 136L287 136L291 102L302 102L305 136L321 136L325 102L336 102L339 136L355 136L359 102L370 102L373 136L387 136L390 102L418 102"/>
+  <circle class="dot" cx="85" cy="46" r="4.5"/>
+  <path class="arrow" d="M85 113l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="80" r="4.5"/>
+  <path class="arrow" d="M119 113l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="80" r="4.5"/>
+  <path class="arrow" d="M153 113l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="46" r="4.5"/>
+  <path class="arrow" d="M187 113l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="80" r="4.5"/>
+  <path class="arrow" d="M221 113l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="80" r="4.5"/>
+  <path class="arrow" d="M255 113l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="80" r="4.5"/>
+  <path class="arrow" d="M289 113l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="80" r="4.5"/>
+  <path class="arrow" d="M323 113l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="80" r="4.5"/>
+  <path class="arrow" d="M357 113l6 11h-12z"/>
+  <text x="204" y="160">From the controller</text>
+  <text x="387" y="160">From the TMP102</text>
 </svg>
