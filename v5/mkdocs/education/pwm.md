@@ -77,8 +77,8 @@ On another platform, replace `hal::stm32f1::pwm` with that platform's PWM
 driver.
 
 On many chips, only some of the pins support PWM, because each one is connected
-to a certain timer. The supported pins are listed in the driver's [API
-docs](https://libhal.github.io/api/). The STM32F1's driver verifies the pins
+to a certain timer. [Finding Your Pins](pins.md) explains how to look up the
+supported pins. The STM32F1's driver verifies the pins
 when your program is compiled, so a pin that the timer doesn't support results
 in a compile error.
 

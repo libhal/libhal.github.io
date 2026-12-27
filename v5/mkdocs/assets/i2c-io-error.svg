@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 130" role="img" aria-labelledby="i2c-io-error-title" class="i2c-io-error">
+  <title id="i2c-io-error-title">SDA and SCL during the first five bits of the address 0x48. During the fourth bit, noise pulls SDA low and then releases it, while SCL is high.</title>
+  <style>
+    .i2c-io-error { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-io-error .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-io-error .sda { stroke: #0097a7; }
+    .i2c-io-error .scl { stroke: #f57c00; }
+    .i2c-io-error .dot { fill: #0097a7; }
+    .i2c-io-error .arrow { fill: #f57c00; }
+    .i2c-io-error .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-io-error .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-io-error .name { font-weight: bold; }
+    .i2c-io-error .left { text-anchor: start; }
+    .i2c-io-error .end { text-anchor: end; }
+    .i2c-io-error .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .i2c-io-error .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .i2c-io-error .expected { stroke-dasharray: 1 6; }
+    .i2c-io-error .own { stroke: #808080; }
+    .i2c-io-error .time { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <text class="name" x="48" y="15">Start</text>
+  <rect class="controller" x="69" y="22" width="202" height="102" rx="4"/>
+  <rect class="problem" x="273" y="22" width="66" height="102" rx="4"/>
+  <rect class="controller" x="341" y="22" width="66" height="102" rx="4"/>
+  <text class="name" x="170" y="15">Address 0x48</text>
+  <text class="name" x="306" y="15">Noise on SDA</text>
+  <text x="98" y="38">1</text>
+  <text x="166" y="38">0</text>
+  <text x="234" y="38">0</text>
+  <text x="302" y="38">1</text>
+  <text x="370" y="38">0</text>
+  <text class="end" x="30" y="62">SDA</text>
+  <text class="end" x="30" y="108">SCL</text>
+  <path class="wire sda" d="M42 46L52 46L55 70L69 70L72 46L137 46L140 70L273 70L276 46L313 46L316 70L323 70L326 46L341 46L344 70L420 70"/>
+  <path class="wire scl" d="M42 92L62 92L65 116L96 116L100 92L130 92L133 116L164 116L168 92L198 92L201 116L232 116L236 92L266 92L269 116L300 116L304 92L334 92L337 116L368 116L372 92L402 92L405 116L420 116"/>
+  <circle class="dot" cx="98" cy="46" r="4.5"/>
+  <path class="arrow" d="M98 98l6 11h-12z"/>
+  <circle class="dot" cx="166" cy="70" r="4.5"/>
+  <path class="arrow" d="M166 98l6 11h-12z"/>
+  <circle class="dot" cx="234" cy="70" r="4.5"/>
+  <path class="arrow" d="M234 98l6 11h-12z"/>
+  <circle class="dot" cx="302" cy="46" r="4.5"/>
+  <path class="arrow" d="M302 98l6 11h-12z"/>
+  <circle class="dot" cx="370" cy="70" r="4.5"/>
+  <path class="arrow" d="M370 98l6 11h-12z"/>
+</svg>
