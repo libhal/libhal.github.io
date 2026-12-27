@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 84" role="img" aria-labelledby="schmitt-trigger-title" class="schmitt-trigger">
+  <title id="schmitt-trigger-title">The symbol of a Schmitt trigger: a triangle with a small loop inside, and a wire on each side.</title>
+  <style>
+    .schmitt-trigger { display: block; width: 100%; margin: auto; }
+    .schmitt-trigger .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 3; stroke-linejoin: round; }
+    .schmitt-trigger .loop { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <path class="part" d="M154 42H110M54 42H6"/>
+  <path class="part" d="M110 8V76L54 42Z"/>
+  <path class="loop" d="M76 50H94V34H104M86 50V34H94"/>
+</svg>

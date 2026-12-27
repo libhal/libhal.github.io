@@ -92,6 +92,12 @@ a:visited code {
   width: 100%;
 }
 
+/* Equations: large enough to read the subscripts */
+math[display="block"] {
+  font-size: 1.6em;
+  margin: 0.6em 0;
+}
+
 /* Diagrams that are narrower than the page */
 .md-typeset .mermaid {
   text-align: center;
