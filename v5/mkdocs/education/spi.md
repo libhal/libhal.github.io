@@ -165,9 +165,18 @@ hal::spi_bus_manager bus(
 ```
 
 **A thread must not select two devices at the same time.** Both devices would
-drive the CIPO wire. If one pulls it high while the other pulls it low, this
-creates a short circuit, and the resulting current can destroy both chips. The
-manager prevents this. With a `hal::no_op_lock`, it throws
+drive the CIPO wire. If one transmits a 1 while the other transmits a 0, this
+creates a **short circuit**:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/spi-short-circuit.svg"
+</figure>
+
+In this example, the flash memory connects the wire to its supply voltage, and
+the display connects it to ground. Nothing limits the current, so it can destroy
+both chips.
+
+The manager prevents this. With a `hal::no_op_lock`, it throws
 `hal::device_or_resource_busy`. With a real lock, the thread waits for itself
 and never continues, which is called a **deadlock**.
 

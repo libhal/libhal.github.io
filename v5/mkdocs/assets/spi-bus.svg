@@ -6,9 +6,9 @@
     .spi-bus .end { text-anchor: end; }
     .spi-bus .chip { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
     .spi-bus .wire { fill: none; stroke-width: 2.5; }
-    .spi-bus .sck { stroke: #1e88e5; } .spi-bus .copi { stroke: #2e7d32; }
-    .spi-bus .cipo { stroke: #8e24aa; } .spi-bus .select { stroke: #ef6c00; }
-    .spi-bus .dsck { fill: #1e88e5; } .spi-bus .dcopi { fill: #2e7d32; } .spi-bus .dcipo { fill: #8e24aa; }
+    .spi-bus .sck { stroke: #f57c00; } .spi-bus .copi { stroke: #0097a7; }
+    .spi-bus .cipo { stroke: #43a047; } .spi-bus .select { stroke: #808080; }
+    .spi-bus .dsck { fill: #f57c00; } .spi-bus .dcopi { fill: #0097a7; } .spi-bus .dcipo { fill: #43a047; }
   </style>
   <rect class="chip" x="4" y="30" width="116" height="272" rx="6"/>
   <text class="name" x="62" y="20">Controller</text>
