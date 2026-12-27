@@ -228,6 +228,8 @@ the processor can divide by those the fastest.
     an average. Use an unsigned type for the sum, because signed numbers need
     extra instructions to round negative values correctly.
 
+    [Compare the instructions][divide_godbolt] on Compiler Explorer.
+
 ## 🎙️ **Sample Rate:** Sampling at a constant rate
 
 Audio and vibration measurements require a constant time between samples. If
@@ -366,5 +368,6 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
 [adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
+[divide_godbolt]: https://godbolt.org/z/5c4Kscvaj
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
 [stream_adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E
