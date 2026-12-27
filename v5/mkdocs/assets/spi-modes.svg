@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 436" role="img" aria-labelledby="spi-modes-title" class="spi-modes">
+  <title id="spi-modes-title">SCK and the data in the four SPI modes, while CS is low. In m0, SCK is low between transfers, and each bit is read on the rising edge. In m1, it is also low, and each bit is read on the falling edge. In m2, SCK is high between transfers, and each bit is read on the falling edge. In m3, it is also high, and each bit is read on the rising edge.</title>
+  <style>
+    .spi-modes { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .spi-modes .name { font-weight: bold; }
+    .spi-modes .end { text-anchor: end; }
+    .spi-modes .middle { text-anchor: middle; }
+    .spi-modes .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .spi-modes .select { stroke: #808080; }
+    .spi-modes .sck { stroke: #f57c00; }
+    .spi-modes .data { stroke: #0097a7; }
+    .spi-modes .guide { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .spi-modes .arrow { fill: #f57c00; }
+    .spi-modes .dot { fill: #0097a7; }
+  </style>
+  <text class="end" x="46" y="20">CS</text>
+  <path class="wire select" d="M56 4L78 4L82 26L394 26L398 4L430 4"/>
+  <!-- m0 -->
+  <text class="name" x="56" y="54">m0: CPOL 0, CPHA 0</text>
+  <text class="end" x="430" y="54">Read on the rising edge</text>
+  <text class="end" x="46" y="80">SCK</text>
+  <text class="end" x="46" y="120">Data</text>
+  <path class="guide" d="M117 64V126M183 64V126M249 64V126M315 64V126"/>
+  <path class="wire sck" d="M56 86L115 86L119 64L148 64L152 86L181 86L185 64L214 64L218 86L247 86L251 64L280 64L284 86L313 86L317 64L346 64L350 86L430 86"/>
+  <path class="wire data" d="M84 104L148 104L152 126L280 126L284 104L348 104"/>
+  <path class="arrow" d="M117 69l6 11h-12z"/>
+  <circle class="dot" cx="117" cy="104" r="4.5"/>
+  <text class="middle" x="126" y="120">1</text>
+  <path class="arrow" d="M183 69l6 11h-12z"/>
+  <circle class="dot" cx="183" cy="126" r="4.5"/>
+  <text class="middle" x="192" y="120">0</text>
+  <path class="arrow" d="M249 69l6 11h-12z"/>
+  <circle class="dot" cx="249" cy="126" r="4.5"/>
+  <text class="middle" x="258" y="120">0</text>
+  <path class="arrow" d="M315 69l6 11h-12z"/>
+  <circle class="dot" cx="315" cy="104" r="4.5"/>
+  <text class="middle" x="324" y="120">1</text>
+  <!-- m1 -->
+  <text class="name" x="56" y="154">m1: CPOL 0, CPHA 1</text>
+  <text class="end" x="430" y="154">Read on the falling edge</text>
+  <text class="end" x="46" y="180">SCK</text>
+  <text class="end" x="46" y="220">Data</text>
+  <path class="guide" d="M150 164V226M216 164V226M282 164V226M348 164V226"/>
+  <path class="wire sck" d="M56 186L115 186L119 164L148 164L152 186L181 186L185 164L214 164L218 186L247 186L251 164L280 164L284 186L313 186L317 164L346 164L350 186L430 186"/>
+  <path class="wire data" d="M117 204L181 204L185 226L313 226L317 204L381 204"/>
+  <path class="arrow" d="M150 181l6 -11h-12z"/>
+  <circle class="dot" cx="150" cy="204" r="4.5"/>
+  <text class="middle" x="159" y="220">1</text>
+  <path class="arrow" d="M216 181l6 -11h-12z"/>
+  <circle class="dot" cx="216" cy="226" r="4.5"/>
+  <text class="middle" x="225" y="220">0</text>
+  <path class="arrow" d="M282 181l6 -11h-12z"/>
+  <circle class="dot" cx="282" cy="226" r="4.5"/>
+  <text class="middle" x="291" y="220">0</text>
+  <path class="arrow" d="M348 181l6 -11h-12z"/>
+  <circle class="dot" cx="348" cy="204" r="4.5"/>
+  <text class="middle" x="357" y="220">1</text>
+  <!-- m2 -->
+  <text class="name" x="56" y="254">m2: CPOL 1, CPHA 0</text>
+  <text class="end" x="430" y="254">Read on the falling edge</text>
+  <text class="end" x="46" y="280">SCK</text>
+  <text class="end" x="46" y="320">Data</text>
+  <path class="guide" d="M117 264V326M183 264V326M249 264V326M315 264V326"/>
+  <path class="wire sck" d="M56 264L115 264L119 286L148 286L152 264L181 264L185 286L214 286L218 264L247 264L251 286L280 286L284 264L313 264L317 286L346 286L350 264L430 264"/>
+  <path class="wire data" d="M84 304L148 304L152 326L280 326L284 304L348 304"/>
+  <path class="arrow" d="M117 281l6 -11h-12z"/>
+  <circle class="dot" cx="117" cy="304" r="4.5"/>
+  <text class="middle" x="126" y="320">1</text>
+  <path class="arrow" d="M183 281l6 -11h-12z"/>
+  <circle class="dot" cx="183" cy="326" r="4.5"/>
+  <text class="middle" x="192" y="320">0</text>
+  <path class="arrow" d="M249 281l6 -11h-12z"/>
+  <circle class="dot" cx="249" cy="326" r="4.5"/>
+  <text class="middle" x="258" y="320">0</text>
+  <path class="arrow" d="M315 281l6 -11h-12z"/>
+  <circle class="dot" cx="315" cy="304" r="4.5"/>
+  <text class="middle" x="324" y="320">1</text>
+  <!-- m3 -->
+  <text class="name" x="56" y="354">m3: CPOL 1, CPHA 1</text>
+  <text class="end" x="430" y="354">Read on the rising edge</text>
+  <text class="end" x="46" y="380">SCK</text>
+  <text class="end" x="46" y="420">Data</text>
+  <path class="guide" d="M150 364V426M216 364V426M282 364V426M348 364V426"/>
+  <path class="wire sck" d="M56 364L115 364L119 386L148 386L152 364L181 364L185 386L214 386L218 364L247 364L251 386L280 386L284 364L313 364L317 386L346 386L350 364L430 364"/>
+  <path class="wire data" d="M117 404L181 404L185 426L313 426L317 404L381 404"/>
+  <path class="arrow" d="M150 369l6 11h-12z"/>
+  <circle class="dot" cx="150" cy="404" r="4.5"/>
+  <text class="middle" x="159" y="420">1</text>
+  <path class="arrow" d="M216 369l6 11h-12z"/>
+  <circle class="dot" cx="216" cy="426" r="4.5"/>
+  <text class="middle" x="225" y="420">0</text>
+  <path class="arrow" d="M282 369l6 11h-12z"/>
+  <circle class="dot" cx="282" cy="426" r="4.5"/>
+  <text class="middle" x="291" y="420">0</text>
+  <path class="arrow" d="M348 369l6 11h-12z"/>
+  <circle class="dot" cx="348" cy="404" r="4.5"/>
+  <text class="middle" x="357" y="420">1</text>
+</svg>
