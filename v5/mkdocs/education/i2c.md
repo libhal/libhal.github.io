@@ -90,8 +90,9 @@ the TMP102:
 --8<-- "assets/i2c-waveform.svg"
 </figure>
 
-- **Start and stop:** SDA changes while SCL is high. This only happens at the
-  start and the end of a transaction.
+- **Start and stop:** SDA changes while SCL is high, which never happens within
+  a byte. Reading a register needs a second start, before the device is
+  addressed again.
 - **Bits:** SDA changes while SCL is low, and the receiver reads it while SCL is
   high. The dots mark where each bit is read.
 - **Read/write bit:** this bit follows the address. A 0 means that the
