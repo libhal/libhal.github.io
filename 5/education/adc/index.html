@@ -963,55 +963,22 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#learning-about-adcs" class="md-nav__link">
+  <a href="#samples-and-resolution-how-an-adc-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Learning about ADCs
+        ⚙️ Samples and Resolution: How an ADC works
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#adc-interfaces-and-how-to-use-them" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ADC interfaces and how to use them
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="ADC interfaces and how to use them">
+    <nav class="md-nav" aria-label="⚙️ Samples and Resolution: How an ADC works">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#how-adc-upscaling-works" class="md-nav__link">
+  <a href="#learn-more-about-adcs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How ADC upscaling works
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#using-upscaled-adc-values-for-math" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using upscaled ADC values for math
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#performance-of-scaled-values" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Performance of scaled values
+        Learn more about ADCs
       
     </span>
   </a>
@@ -1024,22 +991,33 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#adc-utilities" class="md-nav__link">
+  <a href="#channels-reading-a-voltage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ADC Utilities
+        🧱 Channels: Reading a voltage
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="ADC Utilities">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rescaling-converting-a-reading-to-another-unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔢 Rescaling: Converting a reading to another unit
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔢 Rescaling: Converting a reading to another unit">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#adc-scaler-apis" class="md-nav__link">
+  <a href="#voltage-divider-measuring-a-higher-voltage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ADC scaler APIs
+        Voltage Divider: Measuring a higher voltage
       
     </span>
   </a>
@@ -1047,10 +1025,10 @@ You're not viewing the latest version.
 </li>
         
           <li class="md-nav__item">
-  <a href="#adaptor-classes" class="md-nav__link">
+  <a href="#averaging-reducing-noise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Adaptor classes
+        Averaging: Reducing noise
       
     </span>
   </a>
@@ -1063,10 +1041,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#building-drivers-that-take-haladcn" class="md-nav__link">
+  <a href="#sample-rate-sampling-at-a-constant-rate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building Drivers that take hal::adcN
+        🎙️ Sample Rate: Sampling at a constant rate
       
     </span>
   </a>
@@ -1074,10 +1052,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#implementing-the-adc-interface" class="md-nav__link">
+  <a href="#using-an-adc-writing-a-class-that-needs-one" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Implementing the ADC interface
+        🛠️ Using an ADC: Writing a class that needs one
       
     </span>
   </a>
@@ -1085,102 +1063,13 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-this-design-choice" class="md-nav__link">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why this design choice?
+        🔧 Troubleshooting: When something goes wrong
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Why this design choice?">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-not-provide-a-single-interface-w-a-bit-width-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why not provide a single interface w/ a bit-width API?
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Why not provide a single interface w/ a bit-width API?">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#problem-1-2-virtual-calls-needed-to-realize-the-value" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Problem #1: 2 virtual calls needed to realize the value
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#problem-2-caching-bit-width-in-drivers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Problem #2: Caching bit-width in drivers
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#problem-3-computational-complexity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Problem #3: Computational complexity
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#problem-4-why-not-return-both" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Problem #4: Why not return both?
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#conclusion-about-bit-width-apis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Conclusion about bit-width APIs
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#benchmarks-against-other-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Benchmarks against other options
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1994,731 +1883,602 @@ You're not viewing the latest version.
 
 
 <h1 id="adc-analog-to-digital-converter">ADC: Analog to Digital Converter</h1>
+<p>An ADC converts an analog voltage into a number. It's used to read sensors with
+an analog output, such as knobs, light sensors and microphones, and to measure
+the voltage of a battery.</p>
+<h2 id="samples-and-resolution-how-an-adc-works">⚙️ <strong>Samples and Resolution:</strong> How an ADC works</h2>
+<p>A digital pin can only read a high or a low level, but the voltage of an analog
+signal can be anything in between. An ADC measures this voltage at a certain
+moment and converts it into a number. Each measurement is called a <strong>sample</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="adc-title" class="adc-sampling">
+  <title id="adc-title">A voltage that changes smoothly over time between 0 and 3.3 volts. An ADC measures it at regular moments, shown as dots. A reading of 0 means 0 volts, and 65,535 means 3.3 volts.</title>
+  <style>
+    .adc-sampling { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-sampling .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-sampling .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-sampling .signal { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-sampling .sample { fill: none; stroke: #ef6c00; stroke-width: 1.5; opacity: 0.6; }
+    .adc-sampling .dot { fill: #ef6c00; }
+    .adc-sampling .bluedot { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+  </style>
+  <text x="4" y="24">65,535 (3.3 V)</text>
+  <path class="limit" d="M40 32H424"/>
+  <path class="axis" d="M40 32V210H424"/>
+  <text x="4" y="228">0 (0 V)</text>
+  <text x="386" y="228">Time</text>
+  <path class="sample" d="M56 210V85.5"/><circle class="dot" cx="56" cy="85.5" r="5"/>
+  <path class="sample" d="M88 210V73.0"/><circle class="dot" cx="88" cy="73.0" r="5"/>
+  <path class="sample" d="M120 210V87.3"/><circle class="dot" cx="120" cy="87.3" r="5"/>
+  <path class="sample" d="M152 210V93.8"/><circle class="dot" cx="152" cy="93.8" r="5"/>
+  <path class="sample" d="M184 210V82.7"/><circle class="dot" cx="184" cy="82.7" r="5"/>
+  <path class="sample" d="M216 210V82.8"/><circle class="dot" cx="216" cy="82.8" r="5"/>
+  <path class="sample" d="M248 210V117.1"/><circle class="dot" cx="248" cy="117.1" r="5"/>
+  <path class="sample" d="M280 210V164.1"/><circle class="dot" cx="280" cy="164.1" r="5"/>
+  <path class="sample" d="M312 210V181.1"/><circle class="dot" cx="312" cy="181.1" r="5"/>
+  <path class="sample" d="M344 210V158.9"/><circle class="dot" cx="344" cy="158.9" r="5"/>
+  <path class="sample" d="M376 210V131.1"/><circle class="dot" cx="376" cy="131.1" r="5"/>
+  <path class="sample" d="M408 210V125.4"/><circle class="dot" cx="408" cy="125.4" r="5"/>
+  <path class="signal" d="M40 105.6L44 99.9L48 94.6L52 89.7L56 85.5L60 81.7L64 78.6L68 76.2L72 74.3L76 73.1L80 72.6L84 72.5L88 73.0L92 74.0L96 75.3L100 77.0L104 78.9L108 81.0L112 83.1L116 85.2L120 87.3L124 89.1L128 90.8L132 92.1L136 93.2L140 93.9L144 94.2L148 94.2L152 93.8L156 93.1L160 92.0L164 90.7L168 89.2L172 87.6L176 85.9L180 84.3L184 82.7L188 81.3L192 80.2L196 79.4L200 79.1L204 79.2L208 79.8L212 81.0L216 82.8L220 85.2L224 88.2L228 91.8L232 95.9L236 100.6L240 105.7L244 111.2L248 117.1L252 123.2L256 129.4L260 135.7L264 141.9L268 147.9L272 153.7L276 159.1L280 164.1L284 168.5L288 172.4L292 175.6L296 178.1L300 179.9L304 181.0L308 181.4L312 181.1L316 180.0L320 178.4L324 176.1L328 173.4L332 170.2L336 166.7L340 162.9L344 158.9L348 154.9L352 150.9L356 146.9L360 143.2L364 139.6L368 136.4L372 133.6L376 131.1L380 129.0L384 127.4L388 126.2L392 125.4L396 124.9L400 124.8L404 125.0L408 125.4L412 125.9L416 126.5L420 127.1"/>
+  <path class="bluedot" d="M70 248H98"/><text x="106" y="252">Voltage on the pin</text>
+  <circle class="dot" cx="262" cy="248" r="5"/><text x="274" y="252">Readings</text>
+</svg>
+
+</figure>
+
+<p>The ADC measures the voltage of the pin relative to a <strong>reference voltage</strong>,
+which is often the chip's supply voltage, such as 3.3 V. A reading of 0 means 0
+V, and the maximum reading means that the voltage of the pin is equal to the
+reference voltage.</p>
+<p>The <strong>resolution</strong> is the number of different values that the ADC can return. A
+12-bit ADC has 4,096 values. With a 3.3 V reference, they're about 0.8 mV apart.</p>
 <div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>This document describes the ADC for libhal 5.0.0 which is not out yet.</p>
+<p class="admonition-title">Don't go above the reference voltage</p>
+<p>A higher voltage causes current to flow into the chip through parts of the
+pin that aren't designed for it, which can overheat and destroy them. Check
+the limits in your chip's datasheet, because analog pins can be more
+sensitive than digital ones. For example, some digital pins of an STM32F103
+survive 5 V, but its analog pins don't. See <a href="#voltage-divider-measuring-a-higher-voltage">Voltage
+Divider</a>.</p>
 </div>
-<p>Welcome to the libhal adc tutorial. ADCs are used to sample analog voltage
-signals and convert them into a number that can be used by controllers to sense
-the world .</p>
-<h2 id="learning-about-adcs">Learning about ADCs</h2>
-<p>To learn more about ADCs we have made a list of online resources to learn:</p>
-<ul>
-<li><a href="https://learn.sparkfun.com/tutorials/analog-to-digital-conversion/all">Sparkfun Tutorial</a>:
-  (RECOMMENDED) Quick and easy to understand.</li>
-<li><a href="https://www.youtube.com/watch?v=g4BvbAKNQ90">element14 ADC tutorial video</a>:
-  A great 10min long video that goes into the many different ADC
-  implementations and how they convert voltages into decimal numbers.</li>
-</ul>
-<h2 id="adc-interfaces-and-how-to-use-them">ADC interfaces and how to use them</h2>
-<p>libhal has 4 ADC interfaces. Each is suffixed with the bit resolution of the
-ADC.</p>
-<ul>
-<li><code>hal::adc8</code>: for ADCs with 8 bits or below</li>
-<li><code>hal::adc16</code>: for ADCs with 9 to 16 bits</li>
-<li><code>hal::adc24</code>: for ADCs with 17 to 24 bits</li>
-<li><code>hal::adc32</code>: for ADCs with 25 to 32 bits</li>
-</ul>
-<p>Different applications require different resolutions of analog measurement.</p>
-<ul>
-<li><code>hal::adc8</code> for when resolution is not very important and can be low</li>
-<li><code>hal::adc16</code> will be the most common ADC version and will suite most general
-  use cases</li>
-<li><code>hal::adc24</code> is for applications that need high precision</li>
-<li><code>hal::adc32</code> is for applications that need extremely high precision</li>
-</ul>
-<p>The ADC interfaces have a singular API which is <code>read()</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// Returns value from 0 to 255</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="nf">hal::adc8::read</span><span class="p">();</span>
-<span class="c1">// Returns value from 0 to 65,535</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">hal::adc16::read</span><span class="p">();</span>
-<span class="c1">// Returns value from 0 to 16,777,215</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="nf">hal::adc24::read</span><span class="p">();</span>
-<span class="c1">// Returns value from 0 to 4,294,967,295</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="nf">hal::adc32::read</span><span class="p">();</span>
-</code></pre></div>
-<p>The <code>read()</code> API returns a value between <code>0</code> and the maximum value
-representable for that bit-width. Drivers that are not exactly the bit-width of
-the adc they represent must upscale their ADC values to match the ADC they are
-implementing. For example a 9-bit ADC would need to perform an upscale to
-16-bits.</p>
-<h3 id="how-adc-upscaling-works">How ADC upscaling works</h3>
-<p>libhal provides an integer upscaling facility in:</p>
-<div class="highlight"><pre><span></span><code><span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">incoming_bit_width</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">upscaled_bit_width</span><span class="o">&gt;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="n">container_int_t</span><span class="o">&lt;</span><span class="n">upscaled_bit_width</span><span class="o">&gt;</span><span class="w"> </span><span class="n">upscale</span><span class="p">(</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unsigned_integral</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">p_value</span><span class="p">);</span>
-</code></pre></div>
-<p>This may look pretty complicated but lets see it in use:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">my_adc::read</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">adc_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... acquire 9-bit sample ... */</span><span class="p">;</span>
-<span class="w">  </span><span class="c1">// scale 9-bit sample to 16-bits</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">upscale</span><span class="o">&lt;</span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">adc_value</span><span class="p">);</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>The key to proportional upscaling is replicating the original bits into the
-larger bit depth through shifting and bitwise OR operations. Consider upscaling
-an 8-bit value to 16 bits:</p>
-<div class="highlight"><pre><span></span><code>8-bit value:          10110101 (decimal 181)
-Naive padding:        10110101 00000000 (decimal 46,336)
-Bit duplication:      10110101 10110101 (decimal 46,421)
-</code></pre></div>
-<p>Zero-padding (left shifting) multiplies the value by 256, which distorts the
-proportional relationship. More importantly, zero-padding can never reach the
-maximum 16-bit value (65,535) as the lower bits are always 0. Similarly,
-padding with 1s means you can never reach 0 in the larger bit depth.</p>
-<p>To demonstrate this distortion, let's look at the middle value of a <code>uint8_t</code>
-(127):</p>
-<div class="highlight"><pre><span></span><code>8-bit middle:         01111111 (decimal 127, 49.803% of 256)
-Naive padding:        01111111 00000000 (decimal 32,512)
-Bit duplication:      01111111 01111111 (decimal 32,767)
-</code></pre></div>
-<p>With naive zero-padding, 32,512 is only 49.61% of the 16-bit maximum (65,535),
-creating a proportional error of 0.193%. In contrast, bit duplication yields
-32,767, which is exactly 50% of 65,535, maintaining the correct proportional
-relationship from the original 8-bit value.</p>
-<p>Bit duplication ensures that all values maintain their relative positions when
-scaled up - when the input is 0, the output is 0, and when the input is max
-(255), the output is max (65,535). This makes it ideal for ADC upscaling where
-maintaining proportional relationships across the entire range is crucial.</p>
-<h3 id="using-upscaled-adc-values-for-math">Using upscaled ADC values for math</h3>
-<p>Typically, ADC values are used to scale other values. Lets take a very
-rudimentary example of a potentiometer with 350 degrees of movement.</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">adc_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">350</span><span class="p">;</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">u16_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">();</span>
+<h3 id="learn-more-about-adcs">Learn more about ADCs</h3>
+<p><strong>🎥 Watch:</strong> this 10 minute video by element14 shows the different kinds of
+ADCs, and how each one works.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/g4BvbAKNQ90" title="How Do ADCs Work?, a video by element14" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
 
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">u16_sample</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_adc</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="c1">// Multiplication between two u16s requires u32 to contain it</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">overscaled_value</span><span class="w"> </span><span class="o">=</span><span class="w">  </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">u16_sample</span><span class="p">;</span>
-<span class="w">  </span><span class="c1">// Divide resolve by the maximum value of a u16 to scale it back to degrees</span>
-<span class="w">  </span><span class="c1">// Because we are dividing by the max of u16, the resulting value will be u16</span>
-<span class="w">  </span><span class="c1">// in size.</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">overscaled_value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u16_max</span><span class="p">);</span>
+<p><strong>📖 Read:</strong> SparkFun's tutorial is short and easy to follow.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/analog-to-digital-conversion/all" target="_blank">Open SparkFun's ADC tutorial</a></p>
+<h2 id="channels-reading-a-voltage">🧱 <strong>Channels:</strong> Reading a voltage</h2>
+<p>In libhal, an analog input is represented by the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E"><code>hal::adc16</code></a>
+interface. For example, it can read the position of a knob.</p>
+<p>A knob is often a <strong>potentiometer</strong>. Inside, a contact moves along a curved
+resistor when you turn the knob. One end of the resistor is connected to the
+reference voltage and the other end to ground. The contact is connected to the
+pin, so the voltage of the pin depends on the position of the knob:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 226" role="img" aria-labelledby="adc-potentiometer-title" class="adc-potentiometer">
+  <title id="adc-potentiometer-title">The inside of a potentiometer at three positions of its knob. A curved resistor goes from a terminal connected to ground to a terminal connected to 3.3 volts. A contact that turns with the knob touches the resistor and is connected to the terminal in the middle, which goes to the pin. At 0 degrees the pin gets 0 volts and the reading is 0. At 135 degrees it gets 1.65 volts and the reading is 32,768. At 270 degrees it gets 3.3 volts and the reading is 65,535.</title>
+  <style>
+    .adc-potentiometer { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-potentiometer .name { font-weight: bold; }
+    .adc-potentiometer .middle { text-anchor: middle; }
+    .adc-potentiometer .on { fill: #fff; text-anchor: middle; }
+    .adc-potentiometer .edge { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 10; stroke-linecap: round; }
+    .adc-potentiometer .hole { fill: #fff; stroke: none; }
+    .adc-potentiometer .shaft { fill: #9e9e9e; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <g id="adc-potentiometer-body">
+      <g fill="#b4582a" opacity="0.3"><circle r="51"/><rect x="-58" y="22" width="116" height="40" rx="6"/></g>
+      <g fill="none" stroke-width="13">
+      <path stroke="#2087e3" d="M-27.6 27.6A39 39 0 0 1 -30.8 23.9"/>
+      <path stroke="#2585df" d="M-30.3 24.5A39 39 0 0 1 -33.1 20.6"/>
+      <path stroke="#2984db" d="M-32.7 21.2A39 39 0 0 1 -35.1 17.0"/>
+      <path stroke="#2d82d7" d="M-34.7 17.7A39 39 0 0 1 -36.7 13.2"/>
+      <path stroke="#3280d3" d="M-36.4 14.0A39 39 0 0 1 -37.9 9.3"/>
+      <path stroke="#367ecf" d="M-37.7 10.1A39 39 0 0 1 -38.6 5.3"/>
+      <path stroke="#3b7dcc" d="M-38.5 6.1A39 39 0 0 1 -39.0 1.2"/>
+      <path stroke="#3f7bc8" d="M-38.9 2.0A39 39 0 0 1 -38.9 -2.9"/>
+      <path stroke="#4479c4" d="M-38.9 -2.0A39 39 0 0 1 -38.4 -6.9"/>
+      <path stroke="#4877c0" d="M-38.5 -6.1A39 39 0 0 1 -37.5 -10.9"/>
+      <path stroke="#4c76bc" d="M-37.7 -10.1A39 39 0 0 1 -36.1 -14.7"/>
+      <path stroke="#5174b8" d="M-36.4 -14.0A39 39 0 0 1 -34.4 -18.4"/>
+      <path stroke="#5572b4" d="M-34.7 -17.7A39 39 0 0 1 -32.3 -21.9"/>
+      <path stroke="#5a70b0" d="M-32.7 -21.2A39 39 0 0 1 -29.8 -25.2"/>
+      <path stroke="#5e6fac" d="M-30.3 -24.5A39 39 0 0 1 -27.0 -28.1"/>
+      <path stroke="#636da8" d="M-27.6 -27.6A39 39 0 0 1 -23.9 -30.8"/>
+      <path stroke="#676ba4" d="M-24.5 -30.3A39 39 0 0 1 -20.6 -33.1"/>
+      <path stroke="#6b69a1" d="M-21.2 -32.7A39 39 0 0 1 -17.0 -35.1"/>
+      <path stroke="#70689d" d="M-17.7 -34.7A39 39 0 0 1 -13.2 -36.7"/>
+      <path stroke="#746699" d="M-14.0 -36.4A39 39 0 0 1 -9.3 -37.9"/>
+      <path stroke="#796495" d="M-10.1 -37.7A39 39 0 0 1 -5.3 -38.6"/>
+      <path stroke="#7d6291" d="M-6.1 -38.5A39 39 0 0 1 -1.2 -39.0"/>
+      <path stroke="#82608d" d="M-2.0 -38.9A39 39 0 0 1 2.9 -38.9"/>
+      <path stroke="#865f89" d="M2.0 -38.9A39 39 0 0 1 6.9 -38.4"/>
+      <path stroke="#8a5d85" d="M6.1 -38.5A39 39 0 0 1 10.9 -37.5"/>
+      <path stroke="#8f5b81" d="M10.1 -37.7A39 39 0 0 1 14.7 -36.1"/>
+      <path stroke="#93597d" d="M14.0 -36.4A39 39 0 0 1 18.4 -34.4"/>
+      <path stroke="#985879" d="M17.7 -34.7A39 39 0 0 1 21.9 -32.3"/>
+      <path stroke="#9c5676" d="M21.2 -32.7A39 39 0 0 1 25.2 -29.8"/>
+      <path stroke="#a05472" d="M24.5 -30.3A39 39 0 0 1 28.1 -27.0"/>
+      <path stroke="#a5526e" d="M27.6 -27.6A39 39 0 0 1 30.8 -23.9"/>
+      <path stroke="#a9516a" d="M30.3 -24.5A39 39 0 0 1 33.1 -20.6"/>
+      <path stroke="#ae4f66" d="M32.7 -21.2A39 39 0 0 1 35.1 -17.0"/>
+      <path stroke="#b24d62" d="M34.7 -17.7A39 39 0 0 1 36.7 -13.2"/>
+      <path stroke="#b74b5e" d="M36.4 -14.0A39 39 0 0 1 37.9 -9.3"/>
+      <path stroke="#bb4a5a" d="M37.7 -10.1A39 39 0 0 1 38.6 -5.3"/>
+      <path stroke="#bf4856" d="M38.5 -6.1A39 39 0 0 1 39.0 -1.2"/>
+      <path stroke="#c44652" d="M38.9 -2.0A39 39 0 0 1 38.9 2.9"/>
+      <path stroke="#c8444e" d="M38.9 2.0A39 39 0 0 1 38.4 6.9"/>
+      <path stroke="#cd434b" d="M38.5 6.1A39 39 0 0 1 37.5 10.9"/>
+      <path stroke="#d14147" d="M37.7 10.1A39 39 0 0 1 36.1 14.7"/>
+      <path stroke="#d63f43" d="M36.4 14.0A39 39 0 0 1 34.4 18.4"/>
+      <path stroke="#da3d3f" d="M34.7 17.7A39 39 0 0 1 32.3 21.9"/>
+      <path stroke="#de3c3b" d="M32.7 21.2A39 39 0 0 1 29.8 25.2"/>
+      <path stroke="#e33a37" d="M30.3 24.5A39 39 0 0 1 27.6 27.6"/>
+      </g>
+      <path fill="none" stroke="#1e88e5" stroke-width="11" stroke-linejoin="round" d="M-32.3 21.8L-27.1 28.1L-44 52V60"/>
+      <path fill="none" stroke="#e53935" stroke-width="11" stroke-linejoin="round" d="M32.3 21.8L27.1 28.1L44 52V60"/>
+      <rect x="-52" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle cx="-44" cy="71" r="3.5" fill="#fff"/>
+      <rect x="36" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle cx="44" cy="71" r="3.5" fill="#fff"/>
+      <text text-anchor="middle" x="-46" y="96">Ground</text>
+      <text text-anchor="middle" x="44" y="96">3.3 V</text>
+    </g>
+  </defs>
+  <text class="name middle" x="76" y="14">Knob at 0°</text>
+  <g transform="translate(76 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#1e88e5" stroke-width="7"/>
+    <path class="edge" d="M-12.0 12.0L-27.6 27.6"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" stroke-linecap="round" d="M-12.0 12.0L-27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#1565c0"/>
+    <text class="on" y="121">Pin: 0 V</text>
+    <text class="name middle" y="147">Reading: 0</text>
+  </g>
+  <text class="name middle" x="228" y="14">Knob at 135°</text>
+  <g transform="translate(228 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#82608d" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#82608d"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#82608d" stroke-width="7"/>
+    <path class="edge" d="M0.0 -17.0L0.0 -39.0"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" stroke-linecap="round" d="M0.0 -17.0L0.0 -39.0"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#82608d"/>
+    <text class="on" y="121">Pin: 1.65 V</text>
+    <text class="name middle" y="147">Reading: 32,768</text>
+  </g>
+  <text class="name middle" x="380" y="14">Knob at 270°</text>
+  <g transform="translate(380 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#e53935" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#e53935" stroke-width="7"/>
+    <path class="edge" d="M12.0 12.0L27.6 27.6"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round" d="M12.0 12.0L27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#c62828"/>
+    <text class="on" y="121">Pin: 3.3 V</text>
+    <text class="name middle" y="147">Reading: 65,535</text>
+  </g>
+</svg>
 
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">degrees</span><span class="p">;</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Scaling using a proportional integer value works like so:</p>
-<div class="highlight"><pre><span></span><code>           /  adc_value * 350  \
-degrees = | ------------------- |
-           \       65535       /
-</code></pre></div>
-<p>Lets put in a value that is in the middle of the ADC value. We should get a
-degrees value also in the middle of the 350 degrees which is 175.</p>
-<div class="highlight"><pre><span></span><code>           /    32767 * 350    \
-degrees = | ------------------- | =  175 (middle of the potentiometer)
-           \       65535       /
-</code></pre></div>
-<h3 id="performance-of-scaled-values">Performance of scaled values</h3>
-<p>By using scaled values, the application writer can decide how they want to
-perform mathematics on the adc samples based on their maximum value. For
-example, if the application requires a <code>adc24</code> and the result is multiplied by
-an <code>8-bit</code> number, the result can still be contained in a <code>u32</code> without needing
-to use a <code>u64</code> bit value. Note that u64 math on 32-bit systems must me emulated
-in software which results in a performance drop.</p>
-<h2 id="adc-utilities">ADC Utilities</h2>
-<h3 id="adc-scaler-apis">ADC scaler APIs</h3>
-<p>To make this scaling easier we provide two APIs</p>
-<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">hal::scale_value</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">p_max_value</span><span class="p">,</span>
-<span class="w">                                    </span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">);</span>
-<span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span><span class="w"> </span><span class="n">int_t</span><span class="o">&gt;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale_value</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">range</span><span class="o">&lt;</span><span class="n">int_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_value_range</span><span class="p">,</span>
-<span class="w">                                    </span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">);</span>
-</code></pre></div>
-<p>Using these APIs we get:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">adc_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">350</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">scale_value</span><span class="p">(</span><span class="n">max_degrees</span><span class="p">,</span><span class="w"> </span><span class="n">p_adc</span><span class="p">);</span>
-<span class="p">}</span>
+</figure>
 
-<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="nf">adc_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// In this case we have a minimum that is not</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">min_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">350</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">scale_value</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">min_degrees</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">},</span><span class="w"> </span><span class="n">p_adc</span><span class="p">);</span>
-<span class="p">}</span>
+<p>Here is how to read a knob on pin PB0 of an STM32F103:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="w"> </span><span class="nf">adc1</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">knob</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
 </code></pre></div>
-<h3 id="adaptor-classes">Adaptor classes</h3>
-<p>Let say you have a 16-bit ADC and want to use it in place of a 8-bit adc. This
-can happen when a driver that requires an ADC requires a different ADC then what you currently have. Reducing the resolution is as easy as shifting the
-data to the right to reach the desired bit-width.</p>
-<div class="highlight"><pre><span></span><code><span class="k">template</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_t</span><span class="w"> </span><span class="n">destination_adc</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_t</span><span class="w"> </span><span class="n">source_adc</span><span class="o">&gt;</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">adc_adaptor</span><span class="w"> </span><span class="p">{</span>
+<p>On another platform, replace <code>hal::stm32f1::adc</code> with that platform's ADC
+driver.</p>
+<p>A chip usually has only a few ADCs, but each one can measure many pins. The ADC
+is created once, and a <strong>channel</strong> is created for each pin. The lock protects
+the ADC if several threads use its channels. If your program has a single
+thread, use a <code>hal::no_op_lock</code>.</p>
+<p><strong>A <code>hal::adc16</code> always returns a value from 0 to 65,535</strong>, even if the ADC has
+a lower resolution. For example, the ADC of an STM32F103 has 12 bits, and its
+driver scales each reading to 16 bits. This allows your code to work with any
+ADC, regardless of its resolution.</p>
+<details class="question">
+<summary>Why doesn't the interface provide the resolution?</summary>
+<p>Every program and driver would then have to read the resolution and use it
+in its calculations. This would be slower, require more code, and be a
+common source of bugs. With a fixed range, 65,535 always means 100%.</p>
+<p>The resolution still affects the readings. A 12-bit ADC has 4,096 different
+values, so they're about 16 apart.</p>
+</details>
+<p>For ADCs with a higher resolution, such as the ones in weighing scales, there's
+also the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E"><code>hal::adc24</code></a> interface. It returns a value from 0 to
+16,777,215.</p>
+<h2 id="rescaling-converting-a-reading-to-another-unit">🔢 <strong>Rescaling:</strong> Converting a reading to another unit</h2>
+<p><code>hal::rescale()</code> converts a value from one range to another. Its parameters are
+the value with its current range, and the new range:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">angular</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">deg</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">mV</span><span class="p">;</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// An angle: the knob turns 270 degrees</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">270</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">;</span>
+
+<span class="c1">// A voltage, with a 3.3 V reference</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">voltage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3'300</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+</code></pre></div>
+<p><code>hal::rescale()</code> returns a plain number, and multiplying it by <code>deg</code> or <code>mV</code>
+gives it a <a href="../../user_guide/fundamentals/#units">unit</a>. You can pass <code>angle</code>
+directly to a servo's <code>position()</code> function, but passing <code>voltage</code> to it doesn't
+compile.</p>
+<p>The conversion only uses integer math, so it's also fast on processors without
+floating-point hardware.</p>
+<p>A percentage, such as the brightness of an LED, doesn't require a conversion,
+because <code>hal::upercent16</code> uses the same range as <code>hal::adc16</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">led</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">()));</span>
+</code></pre></div>
+<h3 id="voltage-divider-measuring-a-higher-voltage"><strong>Voltage Divider:</strong> Measuring a higher voltage</h3>
+<p>A battery often has a higher voltage than the ADC allows. For example, four AA
+batteries in series have a voltage of 6 V. This circuit is called a <strong>voltage
+divider</strong>. It reduces the voltage with two resistors:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 214" role="img" aria-labelledby="adc-voltage-divider-title" class="adc-voltage-divider">
+  <title id="adc-voltage-divider-title">A voltage divider. A 10 kiloohm resistor connects four AA batteries, 6 volts in total, to the pin, and another 10 kiloohm resistor connects the pin to ground. The pin gets 3 volts. A diode points from the pin to the 3.3 volt supply.</title>
+  <style>
+    .adc-voltage-divider { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-voltage-divider .name { font-weight: bold; }
+    .adc-voltage-divider .middle { text-anchor: middle; }
+    .adc-voltage-divider .on { fill: #fff; text-anchor: middle; }
+    .adc-voltage-divider .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-voltage-divider .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .adc-voltage-divider .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-voltage-divider .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .adc-voltage-divider .top { fill: url(#adc-voltage-divider-top); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-voltage-divider .bottom { fill: url(#adc-voltage-divider-bottom); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <defs>
+    <linearGradient id="adc-voltage-divider-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+    <linearGradient id="adc-voltage-divider-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#82618d"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="middle" x="124" y="16">4 AA batteries: 6 V</text>
+  <path class="high" d="M112 24H136M124 24V36"/>
+  <path class="mid" d="M124 78V126M124 102H300M218 102V82"/>
+  <path class="low" d="M124 168V180M108 180H140M114 186H134M120 192H128"/>
+  <rect class="top" x="115" y="36" width="18" height="42"/>
+  <text class="name" x="144" y="62">10 kΩ</text>
+  <rect class="bottom" x="115" y="126" width="18" height="42"/>
+  <text class="name" x="144" y="152">10 kΩ</text>
+  <text class="middle" x="124" y="210">Ground</text>
+  <text class="middle" x="218" y="16">3.3 V</text>
+  <path class="high" d="M206 24H230M218 24V63"/>
+  <path class="part" d="M208 82H228L218 64ZM212 69H208V64H228V59H224"/>
+  <text x="236" y="77">Diode</text>
+  <rect x="300" y="88" width="92" height="28" rx="4" fill="#82618d"/>
+  <text class="on" x="346" y="107">Pin: 3 V</text>
+</svg>
+
+</figure>
+
+<p>The same current flows through both resistors, so the voltage across each one is
+proportional to its resistance. The lower resistor has 10 kΩ of the 20 kΩ in
+total, so the voltage of the pin is half of the batteries' voltage. In the
+picture, the color fades from red at 6 V to blue at 0 V.</p>
+<details class="info">
+<summary>The voltage divider equation</summary>
+<p>The voltage of the pin depends on the battery's voltage and the resistance
+of both resistors:</p>
+<p><div>
+<math display="block"><msub><mi>V</mi><mtext>pin</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>battery</mtext></msub><mo>×</mo><mfrac><msub><mi>R</mi><mtext>lower</mtext></msub><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow></mfrac></math>
+</div></p>
+<p>For the circuit above:</p>
+<p><div>
+<math display="block"><mn>6</mn><mtext>&nbsp;V</mtext><mo>×</mo><mfrac><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext><mo>+</mo><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow></mfrac><mo>=</mo><mn>3</mn><mtext>&nbsp;V</mtext></math>
+</div></p>
+<p>The highest voltage that a voltage divider can measure is the one that puts
+the pin at the reference voltage:</p>
+<p><div>
+<math display="block"><msub><mi>V</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>reference</mtext></msub><mo>×</mo><mfrac><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow><msub><mi>R</mi><mtext>lower</mtext></msub></mfrac></math>
+</div></p>
+<p>With a 3.3 V reference, the limit of the circuit above is 6.6 V. If the
+upper resistor has 30 kΩ, the limit is 13.2 V.</p>
+</details>
+<div class="admonition info">
+<p class="admonition-title">What's the diode?</p>
+<p><figure style="width: 100%; max-width: 160px; margin: 0.5em auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 84" role="img" aria-labelledby="schottky-diode-title" class="schottky-diode">
+  <title id="schottky-diode-title">The symbol of a Schottky diode: a triangle that points at a bar with bent ends, and a wire on each side. An arrow shows that the current flows in the direction of the triangle.</title>
+  <style>
+    .schottky-diode { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schottky-diode .name { font-weight: bold; }
+    .schottky-diode .middle { text-anchor: middle; }
+    .schottky-diode .on { fill: #fff; text-anchor: middle; }
+    .schottky-diode .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .schottky-diode .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .schottky-diode .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .schottky-diode .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .schottky-diode .arrow { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linecap: round; }
+  </style>
+  <text class="middle" x="80" y="13">Current</text>
+  <path class="arrow" d="M50 22H110M103 17L110 22L103 27"/>
+  <path class="part" style="stroke-width: 3" d="M6 58H62M98 58H154M62 38V78L98 58ZM88 44V38H98V78H108V72"/>
+</svg></p>
+</figure>
+<p>A <strong>diode</strong> only allows current to flow in one direction. This one protects
+the pin if the battery's voltage is too high, for example if someone
+connects a 12 V battery.</p>
+<p>Normally the voltage of the pin is below 3.3 V, so no current flows through
+the diode. If the voltage of the pin rises to about 3.6 V, the diode
+conducts the current to the 3.3 V supply, which prevents the voltage from
+rising further. With a 12 V battery, the upper resistor limits this current
+to less than 1 mA.</p>
+<p>Use a <strong>Schottky diode</strong>, such as a BAT54. It conducts at a lower voltage
+than the diodes inside most chips, so the current flows through it and not
+through the chip.</p>
+</div>
+<p>With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
+voltage that the maximum reading represents:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">battery_pin</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">battery_voltage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+</code></pre></div>
+<p>Choose the resistors for the highest voltage that the battery can have. New
+alkaline AA batteries have about 1.6 V each, so four of them have 6.4 V, which
+is below the limit of 6.6 V. For a higher voltage, use an upper resistor with a
+higher resistance, and change the range in the code to match.</p>
+<h3 id="averaging-reducing-noise"><strong>Averaging:</strong> Reducing noise</h3>
+<p>Electrical noise causes small variations between readings, even if the voltage
+is constant. The average of several readings reduces this noise:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
+</code></pre></div>
+<p>Prefer a power of two for the number of readings, such as 8, 16 or 32, because
+the processor can divide by those the fastest.</p>
+<details class="question">
+<summary>Why is a power of two faster?</summary>
+<p>Dividing by 16 is the same as shifting the bits of a positive number 4
+places to the right, because 16 is 2⁴. Processors can shift in a single
+instruction. Other divisions take longer, and small processors such as the
+Cortex-M0+ have no division instruction, so they call a function instead.</p>
+<p>Prefer to write <code>sum / 16</code> instead of <code>sum &gt;&gt; 4</code>. The compiler replaces the
+division with a shift for you, and the code still shows that it calculates
+an average. Use an unsigned type for the sum, because signed numbers need
+extra instructions to round negative values correctly.</p>
+<p><a href="https://godbolt.org/z/5c4Kscvaj">Compare the instructions</a> on Compiler Explorer.</p>
+</details>
+<h2 id="sample-rate-sampling-at-a-constant-rate">🎙️ <strong>Sample Rate:</strong> Sampling at a constant rate</h2>
+<p>Audio and vibration measurements require a constant time between samples. If
+your program reads the ADC in a loop, this time varies with the other work that
+the program does.</p>
+<p>With the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E"><code>hal::stream_adc16</code></a> interface, the hardware controls
+the timing of the samples. It fills a block of memory with samples while your
+program sleeps:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">stream</span><span class="w"> </span><span class="nf">microphone</span><span class="p">(</span>
+<span class="w">  </span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="o">&gt;</span><span class="w"> </span><span class="n">samples</span><span class="p">{};</span>
+<span class="n">microphone</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="n">samples</span><span class="p">);</span><span class="w">  </span><span class="c1">// Takes 32 ms</span>
+</code></pre></div>
+<p>To record more samples than fit in memory, use <code>read_blocks()</code>. It fills one
+block while your program processes another, without losing any samples in
+between:</p>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="w"> </span><span class="n">blocks</span><span class="p">{};</span>
+<span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="n">microphone</span><span class="p">.</span><span class="n">read_blocks</span><span class="p">([</span><span class="o">&amp;</span><span class="p">](</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_full</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// The block that the ADC just filled. It's empty the first two times.</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">p_full</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">write_to_sd_card</span><span class="p">(</span><span class="n">p_full</span><span class="p">);</span><span class="w">  </span><span class="c1">// Your own function that uses the samples</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">finished</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span><span class="w">  </span><span class="c1">// Stops the recording</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// Alternate between the two blocks</span>
+<span class="w">  </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">next</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">blocks</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">blocks</span><span class="p">[</span><span class="n">next</span><span class="p">];</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Your program must finish processing a block before the next one is full, which
+takes 32 ms in this example. Otherwise, samples are lost and <code>read_blocks()</code>
+throws <code>hal::io_error</code>. Larger blocks allow more time.</p>
+<p>The samples also range from 0 to 65,535, but the bits below the ADC's resolution
+can have any value. For a 12-bit ADC, ignore the lowest 4 bits.</p>
+<div class="admonition tip">
+<p class="admonition-title">Choosing the sample rate</p>
+<p>The highest frequency that you can measure is half of the sample rate. This
+is called the <a href="https://en.wikipedia.org/wiki/Nyquist_frequency"><strong>Nyquist frequency</strong></a>, or Nyquist limit. The sample
+rate must therefore be more than twice the highest frequency in the signal.
+For example, clear speech needs frequencies up to about 7 kHz, so 16 kHz is
+a suitable rate. At a lower rate, high frequencies appear as incorrect low
+frequencies in the samples. This is called <strong>aliasing</strong>.</p>
+</div>
+<h2 id="using-an-adc-writing-a-class-that-needs-one">🛠️ <strong>Using an ADC:</strong> Writing a class that needs one</h2>
+<p>A class can perform the conversion, so that the rest of your program only uses
+the result. This class measures four AA batteries through the voltage divider
+from above:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">mV</span><span class="p">;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">battery</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
-<span class="w">  </span><span class="n">adc_adaptor</span><span class="p">(</span><span class="n">source_adc</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_source</span><span class="p">);</span>
-<span class="w">  </span><span class="n">adc_adaptor</span><span class="p">(</span><span class="n">source_adc</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">p_source</span><span class="p">);</span>
-<span class="p">};</span>
-</code></pre></div>
-<p>Usage:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">adc24</span><span class="o">&amp;</span><span class="w"> </span><span class="n">high_precision_adc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">adc_adaptor</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">adc_16_bit</span><span class="p">(</span><span class="n">high_precision_adc</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">adc_16_bit</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-</code></pre></div>
-<p>The adaptor can also scale up bit data but usage in that direction is dubious if an driver requires a specific resolution.</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">adc8</span><span class="o">&amp;</span><span class="w"> </span><span class="n">low_precision_adc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* ... */</span><span class="p">;</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">adc_adaptor</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">adc_16_bit</span><span class="p">(</span><span class="n">low_precision_adc</span><span class="p">);</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">adc_16_bit</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-</code></pre></div>
-<h2 id="building-drivers-that-take-haladcn">Building Drivers that take <code>hal::adcN</code></h2>
-<p><code>hal::adcN</code> can be shared but in general it is recommended to pass a single adc
-to a single driver to use. Driver implementors should assume that they are the
-only users of the <code>hal::adcN</code>. Driver implementors should assume that the passed in adc will outlive the lifetime of the driver.</p>
-<p>Drivers that require an ADC to function should look similar to the following:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">my_driver</span><span class="w"> </span><span class="p">{</span>
-<span class="k">public</span><span class="o">:</span>
-<span class="w">  </span><span class="n">my_driver</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_adc</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="n">m_adc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p_adc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Do what is needed for the driver</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">battery</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_pin</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_pin</span><span class="p">(</span><span class="n">p_pin</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">microvolts</span><span class="w"> </span><span class="n">voltage</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">m_pin</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="mi">65'535</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Returns true below 1.1 V per AA battery</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">is_low</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">voltage</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4'400</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 
 <span class="k">private</span><span class="o">:</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">*</span><span class="w"> </span><span class="n">m_adc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_pin</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the ADC without owning it, so the ADC must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if it doesn't.</p>
+<p>The class works with any <code>hal::adc16</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">battery_pin</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb1</span><span class="p">);</span>
+<span class="n">battery</span><span class="w"> </span><span class="nf">robot_battery</span><span class="p">(</span><span class="n">battery_pin</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">robot_battery</span><span class="p">.</span><span class="n">is_low</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">stop_motors</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
+<p>To contribute a class like this to libhal as a driver, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>. To add support for new
+hardware, see <a href="../../contributor_guide/writing_a_driver/#peripherals-and-adapters">Peripherals and
+adapters</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The reading changes while nothing is connected</summary>
+<p>This is normal, and it doesn't damage the chip. A pin that isn't connected
+is floating, so its voltage is affected by electrical noise. Connect it to
+ground, and the reading should be close to 0.</p>
+</details>
+<details class="failure">
+<summary>The reading is always 0 or 65,535</summary>
+<p>The voltage is outside of the ADC's range, or the wrong pin is connected.
+Measure the voltage of the pin with a multimeter.</p>
+</details>
+<details class="failure">
+<summary>The reading is always slightly too low</summary>
+<p>The <strong>impedance</strong> of the signal is likely too high. The impedance is the
+resistance between the source of the signal and the pin, and it limits how
+much current the signal can provide. For a voltage divider, it's the
+resistance of both resistors in parallel, such as 5 kΩ for two 10 kΩ
+resistors.</p>
+<p>To take a sample, the ADC connects a very small capacitor to the pin for a
+short time, and then measures the capacitor's voltage. If the impedance is
+high, the current is too small to charge the capacitor in time:</p>
+<p><figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 204" role="img" aria-labelledby="adc-impedance-title" class="adc-impedance">
+  <title id="adc-impedance-title">On the left, a signal reaches the pin through its impedance. Inside the ADC, a switch connects the pin to a small capacitor. On the right, the voltage of the capacitor over time. With a low impedance, it reaches the voltage of the signal long before the ADC measures it. With a high impedance, it's still rising when the ADC measures it, so the reading is too low.</title>
+  <style>
+    .adc-impedance { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-impedance .name { font-weight: bold; }
+    .adc-impedance .middle { text-anchor: middle; }
+    .adc-impedance .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 4; stroke-linecap: round; }
+    .adc-impedance .bar { fill: url(#adc-impedance-fade); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-impedance .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .adc-impedance .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-impedance .pin { fill: #82618d; }
+    .adc-impedance .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-impedance .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-impedance .fast { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-impedance .slow { fill: none; stroke: #ef6c00; stroke-width: 2.5; }
+    .adc-impedance .fastdot { fill: #1e88e5; }
+    .adc-impedance .slowdot { fill: #ef6c00; }
+  </style>
+  <defs>
+    <linearGradient id="adc-impedance-fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+  </defs>
+  <path class="high" d="M4 76H24"/>
+  <rect class="bar" x="24" y="67" width="44" height="18"/>
+  <text class="middle" x="46" y="58">Impedance</text>
+  <text x="2" y="104">Signal</text>
+  <path class="mid" d="M69 76H121M149 76H168V107"/>
+  <rect class="chip" x="96" y="26" width="100" height="150" rx="6"/>
+  <text class="name middle" x="146" y="46">ADC</text>
+  <rect class="pin" x="88" y="68" width="16" height="16" rx="2"/>
+  <text x="66" y="104">Pin</text>
+  <circle class="mid" cx="126" cy="76" r="4"/>
+  <circle class="mid" cx="146" cy="76" r="4"/>
+  <path class="part" style="stroke-width: 3" d="M124 69H148"/>
+  <path class="part" d="M155 109H181M155 117H181"/>
+  <path class="low" d="M168 119V134M154 134H182M160 140H176M165 146H171"/>
+  <text class="middle" x="146" y="167">Capacitor</text>
+  <text class="name" x="226" y="16">Voltage of the capacitor</text>
+  <text x="226" y="49">Voltage of the signal</text>
+  <path class="limit" d="M226 56H448M400 56V176"/>
+  <path class="axis" d="M226 56V176H448"/>
+  <path class="fast" d="M226 176.0L232 144.0L238 120.5L244 103.3L250 90.7L256 81.4L262 74.6L268 69.7L274 66.0L280 63.3L286 61.4L292 59.9L298 58.9L304 58.1L310 57.6L316 57.1L322 56.8L328 56.6L334 56.4L340 56.3L346 56.2L352 56.2L358 56.1L364 56.1L370 56.1L376 56.1L382 56.0L388 56.0L394 56.0L400 56.0"/>
+  <path class="slow" d="M226 176.0L232 170.0L238 164.2L244 158.8L250 153.6L256 148.7L262 144.0L268 139.5L274 135.3L280 131.3L286 127.5L292 123.9L298 120.5L304 117.3L310 114.2L316 111.2L322 108.5L328 105.8L334 103.3L340 100.9L346 98.6L352 96.5L358 94.5L364 92.5L370 90.7L376 88.9L382 87.3L388 85.7L394 84.2L400 82.8"/>
+  <circle class="fastdot" cx="400" cy="56" r="5"/>
+  <circle class="slowdot" cx="400" cy="82.8" r="5"/>
+  <text x="300" y="75">Low impedance</text>
+  <text x="298" y="152">High impedance</text>
+  <text x="409" y="87.8">Too low</text>
+  <text x="226" y="194">Time</text>
+  <text x="450" y="194" style="text-anchor: end">The ADC measures</text>
+</svg></p>
+</figure>
+<p>The chip's datasheet lists the highest impedance that its ADC allows. There
+are three ways to reduce the impedance of a signal:</p>
 <ul>
-<li>For your application, decide what bit-resolution your driver requires. When
-  in doubt, choose <code>hal::adc16</code> as it is the most common ADC type.</li>
-<li>Accept your ADC type by reference and store the ADC's address within a
-  pointer. See style guide "S.15.2 Storing references" for more details.</li>
+<li><strong>Use smaller resistors.</strong> More current flows through them, so they drain
+  a battery faster.</li>
+<li><strong>Connect a 100 nF capacitor</strong> between the pin and ground. It stores
+  enough charge to fill the ADC's capacitor immediately. It also smooths the
+  signal, so only use it for a voltage that changes slowly, such as a
+  battery's.</li>
+<li><strong>Add a buffer amplifier.</strong> Some sensors can only provide a very small
+  current, and their voltage changes if you connect a load to them. A buffer
+  amplifier copies the voltage of the sensor, but draws almost no current
+  from it.</li>
 </ul>
-<p>And thats about it. You can use the adc as much as you like in your APIs. The
-only concern is ensuring that you do not get integer overflows when performing
-math on the ADC values.</p>
-<h2 id="implementing-the-adc-interface">Implementing the ADC interface</h2>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>This section is incomplete!</p>
-</div>
-<p>ADCs can appear in different locations such as:</p>
-<ul>
-<li>Embedded into the silicon of a microcontroller</li>
-<li>Discrete devices that a controller to speak to over protocols like i2c and
-  spi.</li>
-</ul>
-<p>ADCs typically come with multiple channels. Each ADC object should manage and
-control a singular ADC channel. Initializing an ADC object may require that it
-setup the whole.</p>
-<h2 id="why-this-design-choice">Why this design choice?</h2>
-<p>This section goes over the API design choice for the <code>hal::adcN</code> APIs. Starting
-with the original design:</p>
-<h3 id="why-not-provide-a-single-interface-w-a-bit-width-api">Why not provide a single interface w/ a bit-width API?</h3>
-<p>A very common approach for an ADC abstraction would be something like this:</p>
-<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">adc</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="nf">bit_width</span><span class="p">();</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="nf">read</span><span class="p">();</span>
-<span class="p">};</span>
-</code></pre></div>
-<p>Where an API is provided for both the bit-width and ADC value. To compute actual
-scaled value, the caller will need to call the <code>bit_width</code> API before it can
-use the information from <code>read()</code>. Calculating the maximum value for a bit width
-can be done with the following expression: <code>(1 &lt;&lt; bit_width) - 1</code>. This
-approach would allow interfaces to be used for everything ADC related.</p>
-<p>There are a couple of reasons why I do not like this approach:</p>
-<h4 id="problem-1-2-virtual-calls-needed-to-realize-the-value">Problem #1: 2 virtual calls needed to realize the value</h4>
-<p>If a function or method has never once called any APIs on an ADC, it must first
-call <code>bit_width</code> then call <code>read</code> to understand the value of <code>read</code>. Luckily
-the <code>bit_width</code> is a value that should be known at compile time and is
-intrinsic to the ADC's hardware, so returning the value is very simple and
-straight forward. But for each scope where the <code>bit_width</code> information is lost,
-the <code>bit_width</code> API must be called.</p>
-<p>The second virtual API call requires additional cycles, although not that many,
-but if we can avoid extra API calls and get all of the information in a single
-call, then I think that is the better technical design decision.</p>
-<h4 id="problem-2-caching-bit-width-in-drivers">Problem #2: Caching bit-width in drivers</h4>
-<p>For drivers, calling <code>bit_width</code> each time you need to scale a value based on
-<code>read</code> would be a waste of cycles. It would be faster to call <code>bit_width</code> once
-at driver construction and cache the full-scale value into a <code>hal::u32</code>. Then
-reuse that value through out the code.</p>
-<p>This would mean that drivers using an ADC interface will preferable cache
-an extra 32-bit word to save on a virtual call. Thus, this API design results
-in additional memory usage in order to improve on performance.</p>
-<h4 id="problem-3-computational-complexity">Problem #3: Computational complexity</h4>
-<p>Because the width isn't known until runtime, code using any such ADC will have
-to prepared for ADCs with large bit widths such as 24-bit ADCs. Code will need
-to perform a check against the bit-width and determine what resolution is
-needed for the code. It would look something like this:</p>
-<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="nf">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_split</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">360</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">bit_width</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bit_width</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">shift_amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
-<span class="w">    </span><span class="n">response</span><span class="w"> </span><span class="o">&gt;&gt;=</span><span class="w"> </span><span class="n">shift_amount</span><span class="p">;</span>
-<span class="w">    </span><span class="n">bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">max_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>In this case, our math can only work with 16-bit resolution values, so a check
-against the bit_width is required. If that branch is taken additional
-operations are needed to scale the value down to a bit-width that the code can
-work with. Or to eliminate the branch, the code could use <code>hal::u64</code>, but then
-the performance on 32-bit systems tanks.</p>
-<h4 id="problem-4-why-not-return-both">Problem #4: Why not return both?</h4>
-<p>You could return a struct with both of the information. But now each call has
-the additional cost of returning a bit-width each time it is called even if it
-won't be used.</p>
-<h4 id="conclusion-about-bit-width-apis">Conclusion about bit-width APIs</h4>
-<p>The choice to include a bit-width API takes information that is known at
-compile time and is intrinsic to the device and makes it only accessible via
-runtime. To accommodate this, code developers must:</p>
-<ol>
-<li>Make additional calls</li>
-<li>Cache information</li>
-<li>Computer the full-scale value</li>
-<li>Perform additional logic to ensure math safety</li>
-</ol>
-<p>These can all be eliminated by categorizing each adc bit-width bucket into the
-4 interfaces mentioned and merging the bit-width info into the returned value
-via upscaling. Lets consider <code>hal::adc16</code>:</p>
-<ol>
-<li>Only requires a single call</li>
-<li>No need to cache information, simply use the sample that was returned</li>
-<li>Full scale is known at compile time as the max value of a <code>u16</code> (65535)</li>
-<li>No additional logic is required because bit-width is intrinsic to the
-   interface</li>
-</ol>
-<p>Using upscaled values eliminates operations that would otherwise be reproduced
-throughout a code base and across drivers. Scaling within each of the <code>adcN</code>
-interface buckets ensures that only a single left shift and OR operation is
-required to upscale the data.</p>
-<h3 id="benchmarks-against-other-options">Benchmarks against other options</h3>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cinttypes&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
-
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-exceptions/control.hpp&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-util/serial.hpp&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-util/steady_clock.hpp&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/error.hpp&gt;</span>
-
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;resource_list.hpp&gt;</span>
-
-<span class="c1">// This is only global so that the terminate handler can use the resources</span>
-<span class="c1">// provided.</span>
-<span class="n">resource_list</span><span class="w"> </span><span class="n">resources</span><span class="p">{};</span>
-
-<span class="p">[[</span><span class="na">noreturn</span><span class="p">]]</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">terminate_handler</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="p">.</span><span class="n">status_led</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">resources</span><span class="p">.</span><span class="n">clock</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">valid</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="c1">// spin here until debugger is connected</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Otherwise, blink the led in a pattern, and wait for the debugger.</span>
-<span class="w">  </span><span class="c1">// In GDB, use the `where` command to see if you have the `terminate_handler`</span>
-<span class="w">  </span><span class="c1">// in your stack trace.</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">status_led</span><span class="p">.</span><span class="n">value</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">clock</span><span class="p">.</span><span class="n">value</span><span class="p">();</span>
-
-<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
-<span class="w">    </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="n">ms</span><span class="p">);</span>
-<span class="w">    </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="n">ms</span><span class="p">);</span>
-<span class="w">    </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="n">ms</span><span class="p">);</span>
-<span class="w">    </span><span class="n">led</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="n">ms</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="n">application</span><span class="p">();</span>
-
-<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="c1">// Setup the terminate handler before we call anything that can throw</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">set_terminate</span><span class="p">(</span><span class="n">terminate_handler</span><span class="p">);</span>
-
-<span class="w">  </span><span class="c1">// Initialize the platform and set as many resources as available for this the</span>
-<span class="w">  </span><span class="c1">// supported platforms.</span>
-<span class="w">  </span><span class="n">initialize_platform</span><span class="p">(</span><span class="n">resources</span><span class="p">);</span>
-
-<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">application</span><span class="p">();</span>
-<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">bad_optional_access</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">resources</span><span class="p">.</span><span class="n">console</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">console</span><span class="p">.</span><span class="n">value</span><span class="p">(),</span>
-<span class="w">                 </span><span class="s">"A resource required by the application was not available!</span><span class="se">\n</span><span class="s">"</span>
-<span class="w">                 </span><span class="s">"Calling terminate!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">}</span><span class="w">  </span><span class="c1">// Allow any other exceptions to terminate the application</span>
-
-<span class="w">  </span><span class="c1">// Terminate if the code reaches this point.</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">terminate</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="k">namespace</span><span class="w"> </span><span class="nn">hal</span><span class="w"> </span><span class="p">{</span>
-
-<span class="k">using</span><span class="w"> </span><span class="n">integral_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">integral_type_bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">integral_type</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CHAR_BIT</span><span class="p">;</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_scaled</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">integral_type</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_float</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_piecewise</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">read_t</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="n">integral_type</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bit_width</span><span class="p">;</span>
-<span class="w">  </span><span class="p">};</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">read_t</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_piecewise_max</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">read_t</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="n">integral_type</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
-<span class="w">    </span><span class="n">integral_type</span><span class="w"> </span><span class="n">full_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="p">};</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">read_t</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_split</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="nf">bit_width</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">integral_type</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">test_bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">adc_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">31</span><span class="p">;</span>
-
-<span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unsigned_integral</span><span class="w"> </span><span class="n">int_t</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">bit_width</span><span class="o">&gt;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="n">int_t</span><span class="w"> </span><span class="n">upscale</span><span class="p">(</span><span class="n">int_t</span><span class="w"> </span><span class="n">p_value</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">resultant_bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">int_t</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">CHAR_BIT</span><span class="p">;</span>
-<span class="w">  </span><span class="k">static_assert</span><span class="p">(</span><span class="n">bit_width</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">resultant_bit_width</span><span class="p">,</span>
-<span class="w">                </span><span class="s">"Bit width must be between 1 and 32"</span><span class="p">);</span>
-<span class="w">  </span><span class="c1">// If already 32 bits, return as-is</span>
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">bit_width</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">resultant_bit_width</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">p_value</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// Create mask for the input bits</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">int_t</span><span class="w"> </span><span class="n">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1u</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Calculate number of iterations needed (ceiling(32/bit_width) - 1)</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">iterations</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="p">(</span><span class="n">resultant_bit_width</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Place cleaned input value in MSB position</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">shift_distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resultant_bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">bit_width</span><span class="p">;</span>
-<span class="w">  </span><span class="n">int_t</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">p_value</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">mask</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">shift_distance</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Replicate the pattern for the calculated number of iterations</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0U</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">iterations</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_scaled_impl</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">adc_scaled</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">integral_type</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">upscale</span><span class="o">&lt;</span><span class="n">integral_type</span><span class="p">,</span><span class="w"> </span><span class="n">test_bit_width</span><span class="o">&gt;</span><span class="p">(</span><span class="n">adc_data</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_piecewise_impl</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">adc_piecewise</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">read_t</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">adc_data</span><span class="p">,</span><span class="w"> </span><span class="n">test_bit_width</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_split_impl</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">adc_split</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="nf">bit_width</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">test_bit_width</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="n">integral_type</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">adc_data</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_float_impl</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_float</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">test_bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kt">float</span><span class="p">(</span><span class="n">adc_data</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">};</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">adc_piecewise_max_impl</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">adc_piecewise_max</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">read_t</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
-<span class="w">  </span><span class="p">{</span>
-<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">test_bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">adc_data</span><span class="p">,</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="p">};</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">};</span>
-<span class="p">}</span><span class="w">  </span><span class="c1">// namespace hal</span>
-
-<span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">max_degrees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">360</span><span class="p">;</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">u16_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">();</span>
-<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">shift_amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">integral_type_bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_scaled</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">response_u16</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">response</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">shift_amount</span><span class="p">);</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response_u16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">u16_max</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_piecewise</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">bit_width</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">max_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_split</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">bit_width</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">max_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_piecewise_max</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="n">max_scale</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_float</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="p">[[</span><span class="na">gnu</span><span class="p">::</span><span class="na">noinline</span><span class="p">]]</span>
-<span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">scale_to_degrees2</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">adc_split</span><span class="o">&amp;</span><span class="w"> </span><span class="n">impl</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">bit_width</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">impl</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bit_width</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">shift_amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bit_width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
-<span class="w">    </span><span class="n">response</span><span class="w"> </span><span class="o">&gt;&gt;=</span><span class="w"> </span><span class="n">shift_amount</span><span class="p">;</span>
-<span class="w">    </span><span class="n">bit_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">max_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">bit_width</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">max_degrees</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">final_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_scaled</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">max_scale</span><span class="p">;</span>
-<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">final_value</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
-<span class="kt">void</span><span class="w"> </span><span class="n">use</span><span class="p">(</span><span class="n">T</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">t</span><span class="p">)</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="n">__asm__</span><span class="w"> </span><span class="n">__volatile__</span><span class="p">(</span><span class="s">""</span><span class="w"> </span><span class="o">::</span><span class="s">"g"</span><span class="p">(</span><span class="n">t</span><span class="p">));</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="n">application</span><span class="p">()</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">sample_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2'000'000</span><span class="p">;</span>
-
-<span class="w">  </span><span class="c1">// Calling `value()` on the optional resources will perform a check and if the</span>
-<span class="w">  </span><span class="c1">// resource is not set, it will throw a std::bad_optional_access exception.</span>
-<span class="w">  </span><span class="c1">// If it is set, dereference it and store the address in the references below.</span>
-<span class="w">  </span><span class="c1">// When std::optional&lt;T&amp;&gt; is in the standard, we will change to use that.</span>
-<span class="w">  </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">status_led</span><span class="p">.</span><span class="n">value</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">clock</span><span class="p">.</span><span class="n">value</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">console</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">resources</span><span class="p">.</span><span class="n">console</span><span class="p">.</span><span class="n">value</span><span class="p">();</span>
-
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"Starting ADC benchmark!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_piecewise_impl</span><span class="w"> </span><span class="n">piecewise</span><span class="p">;</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">start_piecewise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sample_count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">piecewise</span><span class="p">);</span>
-<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">end_piecewise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">delta_piecewise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end_piecewise</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_piecewise</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">start_split</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_split_impl</span><span class="w"> </span><span class="n">split</span><span class="p">;</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sample_count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">split</span><span class="p">);</span>
-<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">end_split</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">delta_split</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end_split</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_split</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">start_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_scaled_impl</span><span class="w"> </span><span class="n">scaled</span><span class="p">;</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sample_count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">scaled</span><span class="p">);</span>
-<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">end_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">delta_scaled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end_scaled</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_scaled</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">start_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_piecewise_max_impl</span><span class="w"> </span><span class="n">max</span><span class="p">;</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sample_count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">max</span><span class="p">);</span>
-<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">end_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">delta_max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end_max</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_max</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">start_float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">adc_float_impl</span><span class="w"> </span><span class="n">float_adc</span><span class="p">;</span>
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sample_count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale_to_degrees</span><span class="p">(</span><span class="n">float_adc</span><span class="p">);</span>
-<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">end_float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="n">uptime</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">delta_float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">end_float</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_float</span><span class="p">;</span>
-
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"   start_scaled = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">start_scaled</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"     end_scaled = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">end_scaled</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"start_piecewise = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">start_piecewise</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"  end_piecewise = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">end_piecewise</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"    start_split = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">start_split</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"      end_split = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">end_split</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"      start_max = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">start_max</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"        end_max = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">end_max</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"    start_float = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">start_float</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"      end_float = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">end_float</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"delta_piecewise = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">delta_piecewise</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"   delta_scaled = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">delta_scaled</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"    delta_split = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">delta_split</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"      delta_max = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">delta_max</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="o">&lt;</span><span class="mi">64</span><span class="o">&gt;</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"    delta_float = %"</span><span class="w"> </span><span class="n">PRIu64</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">delta_float</span><span class="p">);</span>
-
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"Resetting in 10s!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="n">s</span><span class="p">);</span>
-
-<span class="w">  </span><span class="n">resources</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>All tests executed on an stm32f103c8 which features a Cortex-M3 processor which
-does not include a floating point unit. Using GCC 12.3.1.</p>
-<p>Built using the following commands:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Defaults to min size build</span>
-conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr<span class="w"> </span>stm32f103c8<span class="w"> </span>-pr<span class="w"> </span>arm-gcc-12.3
-<span class="c1"># For release</span>
-conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr<span class="w"> </span>stm32f103c8<span class="w"> </span>-pr<span class="w"> </span>arm-gcc-12.3<span class="w"> </span>-s<span class="w"> </span><span class="nv">build_type</span><span class="o">=</span>Release
-</code></pre></div>
-<div class="highlight"><pre><span></span><code>nm<span class="w"> </span>--demangle<span class="w"> </span>--size-sort<span class="w"> </span>build/stm32f103c8/MinSizeRel/app.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"::read"</span>
-0000000c<span class="w"> </span>W<span class="w"> </span>hal::adc_split_impl::read<span class="o">()</span>
-<span class="m">00000014</span><span class="w"> </span>W<span class="w"> </span>hal::adc_piecewise_max_impl::read<span class="o">()</span>
-<span class="m">00000018</span><span class="w"> </span>W<span class="w"> </span>hal::adc_scaled_impl::read<span class="o">()</span>
-0000001c<span class="w"> </span>W<span class="w"> </span>hal::adc_float_impl::read<span class="o">()</span>
-<span class="m">00000024</span><span class="w"> </span>W<span class="w"> </span>hal::adc_piecewise_impl::read<span class="o">()</span>
-
-nm<span class="w"> </span>--demangle<span class="w"> </span>--size-sort<span class="w"> </span>build/stm32f103c8/MinSizeRel/app.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"::bit_width"</span>
-<span class="m">00000004</span><span class="w"> </span>W<span class="w"> </span>hal::adc_split_impl::bit_width<span class="o">()</span>
-</code></pre></div>
-<p>Above we see that the scaled is in the middle in terms of code size. But
-we will go over why this isn't an issue in the next block.</p>
-<div class="highlight"><pre><span></span><code>nm<span class="w"> </span>--demangle<span class="w"> </span>--size-sort<span class="w"> </span>build/stm32f103c8/MinSizeRel/app.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>scale_to_degrees
-<span class="m">00000018</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_scaled<span class="p">&amp;</span><span class="o">)</span>
-0000001a<span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_float<span class="p">&amp;</span><span class="o">)</span>
-0000001c<span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise_max<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000024</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000026</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_split<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000036</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees2<span class="o">(</span>hal::adc_split<span class="p">&amp;</span><span class="o">)</span>
-</code></pre></div>
-<p>In a minimum sized build, using <code>adc_scaled</code> results in the smallest code size for the same results. In this case, the <code>adc_scaled::read</code> API takes up
-more memory than the cost of its usage. We believe that it makes sense to optimize for the usages as those are more likely to be more numerous than ADC implementations.</p>
-<div class="highlight"><pre><span></span><code><span class="w"> </span>nm<span class="w"> </span>--demangle<span class="w"> </span>--size-sort<span class="w"> </span>build/stm32f103c8/Release/app.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"::read"</span>
-0000000c<span class="w"> </span>W<span class="w"> </span>hal::adc_split_impl::read<span class="o">()</span>
-<span class="m">00000014</span><span class="w"> </span>W<span class="w"> </span>hal::adc_piecewise_max_impl::read<span class="o">()</span>
-<span class="m">00000018</span><span class="w"> </span>W<span class="w"> </span>hal::adc_scaled_impl::read<span class="o">()</span>
-0000001c<span class="w"> </span>W<span class="w"> </span>hal::adc_float_impl::read<span class="o">()</span>
-<span class="m">00000024</span><span class="w"> </span>W<span class="w"> </span>hal::adc_piecewise_impl::read<span class="o">()</span>
-
-nm<span class="w"> </span>--demangle<span class="w"> </span>--size-sort<span class="w"> </span>build/stm32f103c8/Release/app.elf<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>scale_to_degrees
-<span class="m">00000024</span><span class="w"> </span>t<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise<span class="p">&amp;</span><span class="o">)</span><span class="w"> </span><span class="o">(</span>.constprop.0<span class="o">)</span>
-<span class="m">00000024</span><span class="w"> </span>t<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise_max<span class="p">&amp;</span><span class="o">)</span><span class="w"> </span><span class="o">(</span>.constprop.0<span class="o">)</span>
-<span class="m">00000024</span><span class="w"> </span>t<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_split<span class="p">&amp;</span><span class="o">)</span><span class="w"> </span><span class="o">(</span>.constprop.0<span class="o">)</span>
-<span class="m">00000028</span><span class="w"> </span>t<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_float<span class="p">&amp;</span><span class="o">)</span><span class="w"> </span><span class="o">(</span>.constprop.0<span class="o">)</span>
-0000002c<span class="w"> </span>t<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_scaled<span class="p">&amp;</span><span class="o">)</span><span class="w"> </span><span class="o">(</span>.constprop.0<span class="o">)</span>
-
-<span class="m">00000040</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_scaled<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000044</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise_max<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000044</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_float<span class="p">&amp;</span><span class="o">)</span>
-0000004c<span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_piecewise<span class="p">&amp;</span><span class="o">)</span>
-0000005c<span class="w"> </span>T<span class="w"> </span>scale_to_degrees<span class="o">(</span>hal::adc_split<span class="p">&amp;</span><span class="o">)</span>
-<span class="m">00000088</span><span class="w"> </span>T<span class="w"> </span>scale_to_degrees2<span class="o">(</span>hal::adc_split<span class="p">&amp;</span><span class="o">)</span>
-</code></pre></div>
-<p>In the above Release build, the results are similar. <code>(.constprop.0)</code> in GCC
-means that the symbol is a duplicate of another function but optimized to
-perform around the same. In the optimized code scaled fairs the worst by an
-additional 8 bytes compared to the lowest code size functions. But on the other
-hand, for the original symbol, the scaled ADC code is the smallest in terms of
-code size.</p>
-<div class="highlight"><pre><span></span><code># Release Build Cycles
-
-delta_piecewise = 12000075
-   delta_scaled = 12000084
-    delta_split = 12000084
-      delta_max = 12000081
-    delta_float = 12000443
-
-# Min Size Build Cycles
-delta_piecewise = 156000044
-   delta_scaled = 134000059
-    delta_split = 176000052
-      delta_max = 136000052
-    delta_float = 844000052
-</code></pre></div>
-<p>As you can see the cycles for almost all of these benchmarks are almost
-identical. So much so that there isn't really a clear winner. Some seem to
-perform worse off in specific builds. But overall they are about the same. And
-if all else is the same in performance, then code size should be the deciding
-factor.</p>
+<p>A buffer amplifier is an operational amplifier (op-amp) with its output
+connected to its negative input:</p>
+<p><figure style="width: 100%; max-width: 340px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" role="img" aria-labelledby="adc-buffer-amplifier-title" class="adc-buffer-amplifier">
+  <title id="adc-buffer-amplifier-title">A buffer amplifier between a sensor and a pin. The sensor is connected to the positive input of an op-amp. The output of the op-amp is connected to the pin and back to its own negative input. The op-amp is supplied with 3.3 volts.</title>
+  <style>
+    .adc-buffer-amplifier { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-buffer-amplifier .middle { text-anchor: middle; }
+    .adc-buffer-amplifier .on { fill: #fff; text-anchor: middle; }
+    .adc-buffer-amplifier .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .adc-buffer-amplifier .sign { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-buffer-amplifier .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-buffer-amplifier .mid { fill: none; stroke: #82618d; stroke-width: 3; stroke-linejoin: round; }
+    .adc-buffer-amplifier .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-buffer-amplifier .box { fill: #82618d; }
+  </style>
+  <text class="middle" x="146" y="13">3.3 V</text>
+  <path class="high" d="M134 20H158M146 20V51"/>
+  <path class="low" d="M146 101V112M132 112H160M137 118H155M142 124H150"/>
+  <text x="166" y="122">Ground</text>
+  <path class="mid" d="M68 58H115M187 76H258M226 76V142H92V94H115"/>
+  <circle class="box" cx="226" cy="76" r="4.5"/>
+  <path class="part" d="M116 34V118L188 76Z"/>
+  <path class="sign" d="M122 58H132M127 53V63M122 94H132"/>
+  <rect class="box" x="4" y="44" width="66" height="28" rx="4"/>
+  <text class="on" x="37" y="63">Sensor</text>
+  <rect class="box" x="258" y="62" width="66" height="28" rx="4"/>
+  <text class="on" x="291" y="81">Pin</text>
+</svg></p>
+</figure>
+<p>Choose a <strong>rail-to-rail</strong> op-amp, such as an MCP6001. The output of other
+op-amps can't get close to 0 V or to their supply voltage, so the lowest and
+highest readings would be wrong.</p>
+</details>
 
 
 

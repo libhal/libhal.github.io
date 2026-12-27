@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="adc-title" class="adc-sampling">
+  <title id="adc-title">A voltage that changes smoothly over time between 0 and 3.3 volts. An ADC measures it at regular moments, shown as dots. A reading of 0 means 0 volts, and 65,535 means 3.3 volts.</title>
+  <style>
+    .adc-sampling { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-sampling .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-sampling .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-sampling .signal { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-sampling .sample { fill: none; stroke: #ef6c00; stroke-width: 1.5; opacity: 0.6; }
+    .adc-sampling .dot { fill: #ef6c00; }
+    .adc-sampling .bluedot { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+  </style>
+  <text x="4" y="24">65,535 (3.3 V)</text>
+  <path class="limit" d="M40 32H424"/>
+  <path class="axis" d="M40 32V210H424"/>
+  <text x="4" y="228">0 (0 V)</text>
+  <text x="386" y="228">Time</text>
+  <path class="sample" d="M56 210V85.5"/><circle class="dot" cx="56" cy="85.5" r="5"/>
+  <path class="sample" d="M88 210V73.0"/><circle class="dot" cx="88" cy="73.0" r="5"/>
+  <path class="sample" d="M120 210V87.3"/><circle class="dot" cx="120" cy="87.3" r="5"/>
+  <path class="sample" d="M152 210V93.8"/><circle class="dot" cx="152" cy="93.8" r="5"/>
+  <path class="sample" d="M184 210V82.7"/><circle class="dot" cx="184" cy="82.7" r="5"/>
+  <path class="sample" d="M216 210V82.8"/><circle class="dot" cx="216" cy="82.8" r="5"/>
+  <path class="sample" d="M248 210V117.1"/><circle class="dot" cx="248" cy="117.1" r="5"/>
+  <path class="sample" d="M280 210V164.1"/><circle class="dot" cx="280" cy="164.1" r="5"/>
+  <path class="sample" d="M312 210V181.1"/><circle class="dot" cx="312" cy="181.1" r="5"/>
+  <path class="sample" d="M344 210V158.9"/><circle class="dot" cx="344" cy="158.9" r="5"/>
+  <path class="sample" d="M376 210V131.1"/><circle class="dot" cx="376" cy="131.1" r="5"/>
+  <path class="sample" d="M408 210V125.4"/><circle class="dot" cx="408" cy="125.4" r="5"/>
+  <path class="signal" d="M40 105.6L44 99.9L48 94.6L52 89.7L56 85.5L60 81.7L64 78.6L68 76.2L72 74.3L76 73.1L80 72.6L84 72.5L88 73.0L92 74.0L96 75.3L100 77.0L104 78.9L108 81.0L112 83.1L116 85.2L120 87.3L124 89.1L128 90.8L132 92.1L136 93.2L140 93.9L144 94.2L148 94.2L152 93.8L156 93.1L160 92.0L164 90.7L168 89.2L172 87.6L176 85.9L180 84.3L184 82.7L188 81.3L192 80.2L196 79.4L200 79.1L204 79.2L208 79.8L212 81.0L216 82.8L220 85.2L224 88.2L228 91.8L232 95.9L236 100.6L240 105.7L244 111.2L248 117.1L252 123.2L256 129.4L260 135.7L264 141.9L268 147.9L272 153.7L276 159.1L280 164.1L284 168.5L288 172.4L292 175.6L296 178.1L300 179.9L304 181.0L308 181.4L312 181.1L316 180.0L320 178.4L324 176.1L328 173.4L332 170.2L336 166.7L340 162.9L344 158.9L348 154.9L352 150.9L356 146.9L360 143.2L364 139.6L368 136.4L372 133.6L376 131.1L380 129.0L384 127.4L388 126.2L392 125.4L396 124.9L400 124.8L404 125.0L408 125.4L412 125.9L416 126.5L420 127.1"/>
+  <path class="bluedot" d="M70 248H98"/><text x="106" y="252">Voltage on the pin</text>
+  <circle class="dot" cx="262" cy="248" r="5"/><text x="274" y="252">Readings</text>
+</svg>
