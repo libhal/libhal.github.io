@@ -279,11 +279,11 @@ can have any value. For a 12-bit ADC, ignore the lowest 4 bits.
 !!! tip "Choosing the sample rate"
 
     The highest frequency that you can measure is half of the sample rate. This
-    is called the [**Nyquist limit**][nyquist]. The sample rate must therefore
-    be more than twice the highest frequency in the signal. For example, clear
-    speech needs frequencies up to about 7 kHz, so 16 kHz is a suitable rate. At
-    a lower rate, high frequencies appear as incorrect low frequencies in the
-    samples. This is called **aliasing**.
+    is called the [**Nyquist frequency**][nyquist], or Nyquist limit. The sample
+    rate must therefore be more than twice the highest frequency in the signal.
+    For example, clear speech needs frequencies up to about 7 kHz, so 16 kHz is
+    a suitable rate. At a lower rate, high frequencies appear as incorrect low
+    frequencies in the samples. This is called **aliasing**.
 
 ## 🛠️ **Using an ADC:** Writing a class that needs one
 
