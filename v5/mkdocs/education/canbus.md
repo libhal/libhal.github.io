@@ -167,10 +167,9 @@ transceiver.send({
 `payload` contains the data, and `length` is the number of bytes to transmit.
 For an extended ID, set `.extended = true`.
 
-`send()` passes the message to the CAN peripheral, and returns before the
-message has been transmitted. If the peripheral can't store another message,
-because it's still transmitting earlier ones, `send()` waits until there is
-space.
+`send()` can return before the message has been transmitted. If the driver can't
+accept another message yet, because it's still transmitting earlier ones,
+`send()` waits until it can.
 
 ## 📥 **Filters:** Receiving messages
 
@@ -411,14 +410,10 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "send() throws hal::timed_out"
 
-    The messages aren't transmitted successfully. The first calls to `send()`
-    can still return normally, because the CAN peripheral stores a few messages
-    and keeps trying to transmit them. Once there is no more space, `send()`
-    throws.
-
-    Usually, no other device [acknowledges the
-    messages](#acknowledgment-verifying-that-a-message-was-received). Check the
-    following:
+    The driver couldn't transmit a message within its time limit. A CAN device
+    repeats a message until another device [acknowledges
+    it](#acknowledgment-verifying-that-a-message-was-received), so this usually
+    means that no other device receives the message. Check the following:
 
     1. At least one other device is connected and has power.
     2. Every device has the same baud rate.
@@ -427,9 +422,13 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     4. The transceiver has power, and isn't in standby mode. Many transceivers
        have a pin for this.
 
-    To test your code without a second device, enable the loopback mode. The
-    device then receives its own messages, and doesn't require an
-    acknowledgment. The filters still apply:
+    Some chips can store a few messages that are waiting to be transmitted. With
+    these chips, the first calls to `send()` return normally, and a later one
+    throws.
+
+    **If your CAN driver has a loopback mode**, use it to test your code without
+    a second device. In this mode, the device receives its own messages. For
+    example, this is how to enable it on an STM32F103:
 
     ```cpp
     hal::stm32f1::can can(lock, {
@@ -443,9 +442,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     transceiver.send({ .id = 0x141, .length = 1, .payload = { 0x01 } });
     ```
 
-    As soon as the message is transmitted, it's stored in `receive_buffer`. If
-    this works, your code and the CAN peripheral are fine, and the problem is
-    the transceiver, the wires or the other device.
+    If the message arrives in `receive_buffer`, your code works, and the problem
+    is the transceiver, the wires or the other device.
 
 ??? failure "Messages are transmitted, but none are received"
 
