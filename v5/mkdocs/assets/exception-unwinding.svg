@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 322" role="img" aria-labelledby="exception-unwinding-title" class="exception-unwinding">
-  <title id="exception-unwinding-title">Three boxes, like steps that go down to the right. The first is the function read_freezer. Its try block reads the main sensor, and its catch block reads the backup sensor. An arrow labeled read goes from it down to the sensor driver. An arrow labeled transaction goes from the sensor driver down to the I2C driver. The I2C driver throws hal::no_such_device, because no device responded. A line goes from this throw straight up, through the sensor driver, which has no catch, to the catch block.</title>
+  <title id="exception-unwinding-title">Three boxes, like steps that go down to the right. The first is the function read_freezer. Its try block reads the main sensor, and its catch block reads the backup sensor. An arrow labeled read goes from it down to the temperature sensor, p_main. An arrow labeled transaction goes from the temperature sensor down to the I2C driver. The I2C driver throws hal::no_such_device, because no device responded. A line goes from this throw straight up, through the temperature sensor, whose driver has no catch, to the catch block.</title>
   <style>
     .exception-unwinding { display: block; width: 100%; max-width: 560px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .exception-unwinding .bold { font-size: 14px; font-weight: bold; }
@@ -25,8 +25,9 @@
   <text class="code strong" x="240" y="62">catch</text>
   <text class="code" x="240" y="81">return p_backup.read();</text>
   <rect class="part" x="78" y="150" width="354" height="60" rx="6"/>
-  <text class="bold" x="92" y="175">Sensor driver</text>
-  <text class="small" x="92" y="196">No catch, so it stops too</text>
+  <text class="bold" x="92" y="175">Temperature sensor</text>
+  <text class="code" x="228" y="175">p_main</text>
+  <text class="small" x="92" y="196">Its driver has no catch, so it stops too</text>
   <rect class="part" x="148" y="254" width="284" height="60" rx="6"/>
   <text class="bold" x="162" y="279">I2C driver</text>
   <text class="small" x="162" y="300">No device responded</text>
