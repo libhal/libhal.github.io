@@ -91,3 +91,9 @@ a:visited code {
   height: 100%;
   width: 100%;
 }
+
+/* Equations: large enough to read the subscripts */
+math[display="block"] {
+  font-size: 1.6em;
+  margin: 0.6em 0;
+}
