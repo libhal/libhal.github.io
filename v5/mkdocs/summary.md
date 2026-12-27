@@ -3,15 +3,17 @@
 - 📖 User Guide
   - [🧱 Fundamentals of libhal](user_guide/fundamentals.md)
   - [🔗 Interfaces of libhal](user_guide/interfaces.md)
-  - [🪤 Error Handling in libhal](user_guide/error_handling.md)
+  - [🪤 Error Handling](user_guide/error_handling.md)
   - [⏳ How Waiting Works](user_guide/waiting.md)
   - [🧑🏿‍💻 Setting up VS Code](user_guide/setup_vscode.md)
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🔌 Hardware
   - [GPIO](education/gpio.md)
+  - [Finding Your Pins](education/pins.md)
   - [PWM](education/pwm.md)
   - [ADC](education/adc.md)
+  - [UART](education/uart.md)
   - [I2C](education/i2c.md)
   - [SPI](education/spi.md)
   - [CAN Bus](education/canbus.md)

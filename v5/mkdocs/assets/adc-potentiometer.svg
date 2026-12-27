@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 226" role="img" aria-labelledby="adc-potentiometer-title" class="adc-potentiometer">
+  <title id="adc-potentiometer-title">The inside of a potentiometer at three positions of its knob. A curved resistor goes from a terminal connected to ground to a terminal connected to 3.3 volts. A contact that turns with the knob touches the resistor and is connected to the terminal in the middle, which goes to the pin. At 0 degrees the pin gets 0 volts and the reading is 0. At 135 degrees it gets 1.65 volts and the reading is 32,768. At 270 degrees it gets 3.3 volts and the reading is 65,535.</title>
+  <style>
+    .adc-potentiometer { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-potentiometer .name { font-weight: bold; }
+    .adc-potentiometer .middle { text-anchor: middle; }
+    .adc-potentiometer .on { fill: #fff; text-anchor: middle; }
+    .adc-potentiometer .edge { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 10; stroke-linecap: round; }
+    .adc-potentiometer .hole { fill: #fff; stroke: none; }
+    .adc-potentiometer .shaft { fill: #9e9e9e; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <g id="adc-potentiometer-body">
+      <g fill="#b4582a" opacity="0.3"><circle r="51"/><rect x="-58" y="22" width="116" height="40" rx="6"/></g>
+      <g fill="none" stroke-width="13">
+      <path stroke="#2087e3" d="M-27.6 27.6A39 39 0 0 1 -30.8 23.9"/>
+      <path stroke="#2585df" d="M-30.3 24.5A39 39 0 0 1 -33.1 20.6"/>
+      <path stroke="#2984db" d="M-32.7 21.2A39 39 0 0 1 -35.1 17.0"/>
+      <path stroke="#2d82d7" d="M-34.7 17.7A39 39 0 0 1 -36.7 13.2"/>
+      <path stroke="#3280d3" d="M-36.4 14.0A39 39 0 0 1 -37.9 9.3"/>
+      <path stroke="#367ecf" d="M-37.7 10.1A39 39 0 0 1 -38.6 5.3"/>
+      <path stroke="#3b7dcc" d="M-38.5 6.1A39 39 0 0 1 -39.0 1.2"/>
+      <path stroke="#3f7bc8" d="M-38.9 2.0A39 39 0 0 1 -38.9 -2.9"/>
+      <path stroke="#4479c4" d="M-38.9 -2.0A39 39 0 0 1 -38.4 -6.9"/>
+      <path stroke="#4877c0" d="M-38.5 -6.1A39 39 0 0 1 -37.5 -10.9"/>
+      <path stroke="#4c76bc" d="M-37.7 -10.1A39 39 0 0 1 -36.1 -14.7"/>
+      <path stroke="#5174b8" d="M-36.4 -14.0A39 39 0 0 1 -34.4 -18.4"/>
+      <path stroke="#5572b4" d="M-34.7 -17.7A39 39 0 0 1 -32.3 -21.9"/>
+      <path stroke="#5a70b0" d="M-32.7 -21.2A39 39 0 0 1 -29.8 -25.2"/>
+      <path stroke="#5e6fac" d="M-30.3 -24.5A39 39 0 0 1 -27.0 -28.1"/>
+      <path stroke="#636da8" d="M-27.6 -27.6A39 39 0 0 1 -23.9 -30.8"/>
+      <path stroke="#676ba4" d="M-24.5 -30.3A39 39 0 0 1 -20.6 -33.1"/>
+      <path stroke="#6b69a1" d="M-21.2 -32.7A39 39 0 0 1 -17.0 -35.1"/>
+      <path stroke="#70689d" d="M-17.7 -34.7A39 39 0 0 1 -13.2 -36.7"/>
+      <path stroke="#746699" d="M-14.0 -36.4A39 39 0 0 1 -9.3 -37.9"/>
+      <path stroke="#796495" d="M-10.1 -37.7A39 39 0 0 1 -5.3 -38.6"/>
+      <path stroke="#7d6291" d="M-6.1 -38.5A39 39 0 0 1 -1.2 -39.0"/>
+      <path stroke="#82608d" d="M-2.0 -38.9A39 39 0 0 1 2.9 -38.9"/>
+      <path stroke="#865f89" d="M2.0 -38.9A39 39 0 0 1 6.9 -38.4"/>
+      <path stroke="#8a5d85" d="M6.1 -38.5A39 39 0 0 1 10.9 -37.5"/>
+      <path stroke="#8f5b81" d="M10.1 -37.7A39 39 0 0 1 14.7 -36.1"/>
+      <path stroke="#93597d" d="M14.0 -36.4A39 39 0 0 1 18.4 -34.4"/>
+      <path stroke="#985879" d="M17.7 -34.7A39 39 0 0 1 21.9 -32.3"/>
+      <path stroke="#9c5676" d="M21.2 -32.7A39 39 0 0 1 25.2 -29.8"/>
+      <path stroke="#a05472" d="M24.5 -30.3A39 39 0 0 1 28.1 -27.0"/>
+      <path stroke="#a5526e" d="M27.6 -27.6A39 39 0 0 1 30.8 -23.9"/>
+      <path stroke="#a9516a" d="M30.3 -24.5A39 39 0 0 1 33.1 -20.6"/>
+      <path stroke="#ae4f66" d="M32.7 -21.2A39 39 0 0 1 35.1 -17.0"/>
+      <path stroke="#b24d62" d="M34.7 -17.7A39 39 0 0 1 36.7 -13.2"/>
+      <path stroke="#b74b5e" d="M36.4 -14.0A39 39 0 0 1 37.9 -9.3"/>
+      <path stroke="#bb4a5a" d="M37.7 -10.1A39 39 0 0 1 38.6 -5.3"/>
+      <path stroke="#bf4856" d="M38.5 -6.1A39 39 0 0 1 39.0 -1.2"/>
+      <path stroke="#c44652" d="M38.9 -2.0A39 39 0 0 1 38.9 2.9"/>
+      <path stroke="#c8444e" d="M38.9 2.0A39 39 0 0 1 38.4 6.9"/>
+      <path stroke="#cd434b" d="M38.5 6.1A39 39 0 0 1 37.5 10.9"/>
+      <path stroke="#d14147" d="M37.7 10.1A39 39 0 0 1 36.1 14.7"/>
+      <path stroke="#d63f43" d="M36.4 14.0A39 39 0 0 1 34.4 18.4"/>
+      <path stroke="#da3d3f" d="M34.7 17.7A39 39 0 0 1 32.3 21.9"/>
+      <path stroke="#de3c3b" d="M32.7 21.2A39 39 0 0 1 29.8 25.2"/>
+      <path stroke="#e33a37" d="M30.3 24.5A39 39 0 0 1 27.6 27.6"/>
+      </g>
+      <path fill="none" stroke="#1e88e5" stroke-width="11" stroke-linejoin="round" d="M-32.3 21.8L-27.1 28.1L-44 52V60"/>
+      <path fill="none" stroke="#e53935" stroke-width="11" stroke-linejoin="round" d="M32.3 21.8L27.1 28.1L44 52V60"/>
+      <rect x="-52" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle cx="-44" cy="71" r="3.5" fill="#fff"/>
+      <rect x="36" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle cx="44" cy="71" r="3.5" fill="#fff"/>
+      <text text-anchor="middle" x="-46" y="96">Ground</text>
+      <text text-anchor="middle" x="44" y="96">3.3 V</text>
+    </g>
+  </defs>
+  <text class="name middle" x="76" y="14">Knob at 0°</text>
+  <g transform="translate(76 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#1e88e5" stroke-width="7"/>
+    <path class="edge" d="M-12.0 12.0L-27.6 27.6"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" stroke-linecap="round" d="M-12.0 12.0L-27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#1565c0"/>
+    <text class="on" y="121">Pin: 0 V</text>
+    <text class="name middle" y="147">Reading: 0</text>
+  </g>
+  <text class="name middle" x="228" y="14">Knob at 135°</text>
+  <g transform="translate(228 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#82608d" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#82608d"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#82608d" stroke-width="7"/>
+    <path class="edge" d="M0.0 -17.0L0.0 -39.0"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" stroke-linecap="round" d="M0.0 -17.0L0.0 -39.0"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#82608d"/>
+    <text class="on" y="121">Pin: 1.65 V</text>
+    <text class="name middle" y="147">Reading: 32,768</text>
+  </g>
+  <text class="name middle" x="380" y="14">Knob at 270°</text>
+  <g transform="translate(380 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#e53935" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#e53935" stroke-width="7"/>
+    <path class="edge" d="M12.0 12.0L27.6 27.6"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round" d="M12.0 12.0L27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#c62828"/>
+    <text class="on" y="121">Pin: 3.3 V</text>
+    <text class="name middle" y="147">Reading: 65,535</text>
+  </g>
+</svg>

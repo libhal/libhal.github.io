@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 178" role="img" aria-labelledby="can-arbitration-title" class="can-arbitration">
+  <title id="can-arbitration-title">Two devices start at the same time. Device A transmits the ID 0x010 and device B the ID 0x141, both after a start bit of 0. The first bits are the same. When B transmits a 1 while A transmits a 0, the bus is 0, so B stops, and A continues.</title>
+  <style>
+    .can-arbitration { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .can-arbitration .name { font-weight: bold; }
+    .can-arbitration .middle { text-anchor: middle; }
+    .can-arbitration .end { text-anchor: end; }
+    .can-arbitration .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .can-arbitration .canh { stroke: #f57c00; } .can-arbitration .canl { stroke: #0097a7; } .can-arbitration .bus { stroke: #43a047; } .can-arbitration .own { stroke: #808080; }
+    .can-arbitration .tcanh { fill: #f57c00; } .can-arbitration .tcanl { fill: #0097a7; }
+    .can-arbitration .dot { fill: #43a047; } .can-arbitration .wrong { fill: #8e24aa; }
+    .can-arbitration .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-arbitration .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .can-arbitration .part { fill: #808080; fill-opacity: 0.16; }
+    .can-arbitration .ok { fill: #43a047; fill-opacity: 0.3; }
+    .can-arbitration .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .can-arbitration .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .can-arbitration .tip { fill: #ab47bc; }
+  </style>
+  <rect class="problem" x="166" y="22" width="26" height="152" rx="4"/>
+  <text class="name middle" x="179" y="15">B stops</text>
+  <text class="end name" x="70" y="50">Device A</text>
+  <text class="end" x="70" y="65">0x010</text>
+  <text class="end name" x="70" y="104">Device B</text>
+  <text class="end" x="70" y="119">0x141</text>
+  <text class="end name" x="70" y="157">Bus</text>
+  <text class="middle" x="101" y="36">0</text>
+  <text class="middle" x="127" y="36">0</text>
+  <text class="middle" x="153" y="36">0</text>
+  <text class="middle" x="179" y="36">0</text>
+  <text class="middle" x="205" y="36">0</text>
+  <text class="middle" x="231" y="36">0</text>
+  <text class="middle" x="257" y="36">0</text>
+  <text class="middle" x="283" y="36">1</text>
+  <text class="middle" x="309" y="36">0</text>
+  <text class="middle" x="335" y="36">0</text>
+  <text class="middle" x="361" y="36">0</text>
+  <text class="middle" x="387" y="36">0</text>
+  <text class="middle" x="101" y="90">0</text>
+  <text class="middle" x="127" y="90">0</text>
+  <text class="middle" x="153" y="90">0</text>
+  <text class="middle" x="179" y="90">1</text>
+  <path class="wire own" d="M76.0 42.0L86.5 42.0L89.5 62.0L268.5 62.0L271.5 42.0L294.5 42.0L297.5 62.0L410.0 62.0"/>
+  <path class="wire own" d="M76.0 96.0L86.5 96.0L89.5 116.0L164.5 116.0L167.5 96.0L410.0 96.0"/>
+  <path class="wire bus" d="M76.0 142.0L86.5 142.0L89.5 162.0L268.5 162.0L271.5 142.0L294.5 142.0L297.5 162.0L410.0 162.0"/>
+  <circle class="dot" cx="101" cy="162" r="4.5"/>
+  <circle class="dot" cx="127" cy="162" r="4.5"/>
+  <circle class="dot" cx="153" cy="162" r="4.5"/>
+  <circle class="dot" cx="179" cy="162" r="4.5"/>
+  <circle class="dot" cx="205" cy="162" r="4.5"/>
+  <circle class="dot" cx="231" cy="162" r="4.5"/>
+  <circle class="dot" cx="257" cy="162" r="4.5"/>
+  <circle class="dot" cx="283" cy="142" r="4.5"/>
+  <circle class="dot" cx="309" cy="162" r="4.5"/>
+  <circle class="dot" cx="335" cy="162" r="4.5"/>
+  <circle class="dot" cx="361" cy="162" r="4.5"/>
+  <circle class="dot" cx="387" cy="162" r="4.5"/>
+</svg>

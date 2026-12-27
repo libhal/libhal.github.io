@@ -6,7 +6,6 @@
     .gpio-button .middle { text-anchor: middle; }
     .gpio-button .high { fill: none; stroke: #e53935; stroke-width: 3; }
     .gpio-button .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
-    .gpio-button .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
     .gpio-button .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
     .gpio-button .bar { stroke-width: 4; stroke-linecap: round; }
     .gpio-button .redpin { fill: #c62828; }
@@ -29,10 +28,10 @@
   <rect class="redpin" x="18" y="120" width="68" height="32" rx="4"/>
   <text class="on" x="52" y="141">Pin: high</text>
   <circle class="high" cx="140" cy="170" r="6"/>
-  <circle class="off" cx="140" cy="202" r="6"/>
+  <circle class="low" cx="140" cy="202" r="6"/>
   <path class="part bar" d="M157 168V204M157 186H171M171 178V194"/>
   <text x="181" y="191">Button</text>
-  <path class="off" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
+  <path class="low" d="M140 208V230M124 230H156M130 236H150M136 242H144"/>
   <text class="middle" x="140" y="262">Ground</text>
   <text class="name" x="330" y="16">Pressed</text>
   <text class="middle" x="360" y="42">3.3 V</text>
