@@ -188,11 +188,17 @@ device drivers perform the transactions.
 
 These are the available drivers for an I2C bus:
 
-| Driver | How it works | Good for |
+| Driver | How it works | During a transaction |
 | --- | --- | --- |
-| [`hal::stm32f1::polled_i2c`][polled_i2c] | The processor transfers every byte | Short transactions, such as reading a sensor |
-| [`hal::stm32f1::dma_i2c`][dma_i2c] | The hardware transfers the bytes with [DMA](dma.md), while the processor sleeps or runs other code | Long transactions, such as updating a display |
-| [`hal::bit_bang_i2c`][bit_bang_i2c] | The processor controls two ordinary pins in software | Platforms without an available I2C peripheral |
+| [`hal::stm32f1::polled_i2c`][polled_i2c] | The processor transfers every byte | The processor is busy until the transaction is complete. The driver never yields to other threads. |
+| [`hal::stm32f1::dma_i2c`][dma_i2c] | [DMA](dma.md) transfers the bytes | The processor runs other threads, or sleeps to save power |
+| [`hal::bit_bang_i2c`][bit_bang_i2c] | The processor controls two ordinary pins in software | The processor is busy, as with `polled_i2c` |
+
+All three can perform the same transactions. `polled_i2c` is the simplest one,
+because it requires no DMA channels and no [waiter](../user_guide/waiting.md).
+Use `dma_i2c` if your program has other work to do during a transaction, or has
+to save power. `bit_bang_i2c` is for platforms without an available I2C
+peripheral, because it works with any two pins.
 
 ### **Clock Rate:** Choosing the speed of the bus
 
