@@ -220,10 +220,10 @@ next byte is still copied to that buffer, which may no longer exist.
 run when an exception is thrown:
 
 - **`std::lock_guard`** unlocks its lock.
-- **[`hal::notifier::scope`][notifier]** calls a function that you pass to its
-  constructor when the operation ends, with or without an exception. In this
-  function, turn off everything that the operation turned
-  on, such as an interrupt:
+- **[`hal::notifier::scope`][notifier]** takes a function in its constructor,
+  and calls it when the operation ends, with or without an exception. In this
+  function, turn off everything that the operation turned on, such as an
+  interrupt:
 
     ```cpp
     hal::notifier::scope operation(m_notifier, []() noexcept {
