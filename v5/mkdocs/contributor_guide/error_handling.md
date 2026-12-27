@@ -155,7 +155,7 @@ the same type if they're handled in the same way.
 | `broken_pipe` | The device responded, and then rejected the rest | Wait and try again, because the device is often busy |
 | `resource_unavailable_try_again` | The resource is in use by something outside of the program, such as another controller on the bus | Try again later |
 | `device_or_resource_busy` | The resource is in use by another part of the program | Use a different resource, or correct the program |
-| `operation_not_supported` | The hardware doesn't support the requested settings | Use different settings |
+| `operation_not_supported` | The hardware doesn't support the requested settings | Use different settings, or adjust the settings at runtime |
 | `operation_not_permitted` | The operation isn't allowed in the current state. For example, a CAN device disconnects itself from the bus after too many errors. | Follow the documentation of the function, for example by turning the bus on again |
 | `message_size` | The data is too large for one message | Divide the data into smaller messages |
 | `not_connected` | There is no connection | Establish the connection first |
@@ -211,25 +211,39 @@ possible.
 **After a function throws an exception, the driver and its hardware must still
 be usable.**
 
-The application can catch the exception and try again. This fails if the driver
-is left in an incomplete state, for example with an interrupt that's still
-enabled.
+For example, consider a serial driver with an interrupt that copies each
+received byte to the caller's buffer. If the data doesn't arrive in time, the
+driver throws `hal::timed_out`. If it doesn't disable the interrupt first, the
+next byte is still copied to that buffer, which may no longer exist.
 
-The best solution is to clean up in destructors, because they also run when an
-exception is thrown. For example, `std::lock_guard` unlocks its lock, and
-[`hal::notifier::scope`][notifier] disables the interrupt.
+**Perform the cleanup in a destructor when possible**, because destructors also
+run when an exception is thrown:
+
+- **`std::lock_guard`** unlocks its lock.
+- **[`hal::notifier::scope`][notifier]** calls a function that you pass to its
+  constructor. In this function, turn off everything that the operation turned
+  on, such as an interrupt:
+
+    ```cpp
+    hal::notifier::scope operation(m_notifier, []() noexcept {
+      disable_receive_interrupt();
+    });
+    ```
 
 If there is no suitable destructor, catch the exception, clean up, and rethrow
-the exception. For example, the CAN driver of the STM32F1 has to stop the bus in
-order to change its baud rate, so it restarts the bus in both cases:
+the exception. For example, the CAN peripheral of the STM32F1 has to be in
+initialization mode while the driver changes its baud rate. The peripheral can't
+send or receive messages in this mode, so the driver always has to leave it,
+even if the new baud rate isn't possible:
 
 ```cpp
-// Stop the bus
+// The CAN peripheral stops sending and receiving
 enter_initialization(this);
 try {
+  // Throws an exception if the baud rate isn't possible
   configure_bit_timing(p_hertz * mp_units::si::hertz, loop_back);
 } catch (...) {
-  // Start the bus, then pass on the exception
+  // Let the peripheral send and receive again, then pass on the exception
   exit_initialization();
   throw;
 }
