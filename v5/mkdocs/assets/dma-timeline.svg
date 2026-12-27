@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="dma-title" class="dma-timeline">
+  <title id="dma-title">Sending 8 bytes. Without DMA, the processor copies each byte and waits for it to be sent. With DMA, the processor starts the transfer, then sleeps or does other work while the DMA controller moves all 8 bytes, and an interrupt tells it that the transfer is done.</title>
+  <style>
+    .dma-timeline { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .dma-timeline .name { font-size: 14px; font-weight: bold; }
+    .dma-timeline .middle { text-anchor: middle; }
+    .dma-timeline .busy { fill: #c62828; } .dma-timeline .work { fill: #1565c0; } .dma-timeline .dma { fill: #2e7d32; }
+    .dma-timeline .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .dma-timeline .on { fill: #fff; text-anchor: middle; }
+  </style>
+  <text class="name" x="4" y="16">Without DMA</text>
+  <text x="4" y="46">Processor</text>
+  <g class="busy"><rect x="84" y="24" width="41" height="34"/><rect x="128" y="24" width="41" height="34"/><rect x="172" y="24" width="41" height="34"/><rect x="216" y="24" width="41" height="34"/><rect x="260" y="24" width="41" height="34"/><rect x="304" y="24" width="41" height="34"/><rect x="348" y="24" width="41" height="34"/><rect x="392" y="24" width="41" height="34"/></g>
+  <g class="on"><text x="104" y="46">1</text><text x="148" y="46">2</text><text x="192" y="46">3</text><text x="236" y="46">4</text><text x="280" y="46">5</text><text x="324" y="46">6</text><text x="368" y="46">7</text><text x="412" y="46">8</text></g>
+  <text class="name" x="4" y="92">With DMA</text>
+  <text x="4" y="122">Processor</text>
+  <rect class="work" x="84" y="100" width="46" height="34"/><text class="on" x="107" y="122">Start</text>
+  <rect class="free" x="131" y="101" width="254" height="32"/><text class="middle" x="258" y="122">Free, or asleep</text>
+  <rect class="work" x="386" y="100" width="47" height="34"/><text class="on" x="409" y="122">Done</text>
+  <text x="4" y="164">DMA</text>
+  <g class="dma"><rect x="130" y="142" width="29" height="34"/><rect x="162" y="142" width="29" height="34"/><rect x="194" y="142" width="29" height="34"/><rect x="226" y="142" width="29" height="34"/><rect x="258" y="142" width="29" height="34"/><rect x="290" y="142" width="29" height="34"/><rect x="322" y="142" width="29" height="34"/><rect x="354" y="142" width="29" height="34"/></g>
+  <g class="on"><text x="144" y="164">1</text><text x="176" y="164">2</text><text x="208" y="164">3</text><text x="240" y="164">4</text><text x="272" y="164">5</text><text x="304" y="164">6</text><text x="336" y="164">7</text><text x="368" y="164">8</text></g>
+  <text class="middle" x="220" y="212">Sending 8 bytes. Each number is one byte.</text>
+</svg>
