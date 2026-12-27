@@ -3,9 +3,9 @@
   <style>
     .i2c-read-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-read-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    .i2c-read-waveform .sda { stroke: #1e88e5; }
+    .i2c-read-waveform .sda { stroke: #0097a7; }
     .i2c-read-waveform .scl { stroke: #f57c00; }
-    .i2c-read-waveform .dot { fill: #1e88e5; }
+    .i2c-read-waveform .dot { fill: #0097a7; }
     .i2c-read-waveform .arrow { fill: #f57c00; }
     .i2c-read-waveform .controller { fill: #808080; fill-opacity: 0.16; }
     .i2c-read-waveform .device { fill: #43a047; fill-opacity: 0.3; }

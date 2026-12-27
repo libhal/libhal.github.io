@@ -114,7 +114,7 @@ the TMP102:
   which is called a **NACK**.
 
 These are the two transactions from above, with one byte per row. The bits from
-the TMP102 are green:
+the TMP102 have a green background:
 
 === "Write a register"
 
