@@ -103,13 +103,13 @@ the value with its current range, and the new range:
 using mp_units::angular::unit_symbols::deg;
 using mp_units::si::unit_symbols::mV;
 
+auto const reading = hal::scale{ knob.read(), 65'535 };
+
 // An angle: the knob turns 270 degrees
-auto const angle =
-  hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 270 }) * deg;
+auto const angle = hal::rescale(reading, { 0, 270 }) * deg;
 
 // A voltage, with a 3.3 V reference
-auto const voltage =
-  hal::rescale(hal::scale{ knob.read(), 65'535 }, { 0, 3'300 }) * mV;
+auto const voltage = hal::rescale(reading, { 0, 3'300 }) * mV;
 ```
 
 `hal::rescale()` returns a plain number, and multiplying it by `deg` or `mV`
@@ -191,8 +191,8 @@ With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
 voltage that the maximum reading represents:
 
 ```cpp
-auto const battery =
-  hal::rescale(hal::scale{ battery_pin.read(), 65'535 }, { 0, 6'600 }) * mV;
+auto const reading = hal::scale{ battery_pin.read(), 65'535 };
+auto const battery_voltage = hal::rescale(reading, { 0, 6'600 }) * mV;
 ```
 
 Choose the resistors for the highest voltage that the battery can have. New
@@ -288,7 +288,8 @@ public:
 
   hal::microvolts voltage()
   {
-    return hal::rescale(hal::scale{ m_pin->read(), 65'535 }, { 0, 6'600 }) * mV;
+    auto const reading = hal::scale{ m_pin->read(), 65'535 };
+    return hal::rescale(reading, { 0, 6'600 }) * mV;
   }
 
   /// Returns true below 1.1 V per AA battery
