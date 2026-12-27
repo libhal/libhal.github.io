@@ -35,8 +35,9 @@ This simplified circuit has three kinds of resistors:
   supply voltage.
 - **The large resistors to 2.5 V**, which are inside every device. The 120 Ω
   resistors only make the released wires equal. The large resistors keep both of
-  them at about 2.5 V, so that they don't [float](gpio.md#gpio-floating-title).
-  They're too weak to affect a 0.
+  them at about 2.5 V, so that they don't
+  [float](gpio.md#pull-up-and-pull-down-using-the-chips-own-resistors). They're
+  too weak to affect a 0.
 
 The voltages depend on the device, but only the difference between the wires
 matters.
