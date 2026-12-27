@@ -47,7 +47,18 @@ ADCs, and how each one works.
 ## 🧱 **Channels:** Reading a voltage
 
 In libhal, an analog input is represented by the [`hal::adc16`][adc16]
-interface. For example, here is how to read a knob on pin PB0 of an STM32F103:
+interface. For example, it can read the position of a knob.
+
+A knob is often a **potentiometer**, which is a resistor with a contact that
+moves along it when you turn the knob. One end of the resistor is connected to
+the reference voltage and the other end to ground. The contact is connected to
+the pin, so the voltage of the pin depends on the position of the knob:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/adc-potentiometer.svg"
+</figure>
+
+Here is how to read a knob on pin PB0 of an STM32F103:
 
 ```cpp
 hal::no_op_lock lock;
@@ -130,6 +141,59 @@ The same current flows through both resistors, so the voltage across each one is
 proportional to its resistance. The lower resistor has 10 kΩ of the 20 kΩ in
 total, so the voltage of the pin is half of the batteries' voltage. In the
 picture, the color fades from red at 6 V to blue at 0 V.
+
+??? info "The voltage divider equation"
+
+    The voltage of the pin depends on the battery's voltage and the resistance
+    of both resistors:
+
+    <div>
+    <math display="block"><msub><mi>V</mi><mtext>pin</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>battery</mtext></msub><mo>×</mo><mfrac><msub><mi>R</mi><mtext>lower</mtext></msub><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow></mfrac></math>
+    </div>
+
+    For the circuit above:
+
+    <div>
+    <math display="block"><mn>6</mn><mtext>&nbsp;V</mtext><mo>×</mo><mfrac><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext><mo>+</mo><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow></mfrac><mo>=</mo><mn>3</mn><mtext>&nbsp;V</mtext></math>
+    </div>
+
+    The highest voltage that a voltage divider can measure is the one that puts
+    the pin at the reference voltage:
+
+    <div>
+    <math display="block"><msub><mi>V</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>reference</mtext></msub><mo>×</mo><mfrac><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow><msub><mi>R</mi><mtext>lower</mtext></msub></mfrac></math>
+    </div>
+
+    With a 3.3 V reference, the limit of the circuit above is 6.6 V. If the
+    upper resistor has 30 kΩ, the limit is 13.2 V.
+
+!!! info "What's the diode?"
+
+    <figure style="width: 100%; max-width: 160px; margin: 0.5em auto">
+    --8<-- "assets/schottky-diode.svg"
+    </figure>
+
+    A **diode** only allows current to flow in one direction. This one protects
+    the pin if the battery's voltage is too high, for example if someone
+    connects a 12 V battery.
+
+    Normally the voltage of the pin is below 3.3 V, so no current flows through
+    the diode. If the voltage of the pin rises to about 3.6 V, the diode
+    conducts the current to the 3.3 V supply, which prevents the voltage from
+    rising further. With a 12 V battery, the upper resistor limits this current
+    to less than 1 mA.
+
+    Use a **Schottky diode**, such as a BAT54. It conducts at a lower voltage
+    than the diodes inside most chips, so the current flows through it and not
+    through the chip.
+
+??? question "Why not a Zener diode?"
+
+    A Zener diode between the pin and ground is another common way to limit a
+    voltage. However, a 3.3 V Zener diode already conducts at lower voltages.
+    For example, a BZX84C3V3 can conduct 1 mA at only 2.3 V. That is more
+    current than these resistors can provide, so the voltage of the pin drops to
+    about 2 V instead of 3 V, and the readings are too low.
 
 With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
 voltage that the maximum reading represents:

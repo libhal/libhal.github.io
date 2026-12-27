@@ -13,6 +13,7 @@
     "milli",
     "quadcopter",
     "Schmitt",
+    "Schottky",
     "spercent",
     "upercent",
     "pollable",
@@ -178,7 +179,8 @@
     "veltor",
     "vtable",
     "winget",
-    "Xtensa"
+    "Xtensa",
+    "Zener"
   ],
   "ignorePaths": [
     "build/",
