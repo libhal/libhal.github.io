@@ -138,8 +138,8 @@ hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
 ```
 
 On another platform, replace `hal::stm32f1::can` with that platform's CAN
-driver. By default, the driver of the STM32F1 uses PA11 and PA12. [Finding Your
-Pins](pins.md) explains how to look up the other pins that it supports.
+driver. To find
+the pins that it supports, see [Finding Your Pins](pins.md).
 
 The features of a CAN peripheral are divided into several interfaces. You only
 create the ones that your program needs, which keeps the program small:
@@ -153,13 +153,6 @@ create the ones that your program needs, which keeps the program small:
 
 The lock protects the bus if several threads use it. If your program has a
 single thread, use a `hal::no_op_lock`.
-
-!!! note "Some chips can't use CAN and USB together"
-
-    For example, the CAN and USB peripherals of an STM32F103 share the same
-    memory. The constructor of the driver that's created second throws
-    `hal::device_or_resource_busy`. Many other chips support both at the same
-    time.
 
 ## 📤 **Payload:** Sending a message
 
@@ -181,8 +174,8 @@ space.
 
 ## 📥 **Filters:** Receiving messages
 
-A **filter** selects the messages to receive by their ID. On some chips, such as
-the STM32F103, no message is received until a filter allows it:
+A **filter** selects the messages to receive by their ID. Messages that no
+filter allows are ignored:
 
 ```cpp
 hal::stm32f1::can::identifier_filters filters(can);
@@ -191,18 +184,21 @@ filters[1].allow(0x242);
 ```
 
 The filtering is done by the hardware, so the processor doesn't spend any time
-on messages that your program doesn't need. The available filters depend on the
-chip. These are the filters of the STM32F103:
+on messages that your program doesn't need. There are three kinds of filters:
 
 | Filter | What it allows |
 | --- | --- |
-| `identifier_filters` | 4 standard IDs |
-| `extended_identifier_filters` | 2 extended IDs |
-| `mask_filters` | 2 groups of standard IDs |
-| `extended_mask_filter` | 1 group of extended IDs |
+| `hal::can_id_filter` | A single ID |
+| `hal::can_mask_filter` | A group of IDs that have certain bits in common |
+| `hal::can_range_filter` | All IDs between two values |
 
-An STM32F103 supports up to 13 of these filters. To receive all messages, for
-example during testing, turn off the filters with the bus manager:
+These are for standard IDs. Each one also has a version for extended IDs, such
+as `hal::can_id_ext_filter`. The kinds and the number of filters that are
+available depend on the chip, and are listed in the driver's API docs. In the
+example above, `identifier_filters` contains four `hal::can_id_filter`s.
+
+To receive all messages, for example during testing, turn off the filters with
+the bus manager:
 
 ```cpp
 hal::stm32f1::can::bus_manager manager(can);
@@ -344,8 +340,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
     The messages aren't transmitted successfully. The first calls to `send()`
     can still return normally, because the CAN peripheral stores a few messages
-    and keeps trying to transmit them. For example, an STM32F103 stores three.
-    Once there is no more space, `send()` throws.
+    and keeps trying to transmit them. Once there is no more space, `send()`
+    throws.
 
     Usually, no other device [acknowledges the
     messages](#acknowledgment-verifying-that-a-message-was-received). Check the
@@ -380,8 +376,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "Messages are transmitted, but none are received"
 
-    The filters likely don't allow the messages. On some chips, such as the
-    STM32F103, no message is received without a filter:
+    The filters likely don't allow the messages. A message is only received if a
+    filter allows its ID:
 
     ```cpp
     // Incorrect: no filter allows the ID 0x241
@@ -398,8 +394,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     hal::can_message_finder motor_status(transceiver, 0x241);
     ```
 
-    Extended IDs require an extended filter, such as
-    `extended_identifier_filters`. To find out which IDs the other devices use,
+    Extended IDs require a filter for extended IDs, such as a
+    `hal::can_id_ext_filter`. To find out which IDs the other devices use,
     receive all messages with `manager.filter_mode()`, as shown
     [above](#filters-receiving-messages).
 
