@@ -168,7 +168,7 @@ hal::spi_bus_manager bus(
   [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); }, lock);
 ```
 
-**A thread must not select two devices at the same time.** Both devices would
+**The system must not select two devices at the same time.** Both devices would
 drive the CIPO wire. If one transmits a 1 while the other transmits a 0, this
 creates a **short circuit**:
 
@@ -180,9 +180,14 @@ In this example, both CS wires are low, so both devices are selected. The flash
 memory connects CIPO to its supply voltage, and the display connects it to
 ground. Nothing limits the current, so it can destroy both chips.
 
-The manager prevents this. With a `hal::no_op_lock`, it throws
-`hal::device_or_resource_busy`. With a real lock, the thread waits for itself
-and never continues, which is called a **deadlock**.
+The manager prevents this by only selecting one device at a time:
+
+- **If another thread has selected a device**, the thread waits until that
+  device is released. This requires a real lock.
+- **If the same thread has already selected a device**, it has to release that
+  device first. Otherwise, a manager with a `hal::no_op_lock` throws
+  `hal::device_or_resource_busy`. With a real lock, the thread waits for itself
+  and never continues, which is called a **deadlock**.
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
