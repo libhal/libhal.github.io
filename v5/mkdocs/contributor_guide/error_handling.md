@@ -156,7 +156,7 @@ the same type if they're handled in the same way.
 | `resource_unavailable_try_again` | The resource is in use by something outside of the program, such as another controller on the bus | Try again later |
 | `device_or_resource_busy` | The resource is in use by another part of the program | Use a different resource, or correct the program |
 | `operation_not_supported` | The hardware doesn't support the requested settings | Use different settings, or adjust the settings at runtime |
-| `operation_not_permitted` | The operation isn't allowed in the current state. For example, a CAN device disconnects itself from the bus after too many errors. | Follow the documentation of the function, for example by turning the bus on again |
+| `operation_not_permitted` | The operation isn't allowed in the current state. For example, a CAN device disconnects itself from the bus after too many errors. | Follow the documentation of the function, for example by calling `bus_on()` |
 | `message_size` | The data is too large for one message | Divide the data into smaller messages |
 | `not_connected` | There is no connection | Establish the connection first |
 | `argument_out_of_domain` | A parameter has a value that's never valid | Correct the program |
@@ -221,7 +221,8 @@ run when an exception is thrown:
 
 - **`std::lock_guard`** unlocks its lock.
 - **[`hal::notifier::scope`][notifier]** calls a function that you pass to its
-  constructor. In this function, turn off everything that the operation turned
+  constructor when the operation ends, with or without an exception. In this
+  function, turn off everything that the operation turned
   on, such as an interrupt:
 
     ```cpp
