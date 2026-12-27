@@ -64,8 +64,9 @@ datasheet][sn65hvd1050].
     different circuit.
 
 Electrical noise affects both wires almost equally, so the difference between
-them stays the same. This allows CAN to work close to sources of noise, such as
-motors:
+them stays the same. In the following graph, the noise moves the wires up and
+down, but they're always 2 V apart during a 0. This allows CAN to work close to
+sources of noise, such as motors:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/can-differential.svg"
@@ -76,13 +77,23 @@ every other device on the bus receives it.
 
 ### **Messages:** IDs and data
 
-A message has two parts:
+A message consists of several parts. Your program sets the green ones, and the
+CAN peripheral adds the rest:
 
-- **An ID**, which identifies the content of the message instead of its
-  receiver. For example, `0x141` could be the speed of motor 1.
-- **Up to 8 bytes of data.**
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-message.svg"
+</figure>
 
-A **standard** ID has 11 bits (up to `0x7FF`). An **extended** ID has 29 bits.
+- **The ID** identifies the content of the message instead of its receiver. For
+  example, `0x141` could be the speed of motor 1.
+- **The flags** contain the type of the message, such as whether its ID is
+  extended.
+- **The length** is the number of data bytes.
+- **The data** contains up to 8 bytes.
+- **The checksum** allows the other devices to detect a corrupted message.
+
+This is a message with a **standard** ID. An **extended** ID has 29 bits instead
+of 11, so it ranges from 0 to `0x1FFF'FFFF`.
 
 ### **Arbitration:** When two devices transmit at the same time
 
@@ -209,6 +220,26 @@ transceiver.send({
 
 `payload` contains the data, and `length` is the number of bytes to transmit.
 For an extended ID, set `.extended = true`.
+
+**`length` must match your data.** Bytes of `payload` that you don't set are 0,
+so an incorrect `length` never transmits random data. But the message isn't the
+one that you intended. For example, with `.payload = { 0x01, 0x2C }`:
+
+| `length` | Transmitted data | What happens |
+| --- | --- | --- |
+| 2 | `01 2C` | Correct |
+| Not set | None | The default is 0, so the message contains no data |
+| 1 | `01` | The second byte is missing |
+| 4 | `01 2C 00 00` | Two additional bytes, which are 0 |
+| More than 8 | Depends on the driver | Invalid, because a message contains up to 8 bytes |
+
+`send()` doesn't throw an exception for a length from 0 to 8, because the CAN
+bus can't know how much data you intended to transmit. The other device might
+ignore the message, or use an incorrect value.
+
+If you use the same `hal::can_message` variable for several messages, `payload`
+still contains the bytes of the previous message, so a `length` that is too
+large transmits those instead of zeros.
 
 `send()` can return before the message has been transmitted. If the driver can't
 accept another message yet, because it's still transmitting earlier ones,
