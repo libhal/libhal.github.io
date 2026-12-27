@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 168" role="img" aria-labelledby="i2c-waveform-title" class="i2c-waveform">
-  <title id="i2c-waveform-title">SDA and SCL during a transaction. SDA falls while SCL is high, which is the start. Nine bits follow, one for each clock pulse: the address 0x48 as 1001000, a 0 for a write, and a 0 from the TMP102 as the ACK. Each bit is read on the rising edge of SCL. SDA rises while SCL is high, which is the stop.</title>
+  <title id="i2c-waveform-title">SDA and SCL during a transaction. SDA falls while SCL is high, which is the start. Nine bits follow, one for each clock pulse: the address 0x48 as 1001000, a 0 for a write, and a 0 from the device as the ACK. Each bit is read on the rising edge of SCL. SDA rises while SCL is high, which is the stop.</title>
   <style>
     .i2c-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -54,5 +54,5 @@
   <circle class="dot" cx="357" cy="80" r="4.5"/>
   <path class="arrow" d="M357 113l6 11h-12z"/>
   <text x="204" y="160">From the controller</text>
-  <text x="387" y="160">From the TMP102</text>
+  <text x="387" y="160">From the device</text>
 </svg>

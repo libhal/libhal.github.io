@@ -44,79 +44,41 @@ the wires never return to high, and the bus doesn't work. Most sensor boards
 already have them. Otherwise, connect a resistor to each wire, for example with
 4.7 kΩ.
 
-### **Transactions:** Reading and writing registers
+### **Transactions:** Exchanging data on the bus
 
 A single exchange of data on the bus is called a **transaction**. The controller
 transmits an address, and the device with that address responds with an
 **acknowledgment** (ACK). The data bytes follow, and the receiver acknowledges
 each one.
 
-Most devices store their settings and results in numbered locations called
-**registers**. To change a register, the controller writes the number of the
-register, followed by its new value. For example, this transaction puts a TMP102
-into its sleep mode by writing `0x01` to register 1:
-
-```mermaid
-%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
-sequenceDiagram
-  participant C as Controller
-  participant T as TMP102
-  C->>T: Address 0x48, to write
-  T-->>C: ACK
-  C->>T: 0x01 (the register)
-  T-->>C: ACK
-  C->>T: 0x01 (the new value)
-  T-->>C: ACK
-```
-
-To read a register, the controller writes the number of the register, and then
-addresses the device again to read its value. For example, this transaction
-reads the temperature, which is stored in register 0:
-
-```mermaid
-%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
-sequenceDiagram
-  participant C as Controller
-  participant T as TMP102
-  C->>T: Address 0x48, to write
-  T-->>C: ACK
-  C->>T: 0x00 (the register)
-  T-->>C: ACK
-  C->>T: Address 0x48, to read
-  T-->>C: ACK
-  T->>C: 0x19
-  C-->>T: ACK
-  T->>C: 0x00 (the last byte)
-```
-
-The controller doesn't acknowledge the last byte, which tells the device to stop
-transmitting.
-
-### See it on the wires
-
 Each byte is transmitted one bit at a time, and each bit takes one clock pulse.
-This is the shortest possible transaction, which only transmits the address of
-the TMP102:
+This is the shortest possible transaction, which only transmits the address
+`0x48`:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-waveform.svg"
 </figure>
 
 - **Start and stop:** SDA changes while SCL is high, which never happens within
-  a byte. Reading a register needs a second start, before the device is
-  addressed again.
+  a byte.
 - **Bits:** the arrows mark the rising edges of SCL, where the receiver reads
   SDA. SDA only changes while SCL is low, so that it's stable when it's read.
 - **Read/write bit:** this bit follows the address. A 0 means that the
   controller will write, and a 1 means that it will read.
-- **ACK:** after 8 bits, the controller releases SDA, and the device pulls it
-  low to acknowledge the byte. If no device has this address, SDA stays high,
-  which is called a **NACK**.
+- **ACK:** after 8 bits, the transmitter releases SDA, and the receiver pulls it
+  low to acknowledge the byte. If SDA stays high, it's called a **NACK**, for
+  example because no device has this address.
 
-These are the two transactions from above, with one byte per row. The bits from
-the TMP102 have a green background:
+### **Register Access:** Writing and reading registers
+
+Most devices store their settings and results in numbered locations called
+**registers**. These diagrams show a transaction with one byte per row. The bits
+from the device have a green background:
 
 === "Write a register"
+
+    The controller writes the number of the register, followed by its new value.
+    This transaction writes `0xA5` to register `0x01`:
 
     <figure style="width: 100%; max-width: 560px">
     --8<-- "assets/i2c-write-waveform.svg"
@@ -124,9 +86,45 @@ the TMP102 have a green background:
 
 === "Read a register"
 
+    The controller writes the number of the register. Then it transmits a second
+    start, and addresses the device again to read the value. This transaction
+    reads two bytes from register `0x5C`:
+
     <figure style="width: 100%; max-width: 560px">
     --8<-- "assets/i2c-read-waveform.svg"
     </figure>
+
+    The controller responds to the last byte with a NACK, which tells the device
+    to stop transmitting.
+
+<!-- The same transactions as sequence diagrams, in case we want them back.
+     Replace ~~ with two hyphens, which would end this comment.
+
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
+sequenceDiagram
+  participant C as Controller
+  participant T as TMP102
+  C->>T: Address 0x48, to write
+  T~~>>C: ACK
+  C->>T: 0x01 (the register)
+  T~~>>C: ACK
+  C->>T: 0x01 (the new value)
+  T~~>>C: ACK
+
+%%{init: {"sequence": {"messageAlign": "left", "mirrorActors": false, "height": 34, "boxMargin": 3, "diagramMarginY": 10}, "themeVariables": {"signalColor": "#808080"}}}%%
+sequenceDiagram
+  participant C as Controller
+  participant T as TMP102
+  C->>T: Address 0x48, to write
+  T~~>>C: ACK
+  C->>T: 0x00 (the register)
+  T~~>>C: ACK
+  C->>T: Address 0x48, to read
+  T~~>>C: ACK
+  T->>C: 0x19
+  C~~>>T: ACK
+  T->>C: 0x00 (the last byte)
+-->
 
 !!! example "Try it: the I2C Bus Visualizer"
 
@@ -141,7 +139,7 @@ the TMP102 have a green background:
     1. Under **Quick Fill**, choose **Light Sensor: Write CONFIG = 0x01 (power
        on)**, then press **Write**. The green marks are the ACKs.
     2. Press **Read Register** to read the light level. This is a write, then a
-       read, like the second transaction above.
+       read, like in **Read a register** above.
     3. Under **Quick Fill**, choose **No Device: Probe 0x10**, then press
        **Write**. No device has that address, so there is no response.
 

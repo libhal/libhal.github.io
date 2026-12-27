@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 660" role="img" aria-labelledby="i2c-read-waveform-title" class="i2c-read-waveform">
-  <title id="i2c-read-waveform-title">SDA and SCL while the controller reads register 0 of a TMP102, one byte per row: the start, the address 0x48 with a write bit, the register 0x00, a second start, the address 0x48 with a read bit, then the bytes 0x19 and 0x00 from the TMP102, and the stop. The controller acknowledges the first byte but not the last one.</title>
+  <title id="i2c-read-waveform-title">SDA and SCL while the controller reads register 0x5C of a device, one byte per row: the start, the address 0x48 with a write bit, the register 0x5C, a second start, the address 0x48 with a read bit, then the bytes 0x19 and 0x00 from the device, and the stop. The controller acknowledges the first byte but not the last one.</title>
   <style>
     .i2c-read-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-read-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -54,33 +54,33 @@
   <path class="arrow" d="M357 98l6 11h-12z"/>
   <!-- Row 2 -->
   <rect class="controller" x="69" y="154" width="270" height="102" rx="4"/>
-  <text class="name" x="204" y="147">Register 0x00</text>
+  <text class="name" x="204" y="147">Register 0x5C</text>
   <rect class="device" x="341" y="154" width="32" height="102" rx="4"/>
   <text class="name" x="357" y="147">ACK</text>
   <text x="85" y="170">0</text>
-  <text x="119" y="170">0</text>
+  <text x="119" y="170">1</text>
   <text x="153" y="170">0</text>
-  <text x="187" y="170">0</text>
-  <text x="221" y="170">0</text>
-  <text x="255" y="170">0</text>
+  <text x="187" y="170">1</text>
+  <text x="221" y="170">1</text>
+  <text x="255" y="170">1</text>
   <text x="289" y="170">0</text>
   <text x="323" y="170">0</text>
   <text x="357" y="170">0</text>
   <text class="end" x="30" y="194">SDA</text>
   <text class="end" x="30" y="240">SCL</text>
-  <path class="wire sda" d="M56 202L386 202"/>
+  <path class="wire sda" d="M56 202L103 202L106 178L137 178L140 202L171 202L174 178L273 178L276 202L386 202"/>
   <path class="wire scl" d="M56 248L83 248L87 224L98 224L101 248L117 248L121 224L132 224L135 248L151 248L155 224L166 224L169 248L185 248L189 224L200 224L203 248L219 248L223 224L234 224L237 248L253 248L257 224L268 224L271 248L287 248L291 224L302 224L305 248L321 248L325 224L336 224L339 248L355 248L359 224L370 224L373 248L386 248"/>
   <circle class="dot" cx="85" cy="202" r="4.5"/>
   <path class="arrow" d="M85 230l6 11h-12z"/>
-  <circle class="dot" cx="119" cy="202" r="4.5"/>
+  <circle class="dot" cx="119" cy="178" r="4.5"/>
   <path class="arrow" d="M119 230l6 11h-12z"/>
   <circle class="dot" cx="153" cy="202" r="4.5"/>
   <path class="arrow" d="M153 230l6 11h-12z"/>
-  <circle class="dot" cx="187" cy="202" r="4.5"/>
+  <circle class="dot" cx="187" cy="178" r="4.5"/>
   <path class="arrow" d="M187 230l6 11h-12z"/>
-  <circle class="dot" cx="221" cy="202" r="4.5"/>
+  <circle class="dot" cx="221" cy="178" r="4.5"/>
   <path class="arrow" d="M221 230l6 11h-12z"/>
-  <circle class="dot" cx="255" cy="202" r="4.5"/>
+  <circle class="dot" cx="255" cy="178" r="4.5"/>
   <path class="arrow" d="M255 230l6 11h-12z"/>
   <circle class="dot" cx="289" cy="202" r="4.5"/>
   <path class="arrow" d="M289 230l6 11h-12z"/>

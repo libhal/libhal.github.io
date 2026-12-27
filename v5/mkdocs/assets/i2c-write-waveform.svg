@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 396" role="img" aria-labelledby="i2c-write-waveform-title" class="i2c-write-waveform">
-  <title id="i2c-write-waveform-title">SDA and SCL while the controller writes 0x01 to register 1 of a TMP102, one byte per row: the start, the address 0x48 with a write bit, the register 0x01, the new value 0x01, and the stop. The TMP102 acknowledges each byte.</title>
+  <title id="i2c-write-waveform-title">SDA and SCL while the controller writes 0xA5 to register 0x01 of a device, one byte per row: the start, the address 0x48 with a write bit, the register 0x01, the new value 0xA5, and the stop. The device acknowledges each byte.</title>
   <style>
     .i2c-write-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
     .i2c-write-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -90,34 +90,34 @@
   <path class="arrow" d="M357 230l6 11h-12z"/>
   <!-- Row 3 -->
   <rect class="controller" x="69" y="286" width="270" height="102" rx="4"/>
-  <text class="name" x="204" y="279">New value 0x01</text>
+  <text class="name" x="204" y="279">New value 0xA5</text>
   <rect class="device" x="341" y="286" width="32" height="102" rx="4"/>
   <text class="name" x="357" y="279">ACK</text>
   <text class="name" x="403" y="279">Stop</text>
-  <text x="85" y="302">0</text>
+  <text x="85" y="302">1</text>
   <text x="119" y="302">0</text>
-  <text x="153" y="302">0</text>
+  <text x="153" y="302">1</text>
   <text x="187" y="302">0</text>
   <text x="221" y="302">0</text>
-  <text x="255" y="302">0</text>
+  <text x="255" y="302">1</text>
   <text x="289" y="302">0</text>
   <text x="323" y="302">1</text>
   <text x="357" y="302">0</text>
   <text class="end" x="30" y="326">SDA</text>
   <text class="end" x="30" y="372">SCL</text>
-  <path class="wire sda" d="M56 334L307 334L310 310L341 310L344 334L401 334L404 310L418 310"/>
+  <path class="wire sda" d="M56 334L69 334L72 310L103 310L106 334L137 334L140 310L171 310L174 334L239 334L242 310L273 310L276 334L307 334L310 310L341 310L344 334L401 334L404 310L418 310"/>
   <path class="wire scl" d="M56 380L83 380L87 356L98 356L101 380L117 380L121 356L132 356L135 380L151 380L155 356L166 356L169 380L185 380L189 356L200 356L203 380L219 380L223 356L234 356L237 380L253 380L257 356L268 356L271 380L287 380L291 356L302 356L305 380L321 380L325 356L336 356L339 380L355 380L359 356L370 356L373 380L387 380L390 356L418 356"/>
-  <circle class="dot" cx="85" cy="334" r="4.5"/>
+  <circle class="dot" cx="85" cy="310" r="4.5"/>
   <path class="arrow" d="M85 362l6 11h-12z"/>
   <circle class="dot" cx="119" cy="334" r="4.5"/>
   <path class="arrow" d="M119 362l6 11h-12z"/>
-  <circle class="dot" cx="153" cy="334" r="4.5"/>
+  <circle class="dot" cx="153" cy="310" r="4.5"/>
   <path class="arrow" d="M153 362l6 11h-12z"/>
   <circle class="dot" cx="187" cy="334" r="4.5"/>
   <path class="arrow" d="M187 362l6 11h-12z"/>
   <circle class="dot" cx="221" cy="334" r="4.5"/>
   <path class="arrow" d="M221 362l6 11h-12z"/>
-  <circle class="dot" cx="255" cy="334" r="4.5"/>
+  <circle class="dot" cx="255" cy="310" r="4.5"/>
   <path class="arrow" d="M255 362l6 11h-12z"/>
   <circle class="dot" cx="289" cy="334" r="4.5"/>
   <path class="arrow" d="M289 362l6 11h-12z"/>
