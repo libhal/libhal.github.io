@@ -363,15 +363,19 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     acknowledgment. The filters still apply:
 
     ```cpp
-    hal::stm32f1::can can(lock, { .baud_rate = 500 * kHz, .loop_back = true });
+    hal::stm32f1::can can(lock, {
+      .baud_rate = 500 * kHz,
+      .loop_back = true,
+    });
     hal::stm32f1::can::identifier_filters filters(can);
     filters[0].allow(0x141);
 
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
     transceiver.send({ .id = 0x141, .length = 1, .payload = { 0x01 } });
-    // The message is now stored in the receive buffer of the transceiver
     ```
 
-    If this works, your code and the CAN peripheral are fine, and the problem is
+    As soon as the message is transmitted, it's stored in `receive_buffer`. If
+    this works, your code and the CAN peripheral are fine, and the problem is
     the transceiver, the wires or the other device.
 
 ??? failure "Messages are transmitted, but none are received"
