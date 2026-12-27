@@ -15,10 +15,29 @@ All devices share the same two wires, **CANH** and **CANL**:
 A device transmits a bit by changing the voltage difference between the two
 wires, which is called a **differential signal**:
 
-- **A 0 is dominant:** the device drives the wires apart. The difference is
-  about 2 V.
-- **A 1 is recessive:** the device releases the wires. The difference is about 0
-  V.
+- **A 0 is dominant:** the device connects CANH to its supply voltage, and CANL
+  to ground. This drives the wires apart, so the difference is about 2 V.
+- **A 1 is recessive:** the device releases both wires. The resistors between
+  the wires pull them back together, so the difference is about 0 V.
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-dominant.svg"
+</figure>
+
+This is similar to [I2C](i2c.md), where a pull-up resistor pulls a wire high
+after it's released. On a CAN bus, the resistors connect the two wires to each
+other instead of to the supply voltage. They're the [termination
+resistors](#termination-preventing-reflections) at the ends of the bus.
+
+??? question "Why is CANH at 3.5 V instead of 5 V?"
+
+    The switches are transistors, which don't conduct perfectly. In this
+    example, about 1.5 V drops across each of them while current flows, and the
+    remaining 2 V is across the resistors.
+
+    While the wires are released, each device also weakly pulls both of them to
+    about 2.5 V. The voltages depend on the device, but only the difference
+    between the wires matters.
 
 Electrical noise affects both wires almost equally, so the difference between
 them stays the same. This allows CAN to work close to sources of noise, such as
