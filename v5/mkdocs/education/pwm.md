@@ -106,13 +106,13 @@ A duty cycle is represented by a [`hal::upercent16`][upercent16], which is a
 percentage from 0% to 100%. It can be created in several ways:
 
 ```cpp
-red.duty_cycle(hal::upercent16(knob.read()));  // An ADC's reading
-red.duty_cycle(0.25f);                         // A constant, 0.0 to 1.0
-red.duty_cycle(hal::scale{ 25, 100 });         // 25 out of 100
+red.duty_cycle(knob.read());            // An ADC's reading
+red.duty_cycle(0.25f);                  // A constant, 0.0 to 1.0
+red.duty_cycle(hal::scale{ 25, 100 });  // 25 out of 100
 ```
 
-- **[`hal::upercent16`][upercent16]** takes a value from 0 to 65,535, where
-  65,535 is 100%. A `hal::adc16` returns values in the same range.
+- **A `hal::upercent16`** can be used directly, such as the reading of a
+  [`hal::adc16`](adc.md).
 - **A decimal number**, such as `0.25f`, is the easiest to read. It should only
   be used as a constant, which is a number that's written directly in your code.
   The compiler converts it, so there is no cost at run time.

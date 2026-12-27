@@ -65,7 +65,7 @@ hal::no_op_lock lock;
 hal::stm32f1::adc adc1(hal::stm32f1::peripheral::adc1, clock, lock);
 hal::stm32f1::adc::channel knob(adc1, hal::stm32f1::adc_pins::pb0);
 
-hal::u16 const reading = knob.read();
+hal::upercent16 const reading = knob.read();
 ```
 
 On another platform, replace `hal::stm32f1::adc` with that platform's ADC
@@ -76,10 +76,12 @@ is created once, and a **channel** is created for each pin. The lock protects
 the ADC if several threads use its channels. If your program has a single
 thread, use a `hal::no_op_lock`.
 
-**A `hal::adc16` always returns a value from 0 to 65,535**, even if the ADC has
-a lower resolution. For example, the ADC of an STM32F103 has 12 bits, and its
-driver scales each reading to 16 bits. This allows your code to work with any
-ADC, regardless of its resolution.
+**A reading is a percentage of the reference voltage.** A
+[`hal::upercent16`][upercent16] stores it as a number from 0 to 65,535, and
+`reading.value()` returns this number. The range is the same for every ADC, even
+if it has a lower resolution. For example, the ADC of an STM32F103 has 12 bits,
+and its driver scales each reading to 16 bits. This allows your code to work
+with any ADC, regardless of its resolution.
 
 ??? question "Why doesn't the interface provide the resolution?"
 
@@ -90,20 +92,16 @@ ADC, regardless of its resolution.
     The resolution still affects the readings. A 12-bit ADC has 4,096 different
     values, so they're about 16 apart.
 
-For ADCs with a higher resolution, such as the ones in weighing scales, there's
-also the [`hal::adc24`][adc24] interface. It returns a value from 0 to
-16,777,215.
-
 ## 🔢 **Rescaling:** Converting a reading to another unit
 
-`hal::rescale()` converts a value from one range to another. Its parameters are
-the value with its current range, and the new range:
+`hal::rescale()` converts a percentage to a value in another range. Its
+parameters are the percentage, and the values for 0% and 100%:
 
 ```cpp
 using mp_units::angular::unit_symbols::deg;
 using mp_units::si::unit_symbols::mV;
 
-auto const reading = hal::scale{ knob.read(), 65'535 };
+hal::upercent16 const reading = knob.read();
 
 // An angle: the knob turns 270 degrees
 auto const angle = hal::rescale(reading, { 0, 270 }) * deg;
@@ -120,11 +118,11 @@ compile.
 The conversion only uses integer math, so it's also fast on processors without
 floating-point hardware.
 
-A percentage, such as the brightness of an LED, doesn't require a conversion,
-because `hal::upercent16` uses the same range as `hal::adc16`:
+The brightness of an LED is also a percentage, so it doesn't require a
+conversion:
 
 ```cpp
-led.duty_cycle(hal::upercent16(knob.read()));
+led.duty_cycle(knob.read());
 ```
 
 ### **Voltage Divider:** Measuring a higher voltage
@@ -188,10 +186,10 @@ picture, the color fades from red at 6 V to blue at 0 V.
     through the chip.
 
 With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
-voltage that the maximum reading represents:
+voltage that a reading of 100% represents:
 
 ```cpp
-auto const reading = hal::scale{ battery_pin.read(), 65'535 };
+auto const reading = battery_pin.read();
 auto const battery_voltage = hal::rescale(reading, { 0, 6'600 }) * mV;
 ```
 
@@ -208,9 +206,9 @@ is constant. The average of several readings reduces this noise:
 ```cpp
 hal::u32 sum = 0;
 for (int i = 0; i < 16; i++) {
-  sum += knob.read();
+  sum += knob.read().value();
 }
-auto const average = sum / 16;
+auto const average = hal::upercent16(sum / 16);
 ```
 
 Prefer a power of two for the number of readings, such as 8, 16 or 32, because
@@ -274,8 +272,9 @@ Your program must finish processing a block before the next one is full, which
 takes 32 ms in this example. Otherwise, samples are lost and `read_blocks()`
 throws `hal::io_error`. Larger blocks allow more time.
 
-The samples also range from 0 to 65,535, but the bits below the ADC's resolution
-can have any value. For a 12-bit ADC, ignore the lowest 4 bits.
+Each sample is a number from 0 to 65,535, where 65,535 is 100%. The bits below
+the ADC's resolution can have any value. For a 12-bit ADC, ignore the lowest 4
+bits.
 
 !!! tip "Choosing the sample rate"
 
@@ -305,8 +304,7 @@ public:
 
   hal::microvolts voltage()
   {
-    auto const reading = hal::scale{ m_pin->read(), 65'535 };
-    return hal::rescale(reading, { 0, 6'600 }) * mV;
+    return hal::rescale(m_pin->read(), { 0, 6'600 }) * mV;
   }
 
   /// Returns true below 1.1 V per AA battery
@@ -346,9 +344,9 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
     This is normal, and it doesn't damage the chip. A pin that isn't connected
     is floating, so its voltage is affected by electrical noise. Connect it to
-    ground, and the reading should be close to 0.
+    ground, and the reading should be close to 0%.
 
-??? failure "The reading is always 0 or 65,535"
+??? failure "The reading is always 0% or 100%"
 
     The voltage is outside of the ADC's range, or the wrong pin is connected.
     Measure the voltage of the pin with a multimeter.
@@ -395,8 +393,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     highest readings would be wrong.
 
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
-[adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
 [divide_godbolt]: https://godbolt.org/z/5c4Kscvaj
 [nyquist]: https://en.wikipedia.org/wiki/Nyquist_frequency
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
 [stream_adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E
+[upercent16]: https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E
