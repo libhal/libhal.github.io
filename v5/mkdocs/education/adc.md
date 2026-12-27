@@ -369,9 +369,30 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     --8<-- "assets/adc-impedance.svg"
     </figure>
 
-    Use smaller resistors, or connect a 100 nF capacitor between the pin and
-    ground. It stores enough charge to fill the ADC's capacitor immediately. The
-    chip's datasheet lists the highest impedance that its ADC allows.
+    The chip's datasheet lists the highest impedance that its ADC allows. There
+    are three ways to reduce the impedance of a signal:
+
+    - **Use smaller resistors.** More current flows through them, so they drain
+      a battery faster.
+    - **Connect a 100 nF capacitor** between the pin and ground. It stores
+      enough charge to fill the ADC's capacitor immediately. It also smooths the
+      signal, so only use it for a voltage that changes slowly, such as a
+      battery's.
+    - **Add a buffer amplifier.** Some sensors can only provide a very small
+      current, and their voltage changes if you connect a load to them. A buffer
+      amplifier copies the voltage of the sensor, but draws almost no current
+      from it.
+
+    A buffer amplifier is an operational amplifier (op-amp) with its output
+    connected to its negative input:
+
+    <figure style="width: 100%; max-width: 340px">
+    --8<-- "assets/adc-buffer-amplifier.svg"
+    </figure>
+
+    Choose a **rail-to-rail** op-amp, such as an MCP6001. The output of other
+    op-amps can't get close to 0 V or to their supply voltage, so the lowest and
+    highest readings would be wrong.
 
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
 [adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
