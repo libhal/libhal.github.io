@@ -144,7 +144,7 @@ Pins](pins.md) explains how to look up the other pins that it supports.
 The features of a CAN peripheral are divided into several interfaces. You only
 create the ones that your program needs, which keeps the program small:
 
-| Interface | What it does | Who uses it |
+| Interface | What it does | What uses it |
 | --- | --- | --- |
 | [`hal::can_transceiver`][can_transceiver] | Transmits and receives messages | Drivers and your application |
 | [`hal::can_filter`][can_filter] | Selects which messages are received | Drivers and your application |
