@@ -219,8 +219,12 @@ value or an error:
 - **When a call fails**, an exception costs more, because the program has to
   look up how to leave each function on the way to the `catch` block.
 
-For example, these are the times for a call that goes through 10 functions, on
-an STM32F103 at 72 MHz:
+### **Benchmark:** Measured on an STM32F103
+
+All of the numbers in this section were measured on an STM32F103, which has an
+Arm Cortex-M3 processor. They're different on other chips.
+
+These are the times for a call that goes through 10 functions, at 72 MHz:
 
 | Result of the call | Exception | `std::expected` |
 | --- | --- | --- |
@@ -228,10 +232,12 @@ an STM32F103 at 72 MHz:
 | Failure | 12,373 cycles (172 µs) | 529 cycles |
 
 Each success saves 141 cycles, and each failure costs 11,844 more. In this
-example, **exceptions are faster if fewer than 1 in 85 calls fail**. This number
-depends on the clock speed and on how many functions the error goes through:
+example, **exceptions are faster if fewer than 1 in 85 calls fail**.
 
-| Depth of the call | At 72 MHz | At 8 MHz |
+This number depends on the clock speed and on how many functions the error goes
+through. On the STM32F103, exceptions are faster if fewer calls fail than this:
+
+| Depth of the call | STM32F103 at 72 MHz | STM32F103 at 8 MHz |
 | --- | --- | --- |
 | 1 function | 1 in 912 calls | 1 in 755 calls |
 | 10 functions | 1 in 85 calls | 1 in 52 calls |
