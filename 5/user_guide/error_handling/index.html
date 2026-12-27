@@ -1569,7 +1569,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    ‼️ Error Handling Philosophy
+    ‼️ Error Handling Guidelines
   
 
     
@@ -2173,8 +2173,9 @@ can turn the power of its motors and sensors off and on again:</p>
 <p>This also resets the device that caused the error. Then the application can
 print the saved information, and continue as usual.</p>
 <h2 id="performance-why-libhal-uses-exceptions">⏱️ <strong>Performance:</strong> Why libhal uses exceptions</h2>
-<p><strong>If errors are rare, exceptions are faster than returning errors.</strong> The usual
-alternative is a result type, such as <code>std::expected</code>, which contains either a
+<p><strong>If errors are rare, a program needs fewer CPU cycles in total to do the same
+work with exceptions than with returned errors.</strong> Errors are usually returned
+with a result type, such as <code>std::expected</code>, which contains either a
 value or an error:</p>
 <ul>
 <li><strong>When a call succeeds</strong>, exceptions cost nothing. With a result type, every
@@ -2208,9 +2209,11 @@ Arm Cortex-M3 processor. They're different on other chips.</p>
 </tbody>
 </table>
 <p>Each success saves 141 cycles, and each failure costs 11,844 more. In this
-example, <strong>exceptions are faster if fewer than 1 in 85 calls fail</strong>.</p>
+example, <strong>the program needs fewer cycles in total with exceptions if fewer than
+1 in 85 calls fail</strong>.</p>
 <p>This number depends on the clock speed and on how many functions the error goes
-through. On the STM32F103, exceptions are faster if fewer calls fail than this:</p>
+through. On the STM32F103, exceptions save cycles in total if fewer calls fail
+than this:</p>
 <table>
 <thead>
 <tr>
