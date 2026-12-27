@@ -254,7 +254,7 @@ between:
 
 ```cpp
 std::array<std::array<hal::u16, 512>, 2> blocks{};
-int next = 0;
+std::size_t next = 0;
 
 microphone.read_blocks([&](std::span<hal::u16> p_full) -> std::span<hal::u16> {
   // The first two times, no block is full yet
@@ -264,7 +264,8 @@ microphone.read_blocks([&](std::span<hal::u16> p_full) -> std::span<hal::u16> {
   if (finished) {
     return {};  // Stops the recording
   }
-  next = 1 - next;
+  // Alternate between the two blocks
+  next = (next + 1) % blocks.size();
   return blocks[next];
 });
 ```
@@ -343,9 +344,9 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "The reading changes while nothing is connected"
 
-    This is normal. A pin that isn't connected is floating, so its voltage is
-    affected by electrical noise. Connect it to ground, and the reading should
-    be close to 0.
+    This is normal, and it doesn't damage the chip. A pin that isn't connected
+    is floating, so its voltage is affected by electrical noise. Connect it to
+    ground, and the reading should be close to 0.
 
 ??? failure "The reading is always 0 or 65,535"
 
@@ -354,19 +355,23 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
 ??? failure "The reading is always slightly too low"
 
-    To take a sample, the ADC connects a very small capacitor to the pin, and
-    waits for it to charge to the voltage of the pin. If the signal comes
-    through large resistors, the current is too small to charge the capacitor in
-    time, so the ADC measures a voltage that's still rising.
+    The **impedance** of the signal is likely too high. The impedance is the
+    resistance between the source of the signal and the pin, and it limits how
+    much current the signal can provide. For a voltage divider, it's the
+    resistance of both resistors in parallel, such as 5 kΩ for two 10 kΩ
+    resistors.
+
+    To take a sample, the ADC connects a very small capacitor to the pin for a
+    short time, and then measures the capacitor's voltage. If the impedance is
+    high, the current is too small to charge the capacitor in time:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/adc-impedance.svg"
+    </figure>
 
     Use smaller resistors, or connect a 100 nF capacitor between the pin and
-    ground. It stores enough charge to fill the ADC's capacitor immediately.
-
-??? failure "The constructor throws hal::operation_not_supported"
-
-    The clock of the ADC is likely too fast. The maximum depends on the chip.
-    For example, the ADC of an STM32F103 can't run faster than 14 MHz. Reduce it
-    with the ADC's clock divider, where your application configures its clocks.
+    ground. It stores enough charge to fill the ADC's capacitor immediately. The
+    chip's datasheet lists the highest impedance that its ADC allows.
 
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
 [adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
