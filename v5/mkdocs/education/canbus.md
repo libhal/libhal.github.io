@@ -90,7 +90,8 @@ CAN peripheral adds the rest:
   extended.
 - **The length** is the number of data bytes.
 - **The data** contains up to 8 bytes.
-- **The checksum** allows the other devices to detect a corrupted message.
+- **The checksum** allows the other devices to detect a corrupted message. The
+  hardware calculates and checks it, so your program doesn't have to.
 
 This is a message with a **standard** ID. An **extended** ID has 29 bits instead
 of 11, so it ranges from 0 to `0x1FFF'FFFF`.
