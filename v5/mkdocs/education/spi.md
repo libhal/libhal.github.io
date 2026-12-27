@@ -118,7 +118,11 @@ the others:
 
 If libhal doesn't have a driver for your device, you can communicate with it
 through its channel. Most devices expect a command, and then transmit a
-response. For example, the command `0x9F` reads the ID of a flash memory:
+response. For example, the command `0x9F` reads the [JEDEC
+ID](https://docs.buspirate.com/docs/devices/spi-flash-chips/) of an [SPI flash
+memory](https://en.wikipedia.org/wiki/Flash_memory#Serial_flash), such as the
+W25Q series. The first byte identifies the manufacturer, and the other two
+usually the type of memory and its capacity:
 
 ```cpp
 std::array<hal::byte, 3> read_id(hal::spi_channel& p_flash)
@@ -172,9 +176,9 @@ creates a **short circuit**:
 --8<-- "assets/spi-short-circuit.svg"
 </figure>
 
-In this example, both CS wires are low. The flash memory connects CIPO to its
-supply voltage, and the display connects it to ground. Nothing limits the
-current, so it can destroy both chips.
+In this example, both CS wires are low, so both devices are selected. The flash
+memory connects CIPO to its supply voltage, and the display connects it to
+ground. Nothing limits the current, so it can destroy both chips.
 
 The manager prevents this. With a `hal::no_op_lock`, it throws
 `hal::device_or_resource_busy`. With a real lock, the thread waits for itself
@@ -182,9 +186,10 @@ and never continues, which is called a **deadlock**.
 
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
-This class reads the ID of a flash memory. Its constructor sets the clock rate
-with `configure()`, and `read_id()` transmits the command from above. The rest
-of your program only calls `read_id()`, and doesn't have to know the command:
+This class reads the JEDEC ID of an SPI flash memory. Its constructor sets the
+clock rate with `configure()`, and `read_id()` transmits the command from above.
+The rest of your program only calls `read_id()`, and doesn't have to know the
+command:
 
 ```cpp
 class flash_memory final

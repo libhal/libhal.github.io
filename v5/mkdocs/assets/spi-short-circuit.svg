@@ -10,7 +10,7 @@
     .spi-short-circuit .wire { fill: none; stroke-width: 2.5; }
     .spi-short-circuit .other { opacity: 0.4; }
     .spi-short-circuit .sck { stroke: #f57c00; } .spi-short-circuit .copi { stroke: #0097a7; }
-    .spi-short-circuit .cipo { stroke: #43a047; } .spi-short-circuit .select { stroke: #808080; }
+    .spi-short-circuit .cipo { stroke: #43a047; }
     .spi-short-circuit .dsck { fill: #f57c00; } .spi-short-circuit .dcopi { fill: #0097a7; }
     .spi-short-circuit .current { fill: none; stroke: url(#spi-short-circuit-voltage); stroke-width: 6; stroke-linejoin: round; }
     .spi-short-circuit .arrow { fill: url(#spi-short-circuit-voltage); }
@@ -47,7 +47,7 @@
   <path class="wire other sck" d="M120 48H310M180 48V198H310"/>
   <path class="wire other copi" d="M120 72H310M212 72V222H310"/>
   <circle class="dsck other" cx="180" cy="48" r="4.5"/><circle class="dcopi other" cx="212" cy="72" r="4.5"/>
-  <path class="wire select" d="M120 132H310M120 282H310"/>
+  <path class="low" d="M120 132H310M120 282H310"/>
   <text class="middle" x="150" y="126">Low</text><text class="middle" x="150" y="276">Low</text>
   <path class="wire cipo" d="M120 104H244"/>
   <text class="middle" x="405" y="50">3.3 V</text>
