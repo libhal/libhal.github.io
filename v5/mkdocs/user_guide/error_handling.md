@@ -40,7 +40,9 @@ When an exception is thrown, the current function stops, and so does each
 function that called it, until one of them has a `catch` block with a matching
 type. This is called **unwinding**:
 
+<figure style="width: 100%; max-width: 560px">
 --8<-- "assets/exception-unwinding.svg"
+</figure>
 
 The remaining code of `transaction()` and `read()` doesn't run. The objects that
 these functions created are destroyed, so a lock that was locked is unlocked,
