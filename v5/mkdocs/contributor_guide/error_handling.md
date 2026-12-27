@@ -134,8 +134,9 @@ compare it to the addresses of its drivers to determine which one threw the
 exception. In a function that isn't a member of a class, pass `nullptr`.
 
 **Don't throw for conditions that occur regularly.** For example, a function
-that checks for new data should return `std::nullopt` if there is none.
-Exceptions are only faster than returned errors [if errors are
+that checks for new data should return `std::nullopt` if there is none. A throw
+takes many CPU cycles, while each call that succeeds saves only a few. With
+exceptions, a program therefore needs fewer cycles in total [only if errors are
 rare](../user_guide/error_handling.md#performance-why-libhal-uses-exceptions).
 
 ## 🏷️ Choose the exception

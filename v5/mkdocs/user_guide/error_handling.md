@@ -210,8 +210,9 @@ print the saved information, and continue as usual.
 
 ## ⏱️ **Performance:** Why libhal uses exceptions
 
-**If errors are rare, exceptions are faster than returning errors.** The usual
-alternative is a result type, such as `std::expected`, which contains either a
+**If errors are rare, a program needs fewer CPU cycles in total to do the same
+work with exceptions than with returned errors.** Errors are usually returned
+with a result type, such as `std::expected`, which contains either a
 value or an error:
 
 - **When a call succeeds**, exceptions cost nothing. With a result type, every
@@ -232,10 +233,12 @@ These are the times for a call that goes through 10 functions, at 72 MHz:
 | Failure | 12,373 cycles (172 µs) | 529 cycles |
 
 Each success saves 141 cycles, and each failure costs 11,844 more. In this
-example, **exceptions are faster if fewer than 1 in 85 calls fail**.
+example, **the program needs fewer cycles in total with exceptions if fewer than
+1 in 85 calls fail**.
 
 This number depends on the clock speed and on how many functions the error goes
-through. On the STM32F103, exceptions are faster if fewer calls fail than this:
+through. On the STM32F103, exceptions save cycles in total if fewer calls fail
+than this:
 
 | Depth of the call | STM32F103 at 72 MHz | STM32F103 at 8 MHz |
 | --- | --- | --- |
