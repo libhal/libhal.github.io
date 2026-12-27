@@ -49,10 +49,10 @@ ADCs, and how each one works.
 In libhal, an analog input is represented by the [`hal::adc16`][adc16]
 interface. For example, it can read the position of a knob.
 
-A knob is often a **potentiometer**, which is a resistor with a contact that
-moves along it when you turn the knob. One end of the resistor is connected to
-the reference voltage and the other end to ground. The contact is connected to
-the pin, so the voltage of the pin depends on the position of the knob:
+A knob is often a **potentiometer**. Inside, a contact moves along a curved
+resistor when you turn the knob. One end of the resistor is connected to the
+reference voltage and the other end to ground. The contact is connected to the
+pin, so the voltage of the pin depends on the position of the knob:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/adc-potentiometer.svg"
