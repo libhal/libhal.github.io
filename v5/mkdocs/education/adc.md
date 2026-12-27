@@ -187,14 +187,6 @@ picture, the color fades from red at 6 V to blue at 0 V.
     than the diodes inside most chips, so the current flows through it and not
     through the chip.
 
-??? question "Why not a Zener diode?"
-
-    A Zener diode between the pin and ground is another common way to limit a
-    voltage. However, a 3.3 V Zener diode already conducts at lower voltages.
-    For example, a BZX84C3V3 can conduct 1 mA at only 2.3 V. That is more
-    current than these resistors can provide, so the voltage of the pin drops to
-    about 2 V instead of 3 V, and the readings are too low.
-
 With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
 voltage that the maximum reading represents:
 

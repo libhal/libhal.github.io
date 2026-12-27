@@ -179,8 +179,7 @@
     "veltor",
     "vtable",
     "winget",
-    "Xtensa",
-    "Zener"
+    "Xtensa"
   ],
   "ignorePaths": [
     "build/",
