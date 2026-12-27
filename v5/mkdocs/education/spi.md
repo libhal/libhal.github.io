@@ -69,8 +69,8 @@ hal::spi_bus_channel flash(bus, flash_select, { .clock_rate = 10 * MHz });
 hal::spi_bus_channel display(bus, display_select, { .clock_rate = 4 * MHz });
 ```
 
-- **`hal::stm32f1::spi`** is the driver for the chip's SPI peripheral. The pins
-  that it uses are listed in its [API docs](https://libhal.github.io/api/).
+- **`hal::stm32f1::spi`** is the driver for the chip's SPI peripheral. To find
+  the pins that it uses, see [Finding Your Pins](pins.md).
 - **[`hal::spi_bus_manager`][spi_bus_manager]** ensures that only one device
   uses the bus at a time. It creates the bus driver itself, so that no other
   code can access the bus directly.
