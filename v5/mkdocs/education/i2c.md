@@ -180,8 +180,7 @@ hal::sensor::icm20948 imu(i2c);
 ```
 
 On another platform, replace `hal::stm32f1::polled_i2c` with that platform's I2C
-driver. The pins that it uses are listed in its [API
-docs](https://libhal.github.io/api/).
+driver. To find the pins that it uses, see [Finding Your Pins](pins.md).
 
 This is often all of the I2C code that an application requires, because the
 device drivers perform the transactions.
@@ -314,8 +313,7 @@ reserved by the I2C standard.
        platform.
     2. SDA is connected to SDA, and SCL to SCL. Unlike the wires of a UART, they
        don't cross.
-    3. The wires are connected to the pins that the driver uses, which are
-       listed in its API docs.
+    3. The wires are connected to the [pins](pins.md) that the driver uses.
     4. Both wires have a pull-up resistor.
 
 ### **Address Conflicts:** Two devices with the same address
