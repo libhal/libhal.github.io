@@ -1,11 +1,55 @@
 # ⚖️ Policies & FAQ
 
-## 🧪 How are the drivers tested?
+## 🧪 How is libhal tested?
 
-**The most important test for a driver is to run it on real hardware.** If a
-driver hasn't been tested that way yet, its documentation has a warning, and an
-issue in its repository tracks the missing test. A maintainer also reviews every
-driver before it's added to libhal, and automated tools check its code.
+**Every change is checked automatically before it's added to libhal.** How we
+test the code depends on what it does:
+
+- **Code that doesn't need hardware** has unit tests, which are small programs
+  that check the code on a computer. The tests of
+  [scatter_span](https://github.com/libhal/scatter_span) and most of
+  [libhal-util](https://github.com/libhal/libhal-util) work this way.
+- **Most drivers** have unit tests that simulate the hardware. The tests for a
+  sensor driver check every message that the driver sends over I2C, and answer
+  with example data from the datasheet. The tests for a microcontroller's
+  drivers can check the values that a driver writes to the registers.
+- **Code that needs a specific processor** runs in an emulator, which is a
+  program that imitates that processor.
+  [libexcept](https://github.com/libhal/libexcept), which makes C++ exceptions
+  work on Arm Cortex-M processors, runs its tests in
+  [QEMU](https://www.qemu.org). We hope to do the same for other processors in
+  the future, such as RISC-V.
+- **Our [LLVM toolchain](https://github.com/libhal/llvm-toolchain)** is tested
+  by compiling small applications with it on Linux, macOS and Windows. Some of
+  them are also compiled for Arm Cortex-M processors.
+
+**We use large language models (LLMs) to write the unit tests for drivers.**
+Simulating a device by hand can take weeks, and it's easy to make a wrong
+assumption about how the device behaves. An LLM can write these tests quickly
+from the datasheet and the driver's code, and they're usually accurate. A
+maintainer still reviews them.
+
+**Reading the tests also shows us whether an API is easy to use.** For example,
+the tests of scatter_span needed too much code to pass a single object to a
+function, so we [added a simpler way to do
+it](https://github.com/libhal/scatter_span/pull/29).
+
+**Drivers also have to be tested on real hardware**, because a simulation can't
+prove that a driver works with the real device:
+
+- **Drivers for a microcontroller's own peripherals** are tested with the
+  [HALbORD](https://oshwlab.com/libhal/halbord), our carrier board for MicroMod
+  processor boards. It has a built-in debugger and a logic analyzer, which
+  records the signals on the pins. This allows a script to load a test onto the
+  microcontroller, run it and check the signals.
+- **Drivers for external devices**, such as sensors and motors, are tested with
+  the device connected to a microcontroller. Each device needs its own setup, so
+  a person has to do this. If a driver hasn't been tested this way yet, its
+  documentation has a warning, and an issue in its repository tracks the missing
+  test.
+
+We're also looking into running the unit tests, or smaller versions of them, on
+the microcontroller itself.
 
 **Every driver has to follow the documentation of the interface that it
 implements**, including the errors that each function can report. This is what

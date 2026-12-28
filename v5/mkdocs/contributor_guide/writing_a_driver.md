@@ -387,10 +387,10 @@ isn't forgotten, and put the issue's number in a `TODO` comment:
     behaves. Mocks take a lot of time to write. They're also hard to get right,
     because you have to check every assumption against the datasheet.
 
-    So either skip them and test on real hardware, or have a large language
-    model (LLM) write them. An LLM can make mistakes too, but it's less likely
-    to when the driver is already written, and it's much faster. Tell it to read
-    the [style guide](style.md) and the library's [other
+    So have a large language model (LLM) write them. An LLM can make mistakes
+    too, but it's less likely to when the driver is already written, and it's
+    much faster. Give it the datasheet, and tell it to read the [style
+    guide](style.md) and the library's [other
     tests](https://github.com/libhal/libhal-sensor/tree/main/v2/tests) first. A
     test looks like this:
 

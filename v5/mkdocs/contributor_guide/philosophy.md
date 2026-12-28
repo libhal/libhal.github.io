@@ -61,14 +61,14 @@ A driver can follow its datasheet exactly and still not work. Datasheets have
 mistakes, and it's easy to misunderstand them. So the most important test for a
 driver is to run it on real hardware.
 
-Unit tests are small programs that check code on your computer. They're best for
-code that doesn't need hardware, such as math. To test a driver this way, you
-need code that simulates how the hardware behaves, and that takes a lot of time
-to write by hand. [Writing a Driver](writing_a_driver.md#test-it) explains what
-we do instead.
+Unit tests are small programs that check code on your computer. To test a driver
+this way, you need code that simulates how the hardware behaves. That takes a
+lot of time to write by hand, so we have a large language model (LLM) write it.
+[Writing a Driver](writing_a_driver.md#test-it) explains how.
 
-If something is hard to test, its API may have a problem. Look at the design
-again before you work around it.
+Unit tests are also the first code that uses a new API, so read them to find out
+whether it's easy to use. If something is hard to test, its API may have a
+problem. Look at the design again before you work around it.
 
 We also plan to test on real hardware automatically, whenever code changes.
 
