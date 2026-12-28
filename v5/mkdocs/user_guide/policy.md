@@ -26,15 +26,10 @@ test the code depends on what it does:
 - **Code that needs a specific processor** runs in an emulator, which is a
   program that imitates that processor. For example, we test
   [libexcept](https://github.com/libhal/libexcept), our C++ exception runtime
-  for Arm Cortex-M processors, in [QEMU](https://www.qemu.org). We hope to do
-  the same for other processors in the future, such as RISC-V.
+  for Arm Cortex-M processors, in [QEMU](https://www.qemu.org).
 - **Our [LLVM toolchain](https://github.com/libhal/llvm-toolchain)** is tested
   by compiling small applications with it on Linux, macOS and Windows. Some of
   them are also compiled for Arm Cortex-M processors.
-
-We also plan to use [Renode](https://renode.io), which can simulate a whole
-microcontroller with its peripherals. This will let us test our drivers more
-thoroughly without a board.
 
 **Every device driver has to use interfaces, such as `hal::i2c`,
 and never a concrete class, such as `hal::stm32f1::i2c`.** This policy makes the
@@ -68,14 +63,22 @@ prove that a driver works with the real device:
   If a driver hasn't been tested this way yet, its documentation has a warning,
   and an issue in its repository tracks the missing test.
 
-We're also looking into running the unit tests, or smaller versions of them, on
-the microcontroller itself.
-
 **Every driver has to follow the documentation of the interface that it
 implements**, including the errors that each function can report. This is what
 lets you replace one driver with another without changing the rest of your
 application. If a driver doesn't behave as documented, that's a bug, and you can
 report it as an issue in the repository of its library.
+
+??? note "Future testing goals"
+
+    - **Simulate whole microcontrollers.** We plan to use
+      [Renode](https://renode.io), which can simulate a microcontroller together
+      with its peripherals. This will let us test our drivers more thoroughly
+      without a board.
+    - **Emulate more processors.** We hope to run tests for other processors in
+      an emulator too, such as RISC-V.
+    - **Run the unit tests on the microcontroller.** We're looking into running
+      them, or smaller versions of them, on the microcontroller itself.
 
 ## 🔁 Can I use different major versions of libhal together?
 
