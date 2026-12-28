@@ -117,17 +117,18 @@ than LLVM's default implementation.
 With LLVM 23 on an Arm Cortex-M processor without an FPU, exceptions need this
 much RAM:
 
-| Contents | Size | Needed |
-| --- | --- | --- |
-| Unwind instructions of libexcept's own functions | 32 bytes | Once per application |
-| Control block, which tracks the exception that's being thrown | 164 bytes | Per thread |
-| Memory for two exception objects of 48 bytes | 96 bytes | Per thread |
+| Contents | Size | Needed | Explanation |
+| --- | --- | --- | --- |
+| Cached unwind instructions | 32 bytes | Once per application | Make each throw faster |
+| Control block | 164 bytes | Per thread | Tracks the exception that's being thrown |
+| Two exception objects of 48 bytes | 96 bytes | Per thread | Store the exceptions that the code throws |
 
 - **The unwind instructions** describe how to restore the registers that a
   function has saved on the stack. Each throw starts by unwinding one of
   libexcept's own functions, such as `__cxa_throw()`. libexcept looks up the
-  instructions of these four functions when the program starts, so that it
-  doesn't have to search for them during each throw. All threads share them.
+  instructions of these four functions when the program starts, and caches them
+  in RAM. This makes each throw faster, because it doesn't have to search for
+  them again. All threads share the cache.
 - **The control block** contains everything that libexcept needs to find the
   right `catch` block and to continue there: a copy of the processor's registers
   (64 bytes), the types that a `catch` block can use to catch the exception (68
