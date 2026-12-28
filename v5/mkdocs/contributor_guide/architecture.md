@@ -113,6 +113,20 @@ its own implementation,
 it requires about 3.6 kB of ROM and 196 bytes of RAM, and throws an exception
 about 14 times faster than LLVM's default implementation.
 
+A program also needs RAM to store the exceptions that it throws. With LLVM 23 on
+a 32-bit Arm processor, each exception consists of two parts:
+
+- **A header**, which takes 24 bytes with libexcept, and 128 bytes with LLVM's
+  default implementation.
+- **The exception object.** Reserve enough space for the largest one that your
+  program throws. The largest exception in libhal is `hal::out_of_range`, which
+  takes 36 bytes.
+
+We recommend space for at least two exceptions per thread, so that a `catch`
+block can throw a different exception while the first one still exists. With
+libexcept and libhal's exceptions, this takes 128 bytes per thread. Each
+exception needs 60 bytes, which are rounded up to 64 because of the alignment.
+
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
 ## ⏳ Functions wait until they're done
