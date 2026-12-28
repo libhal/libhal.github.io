@@ -1920,8 +1920,8 @@ interfaces and drivers are, and how an application uses them.</p>
   <a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE"><code>hal::temperature_sensor</code></a>.</li>
 <li><strong>How it's connected.</strong> The TMP102 uses an I2C bus. It has one of four
   addresses, depending on how its ADD0 pin is wired.</li>
-<li><strong>How to control it.</strong> Look for its registers (the numbered places in a device
-  that you read and write), and how long each operation takes.</li>
+<li><strong>How to control it.</strong> Look for its registers, and how long each operation
+  takes.</li>
 </ul>
 <p>Then choose the library that your driver belongs in:</p>
 <table>
@@ -2016,12 +2016,8 @@ version folder, which is <code>v2/</code> in <code>libhal-sensor</code>:</p>
 </tr>
 </tbody>
 </table>
-<p><strong>API</strong> is short for "application programming interface". It's the part of your
-driver that other people's code can use. The <strong>implementation</strong> is the code that
-makes it work, which they don't need to see.</p>
-<p>Every C++ file starts with the license header, a comment that says how people
-may use the code. Copy it from another file, and put your name and the current
-year in it.</p>
+<p>Every C++ file starts with the license header. Copy it from another file, and
+put your name and the current year in it.</p>
 <p>Then add the driver to two files that already exist. In
 <code>v2/modules/hal.sensor.cppm</code>, export the driver's module, so that applications
 get it from <code>import hal.sensor;</code>:</p>
@@ -2111,9 +2107,9 @@ says what each function does:</p>
   with <code>/**</code> or <code>///</code>. Show how to use the driver, link to the datasheet, and
   list the exceptions that each function can throw.</li>
 </ul>
-<p>If your driver needs a buffer (memory for data, such as received bytes), take a
-<code>std::span</code> in the constructor and mark it <code>[[clang::lifetimebound]]</code> too. The
-application decides how large the buffer is and where in memory it goes.</p>
+<p>If your driver needs a buffer, take a <code>std::span</code> in the constructor and mark it
+<code>[[clang::lifetimebound]]</code> too. The application decides how large the buffer is
+and where in memory it goes.</p>
 <h2 id="make-it-work">⚙️ Make it work</h2>
 <p>The source file is the driver's implementation. It has the code inside each
 function, and details such as registers, which applications can't see:</p>
@@ -2182,13 +2178,12 @@ function, and details such as registers, which applications can't see:</p>
   register.</li>
 <li><strong>It waits with <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration"><code>hal::sleep_for()</code></a></strong>, so the CPU can run other
   tasks or save power in the meantime. If you have to check the hardware in a
-  loop, always give it a timeout (a time limit). Otherwise a broken device could
-  freeze the whole application.</li>
-<li><strong>It uses integers (whole numbers).</strong> Every sensor interface returns integers,
-  and the temperature is in nanokelvin. Avoid floating-point numbers (numbers
-  with a fraction, such as a <code>float</code>), even in the middle of a calculation. Many
-  microcontrollers don't have a floating-point unit (FPU), the part of a CPU
-  that does this math, so they do it in software, which is slow.</li>
+  loop, always give it a timeout. Otherwise a broken device could freeze the
+  whole application.</li>
+<li><strong>It uses integers.</strong> Every sensor interface returns integers, and the
+  temperature is in nanokelvin. Avoid floating-point numbers, even in the middle
+  of a calculation. Many microcontrollers don't have an FPU, so floating-point
+  operations are implemented in software, which is slow.</li>
 <li><strong>Comments say where numbers come from.</strong> Name the section of the datasheet,
   so that a reviewer can check each register, bit and delay.</li>
 </ul>
@@ -2234,8 +2229,8 @@ device could have the same address:</p>
 application decides what to do about it. See <a href="../../user_guide/error_handling/">Error
 Handling</a> for the types of exceptions.</p>
 <h2 id="implement-several-interfaces">🧩 Implement several interfaces</h2>
-<p>If a device needs to implement more than one interface, don't inherit from all
-of them in one class. That's called multiple inheritance:</p>
+<p>If a device needs to implement more than one interface, don't use multiple
+inheritance:</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ One class that implements every interface</span>
 <span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">icm20948</span><span class="w"> </span><span class="k">final</span>
 <span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">accelerometer</span>
@@ -2251,7 +2246,7 @@ of them in one class. That's called multiple inheritance:</p>
   program, even if nothing calls them.</li>
 </ul>
 <p>Instead, the main class doesn't implement any interface. Each one gets its own
-nested class (a class inside a class):</p>
+nested class:</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ✅ A nested class for each interface. This only shows the accelerometer.</span>
 <span class="k">export</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">icm20948</span><span class="w"> </span><span class="k">final</span>
 <span class="p">{</span>
@@ -2371,8 +2366,7 @@ tracks this.</p>
 <p>First, build the library on your computer, from the root of the repository:</p>
 <div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>v2<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/llvm-23
 </code></pre></div>
-<p>This also runs clang-tidy, a linter (a tool that finds mistakes in code without
-running it), and the library's unit tests.</p>
+<p>This also runs clang-tidy and the library's unit tests.</p>
 <p>Then test the driver on real hardware. Nothing else shows that it really works.
 This command compiles your version of the library for the microcontroller on
 your board, and saves it on your computer as version <code>latest</code>:</p>
@@ -2396,15 +2390,13 @@ isn't forgotten, and put the issue's number in a <code>TODO</code> comment:</p>
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Don't write unit tests by hand</p>
-<p>Unit tests are small programs that check your code on your computer. For a
-driver, they need a mock, which is code that takes the place of an interface
-and answers like the real device would. These tests can take days to write.
-They're also hard to get right, because you have to check every assumption
-against the datasheet.</p>
-<p>So we prefer that you have a large language model (LLM) write them. An LLM
-can make mistakes too, but it's less likely to when the driver is already
-written, and it's much faster. Give it the datasheet, and tell it to read
-the <a href="../style/">style guide</a> and the library's <a href="https://github.com/libhal/libhal-sensor/tree/main/v2/tests">other
+<p>The unit tests for a driver need mocks that answer like the real device
+would. These tests can take days to write. They're also hard to get right,
+because you have to check every assumption against the datasheet.</p>
+<p>So we prefer that you have an LLM write them. An LLM can make mistakes too,
+but it's less likely to when the driver is already written, and it's much
+faster. Give it the datasheet, and tell it to read the <a href="../style/">style
+guide</a> and the library's <a href="https://github.com/libhal/libhal-sensor/tree/main/v2/tests">other
 tests</a> first. A
 test looks like this:</p>
 <div class="highlight"><pre><span></span><code><span class="s">"read converts the register to nanokelvin"</span><span class="n">_test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]()</span><span class="w"> </span><span class="p">{</span>
@@ -2522,8 +2514,8 @@ objects and a clock, and implements <code>hal::i2c</code>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Have an LLM update the docs</p>
 <p>It's less likely than a person to forget an API that changed. It doesn't
-have to come up with anything new. It only reads your diff (the list of what
-you changed) and puts each change in the right place.</p>
+have to come up with anything new. It only reads your diff and puts each
+change in the right place.</p>
 </div>
 <p>Each repository's <code>CONTRIBUTING.md</code> has the rest of the steps.</p>
 

@@ -1961,22 +1961,20 @@ You're not viewing the latest version.
 
 
 <h1 id="interface-guidelines">🔗 Interface Guidelines</h1>
-<p>An interface is a contract (an agreement that both sides have to follow). It
-tells an application what a kind of hardware can do, and every driver that
-implements it has to do exactly that. These are the rules for designing one for
-libhal, and the reason for each rule.</p>
+<p>An interface is a contract. It tells an application what a kind of hardware can
+do, and every driver that implements it has to do exactly that. These are the
+rules for designing one for libhal, and the reason for each rule.</p>
 <p>Read <a href="../../user_guide/fundamentals/">Fundamentals</a> first if you haven't used
 interfaces before. If you want to add support for a device, you probably need
 <a href="../writing_a_driver/">Writing a Driver</a> instead.</p>
 <h2 id="how-virtual-functions-work">🗂️ How virtual functions work</h2>
-<p>An interface is a class with virtual functions, which are functions that each
-driver writes its own version of. Several rules on this page come from what the
-compiler does with them, so it helps to see that first.</p>
-<p>For each driver class, the compiler makes a list with the address of each of its
-virtual functions. This list is called a <strong>vtable</strong>. The first thing in every
-object of that class is a pointer to it. These are two objects of
-<code>hal::stm32f1::output_pin</code>, the STM32F1's driver for <code>hal::output_pin</code>. One
-turns on an LED, and the other turns on a water pump:</p>
+<p>An interface is an abstract class. Several rules on this page follow from how
+compilers implement virtual functions.</p>
+<p>For each driver class, the compiler generates a <strong>vtable</strong>, which contains the
+addresses of its virtual functions. Every object of that class starts with a
+pointer to it. These are two objects of <code>hal::stm32f1::output_pin</code>, the
+STM32F1's driver for <code>hal::output_pin</code>. One turns on an LED, and the other turns
+on a water pump:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 288" role="img" aria-labelledby="vtable-title" class="vtable">
   <title id="vtable-title">Two driver objects, led and water_pump. The first thing in each is a pointer to the same vtable. It points at a list with the address of each virtual function: driver_configure, driver_level, and driver_level with a bool. Two entries come before the list: the offset to top, which is 0, and the RTTI pointer, which is nullptr. A new virtual function, driver_toggle, adds a row at the end.</title>
@@ -2036,17 +2034,15 @@ turns on an LED, and the other turns on a water pump:</p>
 
 </figure>
 
-<p>All objects of a class share one vtable. Its layout comes from the
-<a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable">Itanium C++ ABI</a>, a set of rules that GCC and Clang follow.
-They put two entries before the functions, and the pointer in each object skips
-them:</p>
+<p>All objects of a class share one vtable. Its layout comes from the <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable">Itanium C++
+ABI</a>, which GCC and Clang follow. It has two entries before the
+functions, and the pointer in each object skips them:</p>
 <ul>
 <li><strong>Offset to top</strong> is how far this part of the object is from its start. It's 0
   unless a class inherits from more than one class with virtual functions, which
   libhal's drivers avoid.</li>
-<li><strong>The RTTI pointer</strong> is for run-time type information, which describes the
-  class. It's always <code>nullptr</code> in libhal, because we turn that feature off with
-  <code>-fno-rtti</code> to save space. Exception types still have type information,
+<li><strong>The RTTI pointer</strong> is always <code>nullptr</code> in libhal, because we disable RTTI
+  with <code>-fno-rtti</code> to save space. Exception types still have type information,
   because <code>catch</code> needs it, but <code>throw</code> passes it along directly instead of
   through the vtable.</li>
 </ul>
@@ -2054,9 +2050,8 @@ them:</p>
 follows the pointer to the vtable, and calls the function at position 2.</p>
 <details class="example">
 <summary>What the compiler writes for you</summary>
-<p>A virtual function is a function pointer that the compiler manages for you.
-If you write the pointers yourself, the driver in the picture looks like
-this:</p>
+<p>If you write the function pointers yourself, the driver in the picture looks
+like this:</p>
 <div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">output_pin</span><span class="p">;</span>
 
 <span class="c1">// The virtual functions: each one is a pointer</span>
@@ -2114,9 +2109,8 @@ this:</p>
 <span class="p">}</span>
 </code></pre></div>
 <p><a href="https://godbolt.org/z/ohWM8s5jo">Compare this with real virtual functions</a> on Compiler
-Explorer, a website that shows what a compiler makes from your code. For a
-Cortex-M3, both versions have the same vtable layout, and <code>turn_on()</code> has
-exactly the same instructions.</p>
+Explorer. For a Cortex-M3, both versions have the same vtable layout, and
+<code>turn_on()</code> has exactly the same instructions.</p>
 <p>Other languages work in a similar way. Rust's <code>dyn</code> traits and Zig's
 <code>std.mem.Allocator</code> use a table of function pointers too. The difference is
 that they keep the pointer to the table next to the pointer to the object,
@@ -2144,10 +2138,9 @@ ChatGPT or DeepSeek, can do much of that work. Use its research mode if it
 has one, or turn on web search, so that it reads the datasheets for you. Ask
 it for a table of the devices with the features and limits that matter for
 your interface, and a link to the datasheet for each value.</p>
-<p>You can also use a local model, which runs on your own computer. For
-example, <a href="https://unsloth.ai/docs/new/studio">Unsloth Studio</a> is an
-open-source app for running them, with web search and deep research built
-in.</p>
+<p>You can also use a local model. For example, <a href="https://unsloth.ai/docs/new/studio">Unsloth
+Studio</a> is an open-source app for
+running them, with web search and deep research built in.</p>
 <p>Agents make mistakes, so check the values that your design depends on in the
 datasheets yourself.</p>
 </div>
@@ -2276,10 +2269,9 @@ change without the other. For example, <a href="https://libhal.github.io/api/lib
 has two public <code>on_expire()</code> functions. One subscribes a callback for the rest
 of the program, and the other until its subscription is destroyed. Both call the
 same virtual function, so a driver only has to implement one.</p>
-<p>The <strong>destructor</strong>, the function that runs when an object is destroyed, is
-<code>protected</code> and isn't virtual. Code that only has a reference to the interface
-can't destroy the driver, because the application owns it. It also keeps the
-destructor out of the vtable.</p>
+<p>The destructor is <code>protected</code> and isn't virtual. Code that only has a reference
+to the interface can't destroy the driver, because the application owns it. It
+also keeps the destructor out of the vtable.</p>
 <h2 id="no-default-behavior">⚪ No default behavior</h2>
 <p><strong>Make every virtual function pure virtual, by ending it with <code>= 0</code>. Then a
 driver doesn't compile until it implements all of them.</strong></p>
@@ -2307,7 +2299,7 @@ of it, and that copy could be wrong.</p>
 <p><strong>A function must do something sensible for every value that its parameters can
 hold.</strong></p>
 <p>This is called a <strong>wide contract</strong>. The opposite is a <strong>narrow contract</strong>, where
-some values aren't allowed, and nobody knows what happens if you use one.</p>
+some values cause undefined behavior.</p>
 <p>Our first motor interface had a narrow contract. A motor's power was a <code>float</code>
 from -1.0 to 1.0, but a <code>float</code> can also hold 5.0. So every application had to
 check the value before each call, and it was easy to forget.</p>
@@ -2315,9 +2307,9 @@ check the value before each call, and it was easy to forget.</p>
 <ol>
 <li><strong>Choose a type that can't hold a bad value.</strong> In libhal 5, the power of a
    <a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE"><code>hal::motor</code></a> is a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10spercent16E"><code>hal::spercent16</code></a>. It stores an
-   <code>i16</code> (a 16-bit integer), where -32,767 means -100% and 32,767 means 100%.
-   The only other value that an <code>i16</code> can hold is -32,768, and that becomes
-   -100% too. So the power is always in range, and no code has to check it.</li>
+   <code>i16</code>, where -32,767 means -100% and 32,767 means 100%. The only other value
+   that an <code>i16</code> can hold is -32,768, and that becomes -100% too. So the power
+   is always in range, and no code has to check it.</li>
 <li><strong>Clamp it.</strong> Use the closest valid value, if that's still what the caller
    wants. Do this in the public function, so that no driver has to.</li>
 <li><strong>Throw an exception.</strong> Use this when only the driver knows what its hardware
@@ -2379,8 +2371,8 @@ documentation. Answer these questions in the doc comments:</p>
   measured from.</li>
 <li><strong>What can go wrong?</strong> List every exception with <code>@throws</code>, and say what it
   tells the caller. Every driver must throw the same one for the same problem.</li>
-<li><strong>How long can it take?</strong> Say if the function can wait, and what limits that
-  time. Every wait needs a limit.</li>
+<li><strong>How long can it take?</strong> Say if the function blocks, and what limits that
+  time. Every blocking operation needs a timeout.</li>
 <li><strong>What must not happen at the same time?</strong> Say if it can be called from an
   interrupt, or from several threads.</li>
 </ul>
@@ -2397,8 +2389,8 @@ pin means "call the function at position 2".</p>
 of the end. Every other function moves down by one, so position 2 is now the
 function that reads the pin. Code that was compiled earlier still calls position
 2 to turn on an LED. The LED stays off, and nothing reports an error.</p>
-<p>These details that compiled code depends on are called the <strong>ABI</strong>, short for
-"application binary interface".</p>
+<p>The order of the virtual functions is part of the <strong>ABI</strong>, which compiled code
+depends on.</p>
 <table>
 <thead>
 <tr>
@@ -2434,7 +2426,7 @@ function that reads the pin. Code that was compiled earlier still calls position
 </tbody>
 </table>
 <p>The third one needs care. A driver that was compiled before the change doesn't
-have the new function at all, so calling it is a serious mistake. Drivers have
+have the new function at all, so calling it is undefined behavior. Drivers have
 to be released again before anything uses it.</p>
 <p>If you need a change that isn't allowed, make a new interface, or save it for
 the next major version of libhal.</p>

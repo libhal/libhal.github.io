@@ -2009,14 +2009,12 @@ reason about.</p>
 </ul>
 <h2 id="created-directly">📦 Created directly</h2>
 <p><strong>Applications create a driver by calling its constructor. Don't add factory
-functions (functions that create the object for you), and don't use the heap.</strong></p>
-<p>This lets the application decide where the driver is stored, and its lifetime
-(when it's created and destroyed). Drivers also work on systems that have no
-heap.</p>
+functions, and don't use the heap.</strong></p>
+<p>This lets the application decide where the driver is stored, and its lifetime.
+Drivers also work on systems that have no heap.</p>
 <p>A driver's lifetime must end before the lifetime of anything it uses, such as
 its bus. When the application creates both directly, the compiler can see both
-lifetimes, and warn when the driver would outlive the bus (exist longer than
-it).</p>
+lifetimes, and warn when the driver would outlive the bus.</p>
 <p>If a driver needs a buffer, take it from the application as a <code>std::span</code> marked
 <code>[[clang::lifetimebound]]</code>. The compiler can then warn when the driver would
 outlive the buffer:</p>
@@ -2082,8 +2080,8 @@ driver or the device remembers. The TCA9548A remembers which bus is selected, so
 using it takes two steps: select a bus, then talk to the device on it. If
 another thread selects a different bus between those steps, the message goes to
 the wrong device, and nothing reports an error.</p>
-<p>A lock prevents this, because only one thread can hold it at a time. Take one in
-your constructor, and hold it until both steps are done:</p>
+<p>A lock prevents this. Take one in your constructor, and hold it until both steps
+are done:</p>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_mux::i2c::driver_transaction</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">hold</span><span class="p">(</span><span class="o">*</span><span class="n">m_mux</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="p">);</span>
@@ -2094,7 +2092,7 @@ your constructor, and hold it until both steps are done:</p>
 <ul>
 <li>An application with one thread passes a <code>hal::no_op_lock</code>, which does nothing.</li>
 <li>The lock must not be the one that protects the bus itself. The driver would
-  wait for a lock that it already holds, and freeze.</li>
+  try to acquire a lock that it already holds, and deadlock.</li>
 </ul>
 <p>A driver with only one object doesn't need a lock. If several threads use that
 object, it's the application's responsibility to protect it, such as by holding
@@ -2113,8 +2111,8 @@ an exception, and the mistake shows up the first time the program runs.</p>
 <h2 id="no-stale-copies">🪞 No stale copies</h2>
 <p><strong>Read the hardware's settings from the hardware. Don't store a copy of them in
 the driver.</strong></p>
-<p>A copy goes stale (out of date) when something else changes the hardware. That
-could be a reset, a short loss of power, or another chip on the same bus.</p>
+<p>A copy goes stale when something else changes the hardware. That could be a
+reset, a short loss of power, or another chip on the same bus.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// ❌ This is what was asked for, and it may not be true anymore</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">hertz</span><span class="w"> </span><span class="nf">driver_frequency</span><span class="p">()</span><span class="w"> </span><span class="k">override</span>
 <span class="p">{</span>
@@ -2132,8 +2130,8 @@ again costs too much. For example, the STM32F1 PWM driver stores its duty
 cycles. That takes 20 bytes of RAM, but it saves 120 bytes of flash memory and
 keeps them exact when the frequency changes.</p>
 <h2 id="let-the-hardware-work">⚡ Let the hardware work</h2>
-<p><strong>Use what the hardware can do by itself, such as DMA (direct memory access,
-which moves data without the CPU), and don't copy data more than needed.</strong></p>
+<p><strong>Use what the hardware can do by itself, such as DMA, and don't copy data more
+than needed.</strong></p>
 <p>Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.</p>
 <p>Our STM32F1 drivers do this:</p>
@@ -2147,13 +2145,12 @@ does by itself is time that the CPU can spend on the application, or asleep.</p>
 They let the application choose what the CPU does in the meantime.</strong></p>
 <p>At some point, your driver will have to wait for something. A temperature sensor
 needs a few milliseconds to take a measurement, and an SPI peripheral needs time
-to send its data. A libhal function only returns when its work is done, so yours
-can't return until the wait is over.</p>
-<p>There are many ways to wait. The CPU could check over and over until the work is
-done, which is called a busy wait. It could sleep to save power, or run another
-thread. Your driver can't know which one is best, because that depends on the
-application. So the application chooses, and your driver only says what it's
-waiting for.</p>
+to send its data. libhal's functions are blocking operations, so yours can't
+return until the wait is over.</p>
+<p>There are many ways to wait. The CPU could busy-wait, sleep to save power, or
+run another thread. Your driver can't know which one is best, because that
+depends on the application. So the application chooses, and your driver only
+says what it's waiting for.</p>
 <p><strong>If you're waiting for an amount of time</strong>, use
 <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration"><code>hal::sleep_for()</code></a>. For example, a sensor's datasheet may say that
 a measurement takes up to 15 ms:</p>
@@ -2203,7 +2200,7 @@ example.</p>
 <p><strong>If the device can't tell you when it's done</strong>, check it in a loop, and call
 <code>hal::sleep_for()</code> between the checks. The next section has an example.</p>
 <h2 id="time-limits">⏳ Time limits</h2>
-<p><strong>Every wait has a timeout (a time limit).</strong></p>
+<p><strong>Every wait has a timeout.</strong></p>
 <p>A device can stop answering at any time, because it was damaged by too much
 voltage, for example, or because one of its wires was pulled out. If your driver
 waits forever for that device, the whole application freezes, including the
@@ -2225,10 +2222,9 @@ only needs its own when it waits for the device between them.</p>
 <h2 id="short-interrupt-handlers">🏃 Short interrupt handlers</h2>
 <p><strong>An interrupt handler clears the interrupt's flag, then notifies the code
 that's waiting or calls a callback. Do everything else outside of the handler.</strong></p>
-<p>An interrupt can happen at any moment, even in the middle of another function.
-The CPU stops what it's doing and runs your handler, and the code that was
-interrupted can't continue until your handler returns. If that takes too long,
-the application can miss something important, such as the next interrupt.</p>
+<p>An interrupt preempts the code that's running, which can't continue until your
+handler returns. If that takes too long, the application can miss something
+important, such as the next interrupt.</p>
 <p>So your handler should only do what can't wait. For most peripherals, that's
 very little. This is the handler that runs when the STM32F1 has sent a CAN
 message:</p>
@@ -2271,10 +2267,10 @@ a USB device:</p>
 small: it's 8 bytes, and a struct with every value already converted would be
 10.</p>
 <h2 id="integers">🔢 Integers</h2>
-<p><strong>Use integers (whole numbers) in small units, not floating-point numbers
-(numbers with a fraction, such as a <code>float</code>).</strong></p>
-<p>Many microcontrollers have no hardware for floating-point math, so they do it in
-software. We measured how many clock cycles each reading takes on an STM32F103:</p>
+<p><strong>Use integers in small units, not floating-point numbers.</strong></p>
+<p>Many microcontrollers don't have an FPU, so floating-point operations are
+implemented in software. We measured how many clock cycles each reading takes on
+an STM32F103:</p>
 <table>
 <thead>
 <tr>
@@ -2307,13 +2303,13 @@ software. We measured how many clock cycles each reading takes on an STM32F103:<
 </tbody>
 </table>
 <p>Floating-point math also adds up to 1,000 bytes of code to the program.</p>
-<p>Our sensor readings are 64-bit, because 32-bit integers overflow (go past the
-largest number they can hold) too easily. In microvolts and microamperes, 5 V
-times 100 mA is 500 billion. A 32-bit integer only goes up to about 2 billion.</p>
+<p>Our sensor readings are 64-bit, because 32-bit integers overflow too easily. In
+microvolts and microamperes, 5 V times 100 mA is 500 billion. A 32-bit integer
+only goes up to about 2 billion.</p>
 <p><a href="https://github.com/libhal/libhal/pull/290">More measurements</a></p>
 <h2 id="division">🧮 Division</h2>
 <p><strong>Divide a 64-bit integer by a constant, with <a href="https://libhal.github.io/api/libhal-util/main/math.html#_CPPv4I_8rounding_Da_NSt8integralEEN3hal6divideE1T1T"><code>hal::divide()</code></a>. Don't
-divide it with <code>/</code>, or by a value that's only known when the program runs.</strong></p>
+divide it with <code>/</code>, or by a value that's only known at run time.</strong></p>
 <p>A 32-bit CPU can't divide a 64-bit integer by itself, so <code>/</code> runs a slow
 function, even if you divide by a constant. <code>hal::divide()</code> replaces the
 division with multiplication, which is much faster. It also lets you choose how
@@ -2356,19 +2352,19 @@ to round:</p>
 <li><strong>Divide by a power of two, if you can choose.</strong> <code>hal::divide()</code> then only has
   to shift the bits. For example, average 8 readings instead of 10.</li>
 <li><strong>Convert the value to 32 bits first, if it always fits.</strong> The STM32F103 can
-  divide those by itself, in about 20 cycles, even if the divisor (the number
-  you divide by) isn't a constant.</li>
+  divide those by itself, in about 20 cycles, even if the divisor isn't a
+  constant.</li>
 </ul>
 <p><a href="https://github.com/libhal/libhal-util/pull/147">More measurements</a></p>
 <h2 id="errors">🚨 Errors</h2>
 <p><strong>Drivers report errors by throwing. They never print, log or stop the
 program.</strong></p>
 <p>A driver doesn't know what it's part of, so only the application can decide what
-to do about an error. For example, imagine that an IMU (the sensor that measures
-motion and tilt) stops working. On a phone, the screen doesn't rotate anymore.
-That's annoying, but you can still use the phone. A quadcopter needs its IMU to
-stay level, so it has to switch to a backup plan right away, such as a second
-IMU. The driver throws the same exception in both.</p>
+to do about an error. For example, imagine that an IMU stops working. On a
+phone, the screen doesn't rotate anymore. That's annoying, but you can still use
+the phone. A quadcopter needs its IMU to stay level, so it has to switch to a
+backup plan right away, such as a second IMU. The driver throws the same
+exception in both.</p>
 <p>Before you throw an exception, see if you can avoid the error. Try these in
 order:</p>
 <ol>

@@ -1897,8 +1897,7 @@ You're not viewing the latest version.
 <h1 id="ecosystem-organization">🗃️ Ecosystem Organization</h1>
 <p>libhal isn't one big library. It's split into many small ones, so that an
 application only has to download the parts that it uses. Each library has its
-own repo (short for repository, a project's folder on GitHub) in the
-<a href="https://github.com/libhal">libhal organization</a>.</p>
+own repo in the <a href="https://github.com/libhal">libhal organization</a>.</p>
 <p>This page helps you find the right one, whether you're looking for a driver or
 want to add your own.</p>
 <h2 id="how-it-fits-together">🗺️ How it fits together</h2>
@@ -1936,9 +1935,9 @@ you can use them in other projects too:</p>
 <li><strong><a href="https://github.com/libhal/libhal-util">libhal-util</a></strong> has adapters, such as
   <code>hal::bit_bang_i2c</code>, and functions that help you write drivers and
   applications, such as <code>hal::divide()</code>.</li>
-<li><strong><a href="https://github.com/libhal/libexcept">libexcept</a></strong> is the code that runs
-  when an exception is thrown and caught on a microcontroller. It's built to be
-  fast, and an application can choose whether to use it.</li>
+<li><strong><a href="https://github.com/libhal/libexcept">libexcept</a></strong> is our C++ exception
+  runtime for microcontrollers. It's built to be fast, and an application can
+  choose whether to use it.</li>
 </ul>
 <h2 id="platform-libraries">🧠 Platform libraries</h2>
 <p>A platform library has the drivers for one kind of hardware or operating system:</p>
@@ -2043,10 +2042,8 @@ connect to. Like a device library, it only uses interfaces, so it works on any
 platform that has implementations of libhal's USB interfaces. It's ready for
 libhal 5.</p>
 <h2 id="concurrency-libraries">🧵 Concurrency libraries</h2>
-<p>Concurrency means that an application works on several things at once, such as
-with the threads of an operating system. These libraries make waiting in libhal
-work with one way of doing that, so that other threads can run while a driver
-waits:</p>
+<p>Each of these libraries integrates libhal with one concurrency framework, such
+as an RTOS, so that other threads can run while a driver blocks:</p>
 <table>
 <thead>
 <tr>
@@ -2058,13 +2055,12 @@ waits:</p>
 <tbody>
 <tr>
 <td><a href="https://github.com/libhal/libhal-freertos">libhal-freertos</a></td>
-<td>FreeRTOS, a real-time operating system for microcontrollers</td>
+<td>FreeRTOS</td>
 <td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>Libraries for other real-time operating systems, or for other kinds of threads,
-belong here too.</p>
+<p>Libraries for other RTOSes, or for other kinds of threads, belong here too.</p>
 <h2 id="where-a-new-driver-goes">📬 Where a new driver goes</h2>
 <ul>
 <li><strong>A device</strong> goes in the library for what it does, not for who makes it. The
@@ -2117,11 +2113,9 @@ number in each repo:</p>
 <p>You don't need to know how these work to write a driver, but you may see their
 names:</p>
 <ul>
-<li><strong><a href="https://github.com/libhal/llvm-toolchain">llvm-toolchain</a></strong> is the
-  toolchain: the compiler and the other tools that turn your code into a
-  program, such as the linker and the C++ standard library. It also has the
-  tools that format your code and check it for mistakes. Conan downloads it the
-  first time you build something.</li>
+<li><strong><a href="https://github.com/libhal/llvm-toolchain">llvm-toolchain</a></strong> contains the
+  compiler, the linker, the C++ standard library, clang-format and clang-tidy.
+  Conan downloads it the first time you build something.</li>
 <li><strong><a href="https://github.com/libhal/conan-config2">conan-config2</a></strong> sets up Conan for
   libhal. It has the application template, the <code>conan hal</code> command, and the
   build profiles, which tell Conan which chip you have and which compiler to
