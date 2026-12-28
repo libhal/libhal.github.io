@@ -170,8 +170,8 @@ don't depend on the compiler of their operating system or chip vendor.
 
 ## 🧾 Our own register definitions
 
-**libhal defines the registers of each chip itself, instead of using the files
-of the vendor.**
+**`libhal-arm-mcu` defines the registers of each chip itself, instead of using
+the files of the vendor.**
 
 The files of different chips define the same names with different contents, so a
 program can't use the files of two chips at the same time.
