@@ -75,7 +75,7 @@ that have a public datasheet**, for two reasons:
 **Yes. You can sell products that use libhal, and you don't have to publish your
 own code.** libhal has the [Apache 2.0
 license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows
-commercial use. 
+commercial use.
 
 **You have to include a copy of the license with your product**, for example in
 its manual or on a screen that lists the licenses. If a library has a `NOTICE`
