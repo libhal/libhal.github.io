@@ -18,8 +18,11 @@ test the code depends on what it does:
 - **Peripheral drivers** control the hardware inside the microcontroller, such
   as its I2C or ADC peripherals. They use registers instead of interfaces, so
   their unit tests replace the registers with ordinary memory, and check the
-  values that the driver writes to it. Some of these drivers don't have tests
-  yet, and an issue in their repository tracks each one.
+  values that the driver writes to it. Some hardware works in the background
+  while the processor does something else, such as DMA. To test a driver for it,
+  the test should start a thread that acts as the hardware and changes the
+  registers while the driver waits. Some of these drivers don't have tests yet,
+  and an issue in their repository tracks each one.
 - **Code that needs a specific processor** runs in an emulator, which is a
   program that imitates that processor.
   [libexcept](https://github.com/libhal/libexcept), which makes C++ exceptions
