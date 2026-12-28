@@ -16,20 +16,24 @@ run time.**
 C++ can also select the driver at compile time, with template classes. We use
 virtual functions instead, for these reasons:
 
-- **They need less ROM when a driver is used more than once.** For example,
+- **They need less ROM, because each class is only compiled once.** For example,
   consider a sensor driver that requires an I2C driver. With virtual functions,
-  the sensor driver is compiled once, and works with every I2C driver. A
-  template class is instantiated for each type of I2C driver, and each instance
-  takes up space, so a program that uses two types contains the code of the
-  sensor driver twice.
-- **They cost very little.** Each driver class has a
-  [vtable](interface_design.md#how-virtual-functions-work) in ROM. For example,
-  the vtable of the output pin driver for the STM32F103 takes 20 bytes, and all
-  output pins share it. Each driver object stores a pointer to the vtable, which
-  takes 4 bytes of RAM. Each call is an indirect call through the vtable, which
-  takes a few more clock cycles. For example, setting a pin on an STM32F103 at
-  72 MHz takes about 34 clock cycles with a virtual function, and 30 with a
-  normal function call.
+  the sensor driver works with every type of I2C driver. A template class is
+  instantiated for each type of I2C driver, and each instance takes up space.
+- **The instances of template classes add up.** Each instance of the sensor
+  driver is a different type. If a template class uses the sensor driver, it's
+  instantiated for each of these types too, and so is every template class above
+  it. With virtual functions, a new type of I2C driver only adds its own code
+  and its own vtable. Everything that uses the interface stays the same.
+- **Virtual functions cost very little.** Each class that implements an
+  interface has a [vtable](interface_design.md#how-virtual-functions-work) in
+  ROM, which all objects of that class share. The vtables of different classes
+  that implement the same interface have the same structure and size. For
+  example, the vtable of an output pin driver takes 20 bytes. Each driver object
+  stores a pointer to the vtable of its class, which takes 4 bytes of RAM. Each
+  call is an indirect call through the vtable, which takes a few more clock
+  cycles. For example, setting a pin on an STM32F103 at 72 MHz takes about 34
+  clock cycles with a virtual function, and 30 with a normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
   with a mock.
 
