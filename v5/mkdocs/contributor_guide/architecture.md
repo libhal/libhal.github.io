@@ -23,16 +23,15 @@ virtual functions instead, for these reasons:
   takes up space, so a program that uses two types contains the code of the
   sensor driver twice.
 - **They cost very little.** Each driver class has a
-  [vtable](interface_design.md#how-virtual-functions-work) in ROM, which is a
-  list of pointers to its functions. For example, the vtable of the output pin
-  driver for the STM32F103 takes 20 bytes, and all output pins share it. Each
-  driver object stores a pointer to the vtable, which takes 4 bytes of RAM. Each
-  call takes a few more clock cycles, because the processor has to read the
-  address of the function from the vtable first. For example, setting a pin on
-  an STM32F103 at 72 MHz takes about 34 clock cycles with a virtual function,
-  and 30 with a normal function call.
+  [vtable](interface_design.md#how-virtual-functions-work) in ROM. For example,
+  the vtable of the output pin driver for the STM32F103 takes 20 bytes, and all
+  output pins share it. Each driver object stores a pointer to the vtable, which
+  takes 4 bytes of RAM. Each call is an indirect call through the vtable, which
+  takes a few more clock cycles. For example, setting a pin on an STM32F103 at
+  72 MHz takes about 34 clock cycles with a virtual function, and 30 with a
+  normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
-  with a mock, which is simple code that takes the place of the real driver.
+  with a mock.
 
 ??? example "How much ROM does a template class need?"
 
@@ -80,13 +79,11 @@ virtual functions instead, for these reasons:
     | Vtables of the I2C drivers | 2 vtables of 12 bytes | None |
     | Total | 964 bytes | 1,788 bytes |
 
-    [Compare both versions][template_godbolt] on Compiler Explorer, a website
-    that shows what a compiler makes from your code. In the output of the
-    template class, every function of the sensor driver appears twice, once for
-    each instance.
+    [Compare both versions][template_godbolt] on Compiler Explorer. In the
+    output of the template class, every function of the sensor driver appears
+    twice, once for each instance.
 
-A template class can be faster if the call is inlined, which means that the
-compiler replaces the call with the code of the function. That's why we allow
+A template class can be faster if the call is inlined. That's why we allow
 template classes for small adapters, such as `hal::lambda_output_pin`, which do
 little more than pass a call on.
 
@@ -125,38 +122,36 @@ a 32-bit Arm processor, each exception consists of two parts:
 We recommend space for at least two exceptions per thread, so that a `catch`
 block can throw a different exception while the first one still exists. With
 libexcept and libhal's exceptions, this takes 128 bytes per thread. Each
-exception needs 60 bytes, which are rounded up to 64 because of the alignment.
+exception needs 60 bytes, which are rounded up to 64 for 8-byte alignment.
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
-## ⏳ Functions wait until they're done
+## ⏳ Functions are blocking operations
 
-**A libhal function returns when its operation is complete. The application
-determines what the processor does in the meantime.**
+**libhal's functions are blocking operations. The application determines what
+the processor does while a call blocks.**
 
-There are alternatives to this design. A function could register a callback,
-which is called when the operation is complete, and return immediately. It could
-also be a coroutine, which is a function that can be suspended and resumed. An
+There are non-blocking alternatives to this design. A function could register a
+completion callback and return immediately. It could also be a coroutine. An
 early version of libhal 5 used coroutines, but they were removed for two
 reasons:
 
-- **Every function that takes part in the suspension has to be a coroutine.** To
-  wait for a coroutine, a function uses `co_await`, which makes that function a
-  coroutine as well. A normal function can also call a coroutine, but it then
-  has to resume the coroutine itself until it's done, and determine what to do
-  in the meantime.
-- **Each coroutine has a cost.** The compiler makes a coroutine larger than a
-  normal function, because it generates additional code to suspend, resume and
-  destroy it. A coroutine also needs RAM to store its state while it's
-  suspended. For example, the size of our USB demo decreased from 64 kB to 41 kB
-  when we removed the coroutines.
+- **Every function that takes part in the suspension has to be a coroutine.** A
+  function that uses `co_await` to wait for a coroutine becomes a coroutine as
+  well. A normal function can also call a coroutine, but it then has to resume
+  the coroutine itself until it's done, and determine what to do in the
+  meantime.
+- **Each coroutine has a cost.** The compiler generates additional code to
+  suspend, resume and destroy it. The coroutine frame, which stores its state
+  while it's suspended, takes up RAM. For example, the size of our USB demo
+  decreased from 64 kB to 41 kB when we removed the coroutines.
 
-In the current design, a driver only specifies what it's waiting for. It calls
-`hal::sleep_for()` to wait for an amount of time, and uses a `hal::notifier` to
-wait for an event, such as an interrupt. How the program waits is determined by
-a **waiter**, which the application selects. For example, a waiter can put the
-processor to sleep until the next interrupt, or use an operating system to run
-other threads. The code of the driver is the same in both cases.
+In the current design, a driver only specifies what it blocks on. It calls
+`hal::sleep_for()` to block for a duration, and uses a `hal::notifier` to block
+until an event occurs, such as an interrupt. How the call blocks is determined
+by a **waiter**, which the application selects. For example, a waiter can put
+the processor to sleep until the next interrupt, or let an RTOS run other
+threads. The code of the driver is the same in both cases.
 
 [How Waiting Works](../user_guide/waiting.md) explains the details.
 
@@ -179,13 +174,13 @@ destroyed.
 
 **Measurements are 64-bit integers in small units, such as microvolts.**
 
-Many microcontrollers don't have floating-point hardware, so floating-point
-calculations require a lot of time and memory. On these microcontrollers,
-integers are 2 to 5 times faster.
+Many microcontrollers don't have an FPU, so floating-point operations are
+implemented in software, which requires a lot of time and memory. On these
+microcontrollers, integers are 2 to 5 times faster.
 
 The integers have 64 bits, because the range of 32 bits is too small. For
-example, the calculation of the power for 5 V and 100 mA already exceeds it in
-these units. The measurements are in the [Driver
+example, calculating the power for 5 V and 100 mA in these units already
+overflows a 32-bit integer. The measurements are in the [Driver
 Guidelines](driver_guidelines.md#integers).
 
 ## 📏 A library for units
@@ -205,9 +200,8 @@ difficult to use at the time.
 **A driver is created by calling its constructor, and the application determines
 where it's stored. Drivers never allocate memory.**
 
-Many small systems don't have a heap, which is memory that a program can
-allocate at run time. Other systems only allow allocations when the program
-starts, because later allocations can fail.
+Many small systems don't have a heap. Other systems only allow allocations when
+the program starts, because later allocations can fail.
 
 This also allows the compiler to analyze the lifetime of the drivers, and to
 report a warning if a driver uses an object that has been destroyed.
@@ -280,9 +274,9 @@ For example, `hal::i2c` is short for `hal::v5::i2c`, and
 `hal::usb::control_endpoint` is short for `hal::usb::v5::control_endpoint`. The
 namespace is inline, so your code doesn't have to include the `v5`.
 
-Each major version of a class has its own name in the compiled program, so that
-one application can contain drivers for libhal 5 and for a later version.
-Adapters can then connect the interfaces of the two versions.
+The major version is part of every mangled name, so that one application can
+contain drivers for libhal 5 and for a later version. Adapters can then connect
+the interfaces of the two versions.
 
 libhal 4 doesn't have this, so it can't be combined with libhal 5. The [Style
 Guide](style.md#s46-versioned-inline-namespaces) has the rules.
