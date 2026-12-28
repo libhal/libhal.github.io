@@ -17,13 +17,15 @@ C++ can also select the driver at compile time, with templates. We use virtual
 functions instead, for these reasons:
 
 - **They need less ROM when a driver is used more than once.** A template copies
-  the whole driver for each type of I2C bus, even though only the calls to the
-  bus are different. In a test for a Cortex-M3, a program with two sensors on
-  two types of I2C bus needed 1,722 bytes with virtual functions, and 2,184
-  bytes with a template.
-- **They cost very little.** Each driver object stores one extra pointer. On an
-  STM32F103 at 72 MHz, setting a pin takes about 34 clock cycles with a virtual
-  function, and 30 with a normal function call.
+  the whole driver for each type that it's used with. For example, if a sensor
+  driver is a template and a program uses it with two types of I2C bus, the
+  program contains the driver twice, even though only the calls to the bus are
+  different. In our test for a Cortex-M3, that program needed 2,184 bytes with
+  a template, and 1,722 bytes with virtual functions.
+- **They cost very little.** Each driver object stores one extra pointer, and
+  each call takes a few more clock cycles. For example, setting a pin on an
+  STM32F103 at 72 MHz takes about 34 clock cycles with a virtual function, and
+  30 with a normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
   with a mock, which is simple code that takes the place of the real driver.
 
@@ -51,9 +53,9 @@ if there is no error.
 
 Exceptions are often avoided on microcontrollers, because the implementations of
 most compilers are large and slow. libhal has its own implementation,
-[libexcept](https://github.com/libhal/libexcept#performance). On an STM32F103,
-it requires about 3.6 kB, and throws an exception about 14 times faster than the
-compiler's own implementation.
+[libexcept](https://github.com/libhal/libexcept#performance). For example, on an
+STM32F103, it requires about 3.6 kB, and throws an exception about 14 times
+faster than the compiler's own implementation.
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
@@ -69,8 +71,8 @@ used coroutines, but they were removed for two reasons:
 
 - **They affect all of the calling code.** If a driver function is a coroutine,
   every function that calls it has to be a coroutine too.
-- **They increase the size of programs.** Without coroutines, the size of the
-  USB demo decreased from 64 kB to 41 kB.
+- **They increase the size of programs.** For example, the size of our USB
+  demo decreased from 64 kB to 41 kB when we removed them.
 
 In the current design, a driver calls `hal::sleep_for()` or waits for a
 `hal::notifier`. On a small microcontroller, this puts the processor to sleep.
@@ -147,8 +149,9 @@ possible.**
 
 Every other library depends on it. If the interfaces, helpers and drivers were
 in a single library, each new driver would require a new version of the whole
-library. With separate libraries, a change to a sensor driver doesn't affect the
-other libraries.
+library. With separate libraries, a change only affects the library that
+contains it. For example, a change to a sensor driver doesn't require a new
+version of the motor drivers.
 
 [Ecosystem Organization](organization.md) lists the libraries.
 
