@@ -52,16 +52,19 @@ reference manuals. The drivers in
 this. You can use them on a compatible chip without checking the license of each
 driver.
 
-## 📄 Does libhal support devices without public documentation?
+## 📄 Can I distribute my own private drivers?
 
-No, because a driver for one of these devices has two problems:
+Yes, and we encourage it. Anyone can make a library with drivers that use
+libhal's interfaces, and share it or sell it. You don't have to publish the
+source code, so a company can also distribute its drivers as a compiled library.
 
-- The driver could publish confidential information from the manufacturer.
+The libhal organization doesn't manage these libraries, so contact their authors
+if you need help with one. The organization only publishes drivers for devices
+that have a public datasheet, for two reasons:
+
+- A driver could reveal confidential information from the manufacturer.
 - Other contributors couldn't maintain the driver, because they don't have the
   documentation that it's based on.
-
-You can still write a driver for the device in your own library. It can use all
-of libhal's interfaces, just like our drivers do.
 
 ## 💼 Can I use libhal in a product?
 
