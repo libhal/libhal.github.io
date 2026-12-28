@@ -185,9 +185,13 @@ registers that a driver uses.
 **Everything is in a namespace with its major version, such as
 `hal::inline v5`.**
 
-The namespace is inline, so your code doesn't have to include the `v5`. It
-prevents code for libhal 4 and libhal 5 from being linked together by mistake.
-The [Style Guide](style.md#s46-versioned-inline-namespaces) has the rules.
+The namespace is inline, so your code doesn't have to include the `v5`. Each
+major version of a class has its own name in the compiled program, so that one
+application can contain drivers for libhal 5 and for a later version. Adapters
+can then connect the interfaces of the two versions.
+
+libhal 4 doesn't have this, so it can't be combined with libhal 5. The [Style
+Guide](style.md#s46-versioned-inline-namespaces) has the rules.
 
 ## 🧪 Tests
 
