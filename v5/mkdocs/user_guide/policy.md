@@ -87,8 +87,12 @@ report it as an issue in the repository of its library.
 
 libhal 4 and libhal 5 have many classes with the same names, such as `hal::i2c`,
 `hal::input_pin` and `hal::output_pin`, and the compiler can't tell the two
-versions apart. The [home page](../index.md#library-versions) lists which
-library versions work together.
+versions apart.
+
+The other libraries have their own version numbers. For example, libhal-util 6
+and libhal-sensor 2 are made for libhal 5, and libhal-util 5 and libhal-sensor 1
+are made for libhal 4. [This table](../index.md#library-versions) shows which
+version of each library to use.
 
 Since libhal 5, each class has the major version [at the end of its
 namespace](../contributor_guide/style.md#s46-versioned-inline-namespaces).
