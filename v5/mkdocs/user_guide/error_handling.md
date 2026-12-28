@@ -1,195 +1,306 @@
-# 🪤 Error Handling in libhal
+# 🪤 Error Handling
 
-libhal utilizes C++ exception handling for transmitting errors. C++ exceptions
-were chosen over other error handling mechanisms because they:
+Hardware can fail while your program is running. For example, a wire can come
+loose, a chip can lose power, or a device can stop responding. libhal reports
+these errors by throwing an **exception**. This page explains how your
+application can handle them.
 
-1. Improve code performance by separating error handling code from normal
-   code, thus enhancing the performance of the normal code by reducing the
-   cost of calling functions that could fail.
-2. Make error handling easier by allowing the user to wrap multiple blocks of
-   code within a handler distinguished by the type/category.
-3. Reduce the binary size of libraries and applications by:
-   1. Using a single algorithm to allocate, construct, and transport errors
-      and direct the CPU to the appropriate error handling code.
-   2. Eliminating the need for functions to contain error return paths when
-      participating in error propagation.
-   3. Providing an error path using unwind instructions, a compressed form of
-      machine instructions that simulate the epilog of a function, but without
-      the requirement to return objects on the stack.
-4. Although handler code can increase the code size compared to plain code
-   (if/else/switch), the number of error handling blocks (`catch` blocks) is
-   typically much smaller compared to the cost of a distributed error handling
-   approach (`result<T, E>`, returning error codes, `optional/nil/null`).
-5. Offer additional space in which they could be significantly improved upon
-   beyond their current performance.
+If you're writing a driver, see [Error Handling
+Guidelines](../contributor_guide/error_handling.md).
 
-With that out of the way, let's delve into how libhal manages errors.
+## 🎣 **Try and Catch:** Catching an error
 
-## How to use exceptions in C++
+For example, consider a freezer that stores vaccines. If its temperature sensor
+fails, the freezer must still keep the vaccines at the correct temperature, so
+it has a second sensor as a backup. This function reads the backup sensor if the
+main sensor doesn't respond:
 
-Let's start with signaling an error. This can be done by writing the following
-bit of code:
-
-```C++
-void check_if_device_is_valid(/* ... */) {
-  constexpr hal::byte expected_id = 0xAD;
-
-  // Get ID info from device ...
-
-  if (expected_id != retrieved_id) {
-     throw hal::no_such_device(this, expected_id);
-  }
-}
-```
-
-And to catch the thrown error you do this following:
-
-```C++
-void bar() {
+```cpp
+hal::nanokelvin read_freezer(hal::temperature_sensor& p_main,
+                             hal::temperature_sensor& p_backup)
+{
   try {
-    check_if_device_is_valid(/* ... */);
-  } catch(const hal::no_such_device& p_error) {
-    // do something using the error info.
+    return p_main.read();
+  } catch (hal::no_such_device const&) {
+    return p_backup.read();
   }
 }
 ```
 
-Note that this is a simplified example.
+- **`try`** contains the code that can throw an exception.
+- **`catch`** contains the code that runs if an exception of the specified type
+  is thrown. In this example, the type is
+  [`hal::no_such_device`][no_such_device], which means that no device responded.
 
-The `throw` keyword functions similarly to other languages, where you can
-throw or raise an error object. This exits the function's scope without
-returning normally. This action causes the system to revert the CPU's state
-back to the state of the try scope. The exception mechanism then moves the
-CPU's program counter to the correct catch block based on the thrown type. In
-this case, since we threw `hal::no_such_device`, the catch block for that type
-will be selected. If no catch blocks are present with a valid error type in any
-scope from which the error object was thrown, then `std::terminate()` is called.
+If no exception is thrown, the `catch` block is skipped.
 
-Everything within the scope of the try block is no longer valid memory. The
-significance of this is that the exception unwinding mechanism can and must
-skip spending cycles on constructing and bubbling objects from a lower stack
-frame to a higher one. Since the thrown object is the only thing that escapes
-the scope, any information needed for error handling should be copied to the
-thrown object as it is being thrown.
+## 🧗 **Unwinding:** What happens when something throws
 
-## `hal::exception` hierarchy
+When an exception is thrown, the current function stops, and so does each
+function that called it, until one of them has a `catch` block with a matching
+type. This is called **unwinding**:
 
-libhal has a hierarchy of errors, which looks like the following:
+<figure style="width: 100%; max-width: 430px">
+--8<-- "assets/exception-unwinding.svg"
+</figure>
 
-```plaintext
-hal::exception
-├── hal::no_such_device
-│   └── hal::stm32f1::i2c_core_dump_io_error
-├── hal::io_error
-│   └── hal::lpc40::i2c_core_dump_io_error
-├── hal::timed_out
-├── ...
-└── hal::unknown
-```
+The remaining code of `transaction()` and `read()` doesn't run. The objects that
+these functions created are destroyed, so a lock that was locked is unlocked,
+for example.
 
-`hal::exception` is the base exception for all libhal exceptions and is
-typically not thrown directly. Its descendants are thrown instead, most having
-a 1-to-1 correspondence with the enumerated constants in `std::errc`.
-`std::errc` follows the POSIX error codes, providing a reasonable approximation
-of the types of errors hardware might encounter. An exception to this rule is
-`hal::unknown`, which represents an unknown error, used when the exact error is
-undetermined. Such cases should be rare in code.
+If no function catches the exception, your program terminates. See [Terminate
+Handler](#terminate-handler-when-nothing-catches-it).
 
-To see the full list of exception types available, refer to
-the [error API docs](https://libhal.github.io/3.0/api/libhal/error.html#error).
-It is important to consult this documentation to understand which exceptions
-should be thrown and under what circumstances they can be recovered from.
+## 🏷️ **Exception Types:** What they mean
 
-## Expectation from libhal libraries
+The type of an exception describes the cause of the error. These are the most
+common types:
 
-libhal libraries and utilities are required to only use only the direct
-descendants of `hal::exception` or a more derived exception with additional
-information.
+| Type | Cause | Possible solutions |
+| --- | --- | --- |
+| [`hal::no_such_device`][no_such_device] | No device responded | Check the power, the wiring and the address |
+| [`hal::timed_out`][timed_out] | The operation took too long | Try again, or reset the device |
+| [`hal::io_error`][io_error] | The data was corrupted during the transfer | Try again. If it happens repeatedly, check for loose or long wires. |
+| [`hal::device_or_resource_busy`][busy] | Two parts of your program use the same resource, such as a pin | Correct your program |
+| [`hal::operation_not_supported`][not_supported] | The hardware doesn't support the requested operation or settings | Use different settings |
+| [`hal::argument_out_of_domain`][out_of_domain] | A parameter has a value that's never valid | Correct your program |
 
-Exceptions outside of the `hal::exception` hierarchy may still be thrown from a libhal library if it comes from a call to a user defined callback. The user is allowed to throw any types they wish, although care should be taken in choosing the types to be thrown. This is useful for application code that wants to bypass
-catch blocks provided by libhal libraries.
+The full list is in the [API docs][error_api]. The documentation of each
+function lists the exceptions that it can throw, and their causes.
 
-## How Do You Know What Throws What?
+All of these types are derived from [`hal::exception`][exception]. Catch this
+type if your application handles every error in the same way:
 
-C++ does not currently have a mechanism to inform the user at compile time if
-an uncaught exception will terminate your application. Therefore, to know what
-may be thrown from a function, you'll need to consult the API documentation
-for the function. All libhal interfaces have strict requirements for their
-implementations to throw very specific `hal::exception` derived types.
-
-## Knowing when to catch an error
-
-First and foremost, accept that your application may encounter an exception
-that will terminate it. Plan with this possibility in mind. Use
-hal::set_exception to set the terminate handler function as needed for your
-application, such as saving state information and resetting the device.
-
-With this in mind, ONLY catch the errors you know how to handle. If you do not
-know how to handle an error, allow it to propagate to higher levels in the
-call chain. This gives higher-level code the opportunity to handle errors.
-
-Do not encase each function in a try/catch block, as this is detrimental to
-code size and degrades the performance of the unwind mechanism by providing it
-more scopes to search through.
-
-## When to catch `hal::exception`
-
-`hal::exception` should only be caught when code wants to swallow all possible
-exceptions from libhal OR when translating exceptions from C++ to a C API that
-needs an error code that roughly follows `std::errc`.
-
-```C++
-int c_callback() {
-  try {
-    foo();
-    bar();
-    baz();
-  } catch (const hal::exception& p_error) {
-    return static_cast<int>(p_error.error_code());
-  }
-}
-```
-
-## Using `hal::exception::instance()`
-
-```C++
+```cpp
 try {
-  read_timeout();
-  bandwidth_timeout();
-} catch (const hal::timed_out& p_exception) {
-  if (&read_timeout == p_exception.instance()) {
-    hal::print(console, "X");
-    read_complete = true;
+  heater.level(sensor.read() < target);
+} catch (hal::exception const&) {
+  // Turning off the heater is safe for every error
+  heater.level(false);
+}
+```
+
+## 📍 **Recovery:** Where to catch
+
+**Only catch an exception in code that can handle the error.**
+
+A `try` block around every call makes your program larger and harder to read,
+and most of this code can't handle the error in a useful way. For example, this
+code hides the error from the rest of the program:
+
+```cpp
+// ❌ The display shows an old temperature, without any indication
+try {
+  temperature = sensor.read();
+} catch (hal::exception const&) {
+}
+update_display(temperature);
+```
+
+Consider how your application should respond to an error. For example, a
+thermostat can turn off its heater, and a robot can stop its motors. This
+response is usually implemented in one place, close to the main loop, so a
+single `try` block around the main loop is often sufficient.
+
+### **Retries:** Trying again
+
+Some errors are temporary, such as electrical noise. The operation can be
+retried a few times, but the number of attempts should be limited, because other
+errors, such as a broken wire, are permanent:
+
+```cpp
+hal::nanokelvin read_with_retries(hal::temperature_sensor& p_sensor)
+{
+  for (int tries = 0; tries < 3; tries++) {
+    try {
+      return p_sensor.read();
+    } catch (hal::io_error const&) {
+      hal::sleep_for(10ms);
+    }
   }
-  // TODO: Replace this exceptional bandwidth timeout with a variant that
-  // simply returns if the timeout has occurred. This is not its intended
-  // purpose but does demonstrates proper usage of `p_exception.instance()`.
-  else if (&bandwidth_timeout == p_exception.instance()) {
-    hal::print(console, "\n   +  |");
-    bandwidth_timeout = hal::create_timeout(counter, graph_cutoff);
-  } else {
-    throw;
+  // The last attempt. If it fails, the exception is passed to the caller.
+  return p_sensor.read();
+}
+```
+
+### **Instance:** Finding out which device failed
+
+The simplest way is to use a separate `try` block for each device, as in the
+first example.
+
+Alternatively, `instance()` returns the address of the object that threw the
+exception, which can be compared to the addresses of your objects:
+
+```cpp
+try {
+  left_wheel.power(speed);
+  right_wheel.power(speed);
+} catch (hal::exception const& p_error) {
+  if (p_error.instance() == &left_wheel) {
+    std::printf("The left motor failed\n");
   }
 }
 ```
 
-In this case, `read_timeout` and `bandwidth_timeout` are callable objects that
-live in a scope above the try block allowing them to be modified and updated in
-the error handling block. Because both of these objects can throw an exception, we may want to know which one throw the exception. We can use the `instance()` function to get the address of the object that threw an exception. If the instance does not match anything in scope, then it may have been from an object that was lower in the stack and is no longer valid.
+This isn't always the object that your code called. For example, if a sensor on
+an I2C bus doesn't respond, the exception is thrown by the driver of the bus, so
+`instance()` returns the address of the bus. In this case, the `address` of the
+`hal::no_such_device` exception contains the sensor's address on the bus.
 
-Note the comment or `bandwidth_timeout`. `bandwidth_timeout` is apart of the normal control flow and should not be reporting errors to move along the normal control flow. `read_timeout` on the other hand does report an actual error in this context. This example is taken from `libhal-esp8266/demos/applications/at_benchmark.cpp`.
+!!! warning "Only compare the address"
 
-!!! caution
+    Don't use the returned address to access the object, because the object may
+    have been destroyed.
 
-    DO NOT USE `const_cast` and `reinterpret_cast` to FORCE an address from `instance()` into a pointer to some other type and then attempt to use it. This is strong undefined behavior. ONLY use the address returned from instance as a means to compare it to other objects.
+### **Error Names:** Printing the error
 
-## Why you shouldn't throw an `int` or other primitives
+`what()` returns the name of the exception, which is useful for debugging:
 
-Application callbacks are allowed to throw whatever type they wish although
-care should be taken to consider a good type to throw.
+```cpp
+} catch (hal::exception const& p_error) {
+  std::printf("%s\n", p_error.what());  // hal::timed_out
+}
+```
 
-Throwing `int` is generally a bad choice because it gives little to no
-information about what the kind of error is. And if such a choice was used, it
-probably means that the int encodes an error code, meaning many sections of
-code would need to catch it, check if its their error code, and rethrow it, if
-it is not the correct error code. This resulting in a large number of catch blocks.
+## 💥 **Terminate Handler:** When nothing catches it
+
+If an exception isn't caught, C++ calls the **terminate handler**, and the
+program ends. In a new application, this is the function `terminate_handler()`
+in `runtime.cpp`. It blinks the status LED forever, which is useful during
+development, because you can see that the program crashed.
+
+A finished device should recover without help. Replace the handler with one that
+does two things:
+
+1. **Save what happened**, so that you can find the cause later. For example,
+   save a number that identifies the part of the program that failed. Use memory
+   that keeps its data during a reset, such as the backup registers of some
+   chips.
+2. **Reset the processor**, for example, with `hal::cortex_m::reset()`. The
+   program then starts again from the beginning.
+
+```cpp
+void terminate_handler() noexcept
+{
+  save_crash_info();  // Your own function
+  hal::cortex_m::reset();
+}
+```
+
+**Only call functions that never throw.** For example, if a relay powers a
+machine, you may want to turn it off before the reset, so that the machine
+stops. Only do this if you know that controlling the relay's output pin can't
+fail. Throwing an exception inside the terminate handler is dangerous, because
+nothing can catch it, and the reset may never happen.
+
+### **Startup:** Recovering after the reset
+
+Design your application so that a reset can occur at any time. When it starts,
+it should first put all of the hardware into a known state. For example, a robot
+can turn the power of its motors and sensors off and on again:
+
+```cpp
+device_power.level(false);
+hal::sleep_for(100ms);
+device_power.level(true);
+```
+
+This also resets the device that caused the error. Then the application can
+print the saved information, and continue as usual.
+
+## ⏱️ **Performance:** Why libhal uses exceptions
+
+**If errors are rare, a program needs fewer CPU cycles in total to do the same
+work with exceptions than with returned errors.** Errors are usually returned
+with a result type, such as `std::expected`, which contains either a
+value or an error:
+
+- **When a call succeeds**, exceptions cost nothing. With a result type, every
+  function has to check the result of each call, even if there's no error.
+- **When a call fails**, an exception costs more, because the program has to
+  look up how to leave each function on the way to the `catch` block.
+
+### **Benchmark:** Measured on an STM32F103
+
+All of the numbers in this section were measured on an STM32F103, which has an
+Arm Cortex-M3 processor. They're different on other chips.
+
+These are the times for a call that goes through 10 functions, at 72 MHz:
+
+| Result of the call | Exception | `std::expected` |
+| --- | --- | --- |
+| Success | 413 cycles | 554 cycles |
+| Failure | 12,373 cycles (172 µs) | 529 cycles |
+
+Each success saves 141 cycles, and each failure costs 11,844 more. In this
+example, **the program needs fewer cycles in total with exceptions if fewer than
+1 in 85 calls fail**.
+
+This number depends on the clock speed and on how many functions the error goes
+through. On the STM32F103, exceptions save cycles in total if fewer calls fail
+than this:
+
+| Depth of the call | STM32F103 at 72 MHz | STM32F103 at 8 MHz |
+| --- | --- | --- |
+| 1 function | 1 in 912 calls | 1 in 755 calls |
+| 10 functions | 1 in 85 calls | 1 in 52 calls |
+| 50 functions | 1 in 67 calls | 1 in 40 calls |
+
+Hardware errors are usually much rarer than that. For example, if a program
+reads a sensor 100 times per second, and one read fails every hour, then only 1
+in 360,000 calls fails.
+
+The [libexcept benchmarks](https://github.com/libhal/libexcept#performance)
+explain how these times were measured.
+
+### **When to Throw:** Errors, not regular events
+
+- **Throw an exception for errors**, such as a device that doesn't respond.
+- **Return a value for conditions that occur regularly.** For example, a
+  function that checks a serial port for new data shouldn't throw an exception
+  if there is none.
+- **Plan for the time of a throw** if your program has to react to an error
+  within a fixed time, such as in a control loop.
+
+## 📋 **Rules:** Throwing in your own code
+
+- **An exception must never leave a callback** that's called by an interrupt. It
+  can't be caught, so it would terminate the program. The same applies to
+  destructors.
+- **Throw a type that describes the error**, not an `int`. Use one of the `hal`
+  types, or derive your own type from `std::exception`:
+
+    ```cpp
+    struct door_blocked : public std::exception
+    {
+      char const* what() const noexcept override
+      {
+        return "door_blocked";
+      }
+    };
+    ```
+
+- **Return an error code to C libraries.** C code doesn't support exceptions, so
+  an exception must not pass through it. `error_code()` returns a number for
+  each type of exception:
+
+    ```cpp
+    int read_callback()
+    {
+      try {
+        read_next_block();
+        return 0;
+      } catch (hal::exception const& p_error) {
+        return static_cast<int>(p_error.error_code());
+      }
+    }
+    ```
+
+[busy]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal23device_or_resource_busyE
+[error_api]: https://libhal.github.io/api/libhal/main/error.html
+[exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
+[io_error]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal8io_errorE
+[no_such_device]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal14no_such_deviceE
+[not_supported]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal23operation_not_supportedE
+[out_of_domain]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal22argument_out_of_domainE
+[timed_out]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9timed_outE

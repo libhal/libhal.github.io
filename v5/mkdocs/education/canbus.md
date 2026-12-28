@@ -1,517 +1,566 @@
-# CAN BUS: Controller Area Network Bus
+# CAN Bus: Controller Area Network
 
-Welcome to the libhal controller area network (CAN) tutorial. CAN BUS is used
-as a reliable broadcast communication.
+CAN is a bus that connects many devices with two wires, and is designed to work
+in environments with a lot of electrical noise. It's used in cars, and in robots
+to control motors and monitor batteries.
 
-## Learning about CAN BUS
+## ⚙️ **Differential Signals:** How CAN works
 
-To learn more about CAN BUS we recommend these online resources:
+All devices share the same two wires, **CANH** and **CANL**:
 
-- [🎥 CAN Bus: Serial Communication - How It Works?](https://www.youtube.com/watch?v=JZSCzRT9TTo)
-  11m 24s video going over the basics of CAN BUS. It does not go over message
-  ID arbitration which is quite important to understand with CAN BUS, but not necessary to use CAN APIs.
-- [📄 Introduction to the Controller Area Network (CAN) by Texas Instruments](https://www.ti.com/lit/an/sloa101b/sloa101b.pdf):
-  A fully featured document going over most of the important aspects of CAN
-  bus. You'll learn everything you need to know about CAN with this document.
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-bus.svg"
+</figure>
 
-## CAN interfaces and how to use them
+A device transmits a bit by changing the voltage difference between the two
+wires, which is called a **differential signal**:
 
-libhal breaks CAN up into multiple interfaces and abstractions.
+- **A 0 is dominant:** the device connects CANH to its supply voltage, and CANL
+  to ground. Current flows through the resistors between the wires, and drives
+  the wires apart. The difference is about 2 V.
+- **A 1 is recessive:** the device releases both wires. The resistors between
+  the wires bring them back to the same voltage, so the difference is about 0 V.
 
-- `hal::can_transceiver`: Provides APIs for sending can messages and receiving
-  messages.
-- `hal::can_message_interrupt`: Provides APIs for setting an interrupt when a
-  message is received.
-- `hal::can_bus_manager`: Provides APIs for managing the state of the can bus
-  hardware.
-- Standard can filters:
-    - `hal::can_identifier_filter`: Provides a means to filter can bus messages
-      via a message ID.
-    - `hal::can_mask_filter`: Provides a means to filter can bus messages via an
-      message ID and mask combo.
-    - `hal::can_range_filter`: Provides a means to filter can bus messages via a
-      range of can message IDs
-- Extended can filters (same as standard but for extended message IDs):
-    - `hal::can_extended_identifier_filter`
-    - `hal::can_extended_mask_filter`
-    - `hal::can_extended_range_filter`
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-dominant.svg"
+</figure>
 
-The CAN peripheral functionality is broken up across multiple interfaces in
-order to enable greater flexibility for applications, device drivers, and the
-various capabilities of hardware. For example, the number of filters of each
-type can vary wildly between different devices, but the predominately fit in
-these three categories.
+This simplified circuit has three kinds of resistors. The values are typical for
+a device with a 5 V supply:
 
-### The `hal::can_message`
+- **120 Ω:** the [termination resistors](#termination-preventing-reflections) at
+  the two ends of the bus. They're similar to the pull-up resistors of
+  [I2C](i2c.md), but they connect the two wires to each other instead of to the
+  supply voltage.
+- **30 kΩ:** resistors inside every device. The 120 Ω resistors only make the
+  released wires equal. The 30 kΩ resistors keep both of them at about 2.5 V, so
+  that they don't [float](gpio.md#input-pins-reading-a-button). They're too
+  large to affect a 0.
+- **45 Ω:** this isn't a real resistor. Each switch is a transistor with a
+  diode, which protects the device from high voltages on the bus. Together, they
+  lose about 1.5 V, the same as a 45 Ω resistor would. This is why CANH is at
+  3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
 
-The `hal::can_message` struct contains all of the information stored within a
-typical message. The object `hal::can_message` represents a standard CAN
-message in libhal. It provides all of the information you'd need in a typical
-CAN message. It is used for sending and receiving messages on the can bus. Note
-that the remote request and extended fields utilize bits 29th and 30th,
-respectively, within the of the 32-bit `id_flags` field. The 31st bit is
-reserved for now and must remain 0.
+The voltages depend on the device, but only the difference between the wires
+matters. For an example with real values, see the [SN65HVD1050's
+datasheet][sn65hvd1050].
 
-The can message and its APIs are defined below.
+??? question "Where does the 2.5 V come from?"
 
-```C++
-struct can_message
+    Each device creates it from its own 5 V supply, with a [voltage
+    divider](adc.md#voltage-divider-measuring-a-higher-voltage). Two equal
+    resistors divide the 5 V in half, and a third resistor connects the result
+    to the wire. Each wire has its own circuit:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/can-middle-voltage.svg"
+    </figure>
+
+    The previous picture shows each of these circuits as a single 30 kΩ resistor
+    to 2.5 V, because they have almost the same effect on the wire.
+
+    These are the values in the [SN65HVD1050's datasheet][sn65hvd1050], under
+    "Equivalent Input and Output Schematic Diagrams". Other devices can use a
+    different circuit.
+
+Electrical noise affects both wires almost equally, so the difference between
+them stays the same. In the following graph, the noise moves the wires up and
+down, but they're always 2 V apart during a 0. This allows CAN to work close to
+sources of noise, such as motors:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-differential.svg"
+</figure>
+
+A CAN bus has no central controller. Any device can transmit a message, and
+every other device on the bus receives it.
+
+### **Messages:** IDs and data
+
+A message consists of several parts. Your program sets the green ones, and the
+CAN peripheral adds the rest:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-message.svg"
+</figure>
+
+- **The ID** identifies the content of the message instead of its receiver. For
+  example, `0x141` could be the speed of motor 1.
+- **The flags** contain the type of the message, such as whether its ID is
+  extended.
+- **The length** is the number of data bytes.
+- **The data** contains up to 8 bytes.
+- **The checksum** allows the other devices to detect a corrupted message. The
+  hardware calculates and checks it, so your program doesn't have to.
+
+This is a message with a **standard** ID. An **extended** ID has 29 bits instead
+of 11, so it ranges from 0 to `0x1FFF'FFFF`.
+
+### **Arbitration:** When two devices transmit at the same time
+
+If two devices start to transmit at the same time, the message with the lower ID
+is transmitted first, and the other device retries automatically. This is called
+**arbitration**, and no data is lost.
+
+In this example, device A transmits an emergency stop with the ID `0x010`, while
+device B transmits the speed of a motor with the ID `0x141`. The first bit is
+always a 0, which marks the start of a message:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-arbitration.svg"
+</figure>
+
+Each device compares the bits on the bus with the ones that it transmits. If one
+device transmits a 0 and another a 1, the bus is 0, because a 0 is dominant.
+Device B transmits a 1 but reads a 0, so it stops, and transmits its message
+again after the one from device A.
+
+Use the lowest IDs for the most important messages.
+
+### **Acknowledgment:** Verifying that a message was received
+
+At the end of each message, the transmitter releases the bus for one bit. Every
+other device that received the message correctly transmits a 0 during this bit,
+which is called the **acknowledgment** (ACK). If the bit stays 1, no device
+received the message, and the transmitter tries again:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-acknowledgment.svg"
+</figure>
+
+For this reason, **a CAN bus requires at least two devices**. An acknowledgment
+doesn't mean that the intended device received the message, because any device
+on the bus can transmit it.
+
+### Learn more about CAN
+
+**🎥 Watch:** this 11 minute video by Electronoobs builds a small CAN network.
+
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/JZSCzRT9TTo" title="CAN Bus: Serial Communication - How It Works?, a video by Electronoobs" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+**📖 Read:** Texas Instruments' introduction covers everything, including how the
+bits look on the wires.
+
+[Open TI's introduction to CAN](https://www.ti.com/lit/an/sloa101b/sloa101b.pdf){ .md-button .md-button--primary target=_blank }
+
+## 🔌 **Transceivers and Termination:** Wiring it up
+
+- **A CAN transceiver chip.** A microcontroller can't drive the two wires of the
+  bus directly. A transceiver, such as an SN65HVD230, connects its TX and RX
+  pins to the bus.
+- **Two 120 Ω resistors**, one at each end of the bus, which are called
+  **termination** resistors. See
+  [Termination](#termination-preventing-reflections).
+- **The same baud rate for every device.** A device with a different baud rate
+  reads the bits at the wrong times, so it detects every message as corrupted.
+  It then transmits an error signal, which interrupts the message for all of the
+  devices. Common baud rates are 1 MHz, 500 kHz, 250 kHz and 125 kHz.
+
+### **Termination:** Preventing reflections
+
+Without the resistors, a signal is reflected at the ends of the wires, similar
+to an echo. The reflections interfere with the following bits. A device reads a
+0 if the difference between the wires is above 0.9 V, so it reads some of the
+bits incorrectly, which are marked in purple. This diagram is simplified:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-termination.svg"
+</figure>
+
+To verify the termination, turn off all of the devices, and measure the
+resistance between CANH and CANL:
+
+| Resistance | What it means |
+| --- | --- |
+| About 60 Ω | Correct: there are two resistors |
+| About 120 Ω | One resistor is missing |
+| About 40 Ω | There are three resistors. Remove the one that isn't at an end. |
+| Much higher | Both resistors are missing, or a wire is broken |
+
+## 🧱 **Interfaces:** Creating the bus
+
+For example, here is how to connect an STM32F103 to a bus with a baud rate of
+500 kHz:
+
+```cpp
+hal::no_op_lock lock;
+hal::stm32f1::can can(lock, { .baud_rate = 500 * kHz });
+
+std::array<hal::can_message, 16> receive_buffer{};
+hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+```
+
+On another platform, replace `hal::stm32f1::can` with that platform's CAN
+driver. To find
+the pins that it supports, see [Finding Your Pins](pins.md).
+
+The features of a CAN peripheral are divided into several interfaces. You only
+create the ones that your program needs, which keeps the program small:
+
+| Interface | What it does | What uses it |
+| --- | --- | --- |
+| [`hal::can_transceiver`][can_transceiver] | Transmits and receives messages | Drivers and your application |
+| [`hal::can_filter`][can_filter] | Selects which messages are received | Drivers and your application |
+| [`hal::can_interrupt`][can_interrupt] | Runs a callback when a message arrives | Drivers and your application |
+| [`hal::can_bus_manager`][can_bus_manager] | Changes the baud rate, and reconnects after errors | Only your application |
+
+The lock protects the bus if several threads use it. If your program has a
+single thread, use a `hal::no_op_lock`.
+
+## 📤 **Payload:** Sending a message
+
+```cpp
+transceiver.send({
+  .id = 0x141,
+  .length = 2,
+  .payload = { 0x01, 0x2C },
+});
+```
+
+`payload` contains the data, and `length` is the number of bytes to transmit.
+For an extended ID, set `.extended = true`.
+
+**`length` must match your data.** Bytes of `payload` that you don't set are 0,
+so an incorrect `length` never transmits random data. But the message isn't the
+one that you intended. For example, with `.payload = { 0x01, 0x2C }`:
+
+| Length | Transmitted data | What happens |
+| --- | --- | --- |
+| `.length = 2` | `01 2C` | Correct |
+| `.length` isn't set | None | The default is 0, so the message contains no data |
+| `.length = 1` | `01` | The second byte is missing |
+| `.length = 4` | `01 2C 00 00` | Two additional bytes, which are 0 |
+| `.length` is more than 8 | Depends on the driver | Invalid, because a message contains up to 8 bytes |
+
+`send()` doesn't throw an exception for a length from 0 to 8, because the CAN
+bus can't know how much data you intended to transmit. The other device might
+ignore the message, or use an incorrect value.
+
+If you use the same `hal::can_message` variable for several messages, `payload`
+still contains the bytes of the previous message, so a `length` that is too
+large transmits those instead of zeros.
+
+`send()` can return before the message has been transmitted. If the driver can't
+accept another message yet, because it's still transmitting earlier ones,
+`send()` waits until it can.
+
+## 📥 **Filters:** Receiving messages
+
+A **filter** selects the messages to receive by their ID. Messages that no
+filter allows are ignored:
+
+```cpp
+hal::stm32f1::can::identifier_filters filters(can);
+filters[0].allow(0x241);
+filters[1].allow(0x242);
+```
+
+The filtering is done by the hardware, so the processor doesn't spend any time
+on messages that your program doesn't need. There are three kinds of filters:
+
+| Filter | What it allows |
+| --- | --- |
+| `hal::can_id_filter` | A single ID |
+| `hal::can_mask_filter` | A group of IDs that have certain bits in common |
+| `hal::can_range_filter` | All IDs between two values |
+
+These are for standard IDs. Each one also has a version for extended IDs, such
+as `hal::can_id_ext_filter`. The kinds and the number of filters that are
+available depend on the chip, and are listed in the driver's API docs. In the
+example above, `identifier_filters` contains four `hal::can_id_filter`s.
+
+To receive all messages, for example during testing, turn off the filters with
+the bus manager:
+
+```cpp
+hal::stm32f1::can::bus_manager manager(can);
+manager.filter_mode(hal::can_message_acceptance::all);
+```
+
+### **Finders:** Looking for a certain ID
+
+Messages that pass the filters are stored in the receive buffer. A
+[`hal::can_message_finder`][can_message_finder] finds the messages with a
+certain ID:
+
+```cpp
+hal::can_message_finder motor_status(transceiver, 0x241);
+
+while (true) {
+  while (auto const message = motor_status.find()) {
+    update_status(message->payload);
+  }
+  hal::sleep_for(1ms);
+}
+```
+
+`find()` returns each message once, starting with the oldest, and returns
+`std::nullopt` when there are no more. A program can have multiple finders, and
+they don't affect each other.
+
+The receive buffer is circular, so new messages overwrite the oldest ones when
+it's full. It should be large enough to store all of the messages that can
+arrive between two calls.
+
+### **Interrupts:** Responding as soon as a message arrives
+
+A finder only finds a message when your program calls `find()`. A
+`hal::can_interrupt` runs your code as soon as a message arrives, even if the
+program is doing something else. The CPU pauses the program, runs a function of
+yours, which is called the **callback**, and then continues the program.
+
+To write a callback, create a class that inherits from
+[`hal::can_receive_callback`][can_receive_callback]. This one stores the speed
+of a motor, which arrives as two bytes:
+
+```cpp
+class speed_reader final : public hal::can_receive_callback
 {
-  /**
-   * @brief Memory containing the ID and remote request and extended flags
-   *
-   * The 31st (final) bit in this mask is reserved and must always be set to 0.
-   * Prefer to use the accessor APIs rather than modify this field directly.
-   *
-   */
-  hal::u32 id_and_flags = 0;
-  /**
-   * @brief Reserve padding memory
-   *
-   * The size of the contents of the is struct are not a multiple of 4 meaning,
-   * on 32-bit and above systems, this struct has a size of 16-bytes where 3 of
-   * the bytes are padding bytes.
-   *
-   * These bytes are reserved and only zeros may be written to them.
-   *
-   */
-  std::array<hal::byte, 3> reserved{};
-  /**
-   * @brief The number of valid elements in the payload
-   *
-   * Can be between 0 and 8. A length value above 8 should be considered
-   * invalid and can be discarded.
-   */
-  uint8_t length = 0;
-  /**
-   * @brief Message data contents
-   *
-   */
-  std::array<hal::byte, 8> payload{};
+public:
+  std::atomic<hal::u16> rpm = 0;
 
-  /**
-   * @brief Enables default comparison
-   *
-   */
-  constexpr bool operator<=>(can_message const&) const = default;
-
-  /**
-   * @brief Set message ID
-   *
-   * @param p_id - 29 to 11 bit message ID
-   * @return constexpr can_message& - reference to self for function chaining
-   */
-  constexpr can_message& id(hal::u32 p_id);
-  /**
-   * @brief Set the messages remote request flag
-   *
-   * @param p_is_remote_request - set to true to set message as a remote
-   * request.
-   * @return constexpr can_message& - reference to self for function chaining
-   */
-  constexpr can_message& remote_request(bool p_is_remote_request);
-  /**
-   * @brief Set the messages extended flag
-   *
-   * @param p_is_extended - set to true to set this message as an extended
-   * message ID.
-   * @return constexpr can_message& - reference to self for function chaining
-   */
-  constexpr can_message& extended(bool p_is_extended);
-  constexpr hal::u32 id();
-  constexpr bool remote_request();
-  constexpr bool extended();
+private:
+  void callback(hal::can_message const& p_message) noexcept override
+  {
+    rpm = static_cast<hal::u16>((p_message.payload[0] << 8) |
+                                p_message.payload[1]);
+  }
 };
 ```
 
-### Using `hal::can_transceiver`
+The callback can run at any time, even while the program reads `rpm`.
+`std::atomic` ensures that the program never reads a value that is only partly
+written.
 
-For now, lets set aside how we acquire a `hal::can_transceiver` and consider
-what you can do once you have one.
+Then create the interrupt, and pass the callback to `on_receive()`:
 
-```C++
-u32 baud_rate() = 0;
-```
+```cpp
+hal::stm32f1::can::interrupt interrupt(can);
+speed_reader left;
 
-This function returns the baud rate in hertz of the CAN BUS. The baud rate
-represents the communication rate. Common baud rates for CAN BUS are:
+// Call left.callback() for each message with the ID 0x241
+auto const subscription =
+  interrupt.on_receive(left, { .id = 0x241, .mask = 0x1FFF'FFFF });
 
-- 100 kHz or Kbit/s
-- 125 kHz or Kbit/s
-- 250 kHz or Kbit/s
-- 500 kHz or Kbit/s
-- 800 kHz or Kbit/s
-- 1 MHz or Mbit/s
-
-This function exists to ensure that drivers that share a `hal::can_transceiver`
-can detect if the baud rate doesn't match a fixed baud rate required by another
-device on the bus. CAN BUS driver may provide an out-of-interface function for
-setting the baud rate, but this interface does not allow such control.
-
-When a can driver is constructed it is passed a baud rate it should set itself
-to. If the baud rate cannot be achieved the constructor will throw
-`hal::argument_out_of_domain`. Note when setting up a CAN BUS network that
-every device on the bus must have the same baud rate. The baud rate is not
-changeable via the `hal::can_transceiver`.
-
-```C++
-void send(can_message const& p_message) = 0;
-```
-
-The send API allows a `hal::can_transceiver` to send/broadcast messages onto
-the can bus. Simply construct a `hal::can_message` and pass it to this function
-and it will make its way. This function will block until the message has been
-sent over the bus. This means that this API could block a thread if it never
-gains access over the bus long enough to transmit its message.
-
-```C++
-std::span<can_message const> receive_buffer() = 0;
-std::size_t receive_cursor() = 0;
-```
-
-`hal::can_transceiver` are mandated to hold a buffer can messages received over
-the bus. The user is allowed, at object construction to provide buffer memory
-for the driver. That buffer is then exposed by the `receive_buffer()` API to
-allow applications and drivers to scan it and to find messages meant for them.
-The buffer returned from `receive_buffer()` updated as a circular buffer where
-the `receive_cursor()` API indicates where the driver's write cursor position
-is located. Any value returned from `receive_cursor()` will always work like so:
-
-```C++
-// `can.receive_cursor()` always returns a value between 0 and
-// `can.receive_buffer().size() - 1` meaning the following expression is always
-// well defined. can_message is default initialized to all zeros.
-can.receive_buffer()[can.receive_cursor()];
-```
-
-See how interface circular buffers in libhal work.
-
-Using the circular buffer APIs directly can be tedious and error prone, so we
-provide some utility classes in `libhal-util/can.hpp`.
-
-#### `hal::can_message_finder`
-
-```C++
-hal::can_transceiver& can = /* ... */;
-hal::can_message_finder reader(can, 0x240);
-std::optional<hal::can_message> found_message = reader.find();
-if (found_message) {
-  // Do something with the message here...
-} else {
-  // Message has not not been received yet
+while (true) {
+  show_speed(left.rpm);
+  hal::sleep_for(100ms);
 }
 ```
 
-This helper class uses the `hal::can_transceiver` to scan the receive buffer,
-relative to the position of the receive cursor, and return a copy of that
-`hal::can_message` with the matching ID. Find will only find messages received
-after the construction of the object. If there does not exist a message with
-the ID specified, `std::nullopt` is returned. Repeated calls to `find()` will
-search for messages with that ID.
+- **The second argument selects the messages** that the callback receives. Each
+  1 bit in `mask` is a bit of the ID that must match, so `0x1FFF'FFFF` only
+  allows the ID `0x241`. Without this argument, the callback receives every
+  message.
+- **The hardware filters still apply.** The callback only receives messages that
+  a [filter](#filters-receiving-messages) allows, such as
+  `filters[0].allow(0x241)`.
+- **Keep the subscription** for as long as you need the callback. When the
+  subscription is destroyed, the callback is removed.
 
-For example, consider we have the following messages in the receive buffer post
-object creation:
+The program is paused while the callback runs, so keep the callback short, and
+never wait or call `send()` in it. An exception that leaves the callback
+terminates the program. For more about callbacks, see
+[Interrupts](../user_guide/interfaces.md#interrupts).
 
-1. message 0x015
-2. message 0x240
-3. message 0x333
-4. message 0x240
+### **Dispatchers:** Using multiple callbacks
 
-The first call to find will the message at index 2 and return a copy. The
-second call will find the message at index 4 and return a copy. If no
-additional messages are received and `find()` is called, `std::nullopt` will be
-returned.
+A `hal::can_interrupt` only supports one callback at a time. If a second one is
+added, `on_receive()` throws `hal::subscription_busy`. A
+[`hal::can_interrupt_dispatcher`][dispatcher] divides the interrupt into
+multiple **slots**. Each slot is a `hal::can_interrupt` with its own callback
+and its own IDs:
 
-The lifetime of the `hal::can_message_reader` is bound to the
-`hal::can_transceiver` passed to it and must not exceed the lifetime of that
-`hal::can_transceiver`.
+```cpp
+hal::stm32f1::can::interrupt interrupt(can);
+hal::can_interrupt_dispatcher<2> dispatcher(interrupt);
 
-#### `hal::can_message_reader`
+speed_reader left;
+speed_reader right;
 
-!!! warning
-    There are some safety concerns with this class returning a span to
-    something that will be modified by the transceiver.
+auto const left_subscription =
+  dispatcher[0].on_receive(left, { .id = 0x241, .mask = 0x1FFF'FFFF });
+auto const right_subscription =
+  dispatcher[1].on_receive(right, { .id = 0x242, .mask = 0x1FFF'FFFF });
+```
 
-Here is an example of how to use the `hal::can_message_reader`:
+Some drivers take a `hal::can_interrupt` in their constructor, and call
+`on_receive()` themselves. To use several of these drivers, pass a different
+slot to each one.
 
-```C++
-hal::can_transceiver& can = /* ... */;
-hal::can_message_reader reader(can);
-std::optional<std::span<hal::can_message>> new_messages = reader.read();
-// Confirm we have messages available
-if (new_messages) {
-  // Since we have some new messages, we can iterate over them and print out
-  // their ID and length.
-  for (auto const& message : *new_messages) {
-    hal::print<64>("{ id: %" PRIu32 ", length: %" PRIu8 "}",
-                   message.id(),
-                   message.length);
-  }
+## 🚨 **Bus-Off:** When a device disconnects itself
+
+A CAN device counts its transmission errors. The counter increases by 8 for each
+error, and decreases by 1 for each message that is transmitted successfully. If
+the counter exceeds 255, the device disconnects itself from the bus, so that it
+doesn't interfere with the other devices. This state is called **bus-off**:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/can-bus-off.svg"
+</figure>
+
+While a device is in this state, it can't transmit or receive messages, and
+`send()` throws `hal::operation_not_permitted`.
+
+Your application determines when to reconnect:
+
+```cpp
+try {
+  transceiver.send(message);
+} catch (hal::operation_not_permitted const&) {
+  manager.bus_on();
 }
 ```
 
-The lifetime of the `hal::can_message_reader` is bound to the
-`hal::can_transceiver` passed to it and must not exceed the lifetime of that
-`hal::can_transceiver`.
+`bus_on()` resets the counter and reconnects the device. The message that failed
+isn't transmitted again, so call `send()` again if it's still relevant.
 
-### CAN BUS device manager
+If this happens repeatedly, check for loose wires, missing termination
+resistors, and devices with a different baud rate.
 
-In order to acquire implementations of the interfaces above, a can device
-manager object should be created. How this object is created depends on your
-platforms. As an example lets consider `stm32f103`:
+A missing acknowledgment on its own doesn't cause bus-off, so a device that is
+alone on the bus keeps trying to transmit its messages.
 
-```C++
-namespace hal::stm32f1 {
-class can {
-public:
-   // Constructor
-  can(std::span<hal::can_message> p_receive_buffer,
-      can_pins p_pins = can_pins::pa11_pa12,
-      hal::u32 baud_rate = 100_kHz);
-  // The rest...
-}
-}
+## 🛠️ **Using the Bus:** Writing a class that needs it
 
-// Constructing a can object using pins PB9 & PB8 on the stm32f103c8 and
-// setting the bus baud rate to 1MHz.
-std::array<hal::can_message, 16> receive_buffer;
-hal::stm32f1::can can(receive_buffer, hal::stm32f1::can_pins::pb9_pb8, 1_MHz);
+This class controls a fictional motor, whose speed is set with a message of two
+bytes:
 
-// Acquiring resources from device manager...
-
-// Typically, a can manager object only has a single transceiver, but in some
-// cases they support messages and communication over two ports. The
-// `transceiver` object claims the can object's transceiver resources and
-// attempting to create another will throw the `hal::device_or_resource_busy`
-// exception. The resource is released on the destruction of this object.
-auto transceiver = can.acquire_transceiver();
-
-// The notes about the transceiver apply to the bus manager. There is typically
-// only one and if you attempt to create multiple, the
-// `hal::device_or_resource_busy` exception will be thrown.
-auto bus_manager = can.acquire_bus_manager();
-
-auto id_filter_0 = can.acquire_id_filter();
-auto id_filter_1 = can.acquire_id_filter();
-auto id_filter_2 = can.acquire_id_filter();
-auto id_filter_3 = can.acquire_id_filter();
-```
-
-The stm32f103 only has a single CAN peripheral. Here we have to provide which
-CAN TX & RX pins we want to use. Next we select the baud rate in terms of
-frequency.
-
-```C++
-// Constructing a can object
-hal::stm32f1::can can(hal::stm32f1::can_pins::pb9_pb8, 1_MHz);
-
-// Acquire a transceiver from the can manager object.
-auto transceiver = can.acquire_transceiver();
-
-// Attempting to acquire a 2nd transceiver ❌ throws
-// hal::device_or_resource_busy because can_transceiver is still around. If
-// `can_transceiver` is destroyed, then this API can be used to acquire a new
-// transceiver.
-auto transceiver2 = can.acquire_transceiver(); // ❌
-
-// Acquire a mask filter
-auto mask_filter0 = can.acquire_mask_filter();
-// acquire mask filters until there are no more filter resources available...
-auto mask_filterN = can.acquire_mask_filter();  // ❌ throw
-```
-
-If a device runs out of a the resources needed to generate an implementation
-such as a filter or bus manager, that API throws `hal::device_or_resource_busy`.
-
-CAN devices have a limited number of filters, each with a specific set of
-resources assigned to it. When acquiring a filter, the object returned manages,
-controls, and holds onto these resources for the duration of the filter's
-lifetime, allowing them to be reused after the filter object is destroyed. This
-means that the same resources can be used for multiple filters, but only one
-filter can use a particular set of resources at any given time. Here is a
-demonstration of what that would look like, assuming we only had 2 mask filters:
-
-```C++
-// ✅✅ means that we have two filters available
-// 🟡✅ means that one mask has been taken and the other is available
-
-// START: ✅✅
-auto mask_filter0 = can.acquire_mask_filter(); // 🟡✅
+```cpp
+class wheel final
 {
-   auto mask_filter_scoped = can.acquire_mask_filter(); // 🟡🟡
-} // mask_filter_scoped resources freed 🟡✅
-auto mask_filter1 = can.acquire_mask_filter(); // 🟡🟡
-// filters are exhausted and thus trying to create mask_filter2 results in an
-// exception being thrown!
-auto mask_filter2 = can.acquire_mask_filter(); // 🟡🟡❌
-```
-
-The same goes for acquiring a `hal::can_bus_manager`. Typically there is only
-one and attempting to make two will throw an exception.
-
-## Usage in device drivers
-
-A typical device drivers that uses can bus interfaces will accept a
-`hal::can_transceiver` and a filter. The device driver should capture the
-`hal::can_transceiver` for future use and use the filter to allow messages it
-expects to receive over the bus. Such a class would look like this:
-
-```C++
-class servo_controller {
 public:
-  servo_controller(hal::can_transceiver& p_transceiver,
-                 hal::can_identifier_filter& p_filter):
-                 m_can(&p_transceiver) {
-    p_filter.allow(servo_message_id);
-    // Do the rest...
+  explicit wheel(hal::ref<hal::can_transceiver> p_can [[clang::lifetimebound]],
+                 hal::u32 p_id)
+    : m_can(p_can)
+    , m_id(p_id)
+  {
   }
 
-  void send_position(hal::u8 p_position) {
-    hal::can_message payload;
-    payload.length = 1;
-    // Assume: 0 means 0deg & 255 means 360deg
-    payload.payload[0] = p_position;
-    payload.id(servo_message_id)
-      .extended(false)
-      .remote_request(false);
-
-    m_can->send(payload);
+  /// Sets the speed in rotations per minute
+  void speed(hal::u16 p_rpm)
+  {
+    m_can->send({
+      .id = m_id,
+      .length = 2,
+      .payload = { static_cast<hal::byte>(p_rpm >> 8),
+                   static_cast<hal::byte>(p_rpm & 0xFF) },
+    });
   }
 
 private:
-  constexpr hal::u32 servo_message_id = 0x050;
-
-  hal::can_transceiver* m_can;
+  hal::ref<hal::can_transceiver> m_can;
+  hal::u32 m_id;
 };
 ```
 
-In general, filters do not need to be captured. Filters can be set at driver
-construction and then given back to the caller. Capturing a filter is only
-necessary if the filter will have its ID modified at runtime.
+[`hal::ref`][ref] is a reference that can be stored in a class. The class uses
+the transceiver without owning it, so the transceiver must outlive the class.
+`[[clang::lifetimebound]]` allows the compiler to warn you if it doesn't.
 
-The example above assumes that the driver only ever needs to write can messages
-and never needs to receive them.
+Each motor has its own ID, so multiple motors can share one transceiver:
 
-### Interfaces to Avoid
+```cpp
+wheel left(transceiver, 0x141);
+wheel right(transceiver, 0x142);
 
-Device drivers should not accept `hal::can_bus_manager` or
-`hal::can_message_interrupt` for any API. These interfaces are reserved for use
-by applications, and accepting them could lead to disruptions in other drivers
-and potentially the entire system. Additionally, `hal::can_message_interrupt`
-cannot be shared because it can only support a single interrupt callback,
-meaning that if two drivers were provided this interface, only the last one to
-set the callback would be functional, while the previous callback would be
-discarded.
-
-### Receiving messages
-
-When you want to also receive messages over CAN prefer to capture the
-`hal::can_transceiver` via `hal::can_message_finder`. It will supply the memory
-to capture the `hal::can_transceiver` and provide the necessary memory to track
-new incoming messages from the `hal::can_transceiver`.
-
-```C++
-class battery_sensor {
-public:
-  battery_sensor(hal::can_transceiver& p_transceiver,
-                 hal::can_identifier_filter& p_filter):
-                 m_can(p_transceiver, battery_response_message_id) {
-    p_filter.allow(battery_response_message_id);
-    // Do the rest...
-  }
-
-  void request_battery_capacity() {
-    hal::can_message payload;
-
-    payload.id(battery_message_id)
-      .extended(false)
-      .remote_request(false);
-    payload.length = 0;
-
-    m_can.transceiver().send(payload);
-  }
-
-  std::optional<float> get_battery_capacity() {
-    auto message = m_can.find();
-    if (message && message.length == 1) {
-      return float(message.payload[0]) / 255.0f;
-    }
-    return std::nullopt;
-  }
-
-private:
-  constexpr hal::u32 battery_message_id = 0x050;
-  constexpr hal::u32 battery_response_message_id = 0x050;
-
-  hal::can_message_finder m_can;
-};
+left.speed(300);
+right.speed(300);
 ```
 
-The transceiver can be accessed using the `transceiver()` API.
+If the class has to respond to messages as soon as they arrive, its constructor
+can also take a
+[`hal::can_interrupt`](#interrupts-responding-as-soon-as-a-message-arrives). It
+should never take a `hal::can_bus_manager`, because changing the baud rate
+affects every other device on the bus.
 
-### Selecting the right filter type
+To contribute a class like this to libhal as a driver, see [Writing a
+Driver](../contributor_guide/writing_a_driver.md). To add support for new
+hardware, see [Peripherals and
+adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 
-1. Select `hal::can_identifier_filter` if the device driver only needs to
-   filter a single standard message ID.
-2. Select `hal::can_extended_identifier_filter` if the device driver only needs
-   to filter a single extended message ID.
-3. Select `hal::can_range_filter` if the device driver expects to see messages
-   in a range of standard message IDs.
-4. Select `hal::can_extended_range_filter` if the device driver expects to see
-   messages in a range of standard message IDs.
-5. Select `hal::can_mask_filter` if the device driver expects to see messages
-   that fit a standard identifier with some bits that can change. In general,
-   this filter type isn't particular useful for device drivers.
-6. Select `hal::can_extended_mask_filter` if the device driver expects to see
-   messages that fit an extended identifier with some bits that can change. In
-   general, this filter type isn't particular useful for device drivers.
+## 🔧 **Troubleshooting:** When something goes wrong
 
-### Filter adaptors
+??? failure "send() throws hal::timed_out"
 
-Can peripherals may not provide all of the filters needed by device drivers or
-application. In these cases, we can use an adaptor from `libhal-util` to
-convert one filter to another.
+    The driver couldn't transmit a message within its time limit. A CAN device
+    repeats a message until another device [acknowledges
+    it](#acknowledgment-verifying-that-a-message-was-received), so this usually
+    means that no other device receives the message. Check the following:
 
-### Range to identifier filter
+    1. At least one other device is connected and has power.
+    2. Every device has the same baud rate.
+    3. CANH is connected to CANH, and CANL to CANL. Unlike the wires of a UART,
+       they don't cross.
+    4. The transceiver has power, and isn't in standby mode. Many transceivers
+       have a pin for this.
 
-!!! warning
-    This does not exist currently!
+    Some chips can store a few messages that are waiting to be transmitted. With
+    these chips, the first calls to `send()` return normally, and a later one
+    throws.
 
-libhal provides `hal::range_to_identifier_can_adaptor` which can take a
-`hal::can_range_filter` and generate multiple `hal::can_identifier_filters`.
-This can be beneficial when the set of IDs is contiguous OR close enough
-together.
+    **If your CAN driver has a loopback mode**, use it to test your code without
+    a second device. In this mode, the device receives its own messages. For
+    example, this is how to enable it on an STM32F103:
 
-```C++
-hal::can_range_filter& range_filter = /* ... */;
-hal::range_to_identifier_can_adaptor id_generator(range_filter);
-auto id_filter_1 = id_generator.create();
-auto id_filter_2 = id_generator.create();
-auto id_filter_3 = id_generator.create();
+    ```cpp
+    hal::stm32f1::can can(lock, {
+      .baud_rate = 500 * kHz,
+      .loop_back = true,
+    });
+    hal::stm32f1::can::identifier_filters filters(can);
+    filters[0].allow(0x141);
 
-id_filter_1.allow(0x111); // range 0x111 ↔ 0x111
-id_filter_2.allow(0x112); // range 0x111 ↔ 0x112
-id_filter_3.allow(0x117); // range 0x111 ↔ 0x117
-id_filter_3.allow(0x110); // range 0x110 ↔ 0x115
-id_filter_3.allow(0x116); // range 0x110 ↔ 0x115 (no change)
-```
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+    transceiver.send({ .id = 0x141, .length = 1, .payload = { 0x01 } });
+    ```
 
-Each id generated links back to the `hal::range_to_identifier_can_adaptor`
-object. They are bound by its lifetime. Each time a filter calls `allow()`, it
-expands the range to fit the max and min values passed previously.
+    If the message arrives in `receive_buffer`, your code works, and the problem
+    is the transceiver, the wires or the other device.
 
-The filter is not as useful if the range between IDs is large and there are
-messages within that ID range.
+??? failure "Messages are transmitted, but none are received"
 
-There exist an equivalent for extended IDs.
+    The filters likely don't allow the messages. A message is only received if a
+    filter allows its ID:
 
-### Mask to identifier filter
+    ```cpp
+    // Incorrect: no filter allows the ID 0x241
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+    hal::can_message_finder motor_status(transceiver, 0x241);
+    ```
 
-libhal provides `hal::mask_to_identifier_can_adaptor` which can take a
-`hal::can_mask_filter` and generate multiple `hal::can_identifier_filters`.
+    ```cpp
+    // Correct: a filter allows the ID
+    hal::stm32f1::can::identifier_filters filters(can);
+    filters[0].allow(0x241);
 
-TBD...
+    hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
+    hal::can_message_finder motor_status(transceiver, 0x241);
+    ```
 
-## Making a CAN driver
+    Extended IDs require a filter for extended IDs, such as a
+    `hal::can_id_ext_filter`. To find out which IDs the other devices use,
+    receive all messages with `manager.filter_mode()`, as shown
+    [above](#filters-receiving-messages).
 
-TBD...
+??? failure "It works on the bench, but not in the robot"
+
+    Check that the bus has exactly two 120 Ω resistors, one at each end. Many
+    devices have one built in. Each additional resistor lowers the resistance
+    between the two wires, which reduces the voltage difference of the signal,
+    so devices can't read it reliably.
+
+    Also keep the wires from each device to the bus short, and twist CANH and
+    CANL together.
+
+[can_bus_manager]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE
+[can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
+[can_interrupt]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE
+[can_message_finder]: https://libhal.github.io/api/libhal-util/main/can.html#_CPPv4N3hal18can_message_finderE
+[can_receive_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_receive_callbackE
+[can_transceiver]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE
+[dispatcher]: https://libhal.github.io/api/libhal-util/main/can.html#_CPPv4I_NSt6size_tEEN3hal24can_interrupt_dispatcherE
+[ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
+[sn65hvd1050]: https://www.ti.com/lit/ds/symlink/sn65hvd1050.pdf

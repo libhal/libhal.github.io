@@ -455,13 +455,14 @@ isn't forgotten, and put the issue's number in a `TODO` comment:
 !!! tip "Don't write unit tests by hand"
 
     Unit tests are small programs that check your code on your computer. For a
-    driver, they need a mock, which is code that simulates how the hardware
-    behaves. Mocks take a lot of time to write. They're also hard to get right,
-    because you have to check every assumption against the datasheet.
+    driver, they need a mock, which is code that takes the place of an interface
+    and answers like the real device would. These tests can take days to write.
+    They're also hard to get right, because you have to check every assumption
+    against the datasheet.
 
-    So either skip them and test on real hardware, or have a large language
-    model (LLM) write them. An LLM can make mistakes too, but it's less likely
-    to when the driver is already written, and it's much faster. Tell it to read
+    So we prefer that you have a large language model (LLM) write them. An LLM
+    can make mistakes too, but it's less likely to when the driver is already
+    written, and it's much faster. Give it the datasheet, and tell it to read
     the [style guide](style.md) and the library's [other
     tests](https://github.com/libhal/libhal-sensor/tree/main/v2/tests) first. A
     test looks like this:
@@ -525,7 +526,7 @@ These are the interfaces to implement for the most common peripherals:
 | I2C | `hal::i2c` | The [STM32F1's driver](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/i2c.cpp) is an example to start from |
 | SPI | `hal::raw_spi_bus`, not `hal::spi_channel` | It only has to move bytes. `hal::spi_bus_manager` does the rest for every platform. |
 | PWM | `hal::pwm16` | Its [API docs][pwm16] list the rules |
-| ADC | `hal::adc16` | If it has fewer than 16 bits, use `hal::upscale()` to fill all 16. For a 12-bit ADC, that's `hal::upscale<hal::u16, 12>(value)`. |
+| ADC | `hal::adc16` | It returns a percentage. If it has fewer than 16 bits, use `hal::upscale()` to fill all 16. For a 12-bit ADC, that's `hal::upercent16(hal::upscale<hal::u16, 12>(value))`. |
 | CAN | `hal::can_transceiver` and the other CAN interfaces | Give each one its own nested class, so that applications only pay for the ones they use |
 
 An **adapter** goes in [libhal-util](https://github.com/libhal/libhal-util). It
