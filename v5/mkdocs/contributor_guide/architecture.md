@@ -22,6 +22,10 @@ at run time.
 The cost is small. On an STM32F103 at 72 MHz, setting a pin takes about 30 clock
 cycles with a normal function call, and 34 with a virtual one.
 
+Interfaces also make the drivers testable, because a unit test can replace an
+interface with a mock, which is simple code that takes the place of the real
+driver.
+
 [Interface Guidelines](interface_design.md) explains how virtual functions work,
 and how libhal's interfaces are designed.
 
@@ -181,13 +185,16 @@ registers that a driver uses.
 
 ## 🏷️ The version in the namespace
 
-**Everything is in a namespace with its major version, such as
+**The last part of every namespace is the major version of the library, such as
 `hal::inline v5`.**
 
-The namespace is inline, so your code doesn't have to include the `v5`. Each
-major version of a class has its own name in the compiled program, so that one
-application can contain drivers for libhal 5 and for a later version. Adapters
-can then connect the interfaces of the two versions.
+For example, `hal::i2c` is short for `hal::v5::i2c`, and
+`hal::usb::control_endpoint` is short for `hal::usb::v5::control_endpoint`. The
+namespace is inline, so your code doesn't have to include the `v5`.
+
+Each major version of a class has its own name in the compiled program, so that
+one application can contain drivers for libhal 5 and for a later version.
+Adapters can then connect the interfaces of the two versions.
 
 libhal 4 doesn't have this, so it can't be combined with libhal 5. The [Style
 Guide](style.md#s46-versioned-inline-namespaces) has the rules.
@@ -197,12 +204,13 @@ Guide](style.md#s46-versioned-inline-namespaces) has the rules.
 **Unit tests check our code on a computer, and drivers are also tested on real
 hardware.** The unit tests for a driver replace the interfaces that it uses with
 mocks. They're written with [Boost.UT](https://github.com/boost-ext/ut), because
-it's small, compiles quickly and doesn't use macros. The
-[policies](../user_guide/policy.md) explain how each kind of code is tested.
+it's small, compiles quickly and doesn't use macros. [How is libhal
+tested?](../user_guide/policy.md#how-is-libhal-tested) explains how we test each
+kind of code.
 
 Most of the libraries use the same automated checks, which are defined in the
-[ci](https://github.com/libhal/ci) repository, so an improvement applies to
-every library.
+[ci](https://github.com/libhal/ci) repository, so an improvement applies to all
+of them.
 
 ## 🔄 What changed since libhal 4
 
