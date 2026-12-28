@@ -82,22 +82,24 @@ report it as an issue in the repository of its library.
 
 ## 🔁 Can I use different major versions of libhal together?
 
-**You can't use libhal 4 and libhal 5 in the same application.** Many of their
-classes have the same names, such as `hal::i2c`, `hal::input_pin` and
-`hal::output_pin`, and the compiler can't tell the two versions apart. The [home
-page](../index.md#library-versions) lists which library versions work together.
+- **libhal 4 and libhal 5:** no.
+- **libhal 5 and later versions:** that's the plan.
 
-**We want this to work for libhal 5 and every version after it.** The full name
-of each class in libhal 5 [contains its major
-version](../contributor_guide/style.md#s46-versioned-inline-namespaces). For
-example, `hal::i2c` is short for `hal::v5::i2c`. This allows an application to
+libhal 4 and libhal 5 have many classes with the same names, such as `hal::i2c`,
+`hal::input_pin` and `hal::output_pin`, and the compiler can't tell the two
+versions apart. The [home page](../index.md#library-versions) lists which
+library versions work together.
+
+Since libhal 5, each class has the major version [at the end of its
+namespace](../contributor_guide/style.md#s46-versioned-inline-namespaces).
+`hal::i2c` is short for `hal::v5::i2c`, and `hal::usb::control_endpoint` is
+short for `hal::usb::v5::control_endpoint`. This allows an application to
 contain the classes of both libhal 5 and libhal 6.
 
-**The interfaces of the two versions still won't be compatible.** For example,
-you can't pass a libhal 6 I2C bus to a driver that was written for libhal 5. To
-connect them, you need an adapter, which is a small class that implements the
-libhal 5 interface and passes each call to the libhal 6 object. libhal 6 doesn't
-exist yet, so you can't do this today.
+**The interfaces of the two versions still won't be compatible.** To pass a
+libhal 6 I2C bus to a driver for libhal 5, you need an adapter, which is a small
+class that implements the libhal 5 interface and passes each call to the libhal
+6 object. libhal 6 doesn't exist yet, so you can't do this today.
 
 ## 🏭 Does libhal use code from chip vendors?
 
