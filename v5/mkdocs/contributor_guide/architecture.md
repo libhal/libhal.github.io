@@ -13,62 +13,82 @@ the [libhal 4 page](https://libhal.github.io/4/contributor_guide/architecture/).
 **Drivers and applications use interfaces, and the actual driver is selected at
 run time.**
 
-C++ can also select the driver at compile time, with templates. We use virtual
-functions instead, for these reasons:
+C++ can also select the driver at compile time, with template classes. We use
+virtual functions instead, for these reasons:
 
 - **They need less ROM when a driver is used more than once.** For example,
   consider a sensor driver that requires an I2C driver. With virtual functions,
-  the sensor driver is compiled once, and works with every I2C driver. As a
-  template, it's compiled again for each type of I2C driver, so a program that
-  uses two types contains the sensor driver twice.
-- **They cost very little.** Each driver object stores one extra pointer, and
-  each call takes a few more clock cycles. For example, setting a pin on an
-  STM32F103 at 72 MHz takes about 34 clock cycles with a virtual function, and
-  30 with a normal function call.
+  the sensor driver is compiled once, and works with every I2C driver. A
+  template class is instantiated for each type of I2C driver, and each instance
+  takes up space, so a program that uses two types contains the code of the
+  sensor driver twice.
+- **They cost very little.** Each driver class has a
+  [vtable](interface_design.md#how-virtual-functions-work) in ROM, which is a
+  list of pointers to its functions. For example, the vtable of the output pin
+  driver for the STM32F103 takes 20 bytes, and all output pins share it. Each
+  driver object stores a pointer to the vtable, which takes 4 bytes of RAM. Each
+  call takes a few more clock cycles, because the processor has to read the
+  address of the function from the vtable first. For example, setting a pin on
+  an STM32F103 at 72 MHz takes about 34 clock cycles with a virtual function,
+  and 30 with a normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
   with a mock, which is simple code that takes the place of the real driver.
 
-??? example "How much ROM does a template need?"
+??? example "How much ROM does a template class need?"
 
-    This sensor driver requires an I2C driver. With virtual functions, it
-    accepts every I2C driver, and both sensors use the same code:
+    We tested a sensor driver that requires an I2C driver. The program has two
+    sensors, and each one is connected to a different type of I2C driver.
+
+    With virtual functions, the sensor driver accepts every I2C driver, so both
+    sensors use the same code:
 
     ```cpp
     class my_sensor
     {
     public:
-      explicit my_sensor(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]]);
+      my_sensor(i2c& p_bus, uint8_t p_address);
+      vector3 acceleration();
       // ...
     };
 
-    my_sensor sensor1(hardware_i2c);
-    my_sensor sensor2(software_i2c);
+    my_sensor sensor1(p_hardware_i2c, 0x68);
+    my_sensor sensor2(p_bit_bang_i2c, 0x69);
     ```
 
-    If the sensor driver is a template, the compiler creates a copy of it for
-    each type of I2C driver:
+    If the sensor driver is a template class, it's instantiated for each type of
+    I2C driver:
 
     ```cpp
     template<class I2c>
     class my_sensor
     {
     public:
-      explicit my_sensor(hal::ref<I2c> p_i2c [[clang::lifetimebound]]);
+      my_sensor(I2c& p_bus, uint8_t p_address);
+      vector3 acceleration();
       // ...
     };
 
-    my_sensor<hal::stm32f1::polled_i2c> sensor1(hardware_i2c);
-    my_sensor<hal::bit_bang_i2c> sensor2(software_i2c);
+    my_sensor<hardware_i2c> sensor1(p_hardware_i2c, 0x68);
+    my_sensor<bit_bang_i2c> sensor2(p_bit_bang_i2c, 0x69);
     ```
 
-    In our test for a Cortex-M3, one copy of a sensor driver takes about 850
-    bytes. The program with virtual functions contains one copy. The program
-    with the template contains two, which take about 1,700 bytes.
+    These are the sizes for a Cortex-M3:
 
-A template can be faster if the call is inlined, which means that the compiler
-replaces the call with the code of the function. That's why we allow templates
-for small adapters, such as `hal::lambda_output_pin`, which do little more than
-pass a call on.
+    | | Virtual functions | Template class |
+    | --- | --- | --- |
+    | Code of the sensor driver | 940 bytes | 2 instances of 894 bytes |
+    | Vtables of the I2C drivers | 2 vtables of 12 bytes | None |
+    | Total | 964 bytes | 1,788 bytes |
+
+    [Compare both versions][template_godbolt] on Compiler Explorer, a website
+    that shows what a compiler makes from your code. In the output of the
+    template class, every function of the sensor driver appears twice, once for
+    each instance.
+
+A template class can be faster if the call is inlined, which means that the
+compiler replaces the call with the code of the function. That's why we allow
+template classes for small adapters, such as `hal::lambda_output_pin`, which do
+little more than pass a call on.
 
 [Interface Guidelines](interface_design.md) explains how virtual functions work,
 and how libhal's interfaces are designed.
@@ -284,3 +304,5 @@ To propose a change, open an issue in
 [libhal](https://github.com/libhal/libhal/issues). Describe the problem as well
 as your solution. If possible, include measurements, such as the size and speed
 of both versions on a real chip.
+
+[template_godbolt]: https://godbolt.org/z/9x7fE465M
