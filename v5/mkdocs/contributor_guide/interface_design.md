@@ -1,9 +1,8 @@
 # 🔗 Interface Guidelines
 
-An interface is a contract (an agreement that both sides have to follow). It
-tells an application what a kind of hardware can do, and every driver that
-implements it has to do exactly that. These are the rules for designing one for
-libhal, and the reason for each rule.
+An interface is a contract. It tells an application what a kind of hardware can
+do, and every driver that implements it has to do exactly that. These are the
+rules for designing one for libhal, and the reason for each rule.
 
 Read [Fundamentals](../user_guide/fundamentals.md) first if you haven't used
 interfaces before. If you want to add support for a device, you probably need
@@ -11,31 +10,28 @@ interfaces before. If you want to add support for a device, you probably need
 
 ## 🗂️ How virtual functions work
 
-An interface is a class with virtual functions, which are functions that each
-driver writes its own version of. Several rules on this page come from what the
-compiler does with them, so it helps to see that first.
+An interface is an abstract class. Several rules on this page follow from how
+compilers implement virtual functions.
 
-For each driver class, the compiler makes a list with the address of each of its
-virtual functions. This list is called a **vtable**. The first thing in every
-object of that class is a pointer to it. These are two objects of
-`hal::stm32f1::output_pin`, the STM32F1's driver for `hal::output_pin`. One
-turns on an LED, and the other turns on a water pump:
+For each driver class, the compiler generates a **vtable**, which contains the
+addresses of its virtual functions. Every object of that class starts with a
+pointer to it. These are two objects of `hal::stm32f1::output_pin`, the
+STM32F1's driver for `hal::output_pin`. One turns on an LED, and the other turns
+on a water pump:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/vtable.svg"
 </figure>
 
-All objects of a class share one vtable. Its layout comes from the
-[Itanium C++ ABI][itanium_vtable], a set of rules that GCC and Clang follow.
-They put two entries before the functions, and the pointer in each object skips
-them:
+All objects of a class share one vtable. Its layout comes from the [Itanium C++
+ABI][itanium_vtable], which GCC and Clang follow. It has two entries before the
+functions, and the pointer in each object skips them:
 
 - **Offset to top** is how far this part of the object is from its start. It's 0
   unless a class inherits from more than one class with virtual functions, which
   libhal's drivers avoid.
-- **The RTTI pointer** is for run-time type information, which describes the
-  class. It's always `nullptr` in libhal, because we turn that feature off with
-  `-fno-rtti` to save space. Exception types still have type information,
+- **The RTTI pointer** is always `nullptr` in libhal, because we disable RTTI
+  with `-fno-rtti` to save space. Exception types still have type information,
   because `catch` needs it, but `throw` passes it along directly instead of
   through the vtable.
 
@@ -44,9 +40,8 @@ follows the pointer to the vtable, and calls the function at position 2.
 
 ??? example "What the compiler writes for you"
 
-    A virtual function is a function pointer that the compiler manages for you.
-    If you write the pointers yourself, the driver in the picture looks like
-    this:
+    If you write the function pointers yourself, the driver in the picture looks
+    like this:
 
     ```cpp
     struct output_pin;
@@ -110,9 +105,8 @@ follows the pointer to the vtable, and calls the function at position 2.
     ```
 
     [Compare this with real virtual functions][vtable_godbolt] on Compiler
-    Explorer, a website that shows what a compiler makes from your code. For a
-    Cortex-M3, both versions have the same vtable layout, and `turn_on()` has
-    exactly the same instructions.
+    Explorer. For a Cortex-M3, both versions have the same vtable layout, and
+    `turn_on()` has exactly the same instructions.
 
     Other languages work in a similar way. Rust's `dyn` traits and Zig's
     `std.mem.Allocator` use a table of function pointers too. The difference is
@@ -145,10 +139,9 @@ So before you write one:
     it for a table of the devices with the features and limits that matter for
     your interface, and a link to the datasheet for each value.
 
-    You can also use a local model, which runs on your own computer. For
-    example, [Unsloth Studio](https://unsloth.ai/docs/new/studio) is an
-    open-source app for running them, with web search and deep research built
-    in.
+    You can also use a local model. For example, [Unsloth
+    Studio](https://unsloth.ai/docs/new/studio) is an open-source app for
+    running them, with web search and deep research built in.
 
     Agents make mistakes, so check the values that your design depends on in the
     datasheets yourself.
@@ -265,10 +258,9 @@ has two public `on_expire()` functions. One subscribes a callback for the rest
 of the program, and the other until its subscription is destroyed. Both call the
 same virtual function, so a driver only has to implement one.
 
-The **destructor**, the function that runs when an object is destroyed, is
-`protected` and isn't virtual. Code that only has a reference to the interface
-can't destroy the driver, because the application owns it. It also keeps the
-destructor out of the vtable.
+The destructor is `protected` and isn't virtual. Code that only has a reference
+to the interface can't destroy the driver, because the application owns it. It
+also keeps the destructor out of the vtable.
 
 ## ⚪ No default behavior
 
@@ -306,7 +298,7 @@ of it, and that copy could be wrong.
 hold.**
 
 This is called a **wide contract**. The opposite is a **narrow contract**, where
-some values aren't allowed, and nobody knows what happens if you use one.
+some values cause undefined behavior.
 
 Our first motor interface had a narrow contract. A motor's power was a `float`
 from -1.0 to 1.0, but a `float` can also hold 5.0. So every application had to
@@ -316,9 +308,9 @@ Try these in order:
 
 1. **Choose a type that can't hold a bad value.** In libhal 5, the power of a
    [`hal::motor`][motor] is a [`hal::spercent16`][spercent16]. It stores an
-   `i16` (a 16-bit integer), where -32,767 means -100% and 32,767 means 100%.
-   The only other value that an `i16` can hold is -32,768, and that becomes
-   -100% too. So the power is always in range, and no code has to check it.
+   `i16`, where -32,767 means -100% and 32,767 means 100%. The only other value
+   that an `i16` can hold is -32,768, and that becomes -100% too. So the power
+   is always in range, and no code has to check it.
 2. **Clamp it.** Use the closest valid value, if that's still what the caller
    wants. Do this in the public function, so that no driver has to.
 3. **Throw an exception.** Use this when only the driver knows what its hardware
@@ -396,8 +388,8 @@ documentation. Answer these questions in the doc comments:
   measured from.
 - **What can go wrong?** List every exception with `@throws`, and say what it
   tells the caller. Every driver must throw the same one for the same problem.
-- **How long can it take?** Say if the function can wait, and what limits that
-  time. Every wait needs a limit.
+- **How long can it take?** Say if the function blocks, and what limits that
+  time. Every blocking operation needs a timeout.
 - **What must not happen at the same time?** Say if it can be called from an
   interrupt, or from several threads.
 
@@ -419,8 +411,8 @@ of the end. Every other function moves down by one, so position 2 is now the
 function that reads the pin. Code that was compiled earlier still calls position
 2 to turn on an LED. The LED stays off, and nothing reports an error.
 
-These details that compiled code depends on are called the **ABI**, short for
-"application binary interface".
+The order of the virtual functions is part of the **ABI**, which compiled code
+depends on.
 
 | Change | Allowed? |
 | --- | --- |
@@ -432,7 +424,7 @@ These details that compiled code depends on are called the **ABI**, short for
 | Change the members of a `struct` that the functions use | ❌ No |
 
 The third one needs care. A driver that was compiled before the change doesn't
-have the new function at all, so calling it is a serious mistake. Drivers have
+have the new function at all, so calling it is undefined behavior. Drivers have
 to be released again before anything uses it.
 
 If you need a change that isn't allowed, make a new interface, or save it for

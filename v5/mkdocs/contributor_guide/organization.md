@@ -2,8 +2,7 @@
 
 libhal isn't one big library. It's split into many small ones, so that an
 application only has to download the parts that it uses. Each library has its
-own repo (short for repository, a project's folder on GitHub) in the
-[libhal organization](https://github.com/libhal).
+own repo in the [libhal organization](https://github.com/libhal).
 
 This page helps you find the right one, whether you're looking for a driver or
 want to add your own.
@@ -51,9 +50,9 @@ Applications and the other libraries share these:
 - **[libhal-util](https://github.com/libhal/libhal-util)** has adapters, such as
   `hal::bit_bang_i2c`, and functions that help you write drivers and
   applications, such as `hal::divide()`.
-- **[libexcept](https://github.com/libhal/libexcept)** is the code that runs
-  when an exception is thrown and caught on a microcontroller. It's built to be
-  fast, and an application can choose whether to use it.
+- **[libexcept](https://github.com/libhal/libexcept)** is our C++ exception
+  runtime for microcontrollers. It's built to be fast, and an application can
+  choose whether to use it.
 
 ## 🧠 Platform libraries
 
@@ -104,17 +103,14 @@ libhal 5.
 
 ## 🧵 Concurrency libraries
 
-Concurrency means that an application works on several things at once, such as
-with the threads of an operating system. These libraries make waiting in libhal
-work with one way of doing that, so that other threads can run while a driver
-waits:
+Each of these libraries integrates libhal with one concurrency framework, such
+as an RTOS, so that other threads can run while a driver blocks:
 
 | Library | What it's for | Ready for libhal 5 |
 | --- | --- | --- |
-| [libhal-freertos](https://github.com/libhal/libhal-freertos) | FreeRTOS, a real-time operating system for microcontrollers | Yes |
+| [libhal-freertos](https://github.com/libhal/libhal-freertos) | FreeRTOS | Yes |
 
-Libraries for other real-time operating systems, or for other kinds of threads,
-belong here too.
+Libraries for other RTOSes, or for other kinds of threads, belong here too.
 
 ## 📬 Where a new driver goes
 
@@ -150,11 +146,9 @@ New drivers go in the folder for libhal 5.
 You don't need to know how these work to write a driver, but you may see their
 names:
 
-- **[llvm-toolchain](https://github.com/libhal/llvm-toolchain)** is the
-  toolchain: the compiler and the other tools that turn your code into a
-  program, such as the linker and the C++ standard library. It also has the
-  tools that format your code and check it for mistakes. Conan downloads it the
-  first time you build something.
+- **[llvm-toolchain](https://github.com/libhal/llvm-toolchain)** contains the
+  compiler, the linker, the C++ standard library, clang-format and clang-tidy.
+  Conan downloads it the first time you build something.
 - **[conan-config2](https://github.com/libhal/conan-config2)** sets up Conan for
   libhal. It has the application template, the `conan hal` command, and the
   build profiles, which tell Conan which chip you have and which compiler to
