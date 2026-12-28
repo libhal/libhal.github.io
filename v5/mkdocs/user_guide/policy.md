@@ -16,12 +16,24 @@ application works the same way with each of them.
 If a driver behaves differently, this is a bug. Please report it as an issue in
 the repository of the library.
 
-## 🔁 Can I use libhal 4 and libhal 5 together?
+## 🔁 Can I use different major versions of libhal together?
 
-No. The drivers of the two versions aren't compatible with each other, so an
-application can only use one version. libhal 5 is in alpha, so its API can still
-change. The [home page](../index.md#library-versions) lists which versions work
-together.
+**libhal 4 and libhal 5: no.** The names of libhal 4's classes don't contain a
+version, so the compiler can't distinguish its `hal::i2c` from the one in libhal
+5. An application can only use one of them. The [home
+page](../index.md#library-versions) lists which library versions work together.
+
+**libhal 5 and later versions: this is the plan.** The interfaces of different
+major versions will never be directly compatible. For example, a driver for
+libhal 5 won't accept an I2C bus from libhal 6. An adapter can connect them: a
+small class that implements the `hal::i2c` interface of libhal 5, and passes
+each transaction to a bus from libhal 6.
+
+For this, an application has to contain the drivers of both versions. That's why
+the full name of every class in libhal 5 [contains its major
+version](../contributor_guide/style.md#s46-versioned-inline-namespaces):
+`hal::i2c` is short for `hal::v5::i2c`. There's no libhal 6 yet, so you can't
+use this today.
 
 ## 🏭 Does libhal use code from chip vendors?
 
