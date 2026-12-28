@@ -2,84 +2,87 @@
 
 ## 🧪 How are the drivers tested?
 
-Every driver is reviewed by a maintainer before it's added to libhal, and its
-code is checked by automated tools.
+The most important test for a driver is to run it on real hardware. If a driver
+hasn't been tested that way yet, its documentation has a warning, and an issue
+in its repository tracks the missing test. A maintainer also reviews every
+driver before it's added to libhal, and automated tools check its code.
 
-The most important test is running the driver on real hardware. If a driver
-hasn't been tested on hardware yet, its documentation contains a warning, and an
-issue in its repository tracks the missing test.
-
-The documentation of each interface specifies the behavior of its functions,
-including their errors. Every driver has to follow this specification, so your
-application works the same way with each of them.
-
-If a driver behaves differently, this is a bug. Please report it as an issue in
-the repository of the library.
+Every driver has to follow the documentation of the interface that it
+implements, including the errors that each function can report. This is what
+lets you replace one driver with another without changing the rest of your
+application. If a driver doesn't behave as documented, that's a bug, and you can
+report it as an issue in the repository of its library.
 
 ## 🔁 Can I use different major versions of libhal together?
 
-**libhal 4 and libhal 5: no.** The names of libhal 4's classes don't contain a
-version, so the compiler can't distinguish its `hal::i2c` from the one in libhal
-5. An application can only use one of them. The [home
+You can't use libhal 4 and libhal 5 in the same application. Both of them have a
+class named `hal::i2c`, and the compiler can't tell the two apart. The [home
 page](../index.md#library-versions) lists which library versions work together.
 
-**libhal 5 and later versions: this is the plan.** The interfaces of different
-major versions will never be directly compatible. For example, a driver for
-libhal 5 won't accept an I2C bus from libhal 6. An adapter can connect them: a
-small class that implements the `hal::i2c` interface of libhal 5, and passes
-each transaction to a bus from libhal 6.
+We want this to work for libhal 5 and every version after it. The full name of
+each class in libhal 5 [contains its major
+version](../contributor_guide/style.md#s46-versioned-inline-namespaces), so
+`hal::i2c` is short for `hal::v5::i2c`. This allows an application to contain
+the I2C interfaces of libhal 5 and libhal 6 as two separate classes.
 
-For this, an application has to contain the drivers of both versions. That's why
-the full name of every class in libhal 5 [contains its major
-version](../contributor_guide/style.md#s46-versioned-inline-namespaces):
-`hal::i2c` is short for `hal::v5::i2c`. There's no libhal 6 yet, so you can't
-use this today.
+The two interfaces still won't be compatible, so you can't pass a libhal 6 bus
+to a driver that was written for libhal 5. To connect them, you need an adapter,
+which is a small class that implements the libhal 5 interface and passes each
+transaction to the libhal 6 bus. libhal 6 doesn't exist yet, so you can't do
+this today.
 
 ## 🏭 Does libhal use code from chip vendors?
 
-No. We want to write each driver once, and use it on as many chips as possible.
-Some vendors make chips that are compatible with another vendor's chips, so the
-same driver can support all of them.
+Sometimes. It depends on the license of the code. For example,
+[libhal-picosdk](https://github.com/libhal/libhal-picosdk) is built on the [Pico
+SDK](https://github.com/raspberrypi/pico-sdk) from Raspberry Pi, which has an
+open source license. It only supports libhal 4 for now.
 
-The libraries of chip vendors (SDKs) can prevent this, because parts of them may
-only be used with the vendor's own chips. Two examples are [ST's USB
+We don't use vendor code that may only run on the vendor's own chips. [ST's USB
 library](https://github.com/STMicroelectronics/stm32-mw-usb-device/blob/master/LICENSE.md)
-for STM32 chips and [Nordic's nRF Connect
-SDK](https://github.com/nrfconnect/sdk-nrf/blob/main/LICENSE). With libhal, you
-can switch to a compatible chip without checking the license of each driver.
+and [Nordic's nRF Connect
+SDK](https://github.com/nrfconnect/sdk-nrf/blob/main/LICENSE) both have a
+license like this. We want to write a driver once and use it on as many chips as
+possible. Some vendors make chips that are compatible with another vendor's
+chips, and the same driver should work on all of them.
 
-libhal's drivers are written from the information in public datasheets and
-reference manuals. Other code is only used if its license allows its use with
-every chip, such as Apache 2.0.
+That's why we write many of our drivers ourselves, from public datasheets and
+reference manuals. The drivers in
+[libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu) are an example of
+this. You can use them on a compatible chip without checking the license of each
+driver.
 
 ## 📄 Does libhal support devices without public documentation?
 
-No, for two reasons:
+No. A driver for one of these devices could publish confidential information
+from its manufacturer. Other contributors also couldn't maintain the driver,
+because they don't have the documentation that it's based on.
 
-1. The driver could publish confidential information of the manufacturer.
-2. Other contributors couldn't maintain the driver without the documentation of
-   the device.
-
-You can still write a driver for the device in your own library, and use it with
-all of libhal's interfaces.
+You can still write a driver for the device in your own library. It can use all
+of libhal's interfaces, just like our drivers do.
 
 ## 💼 Can I use libhal in a product?
 
-Yes. libhal has the [Apache 2.0
+Yes. You can sell products that use libhal, and you don't have to publish your
+own code. libhal has the [Apache 2.0
 license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows
-commercial use. You don't have to publish your own code. The license contains
-the exact requirements, such as the notice that your product has to include.
+commercial use. Read the license for its exact requirements. For example, you
+have to include a copy of it with your product.
 
 ## 🛟 Is libhal safe enough for medical devices or cars?
 
-libhal doesn't have a safety certification, which these products require. A
-certification is one of our [long-term
-goals](../contributor_guide/philosophy.md#d3-safe-reliable).
+Not on its own. Medical devices and cars have to meet safety standards, and
+libhal isn't certified for any of them. We want libhal to be ready for
+certification in the [long
+term](../contributor_guide/philosophy.md#d3-safe-reliable).
 
 ## 🙋 What can I do if my device isn't supported?
 
-- **Write a driver.** [Writing a
-  Driver](../contributor_guide/writing_a_driver.md) explains the process step by
-  step, and the maintainers help you during the review.
-- **Request a driver.** Open an issue in the library that the device belongs to,
-  and include a link to its datasheet.
+You can write the driver yourself. [Writing a
+Driver](../contributor_guide/writing_a_driver.md) explains each step, and the
+maintainers help you during the review.
+
+You can also request a driver. Open an issue in the repository of the library
+that the device belongs to, such as
+[libhal-sensor](https://github.com/libhal/libhal-sensor) for a sensor, and
+include a link to the device's datasheet.
