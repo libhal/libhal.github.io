@@ -24,11 +24,10 @@ test the code depends on what it does:
   registers while the driver waits. Some of these drivers don't have tests yet,
   and an issue in their repository tracks each one.
 - **Code that needs a specific processor** runs in an emulator, which is a
-  program that imitates that processor.
-  [libexcept](https://github.com/libhal/libexcept), which makes C++ exceptions
-  work on Arm Cortex-M processors, runs its tests in
-  [QEMU](https://www.qemu.org). We hope to do the same for other processors in
-  the future, such as RISC-V.
+  program that imitates that processor. For example, we test
+  [libexcept](https://github.com/libhal/libexcept), our C++ exception runtime
+  for Arm Cortex-M processors, in [QEMU](https://www.qemu.org). We hope to do
+  the same for other processors in the future, such as RISC-V.
 - **Our [LLVM toolchain](https://github.com/libhal/llvm-toolchain)** is tested
   by compiling small applications with it on Linux, macOS and Windows. Some of
   them are also compiled for Arm Cortex-M processors.
