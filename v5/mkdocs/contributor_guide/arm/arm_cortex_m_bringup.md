@@ -98,7 +98,8 @@ family in `_resolve_linker_script()` in `v2/conanfile.py`. The `xx` in
 Each family has its own directory in `v2/modules/`, and its own namespace, such
 as `hal::stm32f1`. Start with `constants.cppm`, which contains two lists.
 
-**`peripheral`** contains a number for each peripheral of the chip:
+**`peripheral`** contains a number for each peripheral of the chip. For example,
+this is a part of the list for the STM32F1:
 
 ```cpp
 export enum class peripheral : u8
@@ -117,7 +118,8 @@ so that a single function can enable any peripheral. These registers are called
 "clock enable" registers in the reference manual.
 
 **`irq`** contains a number for each interrupt. The numbers are listed in the
-**vector table**, in the **NVIC** chapter of the reference manual:
+**vector table**, in the **NVIC** chapter of the reference manual. For example,
+the list for the STM32F1 starts like this:
 
 ```cpp
 export enum class irq : cortex_m::irq_t
