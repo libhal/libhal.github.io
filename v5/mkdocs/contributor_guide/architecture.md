@@ -13,18 +13,24 @@ the [libhal 4 page](https://libhal.github.io/4/contributor_guide/architecture/).
 **Drivers and applications use interfaces, and the actual driver is selected at
 run time.**
 
-C++ can also select the driver at compile time, with templates. This avoids the
-cost of a virtual function call, but almost all of the code that uses a driver
-then has to be a template too. This increases compile times, results in error
-messages that are harder to read, and prevents a program from selecting a driver
-at run time.
+C++ can also select the driver at compile time, with templates. We use virtual
+functions instead, for these reasons:
 
-The cost is small. On an STM32F103 at 72 MHz, setting a pin takes about 30 clock
-cycles with a normal function call, and 34 with a virtual one.
+- **They need less ROM when a driver is used more than once.** A template copies
+  the whole driver for each type of I2C bus, even though only the calls to the
+  bus are different. In a test for a Cortex-M3, a program with two sensors on
+  two types of I2C bus needed 1,722 bytes with virtual functions, and 2,184
+  bytes with a template.
+- **They cost very little.** Each driver object stores one extra pointer. On an
+  STM32F103 at 72 MHz, setting a pin takes about 34 clock cycles with a virtual
+  function, and 30 with a normal function call.
+- **The driver can be selected at run time**, and a unit test can replace it
+  with a mock, which is simple code that takes the place of the real driver.
 
-Interfaces also make the drivers testable, because a unit test can replace an
-interface with a mock, which is simple code that takes the place of the real
-driver.
+A template can be faster if the call is inlined, which means that the compiler
+replaces the call with the code of the function. That's why we allow templates
+for small adapters, such as `hal::lambda_output_pin`, which do little more than
+pass a call on.
 
 [Interface Guidelines](interface_design.md) explains how virtual functions work,
 and how libhal's interfaces are designed.
