@@ -114,29 +114,47 @@ its own implementation,
 it requires about 3.6 kB of ROM, and throws an exception about 14 times faster
 than LLVM's default implementation.
 
-With LLVM 23 on an Arm Cortex-M processor without an FPU, libexcept needs this
+With LLVM 23 on an Arm Cortex-M processor without an FPU, exceptions need this
 much RAM:
 
-| Purpose | Size | Needed |
+| Contents | Size | Needed |
 | --- | --- | --- |
-| Shared state | 32 bytes | Once |
-| State of the thrown exception | 164 bytes | Per thread |
-| Two exceptions of 64 bytes | 128 bytes | Per thread |
+| Unwind instructions of libexcept's own functions | 32 bytes | Once per application |
+| Control block, which tracks the exception that's being thrown | 164 bytes | Per thread |
+| Memory for two exception objects of 48 bytes | 96 bytes | Per thread |
 
-- **Each thread needs space for two exceptions**, so that a `catch` block can
-  throw a different exception while the first one still exists.
-- **Each exception takes up to 64 bytes.** It consists of a header of 24 bytes
-  and the exception object. The largest one in libhal is `hal::out_of_range`,
-  which takes 36 bytes. The sum is rounded up for 8-byte alignment. With LLVM's
-  default implementation, the header alone takes 128 bytes.
-- **With an FPU, each thread needs another 64 bytes**, because libexcept also
-  has to restore the floating-point registers `d8` to `d15`.
+- **The unwind instructions** describe how to restore the registers that a
+  function has saved on the stack. Each throw starts by unwinding one of
+  libexcept's own functions, such as `__cxa_throw()`. libexcept looks up the
+  instructions of these four functions when the program starts, so that it
+  doesn't have to search for them during each throw. All threads share them.
+- **The control block** contains everything that libexcept needs to find the
+  right `catch` block and to continue there: a copy of the processor's registers
+  (64 bytes), the types that a `catch` block can use to catch the exception (68
+  bytes), and the current state of the search (32 bytes). Each thread has its
+  own, because several threads can throw an exception at the same time.
+- **The exception objects** are what the code throws, such as a
+  `hal::timed_out`. Each one needs up to 48 bytes, which consist of a header of
+  24 bytes and the object itself. The largest one in libhal is
+  `hal::out_of_range`, which takes 20 bytes. The sum is rounded up for 8-byte
+  alignment. With LLVM's default implementation, the header alone takes 128
+  bytes. Each thread needs memory for two, so that a `catch` block can throw a
+  different exception while the first one still exists.
+
+With an FPU, each control block needs another 64 bytes for the floating-point
+registers `d8` to `d15`.
+
+For example, an STM32F103C8 has 64 kB of ROM and 20 kB of RAM. libexcept takes
+about 5.5% of its ROM, regardless of the number of threads. The RAM depends on
+the number of threads:
+
+| Threads | RAM for exceptions | Share of the 20 kB |
+| --- | --- | --- |
+| 1 | 292 bytes | 1.4% |
+| 3 | 812 bytes | 4.0% |
 
 **We consider this an acceptable minimum for every application that uses
-libhal.** An application with one thread needs 324 bytes of RAM, and each
-additional thread needs 292 bytes. For example, an STM32F103C8 has 64 kB of ROM
-and 20 kB of RAM. With one thread, libexcept takes about 5.5% of its ROM and
-1.6% of its RAM.
+libhal.**
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
