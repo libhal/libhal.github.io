@@ -792,10 +792,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-ensuring-consistency-across-platforms" class="md-nav__link">
+  <a href="#how-is-libhal-tested" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Ensuring Consistency Across Platforms
+        🧪 How is libhal tested?
       
     </span>
   </a>
@@ -803,10 +803,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-driver-development-in-libhal" class="md-nav__link">
+  <a href="#can-i-use-different-major-versions-of-libhal-together" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Driver Development in libhal
+        🔁 Can I use different major versions of libhal together?
       
     </span>
   </a>
@@ -814,10 +814,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-oems-stance-on-libhal-software" class="md-nav__link">
+  <a href="#does-libhal-use-code-from-chip-vendors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. OEM's Stance on libhal Software
+        🏭 Does libhal use code from chip vendors?
       
     </span>
   </a>
@@ -825,10 +825,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-vendor-sdk-utilization-in-libhal" class="md-nav__link">
+  <a href="#can-i-distribute-my-own-private-drivers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Vendor SDK Utilization in libhal
+        📄 Can I distribute my own private drivers?
       
     </span>
   </a>
@@ -836,10 +836,32 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-dealing-with-devices-lacking-public-manuals" class="md-nav__link">
+  <a href="#can-i-use-libhal-in-a-product" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Dealing with Devices Lacking Public Manuals
+        💼 Can I use libhal in a product?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is-libhal-safe-enough-for-medical-devices-or-cars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛟 Is libhal safe enough for medical devices or cars?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-can-i-do-if-my-device-isnt-supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🙋 What can I do if my device isn't supported?
       
     </span>
   </a>
@@ -1827,62 +1849,159 @@ You're not viewing the latest version.
 
 
 <h1 id="policies-faq">⚖️ Policies &amp; FAQ</h1>
-<h2 id="1-ensuring-consistency-across-platforms">1. <strong>Ensuring Consistency Across Platforms</strong></h2>
-<p>To maintain a consistent interface across platforms, libhal adopts:</p>
-<ol>
-<li>Clearly articulated rules and interface API documentation. This ensures every
-   potential input produces a predictable behavior.</li>
-<li>Testing mechanisms that ensure adherence to these standards.</li>
-</ol>
-<p>While libhal covers the documentation aspect, our CI integration doesn't yet
-encompass all testing facets, simulated or real-world. We are in the process of
-designing a compliance test suitable both for device testing and CI inclusion.
-Presently, the onus is on manual testing and meticulous inspection.</p>
-<p>Regarding unit tests: Although beneficial for purely software libraries, they're
-not always feasible for embedded systems. Once you mock components like i2c or
-input pins, the actual device testing veers towards simulation. This method is
-viable post verifying the device compatibility, solidifying the code behavior
-through unit tests. High-level conceptual and application codes can harness such
-tests, but unit testing often misaligns with low-level drivers.</p>
-<h2 id="2-driver-development-in-libhal">2. <strong>Driver Development in libhal</strong></h2>
-<blockquote>
-<p>How are these drivers created? Do new products gain immediate support?</p>
-</blockquote>
-<p>Our developers craft code by hand. Fully automated firmware driver solutions
-either fall short on efficiency or fail to span multiple devices. However, for
-devices adhering to standards like NMEA or JEDEC, automation holds potential.
-We're also considering tools that process SVD files into bit mask ranges,
-assuming no licensing complications arise.</p>
-<h2 id="3-oems-stance-on-libhal-software">3. <strong>OEM's Stance on libhal Software</strong></h2>
-<blockquote>
-<p>Does libhal have defenses against potential vendor objections?</p>
-</blockquote>
-<p>Using OEM-developed SDKs can be tricky due to restrictive licensing. For
-instance, SDKs from NXP or STM mandate their code only run on their specific
-devices. Some chips might mirror the architecture of another, but licensing can
-inhibit cross-utilization.</p>
-<p>Our safeguard? Any software we integrate is crafted by our engineers, strictly
-based on publicly accessible OEM manuals. We're mindful of potential exceptions
-and will handle them case-by-case.</p>
-<h2 id="4-vendor-sdk-utilization-in-libhal">4. <strong>Vendor SDK Utilization in libhal</strong></h2>
-<blockquote>
-<p>How does libhal tackle licensed APIs? What does it mean for the end developer?</p>
-</blockquote>
-<p>Currently, libhal steers clear of SDKs with confining licenses or those
-misaligned with Apache 2.0 or its equivalents. This includes licenses from NXP
-and STM. However, SDKs from Espressif Systems (with Apache 2.0) and Pico SDK
-are potentially usable so long as they reach our quality bar.</p>
-<h2 id="5-dealing-with-devices-lacking-public-manuals">5. <strong>Dealing with Devices Lacking Public Manuals</strong></h2>
-<p>Devices without public user manuals will not get a libhal library. Here's
-why:</p>
-<ol>
-<li>It risks unintentional exposure of proprietary device information.</li>
-<li>Without a manual, the code operates like a black box, turning debugging into
-   a reverse-engineering puzzle.</li>
-</ol>
-<p>We can craft drivers for such devices, but their source code would remain
-confidential. The libhal organization may perform such work on a contract basis
-but such work would not make it to the open source ecosystem.</p>
+<h2 id="how-is-libhal-tested">🧪 How is libhal tested?</h2>
+<p><strong>Every change is checked automatically before it's added to libhal.</strong> How we
+test the code depends on what it does:</p>
+<ul>
+<li><strong>Code that doesn't need hardware always has unit tests</strong>, which are small
+  programs that check the code on a computer.
+  <a href="https://github.com/libhal/scatter_span">scatter_span</a> and most of
+  <a href="https://github.com/libhal/libhal-util">libhal-util</a> are tested this way.</li>
+<li><strong>Device drivers</strong> control something outside the microcontroller, such as a
+  sensor or a motor. They have unit tests that replace each interface that the
+  driver uses with a mock (also called a fake or a stub). This is simple code
+  that takes the place of the real thing. For example, the mock of an I2C bus
+  records every message that a sensor driver sends, and answers with example
+  data from the datasheet.</li>
+<li><strong>Peripheral drivers</strong> control the hardware inside the microcontroller, such
+  as its I2C or ADC peripherals. They use registers instead of interfaces, so
+  their unit tests replace the registers with ordinary memory, and check the
+  values that the driver writes to it. Some hardware works in the background
+  while the processor does something else, such as DMA. To test a driver for it,
+  the test should start a thread that acts as the hardware and changes the
+  registers while the driver waits. Some of these drivers don't have tests yet,
+  and an issue in their repository tracks each one.</li>
+<li><strong>Code that needs a specific processor</strong> runs in an emulator, which is a
+  program that imitates that processor. For example, we test
+  <a href="https://github.com/libhal/libexcept">libexcept</a>, our C++ exception runtime
+  for Arm Cortex-M processors, in <a href="https://www.qemu.org">QEMU</a>.</li>
+<li><strong>Our <a href="https://github.com/libhal/llvm-toolchain">LLVM toolchain</a></strong> is tested
+  by compiling small applications with it on Linux, macOS and Windows. Some of
+  them are also compiled for Arm Cortex-M processors.</li>
+</ul>
+<p><strong>Every device driver has to use interfaces, such as <code>hal::i2c</code>,
+and never a concrete class, such as <code>hal::stm32f1::i2c</code>.</strong> This policy makes the
+driver <a href="../../contributor_guide/driver_guidelines/#works-with-any-platform">work on any
+platform</a>,
+and it's also what makes the driver testable, because a test can replace an
+interface with a mock.</p>
+<p><strong>We prefer to use large language models (LLMs) to write the unit tests for
+drivers.</strong> Writing them by hand can take most of a day, or up to a week, and
+it's easy to make a wrong assumption about how the device behaves. An LLM can
+write these tests quickly from the datasheet and the driver's code, and they're
+usually accurate. A maintainer still reviews them.</p>
+<p><strong>Reading the tests also shows us whether an API is easy to use.</strong> For example,
+the tests of scatter_span needed too much code to pass a single object to a
+function. We fixed this in
+<a href="https://github.com/libhal/scatter_span/pull/29">scatter_span#29</a>, which lets
+you pass the object directly.</p>
+<p><strong>Drivers also have to be tested on real hardware</strong>, because a unit test can't
+prove that a driver works with the real device:</p>
+<ul>
+<li><strong>Peripheral drivers</strong> are tested with the
+  <a href="https://oshwlab.com/libhal/halbord">HALbORD</a>, our carrier board for MicroMod
+  processor boards. It has a built-in debugger and a logic analyzer, which
+  records the signals on the pins. This allows a script to load a test onto the
+  microcontroller, run it and check the signals.</li>
+<li><strong>Device drivers</strong> are tested with the device connected to a
+  microcontroller. Each device needs its own setup, so a person has to do this.
+  If a driver hasn't been tested this way yet, its documentation has a warning,
+  and an issue in its repository tracks the missing test.</li>
+</ul>
+<p><strong>Every driver has to follow the documentation of the interface that it
+implements</strong>, including the errors that each function can report. This is what
+lets you replace one driver with another without changing the rest of your
+application. If a driver doesn't behave as documented, that's a bug, and you can
+report it as an issue in the repository of its library.</p>
+<details class="note">
+<summary>Future testing goals</summary>
+<ul>
+<li><strong>Simulate whole microcontrollers.</strong> We plan to use
+  <a href="https://renode.io">Renode</a>, which can simulate a microcontroller together
+  with its peripherals. This will let us test our drivers more thoroughly
+  without a board.</li>
+<li><strong>Emulate more processors.</strong> We hope to run tests for other processors in
+  an emulator too, such as RISC-V.</li>
+<li><strong>Run the unit tests on the microcontroller.</strong> We're looking into running
+  them, or smaller versions of them, on the microcontroller itself.</li>
+</ul>
+</details>
+<h2 id="can-i-use-different-major-versions-of-libhal-together">🔁 Can I use different major versions of libhal together?</h2>
+<ul>
+<li><strong>libhal 4 and libhal 5:</strong> no.</li>
+<li><strong>libhal 5 and later versions:</strong> that's the plan.</li>
+</ul>
+<p>libhal 4 and libhal 5 have many classes with the same names, such as <code>hal::i2c</code>,
+<code>hal::input_pin</code> and <code>hal::output_pin</code>, and the compiler can't tell the two
+versions apart.</p>
+<p>The other libraries have their own version numbers. For example, libhal-util 6
+and libhal-sensor 2 are made for libhal 5, and libhal-util 5 and libhal-sensor 1
+are made for libhal 4. <a href="../../#library-versions">This table</a> shows which
+version of each library to use.</p>
+<p>Since libhal 5, each class has the major version <a href="../../contributor_guide/style/#s46-versioned-inline-namespaces">at the end of its
+namespace</a>.
+<code>hal::i2c</code> is short for <code>hal::v5::i2c</code>, and <code>hal::usb::control_endpoint</code> is
+short for <code>hal::usb::v5::control_endpoint</code>. This allows an application to
+contain the classes of both libhal 5 and libhal 6.</p>
+<p><strong>The interfaces of the two versions still won't be compatible.</strong> To pass a
+libhal 6 I2C bus to a driver for libhal 5, you need an adapter, which is a small
+class that implements the libhal 5 interface and passes each call to the libhal
+6 object. libhal 6 doesn't exist yet, so you can't do this today.</p>
+<h2 id="does-libhal-use-code-from-chip-vendors">🏭 Does libhal use code from chip vendors?</h2>
+<p><strong>Sometimes. It depends on the license of the code.</strong> For example,
+<a href="https://github.com/libhal/libhal-picosdk">libhal-picosdk</a> is built on the <a href="https://github.com/raspberrypi/pico-sdk">Pico
+SDK</a> from Raspberry Pi. Its license is
+<a href="https://github.com/raspberrypi/pico-sdk/blob/master/LICENSE.TXT">BSD-3-Clause</a>,
+which allows its use with every chip. libhal-picosdk only supports libhal 4 for
+now.</p>
+<p><strong>We don't use vendor code that may only run on the vendor's own chips.</strong> <a href="https://github.com/STMicroelectronics/stm32-mw-usb-device/blob/master/LICENSE.md">ST's
+USB
+library</a>
+and <a href="https://github.com/nrfconnect/sdk-nrf/blob/main/LICENSE">Nordic's nRF Connect
+SDK</a> both have a
+license like this. We want to write a driver once and use it on as many chips as
+possible. Some vendors make chips that are compatible with another vendor's
+chips, and the same driver should work on all of them.</p>
+<p>That's why we write many of our drivers ourselves, from public datasheets and
+reference manuals. The drivers in
+<a href="https://github.com/libhal/libhal-arm-mcu">libhal-arm-mcu</a> are an example of
+this. You can use them on a compatible chip without checking the license of each
+driver.</p>
+<h2 id="can-i-distribute-my-own-private-drivers">📄 Can I distribute my own private drivers?</h2>
+<p><strong>Yes, and we encourage it.</strong> Anyone can make a library with drivers that use
+libhal's interfaces, and share it or sell it. You don't have to publish the
+source code, so a company can also distribute its drivers as a compiled library.</p>
+<p>The libhal organization doesn't manage these libraries, so contact their authors
+if you need help with one. <strong>The organization only publishes drivers for devices
+that have a public datasheet</strong>, for two reasons:</p>
+<ul>
+<li>A driver could reveal confidential information from the manufacturer.</li>
+<li>Other contributors couldn't maintain the driver, because they don't have the
+  documentation that it's based on.</li>
+</ul>
+<h2 id="can-i-use-libhal-in-a-product">💼 Can I use libhal in a product?</h2>
+<p><strong>Yes. You can sell products that use libhal, and you don't have to publish your
+own code.</strong> libhal has the <a href="https://github.com/libhal/libhal/blob/main/LICENSE">Apache 2.0
+license</a>, which allows
+commercial use.</p>
+<p><strong>You have to include a copy of the license with your product</strong>, for example in
+its manual or on a screen that lists the licenses. If a library has a <code>NOTICE</code>
+file, which credits the people who wrote it, include the text of that file too.</p>
+<h2 id="is-libhal-safe-enough-for-medical-devices-or-cars">🛟 Is libhal safe enough for medical devices or cars?</h2>
+<p><strong>Not on its own.</strong> Medical devices and cars have to meet safety standards, and
+libhal isn't certified for any of them. We want libhal to be ready for
+certification in the <a href="../../contributor_guide/philosophy/#d3-safe-reliable">long
+term</a>.</p>
+<h2 id="what-can-i-do-if-my-device-isnt-supported">🙋 What can I do if my device isn't supported?</h2>
+<ul>
+<li><strong>Write a driver.</strong> <a href="../../contributor_guide/writing_a_driver/">Writing a
+  Driver</a> explains each step, and the
+  maintainers help you during the review.</li>
+<li><strong>Request a driver.</strong> Open an issue in the repository of the library that the
+  device belongs to, such as
+  <a href="https://github.com/libhal/libhal-sensor">libhal-sensor</a> for a sensor, and
+  include a link to the device's datasheet.</li>
+</ul>
 
 
 
