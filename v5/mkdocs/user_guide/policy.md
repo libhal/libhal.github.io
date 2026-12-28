@@ -9,15 +9,17 @@ test the code depends on what it does:
   programs that check the code on a computer.
   [scatter_span](https://github.com/libhal/scatter_span) and most of
   [libhal-util](https://github.com/libhal/libhal-util) are tested this way.
-- **Drivers for external devices**, such as sensors and motors, have unit tests
-  that replace each interface that the driver uses with a mock (also called a
-  fake or a stub). This is simple code that takes the place of the real thing.
-  For example, the mock of an I2C bus records every message that a sensor driver
-  sends, and answers with example data from the datasheet.
-- **Drivers for a microcontroller's own peripherals** use registers instead of
-  interfaces. Their unit tests replace the registers with ordinary memory, and
-  check the values that the driver writes to it. Some of these drivers don't
-  have tests yet, and an issue in their repository tracks each one.
+- **Device drivers** control something outside the microcontroller, such as a
+  sensor or a motor. They have unit tests that replace each interface that the
+  driver uses with a mock (also called a fake or a stub). This is simple code
+  that takes the place of the real thing. For example, the mock of an I2C bus
+  records every message that a sensor driver sends, and answers with example
+  data from the datasheet.
+- **Peripheral drivers** control the hardware inside the microcontroller, such
+  as its I2C or ADC peripherals. They use registers instead of interfaces, so
+  their unit tests replace the registers with ordinary memory, and check the
+  values that the driver writes to it. Some of these drivers don't have tests
+  yet, and an issue in their repository tracks each one.
 - **Code that needs a specific processor** runs in an emulator, which is a
   program that imitates that processor.
   [libexcept](https://github.com/libhal/libexcept), which makes C++ exceptions
@@ -32,7 +34,7 @@ We also plan to use [Renode](https://renode.io), which can simulate a whole
 microcontroller with its peripherals. This will let us test our drivers more
 thoroughly without a board.
 
-**Every driver for an external device has to use interfaces, such as `hal::i2c`,
+**Every device driver has to use interfaces, such as `hal::i2c`,
 and never a concrete class, such as `hal::stm32f1::i2c`.** This policy makes the
 driver [work on any
 platform](../contributor_guide/driver_guidelines.md#works-with-any-platform),
@@ -54,12 +56,12 @@ you pass the object directly.
 **Drivers also have to be tested on real hardware**, because a unit test can't
 prove that a driver works with the real device:
 
-- **Drivers for a microcontroller's own peripherals** are tested with the
+- **Peripheral drivers** are tested with the
   [HALbORD](https://oshwlab.com/libhal/halbord), our carrier board for MicroMod
   processor boards. It has a built-in debugger and a logic analyzer, which
   records the signals on the pins. This allows a script to load a test onto the
   microcontroller, run it and check the signals.
-- **Drivers for external devices** are tested with the device connected to a
+- **Device drivers** are tested with the device connected to a
   microcontroller. Each device needs its own setup, so a person has to do this.
   If a driver hasn't been tested this way yet, its documentation has a warning,
   and an issue in its repository tracks the missing test.
