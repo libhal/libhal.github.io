@@ -107,22 +107,29 @@ Exceptions are often avoided on microcontrollers, because the default
 implementations of compilers such as LLVM and GCC are large and slow. libhal has
 its own implementation,
 [libexcept](https://github.com/libhal/libexcept#performance). On the STM32F103,
-it requires about 3.6 kB of ROM and 196 bytes of RAM, and throws an exception
-about 14 times faster than LLVM's default implementation.
+it requires about 3.6 kB of ROM, and throws an exception about 14 times faster
+than LLVM's default implementation.
 
-A program also needs RAM to store the exceptions that it throws. With LLVM 23 on
-a 32-bit Arm processor, each exception consists of two parts:
+With LLVM 23 on a 32-bit Arm processor, libexcept needs this much RAM:
 
-- **A header**, which takes 24 bytes with libexcept, and 128 bytes with LLVM's
-  default implementation.
-- **The exception object.** Reserve enough space for the largest one that your
-  program throws. The largest exception in libhal is `hal::out_of_range`, which
-  takes 36 bytes.
+| Purpose | Size | Needed |
+| --- | --- | --- |
+| Shared state | 32 bytes | Once |
+| State of the thrown exception | 164 bytes | Per thread |
+| Two exceptions of 64 bytes | 128 bytes | Per thread |
 
-We recommend space for at least two exceptions per thread, so that a `catch`
-block can throw a different exception while the first one still exists. With
-libexcept and libhal's exceptions, this takes 128 bytes per thread. Each
-exception needs 60 bytes, which are rounded up to 64 for 8-byte alignment.
+- **Each thread needs space for two exceptions**, so that a `catch` block can
+  throw a different exception while the first one still exists.
+- **Each exception takes up to 64 bytes.** It consists of a header of 24 bytes
+  and the exception object. The largest one in libhal is `hal::out_of_range`,
+  which takes 36 bytes. The sum is rounded up for 8-byte alignment. With LLVM's
+  default implementation, the header alone takes 128 bytes.
+
+**We consider this an acceptable minimum for every application that uses
+libhal.** An application with one thread needs 324 bytes of RAM, and each
+additional thread needs 292 bytes. For example, an STM32F103C8 has 64 kB of ROM
+and 20 kB of RAM. With one thread, libexcept takes about 5.5% of its ROM and
+1.6% of its RAM.
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
