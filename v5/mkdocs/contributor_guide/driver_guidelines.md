@@ -32,16 +32,14 @@ my_sensor sensor(i2c);
 ## 📦 Created directly
 
 **Applications create a driver by calling its constructor. Don't add factory
-functions (functions that create the object for you), and don't use the heap.**
+functions, and don't use the heap.**
 
-This lets the application decide where the driver is stored, and its lifetime
-(when it's created and destroyed). Drivers also work on systems that have no
-heap.
+This lets the application decide where the driver is stored, and its lifetime.
+Drivers also work on systems that have no heap.
 
 A driver's lifetime must end before the lifetime of anything it uses, such as
 its bus. When the application creates both directly, the compiler can see both
-lifetimes, and warn when the driver would outlive the bus (exist longer than
-it).
+lifetimes, and warn when the driver would outlive the bus.
 
 If a driver needs a buffer, take it from the application as a `std::span` marked
 `[[clang::lifetimebound]]`. The compiler can then warn when the driver would
@@ -111,8 +109,8 @@ using it takes two steps: select a bus, then talk to the device on it. If
 another thread selects a different bus between those steps, the message goes to
 the wrong device, and nothing reports an error.
 
-A lock prevents this, because only one thread can hold it at a time. Take one in
-your constructor, and hold it until both steps are done:
+A lock prevents this. Take one in your constructor, and hold it until both steps
+are done:
 
 ```cpp
 void my_mux::i2c::driver_transaction(/* ... */)
@@ -125,7 +123,7 @@ void my_mux::i2c::driver_transaction(/* ... */)
 
 - An application with one thread passes a `hal::no_op_lock`, which does nothing.
 - The lock must not be the one that protects the bus itself. The driver would
-  wait for a lock that it already holds, and freeze.
+  try to acquire a lock that it already holds, and deadlock.
 
 A driver with only one object doesn't need a lock. If several threads use that
 object, it's the application's responsibility to protect it, such as by holding
@@ -151,8 +149,8 @@ an exception, and the mistake shows up the first time the program runs.
 **Read the hardware's settings from the hardware. Don't store a copy of them in
 the driver.**
 
-A copy goes stale (out of date) when something else changes the hardware. That
-could be a reset, a short loss of power, or another chip on the same bus.
+A copy goes stale when something else changes the hardware. That could be a
+reset, a short loss of power, or another chip on the same bus.
 
 ```cpp
 // ❌ This is what was asked for, and it may not be true anymore
@@ -175,8 +173,8 @@ keeps them exact when the frequency changes.
 
 ## ⚡ Let the hardware work
 
-**Use what the hardware can do by itself, such as DMA (direct memory access,
-which moves data without the CPU), and don't copy data more than needed.**
+**Use what the hardware can do by itself, such as DMA, and don't copy data more
+than needed.**
 
 Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.
@@ -194,14 +192,13 @@ They let the application choose what the CPU does in the meantime.**
 
 At some point, your driver will have to wait for something. A temperature sensor
 needs a few milliseconds to take a measurement, and an SPI peripheral needs time
-to send its data. A libhal function only returns when its work is done, so yours
-can't return until the wait is over.
+to send its data. libhal's functions are blocking operations, so yours can't
+return until the wait is over.
 
-There are many ways to wait. The CPU could check over and over until the work is
-done, which is called a busy wait. It could sleep to save power, or run another
-thread. Your driver can't know which one is best, because that depends on the
-application. So the application chooses, and your driver only says what it's
-waiting for.
+There are many ways to wait. The CPU could busy-wait, sleep to save power, or
+run another thread. Your driver can't know which one is best, because that
+depends on the application. So the application chooses, and your driver only
+says what it's waiting for.
 
 **If you're waiting for an amount of time**, use
 [`hal::sleep_for()`][sleep_for]. For example, a sensor's datasheet may say that
@@ -261,7 +258,7 @@ example.
 
 ## ⏳ Time limits
 
-**Every wait has a timeout (a time limit).**
+**Every wait has a timeout.**
 
 A device can stop answering at any time, because it was damaged by too much
 voltage, for example, or because one of its wires was pulled out. If your driver
@@ -290,10 +287,9 @@ only needs its own when it waits for the device between them.
 **An interrupt handler clears the interrupt's flag, then notifies the code
 that's waiting or calls a callback. Do everything else outside of the handler.**
 
-An interrupt can happen at any moment, even in the middle of another function.
-The CPU stops what it's doing and runs your handler, and the code that was
-interrupted can't continue until your handler returns. If that takes too long,
-the application can miss something important, such as the next interrupt.
+An interrupt preempts the code that's running, which can't continue until your
+handler returns. If that takes too long, the application can miss something
+important, such as the next interrupt.
 
 So your handler should only do what can't wait. For most peripherals, that's
 very little. This is the handler that runs when the STM32F1 has sent a CAN
@@ -348,11 +344,11 @@ small: it's 8 bytes, and a struct with every value already converted would be
 
 ## 🔢 Integers
 
-**Use integers (whole numbers) in small units, not floating-point numbers
-(numbers with a fraction, such as a `float`).**
+**Use integers in small units, not floating-point numbers.**
 
-Many microcontrollers have no hardware for floating-point math, so they do it in
-software. We measured how many clock cycles each reading takes on an STM32F103:
+Many microcontrollers don't have an FPU, so floating-point operations are
+implemented in software. We measured how many clock cycles each reading takes on
+an STM32F103:
 
 | Work | 64-bit integer | `float` |
 | --- | --- | --- |
@@ -363,16 +359,16 @@ software. We measured how many clock cycles each reading takes on an STM32F103:
 
 Floating-point math also adds up to 1,000 bytes of code to the program.
 
-Our sensor readings are 64-bit, because 32-bit integers overflow (go past the
-largest number they can hold) too easily. In microvolts and microamperes, 5 V
-times 100 mA is 500 billion. A 32-bit integer only goes up to about 2 billion.
+Our sensor readings are 64-bit, because 32-bit integers overflow too easily. In
+microvolts and microamperes, 5 V times 100 mA is 500 billion. A 32-bit integer
+only goes up to about 2 billion.
 
 [More measurements](https://github.com/libhal/libhal/pull/290)
 
 ## 🧮 Division
 
 **Divide a 64-bit integer by a constant, with [`hal::divide()`][divide]. Don't
-divide it with `/`, or by a value that's only known when the program runs.**
+divide it with `/`, or by a value that's only known at run time.**
 
 A 32-bit CPU can't divide a 64-bit integer by itself, so `/` runs a slow
 function, even if you divide by a constant. `hal::divide()` replaces the
@@ -400,8 +396,8 @@ There are two ways to make it even faster:
 - **Divide by a power of two, if you can choose.** `hal::divide()` then only has
   to shift the bits. For example, average 8 readings instead of 10.
 - **Convert the value to 32 bits first, if it always fits.** The STM32F103 can
-  divide those by itself, in about 20 cycles, even if the divisor (the number
-  you divide by) isn't a constant.
+  divide those by itself, in about 20 cycles, even if the divisor isn't a
+  constant.
 
 [More measurements](https://github.com/libhal/libhal-util/pull/147)
 
@@ -411,11 +407,11 @@ There are two ways to make it even faster:
 program.**
 
 A driver doesn't know what it's part of, so only the application can decide what
-to do about an error. For example, imagine that an IMU (the sensor that measures
-motion and tilt) stops working. On a phone, the screen doesn't rotate anymore.
-That's annoying, but you can still use the phone. A quadcopter needs its IMU to
-stay level, so it has to switch to a backup plan right away, such as a second
-IMU. The driver throws the same exception in both.
+to do about an error. For example, imagine that an IMU stops working. On a
+phone, the screen doesn't rotate anymore. That's annoying, but you can still use
+the phone. A quadcopter needs its IMU to stay level, so it has to switch to a
+backup plan right away, such as a second IMU. The driver throws the same
+exception in both.
 
 Before you throw an exception, see if you can avoid the error. Try these in
 order:

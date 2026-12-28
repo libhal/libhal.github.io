@@ -17,8 +17,8 @@ Start with the device's datasheet, and find out:
   [`hal::temperature_sensor`][temperature_sensor].
 - **How it's connected.** The TMP102 uses an I2C bus. It has one of four
   addresses, depending on how its ADD0 pin is wired.
-- **How to control it.** Look for its registers (the numbered places in a device
-  that you read and write), and how long each operation takes.
+- **How to control it.** Look for its registers, and how long each operation
+  takes.
 
 Then choose the library that your driver belongs in:
 
@@ -56,13 +56,8 @@ version folder, which is `v2/` in `libhal-sensor`:
 | `v2/tests/tmp102.test.cpp` | Test file (optional) | Checks the driver on your computer. See [Test it](#test-it). |
 | `v2/docs/tmp102.md` | Docs file | The driver's page on the API docs website |
 
-**API** is short for "application programming interface". It's the part of your
-driver that other people's code can use. The **implementation** is the code that
-makes it work, which they don't need to see.
-
-Every C++ file starts with the license header, a comment that says how people
-may use the code. Copy it from another file, and put your name and the current
-year in it.
+Every C++ file starts with the license header. Copy it from another file, and
+put your name and the current year in it.
 
 Then add the driver to two files that already exist. In
 `v2/modules/hal.sensor.cppm`, export the driver's module, so that applications
@@ -162,9 +157,9 @@ private:
   with `/**` or `///`. Show how to use the driver, link to the datasheet, and
   list the exceptions that each function can throw.
 
-If your driver needs a buffer (memory for data, such as received bytes), take a
-`std::span` in the constructor and mark it `[[clang::lifetimebound]]` too. The
-application decides how large the buffer is and where in memory it goes.
+If your driver needs a buffer, take a `std::span` in the constructor and mark it
+`[[clang::lifetimebound]]` too. The application decides how large the buffer is
+and where in memory it goes.
 
 ## ⚙️ Make it work
 
@@ -237,13 +232,12 @@ hal::nanokelvin tmp102::driver_read()
   register.
 - **It waits with [`hal::sleep_for()`][sleep_for]**, so the CPU can run other
   tasks or save power in the meantime. If you have to check the hardware in a
-  loop, always give it a timeout (a time limit). Otherwise a broken device could
-  freeze the whole application.
-- **It uses integers (whole numbers).** Every sensor interface returns integers,
-  and the temperature is in nanokelvin. Avoid floating-point numbers (numbers
-  with a fraction, such as a `float`), even in the middle of a calculation. Many
-  microcontrollers don't have a floating-point unit (FPU), the part of a CPU
-  that does this math, so they do it in software, which is slow.
+  loop, always give it a timeout. Otherwise a broken device could freeze the
+  whole application.
+- **It uses integers.** Every sensor interface returns integers, and the
+  temperature is in nanokelvin. Avoid floating-point numbers, even in the middle
+  of a calculation. Many microcontrollers don't have an FPU, so floating-point
+  operations are implemented in software, which is slow.
 - **Comments say where numbers come from.** Name the section of the datasheet,
   so that a reviewer can check each register, bit and delay.
 
@@ -277,8 +271,8 @@ Handling](../user_guide/error_handling.md) for the types of exceptions.
 
 ## 🧩 Implement several interfaces
 
-If a device needs to implement more than one interface, don't inherit from all
-of them in one class. That's called multiple inheritance:
+If a device needs to implement more than one interface, don't use multiple
+inheritance:
 
 ```cpp
 // ❌ One class that implements every interface
@@ -297,7 +291,7 @@ It causes three problems:
   program, even if nothing calls them.
 
 Instead, the main class doesn't implement any interface. Each one gets its own
-nested class (a class inside a class):
+nested class:
 
 ```cpp
 // ✅ A nested class for each interface. This only shows the accelerometer.
@@ -419,8 +413,7 @@ First, build the library on your computer, from the root of the repository:
 conan build v2 -pr:a hal/tc/llvm-23
 ```
 
-This also runs clang-tidy, a linter (a tool that finds mistakes in code without
-running it), and the library's unit tests.
+This also runs clang-tidy and the library's unit tests.
 
 Then test the driver on real hardware. Nothing else shows that it really works.
 This command compiles your version of the library for the microcontroller on
@@ -454,16 +447,14 @@ isn't forgotten, and put the issue's number in a `TODO` comment:
 
 !!! tip "Don't write unit tests by hand"
 
-    Unit tests are small programs that check your code on your computer. For a
-    driver, they need a mock, which is code that takes the place of an interface
-    and answers like the real device would. These tests can take days to write.
-    They're also hard to get right, because you have to check every assumption
-    against the datasheet.
+    The unit tests for a driver need mocks that answer like the real device
+    would. These tests can take days to write. They're also hard to get right,
+    because you have to check every assumption against the datasheet.
 
-    So we prefer that you have a large language model (LLM) write them. An LLM
-    can make mistakes too, but it's less likely to when the driver is already
-    written, and it's much faster. Give it the datasheet, and tell it to read
-    the [style guide](style.md) and the library's [other
+    So we prefer that you have an LLM write them. An LLM can make mistakes too,
+    but it's less likely to when the driver is already written, and it's much
+    faster. Give it the datasheet, and tell it to read the [style
+    guide](style.md) and the library's [other
     tests](https://github.com/libhal/libhal-sensor/tree/main/v2/tests) first. A
     test looks like this:
 
@@ -552,8 +543,8 @@ To see a whole driver of each kind, look at these:
 !!! tip "Have an LLM update the docs"
 
     It's less likely than a person to forget an API that changed. It doesn't
-    have to come up with anything new. It only reads your diff (the list of what
-    you changed) and puts each change in the right place.
+    have to come up with anything new. It only reads your diff and puts each
+    change in the right place.
 
 Each repository's `CONTRIBUTING.md` has the rest of the steps.
 
