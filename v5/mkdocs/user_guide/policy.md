@@ -54,9 +54,11 @@ driver.
 
 ## 📄 Does libhal support devices without public documentation?
 
-No. A driver for one of these devices could publish confidential information
-from its manufacturer. Other contributors also couldn't maintain the driver,
-because they don't have the documentation that it's based on.
+No, because a driver for one of these devices has two problems:
+
+- The driver could publish confidential information from the manufacturer.
+- Other contributors couldn't maintain the driver, because they don't have the
+  documentation that it's based on.
 
 You can still write a driver for the device in your own library. It can use all
 of libhal's interfaces, just like our drivers do.
@@ -78,11 +80,10 @@ term](../contributor_guide/philosophy.md#d3-safe-reliable).
 
 ## 🙋 What can I do if my device isn't supported?
 
-You can write the driver yourself. [Writing a
-Driver](../contributor_guide/writing_a_driver.md) explains each step, and the
-maintainers help you during the review.
-
-You can also request a driver. Open an issue in the repository of the library
-that the device belongs to, such as
-[libhal-sensor](https://github.com/libhal/libhal-sensor) for a sensor, and
-include a link to the device's datasheet.
+- **Write a driver.** [Writing a
+  Driver](../contributor_guide/writing_a_driver.md) explains each step, and the
+  maintainers help you during the review.
+- **Request a driver.** Open an issue in the repository of the library that the
+  device belongs to, such as
+  [libhal-sensor](https://github.com/libhal/libhal-sensor) for a sensor, and
+  include a link to the device's datasheet.
