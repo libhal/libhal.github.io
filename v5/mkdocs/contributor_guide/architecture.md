@@ -174,8 +174,7 @@ don't depend on the compiler of their operating system or chip vendor.
 of the vendor.**
 
 The files of different chips define the same names with different contents, so a
-program can't use the files of two chips at the same time. Many of these files
-also have licenses that only allow their use with the vendor's own chips.
+program can't use the files of two chips at the same time.
 
 The definitions are based on the public reference manuals, and only contain the
 registers that a driver uses.
