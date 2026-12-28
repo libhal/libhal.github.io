@@ -37,14 +37,20 @@ use this today.
 
 ## 🏭 Does libhal use code from chip vendors?
 
-No. Many chip vendors provide their own libraries (SDKs), but the licenses of
-these libraries often only allow their use with chips from the same vendor. This
-isn't compatible with an open source library that supports chips from every
-vendor.
+No. We want to write each driver once, and use it on as many chips as possible.
+Some vendors make chips that are compatible with another vendor's chips, so the
+same driver can support all of them.
+
+The libraries of chip vendors (SDKs) can prevent this, because parts of them may
+only be used with the vendor's own chips. Two examples are [ST's USB
+library](https://github.com/STMicroelectronics/stm32-mw-usb-device/blob/master/LICENSE.md)
+for STM32 chips and [Nordic's nRF Connect
+SDK](https://github.com/nrfconnect/sdk-nrf/blob/main/LICENSE). With libhal, you
+can switch to a compatible chip without checking the license of each driver.
 
 libhal's drivers are written from the information in public datasheets and
-reference manuals. Other code is only used if its license allows it, such as
-Apache 2.0.
+reference manuals. Other code is only used if its license allows its use with
+every chip, such as Apache 2.0.
 
 ## 📄 Does libhal support devices without public documentation?
 
