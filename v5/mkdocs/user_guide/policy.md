@@ -5,14 +5,19 @@
 **Every change is checked automatically before it's added to libhal.** How we
 test the code depends on what it does:
 
-- **Code that doesn't need hardware** has unit tests, which are small programs
-  that check the code on a computer. The tests of
+- **Code that doesn't need hardware always has unit tests**, which are small
+  programs that check the code on a computer.
   [scatter_span](https://github.com/libhal/scatter_span) and most of
-  [libhal-util](https://github.com/libhal/libhal-util) work this way.
-- **Most drivers** have unit tests that simulate the hardware. The tests for a
-  sensor driver check every message that the driver sends over I2C, and answer
-  with example data from the datasheet. The tests for a microcontroller's
-  drivers can check the values that a driver writes to the registers.
+  [libhal-util](https://github.com/libhal/libhal-util) are tested this way.
+- **Drivers for external devices**, such as sensors and motors, have unit tests
+  that replace each interface that the driver uses with a mock (also called a
+  fake or a stub). This is simple code that takes the place of the real thing.
+  For example, the mock of an I2C bus records every message that a sensor driver
+  sends, and answers with example data from the datasheet.
+- **Drivers for a microcontroller's own peripherals** use registers instead of
+  interfaces. Their unit tests replace the registers with ordinary memory, and
+  check the values that the driver writes to it. Some of these drivers don't
+  have tests yet, and an issue in their repository tracks each one.
 - **Code that needs a specific processor** runs in an emulator, which is a
   program that imitates that processor.
   [libexcept](https://github.com/libhal/libexcept), which makes C++ exceptions
@@ -23,18 +28,30 @@ test the code depends on what it does:
   by compiling small applications with it on Linux, macOS and Windows. Some of
   them are also compiled for Arm Cortex-M processors.
 
-**We use large language models (LLMs) to write the unit tests for drivers.**
-Simulating a device by hand can take weeks, and it's easy to make a wrong
-assumption about how the device behaves. An LLM can write these tests quickly
-from the datasheet and the driver's code, and they're usually accurate. A
-maintainer still reviews them.
+We also plan to use [Renode](https://renode.io), which can simulate a whole
+microcontroller with its peripherals. This will let us test our drivers more
+thoroughly without a board.
+
+**Every driver for an external device has to use interfaces, such as `hal::i2c`,
+and never a concrete class, such as `hal::stm32f1::i2c`.** This policy makes the
+driver [work on any
+platform](../contributor_guide/driver_guidelines.md#works-with-any-platform),
+and it's also what makes the driver testable, because a test can replace an
+interface with a mock.
+
+**We prefer to use large language models (LLMs) to write the unit tests for
+drivers.** Writing them by hand can take most of a day, or up to a week, and
+it's easy to make a wrong assumption about how the device behaves. An LLM can
+write these tests quickly from the datasheet and the driver's code, and they're
+usually accurate. A maintainer still reviews them.
 
 **Reading the tests also shows us whether an API is easy to use.** For example,
 the tests of scatter_span needed too much code to pass a single object to a
-function, so we [added a simpler way to do
-it](https://github.com/libhal/scatter_span/pull/29).
+function. We fixed this in
+[scatter_span#29](https://github.com/libhal/scatter_span/pull/29), which lets
+you pass the object directly.
 
-**Drivers also have to be tested on real hardware**, because a simulation can't
+**Drivers also have to be tested on real hardware**, because a unit test can't
 prove that a driver works with the real device:
 
 - **Drivers for a microcontroller's own peripherals** are tested with the
@@ -42,11 +59,10 @@ prove that a driver works with the real device:
   processor boards. It has a built-in debugger and a logic analyzer, which
   records the signals on the pins. This allows a script to load a test onto the
   microcontroller, run it and check the signals.
-- **Drivers for external devices**, such as sensors and motors, are tested with
-  the device connected to a microcontroller. Each device needs its own setup, so
-  a person has to do this. If a driver hasn't been tested this way yet, its
-  documentation has a warning, and an issue in its repository tracks the missing
-  test.
+- **Drivers for external devices** are tested with the device connected to a
+  microcontroller. Each device needs its own setup, so a person has to do this.
+  If a driver hasn't been tested this way yet, its documentation has a warning,
+  and an issue in its repository tracks the missing test.
 
 We're also looking into running the unit tests, or smaller versions of them, on
 the microcontroller itself.

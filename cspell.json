@@ -144,6 +144,7 @@
     "RDWR",
     "readelf",
     "regs",
+    "renode",
     "riscv",
     "Robotis",
     "rodata",
