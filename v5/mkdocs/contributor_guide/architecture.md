@@ -16,18 +16,54 @@ run time.**
 C++ can also select the driver at compile time, with templates. We use virtual
 functions instead, for these reasons:
 
-- **They need less ROM when a driver is used more than once.** A template copies
-  the whole driver for each type that it's used with. For example, if a sensor
-  driver is a template and a program uses it with two types of I2C bus, the
-  program contains the driver twice, even though only the calls to the bus are
-  different. In our test for a Cortex-M3, that program needed 2,184 bytes with
-  a template, and 1,722 bytes with virtual functions.
+- **They need less ROM when a driver is used more than once.** For example,
+  consider a sensor driver that requires an I2C driver. With virtual functions,
+  the sensor driver is compiled once, and works with every I2C driver. As a
+  template, it's compiled again for each type of I2C driver, so a program that
+  uses two types contains the sensor driver twice.
 - **They cost very little.** Each driver object stores one extra pointer, and
   each call takes a few more clock cycles. For example, setting a pin on an
   STM32F103 at 72 MHz takes about 34 clock cycles with a virtual function, and
   30 with a normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
   with a mock, which is simple code that takes the place of the real driver.
+
+??? example "How much ROM does a template need?"
+
+    This sensor driver requires an I2C driver. With virtual functions, it
+    accepts every I2C driver, and both sensors use the same code:
+
+    ```cpp
+    class my_sensor
+    {
+    public:
+      explicit my_sensor(hal::ref<hal::i2c> p_i2c [[clang::lifetimebound]]);
+      // ...
+    };
+
+    my_sensor sensor1(hardware_i2c);
+    my_sensor sensor2(software_i2c);
+    ```
+
+    If the sensor driver is a template, the compiler creates a copy of it for
+    each type of I2C driver:
+
+    ```cpp
+    template<class I2c>
+    class my_sensor
+    {
+    public:
+      explicit my_sensor(hal::ref<I2c> p_i2c [[clang::lifetimebound]]);
+      // ...
+    };
+
+    my_sensor<hal::stm32f1::polled_i2c> sensor1(hardware_i2c);
+    my_sensor<hal::bit_bang_i2c> sensor2(software_i2c);
+    ```
+
+    In our test for a Cortex-M3, one copy of a sensor driver takes about 850
+    bytes. The program with virtual functions contains one copy. The program
+    with the template contains two, which take about 1,700 bytes.
 
 A template can be faster if the call is inlined, which means that the compiler
 replaces the call with the code of the function. That's why we allow templates
