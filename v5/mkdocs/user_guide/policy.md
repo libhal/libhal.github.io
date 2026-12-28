@@ -36,8 +36,10 @@ exist yet, so you can't do this today.
 
 **Sometimes. It depends on the license of the code.** For example,
 [libhal-picosdk](https://github.com/libhal/libhal-picosdk) is built on the [Pico
-SDK](https://github.com/raspberrypi/pico-sdk) from Raspberry Pi, which has an
-open source license. It only supports libhal 4 for now.
+SDK](https://github.com/raspberrypi/pico-sdk) from Raspberry Pi. Its license is
+[BSD-3-Clause](https://github.com/raspberrypi/pico-sdk/blob/master/LICENSE.TXT),
+which allows its use with every chip. libhal-picosdk only supports libhal 4 for
+now.
 
 **We don't use vendor code that may only run on the vendor's own chips.** [ST's
 USB
