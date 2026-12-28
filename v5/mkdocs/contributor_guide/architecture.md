@@ -110,7 +110,8 @@ its own implementation,
 it requires about 3.6 kB of ROM, and throws an exception about 14 times faster
 than LLVM's default implementation.
 
-With LLVM 23 on a 32-bit Arm processor, libexcept needs this much RAM:
+With LLVM 23 on an Arm Cortex-M processor without an FPU, libexcept needs this
+much RAM:
 
 | Purpose | Size | Needed |
 | --- | --- | --- |
@@ -124,6 +125,8 @@ With LLVM 23 on a 32-bit Arm processor, libexcept needs this much RAM:
   and the exception object. The largest one in libhal is `hal::out_of_range`,
   which takes 36 bytes. The sum is rounded up for 8-byte alignment. With LLVM's
   default implementation, the header alone takes 128 bytes.
+- **With an FPU, each thread needs another 64 bytes**, because libexcept also
+  has to restore the floating-point registers `d8` to `d15`.
 
 **We consider this an acceptable minimum for every application that uses
 libhal.** An application with one thread needs 324 bytes of RAM, and each
