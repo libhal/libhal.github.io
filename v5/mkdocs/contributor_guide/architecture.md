@@ -72,10 +72,11 @@ used coroutines, but they were removed for two reasons:
 - **Every function that takes part in the suspension has to be a coroutine.** To
   wait for a coroutine, a function uses `co_await`, which makes that function a
   coroutine as well. A normal function can also call a coroutine, but it then
-  has to resume the coroutine itself until it's done. For example, to run other
-  code while a sensor driver waits for the I2C bus, the function of the I2C
-  driver, the function of the sensor driver and the function that calls it would
-  all be coroutines.
+  has to resume the coroutine itself until it's done. For example, an
+  application needs to run other code while a sensor driver waits for the I2C
+  bus. Three functions would have to become coroutines for this. These are the
+  function of the I2C driver, the function of the sensor driver, and the
+  function that awaits the result of the sensor driver.
 - **Each coroutine has a cost.** It needs memory for its state, and additional
   code to suspend and resume it. For example, the size of our USB demo decreased
   from 64 kB to 41 kB when we removed the coroutines.
