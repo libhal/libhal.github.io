@@ -74,10 +74,13 @@ used coroutines, but they were removed for two reasons:
 - **They increase the size of programs.** For example, the size of our USB
   demo decreased from 64 kB to 41 kB when we removed them.
 
-In the current design, a driver calls `hal::sleep_for()` or waits for a
-`hal::notifier`. On a small microcontroller, this puts the processor to sleep.
-With an operating system, it allows other threads to run. The code of the driver
-is the same in both cases.
+In the current design, a driver only specifies what it's waiting for. It calls
+`hal::sleep_for()` to wait for an amount of time, and uses a `hal::notifier` to
+wait for an event, such as an interrupt. How the program waits is determined by
+a **waiter**, which the application selects. For example, a waiter can put the
+processor to sleep until the next interrupt, or use an operating system to run
+other threads. It can also do both, by putting the processor to sleep when every
+thread is waiting. The code of the driver is the same in all of these cases.
 
 [How Waiting Works](../user_guide/waiting.md) explains the details.
 
