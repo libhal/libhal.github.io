@@ -69,10 +69,16 @@ run a callback when the operation is complete, or it could be a coroutine, which
 is a function that can be suspended and resumed. An early version of libhal 5
 used coroutines, but they were removed for two reasons:
 
-- **They affect all of the calling code.** If a driver function is a coroutine,
-  every function that calls it has to be a coroutine too.
-- **They increase the size of programs.** For example, the size of our USB
-  demo decreased from 64 kB to 41 kB when we removed them.
+- **Every function that takes part in the suspension has to be a coroutine.** To
+  wait for a coroutine, a function uses `co_await`, which makes that function a
+  coroutine as well. A normal function can also call a coroutine, but it then
+  has to resume the coroutine itself until it's done. For example, to run other
+  code while a sensor driver waits for the I2C bus, the function of the I2C
+  driver, the function of the sensor driver and the function that calls it would
+  all be coroutines.
+- **Each coroutine has a cost.** It needs memory for its state, and additional
+  code to suspend and resume it. For example, the size of our USB demo decreased
+  from 64 kB to 41 kB when we removed the coroutines.
 
 In the current design, a driver only specifies what it's waiting for. It calls
 `hal::sleep_for()` to wait for an amount of time, and uses a `hal::notifier` to
