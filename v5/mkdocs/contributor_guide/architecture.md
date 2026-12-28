@@ -44,18 +44,18 @@ and how libhal's interfaces are designed.
 Almost every operation can fail. For example, a pin can belong to another chip
 that's connected over I2C, so even turning on an LED can result in an error. If
 every function returned an error code, all of the code between the driver and
-the application would have to check for errors and pass them on, even if it
-can't handle them.
+the application would have to check for errors and pass them on.
 
 With exceptions, only the code that detects the error and the code that handles
 it are involved. The code in between remains simple, and has no additional cost
 if there is no error.
 
-Exceptions are often avoided on microcontrollers, because the implementations of
-most compilers are large and slow. libhal has its own implementation,
-[libexcept](https://github.com/libhal/libexcept#performance). For example, on an
-STM32F103, it requires about 3.6 kB, and throws an exception about 14 times
-faster than the compiler's own implementation.
+Exceptions are often avoided on microcontrollers, because the default
+implementations of compilers such as LLVM and GCC are large and slow. libhal has
+its own implementation,
+[libexcept](https://github.com/libhal/libexcept#performance). On the STM32F103,
+it requires about 3.6 kB of ROM and 196 bytes of RAM, and throws an exception
+about 14 times faster than LLVM's default implementation.
 
 [Error Handling Guidelines](error_handling.md) explains how to use them.
 
@@ -64,30 +64,29 @@ faster than the compiler's own implementation.
 **A libhal function returns when its operation is complete. The application
 determines what the processor does in the meantime.**
 
-There are alternatives to this design. A function could return immediately and
-run a callback when the operation is complete, or it could be a coroutine, which
-is a function that can be suspended and resumed. An early version of libhal 5
-used coroutines, but they were removed for two reasons:
+There are alternatives to this design. A function could register a callback,
+which is called when the operation is complete, and return immediately. It could
+also be a coroutine, which is a function that can be suspended and resumed. An
+early version of libhal 5 used coroutines, but they were removed for two
+reasons:
 
 - **Every function that takes part in the suspension has to be a coroutine.** To
   wait for a coroutine, a function uses `co_await`, which makes that function a
   coroutine as well. A normal function can also call a coroutine, but it then
-  has to resume the coroutine itself until it's done. For example, an
-  application needs to run other code while a sensor driver waits for the I2C
-  bus. Three functions would have to become coroutines for this. These are the
-  function of the I2C driver, the function of the sensor driver, and the
-  function that awaits the result of the sensor driver.
-- **Each coroutine has a cost.** It needs memory for its state, and additional
-  code to suspend and resume it. For example, the size of our USB demo decreased
-  from 64 kB to 41 kB when we removed the coroutines.
+  has to resume the coroutine itself until it's done, and determine what to do
+  in the meantime.
+- **Each coroutine has a cost.** The compiler makes a coroutine larger than a
+  normal function, because it generates additional code to suspend, resume and
+  destroy it. A coroutine also needs RAM to store its state while it's
+  suspended. For example, the size of our USB demo decreased from 64 kB to 41 kB
+  when we removed the coroutines.
 
 In the current design, a driver only specifies what it's waiting for. It calls
 `hal::sleep_for()` to wait for an amount of time, and uses a `hal::notifier` to
 wait for an event, such as an interrupt. How the program waits is determined by
 a **waiter**, which the application selects. For example, a waiter can put the
 processor to sleep until the next interrupt, or use an operating system to run
-other threads. It can also do both, by putting the processor to sleep when every
-thread is waiting. The code of the driver is the same in all of these cases.
+other threads. The code of the driver is the same in both cases.
 
 [How Waiting Works](../user_guide/waiting.md) explains the details.
 
@@ -97,8 +96,9 @@ thread is waiting. The code of the driver is the same in all of these cases.
 function to the driver. The driver only stores the address of the object.**
 
 libhal 4 used `hal::callback`, which stores a copy of a function or lambda. Its
-size is fixed, so every driver had to reserve enough memory for the largest
-supported lambda, and a lambda with too many captures didn't compile.
+size was fixed, to avoid dynamic memory allocation. Every driver had to reserve
+enough memory for the largest supported lambda, and a lambda with too many
+captures didn't fit, so it wouldn't compile.
 
 A callback object can have any size, and the application determines where it's
 stored. In return, it must exist for as long as the interrupt can call it. The
@@ -123,7 +123,7 @@ Guidelines](driver_guidelines.md#integers).
 **The type of a value includes its unit, which is implemented with
 [mp-units](https://github.com/mpusz/mp-units).**
 
-For example, a `hal::hertz` can't be used as a value in kilohertz or volts by
+For example, a `hal::hertz` can't be used or passed as a value in volts by
 mistake, because the program doesn't compile. This prevents errors that are
 otherwise difficult to detect, and has no cost at run time.
 
@@ -175,8 +175,7 @@ support their own chips. With Conan, every developer uses the same compiler and
 the same settings on every computer.
 
 The packages are compiled for each supported processor, so building an
-application only compiles the code of the application. Early versions of libhal
-4 didn't have precompiled packages, so every library had to be compiled too.
+application only compiles the code of the application.
 
 ## ✨ Modern C++
 
