@@ -73,8 +73,8 @@ that have a public datasheet**, for two reasons:
 **Yes. You can sell products that use libhal, and you don't have to publish your
 own code.** libhal has the [Apache 2.0
 license](https://github.com/libhal/libhal/blob/main/LICENSE), which allows
-commercial use. Read the license for its exact requirements. For example, you
-have to include a copy of it with your product.
+commercial use. You have to include a copy of the license with your product, for
+example in its manual or on a screen that lists the licenses.
 
 ## 🛟 Is libhal safe enough for medical devices or cars?
 
