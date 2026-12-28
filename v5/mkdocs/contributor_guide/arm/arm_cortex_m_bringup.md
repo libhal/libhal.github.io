@@ -61,7 +61,7 @@ libc=custom
 ```
 
 Set `arch` to your chip's processor, such as `cortex-m0plus` or `cortex-m4f`.
-The `f` indicates that the processor has floating-point hardware.
+The `f` indicates that the processor has an FPU.
 
 Then, create a file for each chip. For example, this is `stm32f103c8`:
 
@@ -72,9 +72,8 @@ Then, create a file for each chip. For example, this is `stm32f103c8`:
 
 ## 2️⃣ The linker script
 
-The linker places the code and data of a program in memory, so it requires the
-addresses and sizes of the chip's memory. The linker scripts are in
-`v2/linker_scripts/`. For example, this is `stm32f10xx8.ld`:
+The linker script specifies the addresses and sizes of the chip's memory. The
+scripts are in `v2/linker_scripts/`. For example, this is `stm32f10xx8.ld`:
 
 ```text
 __libhal_flash = 0x08000000;
@@ -165,10 +164,10 @@ Implement two functions in `clock.cppm`:
 
 !!! warning "Configure the flash memory first"
 
-    Flash memory is often slower than the processor. Before the clock frequency
-    is increased, configure the number of cycles that the processor waits for
-    the flash memory (**wait states**). Otherwise, the processor reads incorrect
-    instructions, which causes unpredictable crashes.
+    Flash memory is often slower than the processor. Before you increase the
+    clock frequency, configure the **wait states** of the flash memory.
+    Otherwise, the processor reads incorrect instructions, which causes
+    unpredictable crashes.
 
 ## 6️⃣ The drivers
 
@@ -198,15 +197,13 @@ already provided in `hal::cortex_m`:
 | Interrupts | `initialize_interrupts()`, `enable_interrupt()` |
 | A timer | `systick_timer` |
 | A clock, on a Cortex-M3 or later | `dwt_counter` |
-| Waiting | `wfi_waiter` |
+| A waiter | `wfi_waiter` |
 | Restarting the chip | `reset()` |
 
 ### Drivers that use DMA
 
-[DMA](../../education/dma.md) transfers data without using the processor.
-
-The DMA chapter of the chip's reference manual contains the information that a
-DMA driver requires:
+The [DMA](../../education/dma.md) chapter of the chip's reference manual
+contains the information that a DMA driver requires:
 
 1. The number of channels, and the peripherals that each channel supports
 2. The registers for the source, the destination and the length
@@ -219,8 +216,8 @@ Implement a class that claims a channel in its constructor, and releases it in
 its destructor. [`hal::stm32f1::dma_channel`][dma_channel] is a good example
 ([source](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32f1/dma.cppm)).
 
-For example, here is how a driver uses this class to transmit a buffer, and wait
-until the transfer is complete:
+For example, here is how a driver uses this class to transmit a buffer, and
+block until the transfer is complete:
 
 ```cpp
 void my_driver::send(std::span<hal::byte const> p_data)
@@ -255,10 +252,10 @@ void my_driver::send(std::span<hal::byte const> p_data)
 ??? question "Does DMA work with the processor's cache?"
 
     Many small microcontrollers, such as the STM32F1, have no cache, so this
-    isn't an issue. Larger processors, such as the Cortex-M7, store copies of
-    the memory in a cache, which the DMA controller can't access. A driver for
-    these processors has to write the cache back to memory before it transmits,
-    and invalidate the cache after it receives.
+    isn't an issue. Larger processors, such as the Cortex-M7, have a data cache
+    that isn't coherent with the DMA controller. A driver for these processors
+    has to clean the cache before it transmits, and invalidate it after it
+    receives.
 
 ## 7️⃣ Test it with the demos
 
