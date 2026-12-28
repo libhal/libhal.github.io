@@ -194,12 +194,13 @@ Guide](style.md#s46-versioned-inline-namespaces) has the rules.
 
 ## 🧪 Tests
 
-**The most important test of a driver is performed on real hardware.** Unit
-tests are used for code that doesn't depend on hardware, such as calculations.
+**Unit tests check our code on a computer, and drivers are also tested on real
+hardware.** The unit tests for a driver simulate the hardware that it controls.
 They're written with [Boost.UT](https://github.com/boost-ext/ut), because it's
-small, compiles quickly and doesn't use macros.
+small, compiles quickly and doesn't use macros. The
+[policies](../user_guide/policy.md) explain how each kind of code is tested.
 
-All of the libraries use the same automated checks, which are defined in the
+Most of the libraries use the same automated checks, which are defined in the
 [ci](https://github.com/libhal/ci) repository, so an improvement applies to
 every library.
 
