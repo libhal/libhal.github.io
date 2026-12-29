@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" role="img" aria-labelledby="electrical-mosfet-title" class="electrical-mosfet">
+  <title id="electrical-mosfet-title">An N-channel MOSFET as a symbol, and as a switch in series with a small resistor. With 0 volts on the gate, the switch between the drain and the source is open. With 3.3 volts on the gate, it is closed, and the resistor has 48 milliohms.</title>
+  <style>
+    .electrical-mosfet { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-mosfet .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-mosfet .middle { text-anchor: middle; }
+    .electrical-mosfet .end { text-anchor: end; }
+    .electrical-mosfet .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-mosfet .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-mosfet .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-mosfet .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-mosfet .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-mosfet .arrow { fill: #e53935; }
+    .electrical-mosfet .arrow-low { fill: #1e88e5; }
+  </style>
+  <text class="name" x="104" y="16">Gate at 0 V: off</text>
+  <text class="middle" x="44" y="38">Symbol</text>
+  <text class="middle" x="164" y="38">Acts like</text>
+  <path class="high" d="M64 60V88H48"/><path class="low" d="M64 152V124H48M48 106H64V124"/>
+  <path class="part" stroke-width="3" d="M48 81V95M48 99V113M48 117V131"/><path class="part" stroke-width="3" d="M41 84V128"/>
+  <path class="low" d="M40 106H18"/><path d="M49 106L58 101V111Z" fill="#1e88e5"/>
+  <text class="end" x="34" y="98">Gate</text><text class="middle" x="64" y="55">Drain</text><text class="middle" x="64" y="168">Source</text>
+  <path class="high" d="M164 60V76"/><circle cx="164" cy="78" r="4" fill="#e53935"/><circle cx="164" cy="98" r="4" fill="#1e88e5"/><path class="off" d="M163 96L151 78"/><path class="low" d="M164 98V106M164 128V152"/>
+  <rect x="155" y="104" width="18" height="28" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle" x="164" y="55">Drain</text><text class="middle" x="164" y="168">Source</text>
+  <text class="name" x="316" y="16">Gate at 3.3 V: on</text>
+  <text class="middle" x="256" y="38">Symbol</text>
+  <text class="middle" x="376" y="38">Acts like</text>
+  <path class="low" d="M276 60V88H260"/><path class="low" d="M276 152V124H260M260 106H276V124"/>
+  <path class="part" stroke-width="3" d="M260 81V95M260 99V113M260 117V131"/><path class="part" stroke-width="3" d="M253 84V128"/>
+  <path class="high" d="M252 106H230"/><path d="M261 106L270 101V111Z" fill="#1e88e5"/>
+  <text class="end" x="246" y="98">Gate</text><text class="middle" x="276" y="55">Drain</text><text class="middle" x="276" y="168">Source</text>
+  <path class="low" d="M376 60V78"/><path class="low" d="M376 78V96M376 128V152"/><circle cx="376" cy="78" r="4" fill="#1e88e5"/><circle cx="376" cy="98" r="4" fill="#1e88e5"/>
+  <text x="392" y="123">48 mΩ</text>
+  <rect x="367" y="104" width="18" height="28" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle" x="376" y="55">Drain</text><text class="middle" x="376" y="168">Source</text>
+</svg>

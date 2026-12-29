@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="electrical-voltage-divider-title" class="electrical-voltage-divider">
+  <title id="electrical-voltage-divider-title">A voltage divider. Two 10 kiloohm resistors are connected in series between a 3.3 volt supply and ground. The voltage drops by 1.65 volts across each resistor, so the point in the middle is at 1.65 volts.</title>
+  <style>
+    .electrical-voltage-divider { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-voltage-divider .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-voltage-divider .middle { text-anchor: middle; }
+    .electrical-voltage-divider .end { text-anchor: end; }
+    .electrical-voltage-divider .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-voltage-divider .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-voltage-divider .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-voltage-divider .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-voltage-divider .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-voltage-divider .arrow { fill: #e53935; }
+    .electrical-voltage-divider .arrow-low { fill: #1e88e5; }
+    .electrical-voltage-divider .dim { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .electrical-voltage-divider .big { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-voltage-divider-t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+    <linearGradient id="electrical-voltage-divider-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#82618d"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="100" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="56" y="25">Supply: 3.3 V</text>
+  <path class="high" d="M106 20H150V42"/>
+  <rect x="140" y="42" width="20" height="46" fill="url(#electrical-voltage-divider-t)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" d="M150 88V142M108 115H150"/><circle cx="150" cy="115" r="5" fill="#82618d"/>
+  <rect x="6" y="101" width="102" height="28" rx="4" fill="#82618d"/><text class="middle" style="fill:#fff" x="57" y="120">Middle: 1.65 V</text>
+  <rect x="140" y="142" width="20" height="46" fill="url(#electrical-voltage-divider-b)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="low" d="M150 188V212M134 212H166M140 218H160M146 224H154"/>
+  <text class="end" x="130" y="70">10 kΩ</text><text class="end" x="130" y="170">10 kΩ</text>
+  <text class="end" x="126" y="222">Ground: 0 V</text>
+  <path class="dim" d="M176 20H188M182 20V115M176 115H188M182 115V210M176 210H188"/>
+  <text class="big" x="196" y="64">1.65 V</text><text x="196" y="81">Upper resistor</text>
+  <text class="big" x="196" y="162">1.65 V</text><text x="196" y="179">Lower resistor</text>
+  <path class="dim" d="M334 20H346M340 20V210M334 210H346"/>
+  <text class="big" x="354" y="112">3.3 V</text><text x="354" y="129">In total</text>
+</svg>

@@ -9,6 +9,7 @@
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🔌 Hardware
+  - [Electrical Basics](hardware/electrical_basics.md)
   - [GPIO](hardware/gpio.md)
   - [Finding Your Pins](hardware/pins.md)
   - [PWM](hardware/pwm.md)
