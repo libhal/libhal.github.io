@@ -232,9 +232,10 @@ void my_spi::driver_transfer(/* ... */)
   });
 
   start_transfer();
+  auto limit = operation.start_timeout(10ms);  // The 10 ms start here
   while (not is_finished()) {
-    // Wait for notify(), but give up after 10 ms
-    if (not operation.block_for(10ms)) {
+    // Wait for notify(), but give up when the 10 ms are over
+    if (not operation.block_until(limit)) {
       throw hal::timed_out(this);
     }
   }
@@ -254,7 +255,8 @@ function returns and also if it throws an exception, so the interrupt is never
 left on by accident.
 
 The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up.
+is done. Always check the hardware again after waking up. The time limit covers
+the whole loop, however many times the function wakes up.
 [How Waiting Works](../user_guide/waiting.md) explains each part of this
 example.
 

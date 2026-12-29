@@ -142,8 +142,10 @@ bool wait_for_press(hal::edge_triggered_interrupt& p_button,
   // Turn on the button's interrupt
   auto const subscription = p_button.on_trigger(press);
 
+  // The time limit starts here
+  auto limit = waiting.start_timeout(p_time_limit);
   while (not press.happened) {
-    if (not waiting.block_for(p_time_limit)) {
+    if (not waiting.block_until(limit)) {
       return false;
     }
   }
@@ -167,17 +169,17 @@ use an operating system. The code is the same either way.
 - **The `scope` comes before the interrupt is turned on.** The
   [`hal::notifier::scope`][scope] is what connects the notifier to the code
   that's waiting. Until it exists, `notify()` does nothing.
-- **The wait is in a loop.** `block_for()` can return early, for example because
-  of a leftover notification. So always check whether the event really happened,
-  and keep waiting if it didn't.
+- **The wait is in a loop.** `block_until()` can return early, for example
+  because of a leftover notification. So always check whether the event really
+  happened, and keep waiting if it didn't.
 - **There's a time limit.** Without one, a broken wire would stop your program
-  forever. `block_for()` returns `false` when the time is up. If waiting forever
-  is what you want, use `block()`.
-- **Each call to `block_for()` starts the time limit over.** That's fine here,
-  because every press ends the wait. But if your interrupt also fires for other
-  reasons, it could wake this loop again and again, and the time would never run
-  out. In that case, use a `hal::steady_clock` to work out when to give up, and
-  only wait for the time that's left.
+  forever. `block_until()` returns `false` when the time is up. If waiting
+  forever is what you want, use `block()`.
+- **The time limit starts before the loop.** `start_timeout()` starts the time,
+  and `block_until()` waits for what's left of it. So the limit covers the whole
+  wait, even if something wakes this loop again and again. `block_for()` starts
+  its time over on each call, so in a loop like this one, the time might never
+  run out.
 - **The interrupt is turned off at the end.** `subscription` does that when the
   function returns, so the `scope` doesn't have to. `no_disarm` says so. In a
   driver, the `scope` usually does it, as the next section shows.
@@ -214,8 +216,8 @@ the waiter directly.
 
 After waking up, the driver reads the hardware's registers to check that all of
 the data was sent. As with the button, waking up doesn't prove it, because
-`block_for()` can return early. If the transfer isn't done, the driver goes back
-to waiting.
+`block_until()` can return early. If the transfer isn't done, the driver goes
+back to waiting.
 
 In code:
 
@@ -230,8 +232,9 @@ void my_spi::driver_transfer(/* ... */)
   enable_interrupt();
   start_transfer();
 
+  auto limit = operation.start_timeout(10ms);
   while (not is_finished()) {
-    if (not operation.block_for(10ms)) {
+    if (not operation.block_until(limit)) {
       throw hal::timed_out(this);
     }
   }
@@ -272,9 +275,10 @@ has the rules for drivers, including how to choose a time limit.
 ## 🧩 Write your own waiter
 
 If your platform or operating system has no waiter yet, write a class that
-implements [`hal::blocking_waiter`][blocking_waiter]. It has five functions:
-sleep for a time, wait for a notification with and without a time limit, notify,
-and clear a leftover notification. Install it with
+implements [`hal::blocking_waiter`][blocking_waiter]. It has six functions:
+sleep for a time, wait for a notification, start a time limit, wait for a
+notification until that limit, notify, and clear a leftover notification.
+Install it with
 [`hal::set_waiter_provider()`][set_waiter_provider].
 
 The source code of [`hal::cortex_m::wfi_waiter`][wfi_source] and the
