@@ -83,7 +83,7 @@ contain an implementation that uses a
 [`hal::stm32f1::dma_channel`][dma_channel].
 
 To use DMA in your own driver, see [Drivers that use
-DMA](../contributor_guide/arm/arm_cortex_m_bringup.md#drivers-that-use-dma).
+DMA](../contributor_guide/driver_guidelines.md#drivers-that-use-dma).
 
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
 [memory_copier]: https://libhal.github.io/api/libhal/main/memory_copier.html#_CPPv4N3hal13memory_copierE
