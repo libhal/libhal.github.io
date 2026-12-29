@@ -735,8 +735,9 @@ void my_driver::send(std::span<hal::byte const> p_data)
       // Notified when the transfer is completed or has failed
       m_notifier);
 
-    // The expected duration at the current clock rate, with some margin
-    auto const time_limit = 2 * transfer_time(part.size());
+    // The time limit starts here. It's the expected duration at the current
+    // clock rate, with some margin.
+    auto limit = operation.start_timeout(2 * transfer_time(part.size()));
 
     while (m_dma.remaining() != 0) {
       if (m_dma.failed()) {
@@ -744,7 +745,8 @@ void my_driver::send(std::span<hal::byte const> p_data)
       }
       // Blocks until the notification, so this loop doesn't poll. The loop is
       // needed because a notification can also be from an earlier operation.
-      if (not operation.block_for(time_limit)) {
+      // The time limit applies to the whole loop, not to each notification.
+      if (not operation.block_until(limit)) {
         throw hal::timed_out(this);
       }
     }
@@ -828,8 +830,9 @@ void my_driver::send(std::span<hal::byte const> p_data)
 
     // Blocks until the interrupt reports that the FIFO is empty
     enable_fifo_interrupt();
+    auto limit = operation.start_timeout(m_fifo_time_limit);
     while (not is_fifo_empty()) {
-      if (not operation.block_for(m_fifo_time_limit)) {
+      if (not operation.block_until(limit)) {
         throw hal::timed_out(this);
       }
     }
