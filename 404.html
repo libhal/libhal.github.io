@@ -182,7 +182,7 @@
     .device a:hover, .device a:focus-visible { border-color: var(--sda); outline: 2px solid var(--sda); }
 
     .missing > * { background: none; border-style: dashed; }
-    .missing small { color: var(--error); }
+    .missing small { color: var(--error); font-size: .8rem; }
 
     /* The question that the logo sends to the missing page */
     .question {
@@ -285,7 +285,7 @@
       <li class="wire scl from-logo" aria-hidden="true"></li>
       <li class="question" aria-hidden="true"></li>
       <li class="device missing">
-        <div><strong><code id="address">This page</code></strong><small><code>hal::no_such_device</code></small></div>
+        <div><strong><code id="address">This page</code></strong><small><code>hal::<wbr>no_such_file_or_directory</code></small></div>
       </li>
       <li class="device">
         <a href="/latest/"><strong>📖 Docs</strong><small>Guides, hardware and rules</small></a>
@@ -302,7 +302,7 @@
     const answers = [
       "I asked again. Still no answer.",
       "The bus works fine. That page just isn't on it.",
-      "Have you tried turning the page off and on again?",
+      "Are you sure that's the right address? All I get is a NACK.",
       "I'm sorry, Dave. I'm afraid I can't find that page.",
     ];
     let next = 0;
