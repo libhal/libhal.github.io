@@ -333,6 +333,38 @@ ctrl_reg4 = (ctrl_reg4 & ~0b0011'0000) | (0b01 << 4);
 Without clearing the field first, any bits that were 1 before would still be 1.
 In this example, the field would contain `0b11`, which is ±16 g.
 
+## 🔗 **Joining Bytes:** Numbers larger than 8 bits
+
+Sensors transmit a measurement as separate bytes if it has more than 8 bits. To
+join two bytes, shift the high byte to the left by 8 bits, and combine it with
+the low byte:
+
+```cpp
+hal::u16 const raw = static_cast<hal::u16>((high << 8) | low);
+```
+
+The datasheet states which byte is transmitted first.
+
+### **Negative Numbers:** Two's complement
+
+Most sensors store negative numbers in a format called **two's complement**, in
+which the highest bit is 1 if the number is negative. C++ uses the same format,
+so a 16-bit measurement only needs to be converted to a signed type:
+
+```cpp
+auto const acceleration = static_cast<hal::i16>(raw);
+```
+
+Some measurements have fewer bits, such as 12. After joining the bytes, use
+`hal::sign_extend()` to convert the number, as explained in [Sign
+Extension](#sign-extension-converting-a-signed-field):
+
+```cpp
+// The high byte contains bits 11 to 4, and the low byte bits 3 to 0
+hal::u16 const raw = static_cast<hal::u16>((high << 4) | (low >> 4));
+hal::i16 const acceleration = hal::sign_extend<12>(raw);
+```
+
 ## 🧰 **libhal's Helpers:** Fields with names
 
 Shifts and masks are easy to get wrong, and hard to read. libhal-util includes
@@ -419,38 +451,6 @@ hal::bit_modify(output).set<led>().clear<buzzer>();
 
 An application rarely needs this, because libhal's drivers control the registers
 for you.
-
-## 🔗 **Joining Bytes:** Numbers larger than 8 bits
-
-Sensors transmit a measurement as separate bytes if it has more than 8 bits. To
-join two bytes, shift the high byte to the left by 8 bits, and combine it with
-the low byte:
-
-```cpp
-hal::u16 const raw = static_cast<hal::u16>((high << 8) | low);
-```
-
-The datasheet states which byte is transmitted first.
-
-### **Negative Numbers:** Two's complement
-
-Most sensors store negative numbers in a format called **two's complement**, in
-which the highest bit is 1 if the number is negative. C++ uses the same format,
-so a 16-bit measurement only needs to be converted to a signed type:
-
-```cpp
-auto const acceleration = static_cast<hal::i16>(raw);
-```
-
-Some measurements have fewer bits, such as 12. After joining the bytes, use
-`hal::sign_extend()` to convert the number, as explained in [Sign
-Extension](#sign-extension-converting-a-signed-field):
-
-```cpp
-// The high byte contains bits 11 to 4, and the low byte bits 3 to 0
-hal::u16 const raw = static_cast<hal::u16>((high << 4) | (low >> 4));
-hal::i16 const acceleration = hal::sign_extend<12>(raw);
-```
 
 ## 🔧 **Troubleshooting:** When something goes wrong
 
