@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  GitHub Pages shows this page for every address that doesn't exist. static.yml
+  copies it to the root of the site, next to the folders of the docs versions.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found - libhal</title>
+  <script>
+    // Older links to the docs have no version in them, such as
+    // /getting_started/. Send them to the same page of the latest version.
+    const docs = [
+      "contributor_guide",
+      "education",
+      "getting_started",
+      "hardware",
+      "project_information",
+      "user_guide",
+    ];
+    const path = window.location.pathname;
+    const rest = window.location.search + window.location.hash;
+
+    if (docs.includes(path.split("/")[1])) {
+      window.location.replace("/latest" + path + rest);
+    } else if (path.startsWith("/latest/api/")) {
+      // The API docs were part of the main docs before they got their own site.
+      window.location.replace("/api/");
+    }
+  </script>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+      margin: 15vh auto 0;
+      max-width: 32rem;
+      padding: 0 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p>This page doesn't exist. It may have moved. You can look for it here:</p>
+  <ul>
+    <li><a href="/latest/">libhal docs</a></li>
+    <li><a href="/api/">API docs</a></li>
+  </ul>
+</body>
+</html>
