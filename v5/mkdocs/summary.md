@@ -21,6 +21,7 @@
   - [SPI](hardware/spi.md)
   - [CAN Bus](hardware/can.md)
   - [DMA](hardware/dma.md)
+  - [Bit Masking](hardware/bitmasking.md)
 - 📚 Contributing
   - Start Here
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
