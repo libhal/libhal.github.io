@@ -120,8 +120,15 @@ The parentheses around `leds & 0b0010'0000` are required, because C++ evaluates
 ### **Shifting:** Creating a mask from a position
 
 The shift operators move all of the bits to the left (`<<`) or to the right
-(`>>`). `1U << 5` moves a 1 to position 5, which is the same as `0b0010'0000`.
-This is easier to read if the datasheet lists the position of a bit:
+(`>>`). The positions that become empty are filled with 0. For example,
+`1U << 5` moves a 1 from bit 0 to bit 5. The picture shows the lowest 8 bits:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-shift.svg"
+</figure>
+
+The result is the same as `0b0010'0000`, but it's easier to read if the
+datasheet lists the position of a bit:
 
 ```cpp
 leds |= 1U << 5;     // Turns on LED 5
