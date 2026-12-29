@@ -18,7 +18,7 @@ Two properties determine how closely the output follows the ideal signal:
 
 - The **resolution** is the number of different voltages that the DAC can
   output. A 12-bit DAC has 4,096 levels. With a 3.3 V reference, they're about
-  0.8 mV apart.
+  800 µV (microvolts) apart.
 - The **sample rate** is how many numbers are written per second. A higher rate
   results in shorter steps.
 
