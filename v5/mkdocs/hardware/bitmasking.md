@@ -187,7 +187,8 @@ of 0, so its highest positions are filled with zeros.
 ### **Lost Bits:** Why shifting back doesn't restore them
 
 A bit that's shifted out isn't stored anywhere. If you shift the number back,
-the empty positions are filled with 0, and not with the original bits:
+the empty positions are filled with 0, and not with the original bits. In the
+following picture, the original bits are orange, and the new zeros are blue:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/bits-shift-back.svg"
@@ -199,8 +200,9 @@ hal::u8 const left = static_cast<hal::u8>(bits << 3);  // 0b1000'1000
 hal::u8 const back = static_cast<hal::u8>(left >> 3);  // 0b0001'0001
 ```
 
-If you need the original number later, keep it in its own variable, like `bits`
-in this example.
+The five lowest bits are back at their original positions, but the three highest
+ones are gone. If you need the original number later, keep it in its own
+variable, like `bits` in this example.
 
 Losing bits can also be useful. For example, a right shift removes the bits
 below a field, which is the first step in [reading a
@@ -222,6 +224,44 @@ hal::u16 const wide = static_cast<hal::u16>(bits << 3);  // 0b101'1000'1000
     A `hal::u32` isn't converted to a larger type, so bits that move beyond bit
     31 are lost immediately. In a right shift, the lowest bits are always lost
     immediately, regardless of the type.
+
+### **Sign Extension:** Converting a signed field
+
+Shifting left and back is also useful for signed numbers that have an unusual
+size. For example, many sensors and ADCs provide a signed 12-bit measurement in
+a 16-bit register. Its sign bit is bit 11, but the sign bit of a `hal::i16` is
+bit 15. Without a conversion, your program would read the measurement in the
+following picture as 2,854 instead of -1,242.
+
+Converting it is called **sign extension**. Shift the number to the left until
+its sign bit is the highest bit, and then use an arithmetic right shift to move
+it back:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-sign-extend.svg"
+</figure>
+
+```cpp
+auto const top = static_cast<hal::i16>(raw << 4);
+auto const measurement = static_cast<hal::i16>(top >> 4);  // -1,242
+```
+
+The type of `top` has to be signed. Otherwise, the right shift would fill the
+highest positions with zeros.
+
+This also works for a signed field in the middle of a register. The left shift
+removes the bits above the field, and the right shift removes the bits below it,
+so you don't need a mask.
+
+`hal::sign_extend()` does the same, and is easier to read:
+
+```cpp
+hal::i16 const measurement = hal::sign_extend<12>(raw);  // -1,242
+```
+
+This is the fastest way to convert the number, because it only takes two shifts,
+and no comparison. Some processors, such as the Cortex-M3, can even do both in a
+single instruction, and the compiler uses it automatically.
 
 ### **Creating a Mask:** Shifting a single bit
 
@@ -403,10 +443,9 @@ so a 16-bit measurement only needs to be converted to a signed type:
 auto const acceleration = static_cast<hal::i16>(raw);
 ```
 
-Some measurements have fewer bits, such as 12. In a 16-bit variable, the sign is
-then at bit 11 instead of bit 15, so a negative number would be read as a large
-positive one. `hal::sign_extend()` copies the sign to the remaining bits, with
-an [arithmetic right shift](#arithmetic-right-shift-keeping-the-sign):
+Some measurements have fewer bits, such as 12. After joining the bytes, use
+`hal::sign_extend()` to convert the number, as explained in [Sign
+Extension](#sign-extension-converting-a-signed-field):
 
 ```cpp
 // The high byte contains bits 11 to 4, and the low byte bits 3 to 0
