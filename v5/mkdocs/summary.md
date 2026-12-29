@@ -10,6 +10,7 @@
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🔌 Hardware
   - [Electrical Basics](hardware/electrical_basics.md)
+  - [Bit Masking](hardware/bitmasking.md)
   - [GPIO](hardware/gpio.md)
   - [Finding Your Pins](hardware/pins.md)
   - [PWM](hardware/pwm.md)
@@ -21,7 +22,6 @@
   - [SPI](hardware/spi.md)
   - [CAN Bus](hardware/can.md)
   - [DMA](hardware/dma.md)
-  - [Bit Masking](hardware/bitmasking.md)
 - 📚 Contributing
   - Start Here
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
