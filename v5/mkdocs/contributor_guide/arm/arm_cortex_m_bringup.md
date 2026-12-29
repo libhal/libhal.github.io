@@ -614,21 +614,22 @@ Each driver has a demo. Return the driver from its function in your platform
 file, and run the demo to test it. The following order is recommended, because
 the earlier drivers are useful for testing and implementing the later ones:
 
-1. **A serial port**, which allows programs to print text. This is usually a
-   **UART**, because USB to serial adapters are common. Some boards use **USB**
-   instead, such as the Raspberry Pi Pico with its RP2040. If your board has no
-   other connection, start with USB. A UART can receive data with interrupts at
-   first, so it doesn't need DMA yet.
+1. **A UART**, which allows programs to print text. If your board doesn't connect
+   the UART to its USB port, connect a USB to serial adapter to the TX and RX
+   pins. The UART can receive data with interrupts at first, so it doesn't need
+   DMA yet.
 2. **DMA**, which makes most of the following drivers more efficient. The UART
    can then receive data without using the processor.
 3. **Timers**, including PWM
 4. **I2C and SPI**
 5. **ADC**
 6. **CAN and the others**
+7. **USB**, because it's by far the largest driver. Don't start with it, even if
+   USB is the only connector on your board.
 
 !!! success "🏁 Milestone: programs print text"
 
-    Return your serial port from `console()`, and add
+    Return your UART driver from `console()`, and add
     `hal::cortex_m::connect_stdio(resources::console());` to the end of
     `initialize_platform()`. The `uart` demo and `std::printf()` now work.
 
