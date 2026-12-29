@@ -322,8 +322,8 @@ Implement DMA early, because it affects the design of the drivers that use it.
 Support all of the controller's features if that isn't much more work. Features
 that no driver uses can still be removed later.
 
-[Writing a Driver](../writing_a_driver.md) and
-[Driver Guidelines](../driver_guidelines.md) explain how to write these drivers.
+[Writing a Driver](../writing_a_driver.md) and [Driver
+Guidelines](../driver_guidelines.md) explain how to write these drivers.
 
 **Reuse existing drivers where possible.** Vendors often use the same peripheral
 in many chips. The code that all STM32 chips have in common is in
@@ -373,24 +373,27 @@ For example, here is how a driver uses this class to transmit a buffer of any
 length:
 
 ```cpp
+my_driver::my_driver()
+  // Claims the channel, or throws hal::device_or_resource_busy
+  : m_dma(hal::stm32f1::dma_request::spi1_tx)
+{
+  // ...
+}
+
 void my_driver::send(std::span<hal::byte const> p_data)
 {
-  // Only one thread at a time can use the channel. The others block here.
-  std::lock_guard const hold(*m_dma_lock);
-  hal::stm32f1::dma_channel dma(hal::stm32f1::dma_request::spi1_tx);
-
   hal::notifier::scope operation(
     // Wakes this thread when the DMA interrupt calls its notify() function
     m_notifier,
     // Called at the end of the scope, even if an exception is thrown
-    [&dma]() noexcept { dma.stop(); });
+    [this]() noexcept { m_dma.stop(); });
 
   while (not p_data.empty()) {
     // One transfer can move up to 65,535 bytes
     auto const part = p_data.first(
       std::min<std::size_t>(p_data.size(), hal::stm32f1::max_dma_length));
 
-    dma.transmit(
+    m_dma.transmit(
       // Destination: the data register, which every byte is written to
       m_registers->data,
       // Source: the bytes to transmit
@@ -401,8 +404,8 @@ void my_driver::send(std::span<hal::byte const> p_data)
     // The expected duration at the current clock rate, with some margin
     auto const time_limit = 2 * transfer_time(part.size());
 
-    while (dma.remaining() != 0) {
-      if (dma.failed()) {
+    while (m_dma.remaining() != 0) {
+      if (m_dma.failed()) {
         throw hal::io_error(this);
       }
       // Blocks until the notification, so this loop doesn't poll. The loop is
@@ -424,36 +427,34 @@ A pointer could be null.
   controller continues to access the memory even if the buffer has been
   destroyed, which can corrupt other data. In this example, the `scope` stops
   the transfer if an exception is thrown, which prevents this.
-- **Share a channel with a lock.** Take a `hal::ref<hal::basic_lock>` in the
-  constructor of your driver. The application passes the same lock to every
-  driver that uses the channel. Acquire the lock, and then claim the channel for
-  the duration of the operation. A driver should only keep its channel if data
-  can arrive at any time, such as a UART that receives data.
+- **A channel has one owner.** Claim the channels in the constructor of your
+  driver, and keep them until the driver is destroyed. If a channel is already
+  in use, the constructor throws `hal::device_or_resource_busy`, so a conflict
+  is detected when the application starts.
 - **Support any length.** The caller doesn't have to know the limit of the DMA
   controller, so divide the data into several transfers, as in the example. With
   a limit of 65,535 bytes, 1 MB takes 16 transfers.
-- **Keep the channel until the whole operation is complete.** The transfers of
-  one operation belong together, such as the bytes of a write to an SD card. If
-  another driver used the channel in between, the timing of your driver would be
-  unpredictable.
 
-??? question "What if a long transfer blocks the other drivers?"
+??? question "What if two drivers need the same channel?"
+
+    The application can only use one of them. To resolve the conflict, it can
+    use a different peripheral, which is connected to another channel.
+
+    If a chip has many of these conflicts, also provide a driver that doesn't
+    use DMA. For example, the STM32F1 has `dma_i2c` and `polled_i2c`. The
+    application then chooses which peripheral uses the channel.
+
+??? question "What if a long transfer blocks other threads?"
 
     A driver transmits exactly what the application asks for. If an application
-    transmits 1 MB at once, the channel is in use until all of it has been
-    transmitted, and other drivers that need the channel have to wait.
+    transmits 1 MB at once, other threads that use the same driver have to wait
+    until all of it has been transmitted. For example, this affects several
+    devices on the same SPI bus.
 
     The application can solve this by dividing the data into smaller parts, and
-    calling the driver once for each part. Other threads can use the channel
+    calling the driver once for each part. Other threads can use the driver
     between these calls. The driver and the scheduler can therefore remain
     simple.
-
-    If threads still often wait for the same channel, the application may be
-    reaching the limits of the hardware. These changes can help:
-
-    - Use a peripheral that's connected to a different channel.
-    - Schedule the transfers so that they don't overlap, such as taking
-      measurements at different times.
 
 ??? question "Does DMA work with the processor's cache?"
 
