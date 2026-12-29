@@ -185,10 +185,8 @@ Our STM32F1 drivers do this:
 - **Encoder:** a timer counts the pulses.
 - **CAN:** filters drop the messages that the application doesn't want.
 
-**If your driver doesn't use DMA, use the peripheral's FIFO, if it has one.**
-Fill it, and then [wait for its interrupt](#when-you-have-to-wait) instead of
-polling for each byte. The CPU can then run other threads or sleep while the
-FIFO is transmitted.
+There are separate rules for [drivers that use DMA](#drivers-that-use-dma), and
+for [drivers that don't](#drivers-that-dont-use-dma).
 
 ## 🔔 When you have to wait
 
@@ -288,6 +286,169 @@ for (int tries = 0; not is_ready(); tries++) {
 
 A `hal::i2c` already has a time limit for each transaction, so an I2C driver
 only needs its own when it waits for the device between them.
+
+## 🚚 Drivers that use DMA
+
+**Claim the DMA channels in the constructor, and keep them until the driver is
+destroyed.**
+
+A channel has one owner. If it's already in use, the constructor throws
+`hal::device_or_resource_busy`, so a conflict is detected when the application
+starts.
+
+For example, here is how a driver for the STM32F1 transmits a buffer of any
+length. It uses [`hal::stm32f1::dma_channel`][dma_channel], which claims a
+channel in its constructor and releases it in its destructor:
+
+```cpp
+my_driver::my_driver()
+  // Claims the channel, or throws hal::device_or_resource_busy
+  : m_dma(hal::stm32f1::dma_request::spi1_tx)
+{
+  // ...
+}
+
+void my_driver::send(std::span<hal::byte const> p_data)
+{
+  hal::notifier::scope operation(
+    // Wakes this thread when the DMA interrupt calls its notify() function
+    m_notifier,
+    // Called at the end of the scope, even if an exception is thrown
+    [this]() noexcept { m_dma.stop(); });
+
+  while (not p_data.empty()) {
+    // One transfer can move up to 65,535 bytes
+    auto const part = p_data.first(
+      std::min<std::size_t>(p_data.size(), hal::stm32f1::max_dma_length));
+
+    m_dma.transmit(
+      // Destination: the data register, which every byte is written to
+      m_registers->data,
+      // Source: the bytes to transmit
+      part,
+      // Notified when the transfer is completed or has failed
+      m_notifier);
+
+    // The time limit starts here. It's the expected duration at the current
+    // clock rate, with some margin.
+    auto limit = operation.start_timeout(2 * transfer_time(part.size()));
+
+    while (m_dma.remaining() != 0) {
+      if (m_dma.failed()) {
+        throw hal::io_error(this);
+      }
+      // Blocks until the notification, so this loop doesn't poll. The loop is
+      // needed because a notification can also be from an earlier operation.
+      // The time limit applies to the whole loop, not to each notification.
+      if (not operation.block_until(limit)) {
+        throw hal::timed_out(this);
+      }
+    }
+
+    p_data = p_data.subspan(part.size());
+  }
+}
+```
+
+`transmit()` takes the register by reference, because a register always exists.
+A pointer could be null.
+
+- **The memory must remain valid until the transfer is complete.** The DMA
+  controller continues to access the memory even if the buffer has been
+  destroyed, which can corrupt other data. In this example, the `scope` stops
+  the transfer if an exception is thrown, which prevents this.
+- **Support any length.** The caller doesn't have to know the limit of the DMA
+  controller, so divide the data into several transfers, as in the example. With
+  a limit of 65,535 bytes, 1 MB takes 16 transfers.
+
+??? question "What if two drivers need the same channel?"
+
+    The application can only use one of them. To resolve the conflict, it can
+    use a different peripheral, which is connected to another channel.
+
+    If a chip has many of these conflicts, also provide a [driver that doesn't
+    use DMA](#drivers-that-dont-use-dma). For example, the STM32F1 has `dma_spi`
+    and `polled_spi`. The application then chooses which peripheral uses the
+    channel.
+
+??? question "What if a long transfer blocks other threads?"
+
+    A driver transmits exactly what the application asks for. If an application
+    transmits 1 MB at once, other threads that use the same driver have to wait
+    until all of it has been transmitted. For example, this affects several
+    devices on the same SPI bus.
+
+    The application can solve this by dividing the data into smaller parts, and
+    calling the driver once for each part. Other threads can use the driver
+    between these calls. The driver and the scheduler can therefore remain
+    simple.
+
+??? question "Does DMA work with the processor's cache?"
+
+    Many small microcontrollers, such as the STM32F1, have no cache, so this
+    isn't an issue. Larger processors, such as the Cortex-M7, have a data cache
+    that isn't coherent with the DMA controller. A driver for these processors
+    has to clean the cache before it transmits, and invalidate it after it
+    receives.
+
+## 📤 Drivers that don't use DMA
+
+**If the peripheral has a FIFO, use it.**
+
+Without one, the processor has to transfer each value separately, so it's
+usually busy until the transfer is complete. With a FIFO, the driver writes
+several values at once, and blocks until an interrupt reports that the FIFO is
+empty. Meanwhile, the processor can run other threads, or sleep.
+
+The depth of the FIFO is in the datasheet or the reference manual. For example,
+the MSPM0G3519 has 4 entries for UART and SPI, and 8 for I2C. The SPI and I2C
+peripherals of the STM32F1 have no FIFO, which is why its drivers without DMA
+are called `polled_spi` and `polled_i2c`.
+
+For example, here is how a driver transmits a buffer of any length with a FIFO:
+
+```cpp
+void my_driver::send(std::span<hal::byte const> p_data)
+{
+  hal::notifier::scope operation(
+    m_notifier, [this]() noexcept { disable_fifo_interrupt(); });
+
+  while (not p_data.empty()) {
+    while (not p_data.empty() and not is_fifo_full()) {
+      m_registers->data = p_data.front();
+      p_data = p_data.subspan(1);
+    }
+
+    // Blocks until the interrupt reports that the FIFO is empty
+    enable_fifo_interrupt();
+    auto limit = operation.start_timeout(m_fifo_time_limit);
+    while (not is_fifo_empty()) {
+      if (not operation.block_until(limit)) {
+        throw hal::timed_out(this);
+      }
+    }
+  }
+  // The peripheral is still transmitting the last value at this point
+  wait_until_idle();
+}
+
+void my_driver::interrupt_handler()
+{
+  // The FIFO remains empty until send() continues, so without this line, the
+  // interrupt would fire again immediately
+  disable_fifo_interrupt();
+  m_notifier.notify();
+}
+```
+
+- **When receiving, use an interrupt that fires before the FIFO is full**, such
+  as at half of its depth. The remaining entries store the values that arrive
+  until the driver reads the FIFO. If it's full, the next value is lost.
+- **SPI receives a value for every value that it transmits.** Never transmit
+  more values than the receive FIFO has space for.
+- **Poll if the FIFO empties faster than a thread can wake up.** At 8 MHz, SPI
+  transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
+  the transfer itself. Measure both on your chip.
 
 ## 🏃 Short interrupt handlers
 
@@ -487,6 +648,7 @@ There are a few more rules for names:
     [stale copies](#no-stale-copies), because storing the duty cycles makes the
     program smaller and keeps them exact.
 
+[dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
