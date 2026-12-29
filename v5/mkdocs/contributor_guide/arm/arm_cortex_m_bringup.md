@@ -215,8 +215,8 @@ bit enables the peripheral.** This mapping has two advantages:
 
 - **A single function can enable any peripheral by its name**, such as
   `power_on(peripheral::i2c1)`.
-- **A small `std::bitset` can track which peripherals are claimed**, with one bit
-  for each number.
+- **A small `std::bitset` can track which peripherals are claimed**, with one
+  bit for each number.
 
 To create the list for your chip:
 
@@ -226,11 +226,12 @@ To create the list for your chip:
    depends on the chip, because these registers can have very different layouts.
    The examples below show a formula and a table.
 3. Assign the numbers. **Start with 0, and keep them compact**, because the
-   bitset needs a bit for every number up to the highest one. The bitset can have
-   any size, so the number of peripherals doesn't have to be a multiple of 32.
+   bitset needs a bit for every number up to the highest one. The bitset can
+   have any size, so the number of peripherals doesn't have to be a multiple of
+   32.
 4. Add the peripherals that have no enable bit at the end.
-5. Set `peripheral_count` to the highest number plus one. This is the size of the
-   bitset.
+5. Set `peripheral_count` to the highest number plus one. This is the size of
+   the bitset.
 
 !!! example "Example: a formula for the STM32F1"
 
