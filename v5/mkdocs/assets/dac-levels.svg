@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 252" role="img" aria-labelledby="dac-levels-title" class="dac-levels">
+  <title id="dac-levels-title">The output voltage of a DAC over time. It changes in steps, and holds each level until the next number is written. The steps follow a smooth curve.</title>
+  <style>
+    .dac-levels { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .dac-levels .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .dac-levels .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .dac-levels .ideal { fill: none; stroke: #1e88e5; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dac-levels .out { fill: none; stroke: #ef6c00; stroke-width: 2.5; stroke-linejoin: round; }
+  </style>
+  <text x="4" y="24">3.3 V</text><path class="limit" d="M40 32H424"/><path class="axis" d="M40 32V200H424"/>
+  <text x="4" y="218">0 V</text><text x="394" y="218">Time</text>
+  <path class="ideal" d="M40 116.0L46 107.2L52 98.5L58 90.2L64 82.4L70 75.1L76 68.6L82 62.9L88 58.2L94 54.3L100 51.5L106 49.7L112 48.8L118 48.9L124 49.8L130 51.6L136 54.0L142 57.0L148 60.5L154 64.4L160 68.6L166 73.0L172 77.4L178 81.8L184 86.2L190 90.4L196 94.5L202 98.4L208 102.2L214 105.8L220 109.3L226 112.7L232 116.0L238 119.3L244 122.7L250 126.2L256 129.8L262 133.6L268 137.5L274 141.6L280 145.8L286 150.2L292 154.6L298 159.0L304 163.4L310 167.6L316 171.5L322 175.0L328 178.0L334 180.4L340 182.2L346 183.1L352 183.2L358 182.3L364 180.5L370 177.7L376 173.8L382 169.1L388 163.4L394 156.9L400 149.6L406 141.8L412 133.5L418 124.8L424 116.0"/><path class="out" d="M40 116.0H56V93.0H72V72.9H88V58.2H104V50.2H120V49.1H136V54.0H152V63.1H168V74.4H184V86.2H200V97.1H216V107.0H232V116.0H248V125.0H264V134.9H280V145.8H296V157.6H312V168.9H328V178.0H344V182.9H360V181.8H376V173.8H392V159.1H408V139.0H424"/>
+  <path class="out" d="M70 238H98"/><text x="106" y="242">Output of the DAC</text>
+  <path class="ideal" d="M252 238H280"/><text x="288" y="242">Ideal signal</text>
+</svg>

@@ -14,6 +14,7 @@
   - [Finding Your Pins](hardware/pins.md)
   - [PWM](hardware/pwm.md)
   - [ADC](hardware/adc.md)
+  - [DAC](hardware/dac.md)
   - [Timers & Counters](hardware/timers_and_counters.md)
   - [UART](hardware/uart.md)
   - [I2C](hardware/i2c.md)
