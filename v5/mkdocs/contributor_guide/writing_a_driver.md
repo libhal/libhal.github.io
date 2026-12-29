@@ -555,7 +555,9 @@ open the pull requests one at a time instead.
     have to come up with anything new. It only reads your diff and puts each
     change in the right place.
 
-Each repository's `CONTRIBUTING.md` has the rest of the steps.
+Our
+[contributing rules](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+have the rest of the steps.
 
 [exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
