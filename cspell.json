@@ -195,7 +195,8 @@
     "Winbond",
     "picolibcpp",
     "AHBENR",
-    "subspan"
+    "subspan",
+    "MSPM"
   ],
   "ignorePaths": [
     "build/",

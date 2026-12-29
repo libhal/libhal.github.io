@@ -69,7 +69,7 @@ Set `arch` to the processor of your chip. These are all of the supported values:
   `cortex-m7d` with a double-precision FPU
 - **Cortex-M23:** `cortex-m23`
 - **Cortex-M33:** `cortex-m33`, or `cortex-m33f` with an FPU
-- **Cortex-M35P:** `cortex-m35pf` with an FPU
+- **Cortex-M35P:** `cortex-m35p`, or `cortex-m35pf` with an FPU
 - **Cortex-M55:** `cortex-m55`, which doesn't use the FPU yet
 - **Cortex-M85:** `cortex-m85`, which doesn't use the FPU yet
 
@@ -94,8 +94,13 @@ The `platform` option tells libhal-arm-mcu which chip the program is for. It's
 used to select the linker script and the chip's file in the demos.
 
 If the chips of a family have different processors, `arch` can be a variable as
-well. For example, the profiles of the LPC40 family set it to `cortex-m4` or
-`cortex-m4f`. Conan's documentation explains [how profiles are
+well. For example, only some chips of the LPC40 family have an FPU, so the
+profile of each chip sets `arch`:
+
+- **`cortex-m4`:** LPC4072 and LPC4074
+- **`cortex-m4f`:** LPC4076, LPC4078 and LPC4088
+
+Conan's documentation explains [how profiles are
 rendered](https://docs.conan.io/2/reference/config_files/profiles.html#profile-rendering).
 
 ## 2️⃣ The linker script
@@ -440,9 +445,10 @@ A pointer could be null.
     The application can only use one of them. To resolve the conflict, it can
     use a different peripheral, which is connected to another channel.
 
-    If a chip has many of these conflicts, also provide a driver that doesn't
-    use DMA. For example, the STM32F1 has `dma_i2c` and `polled_i2c`. The
-    application then chooses which peripheral uses the channel.
+    If a chip has many of these conflicts, also provide a [driver that doesn't
+    use DMA](#drivers-that-dont-use-dma). For example, the STM32F1 has `dma_spi`
+    and `polled_spi`. The application then chooses which peripheral uses the
+    channel.
 
 ??? question "What if a long transfer blocks other threads?"
 
@@ -463,6 +469,63 @@ A pointer could be null.
     that isn't coherent with the DMA controller. A driver for these processors
     has to clean the cache before it transmits, and invalidate it after it
     receives.
+
+### Drivers that don't use DMA
+
+**If the peripheral has a FIFO, use it.** Without one, the processor has to
+transfer each value separately, so it's usually busy until the transfer is
+complete. With a FIFO, the driver writes several values at once, and blocks
+until an interrupt reports that the FIFO is empty. Meanwhile, the processor can
+run other threads, or sleep.
+
+The depth of the FIFO is in the datasheet or the reference manual. For example,
+the MSPM0G3519 has 4 entries for UART and SPI, and 8 for I2C. The SPI and I2C
+peripherals of the STM32F1 have no FIFO, which is why its drivers without DMA
+are called `polled_spi` and `polled_i2c`.
+
+For example, here is how a driver transmits a buffer of any length with a FIFO:
+
+```cpp
+void my_driver::send(std::span<hal::byte const> p_data)
+{
+  hal::notifier::scope operation(
+    m_notifier, [this]() noexcept { disable_fifo_interrupt(); });
+
+  while (not p_data.empty()) {
+    while (not p_data.empty() and not is_fifo_full()) {
+      m_registers->data = p_data.front();
+      p_data = p_data.subspan(1);
+    }
+
+    // Blocks until the interrupt reports that the FIFO is empty
+    enable_fifo_interrupt();
+    while (not is_fifo_empty()) {
+      if (not operation.block_for(m_fifo_time_limit)) {
+        throw hal::timed_out(this);
+      }
+    }
+  }
+  // The peripheral is still transmitting the last value at this point
+  wait_until_idle();
+}
+
+void my_driver::interrupt_handler()
+{
+  // The FIFO remains empty until send() continues, so without this line, the
+  // interrupt would fire again immediately
+  disable_fifo_interrupt();
+  m_notifier.notify();
+}
+```
+
+- **When receiving, use an interrupt that fires before the FIFO is full**, such
+  as at half of its depth. The remaining entries store the values that arrive
+  until the driver reads the FIFO. If it's full, the next value is lost.
+- **SPI receives a value for every value that it transmits.** Never transmit
+  more values than the receive FIFO has space for.
+- **Poll if the FIFO empties faster than a thread can wake up.** At 8 MHz, SPI
+  transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
+  the transfer itself. Measure both on your chip.
 
 ## 7️⃣ Test it with the demos
 
