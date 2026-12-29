@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 218" role="img" aria-labelledby="timer-count-title" class="timer-count">
+  <title id="timer-count-title">The count of a timer over time, as a staircase. It increases by one on each tick from 0 to 7, returns to 0 and starts again. An event is marked each time it returns to 0, which is every 8 ticks.</title>
+  <style>
+    .timer-count { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .timer-count .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .timer-count .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .timer-count .count { fill: none; stroke: #0097a7; stroke-width: 2.5; stroke-linejoin: round; }
+    .timer-count .event { fill: #ef6c00; }
+    .timer-count .middle { text-anchor: middle; }
+    .timer-count .end { text-anchor: end; }
+  </style>
+  <path class="limit" d="M46 52H424"/><path class="axis" d="M46 36V150H424"/>
+  <text class="end" x="40" y="56">7</text><text class="end" x="40" y="154">0</text><text x="4" y="24">Count</text><text x="394" y="168">Time</text>
+  <path class="count" d="M46 150H60.5V136H75.0V122H89.5V108H104.0V94H118.5V80H133.0V66H147.5V52H162.0V150H176.5V136H191.0V122H205.5V108H220.0V94H234.5V80H249.0V66H263.5V52H278.0V150H292.5V136H307.0V122H321.5V108H336.0V94H350.5V80H365.0V66H379.5V52H394.0V150H408.0"/>
+  <circle class="event" cx="162.0" cy="150" r="5"/>
+  <circle class="event" cx="278.0" cy="150" r="5"/>
+  <circle class="event" cx="394.0" cy="150" r="5"/>
+  <path class="axis" d="M162.0 162v12M162.0 168H278.0M278.0 162v12"/><text class="middle" x="220.0" y="188">8 ticks</text>
+  <circle class="event" cx="52" cy="206" r="5"/><text x="64" y="210">The count returns to 0, and the timer can cause an interrupt</text>
+</svg>
