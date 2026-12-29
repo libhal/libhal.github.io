@@ -116,9 +116,16 @@ called a **voltage divider**:
 
 The same current flows through both resistors, so according to Ohm's law, the
 voltage drop across each one is proportional to its resistance. In this circuit,
-both have the same resistance, so each one has half of the 3.3 V. If the lower
-resistor had 20 kΩ, it would have two thirds of the total resistance, and the
-point in the middle would be at 2.2 V.
+both have the same resistance, so each one has half of the 3.3 V.
+
+With different resistors, the larger one has the larger voltage drop. In the
+following circuit, the lower resistor has 20 kΩ of the 30 kΩ in total. This is
+two thirds, so the voltage drop across it is two thirds of 3.3 V, which is 2.2
+V:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/electrical-voltage-divider-uneven.svg"
+</figure>
 
 Voltage dividers are common in sensor circuits:
 

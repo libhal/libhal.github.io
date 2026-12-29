@@ -28,7 +28,7 @@
   <rect x="6" y="6" width="100" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="56" y="25">Supply: 3.3 V</text>
   <path class="high" d="M106 20H150V42"/>
   <rect x="140" y="42" width="20" height="46" fill="url(#electrical-voltage-divider-t)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
-  <path class="mid" d="M150 88V142M108 115H150"/><circle cx="150" cy="115" r="5" fill="#82618d"/>
+  <path class="mid" style="stroke:#82618d" d="M150 88V142M108 115H150"/><circle cx="150" cy="115" r="5" fill="#82618d"/>
   <rect x="6" y="101" width="102" height="28" rx="4" fill="#82618d"/><text class="middle" style="fill:#fff" x="57" y="120">Middle: 1.65 V</text>
   <rect x="140" y="142" width="20" height="46" fill="url(#electrical-voltage-divider-b)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
   <path class="low" d="M150 188V212M134 212H166M140 218H160M146 224H154"/>
