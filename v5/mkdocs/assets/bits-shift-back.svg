@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 114" role="img" aria-labelledby="bits-shift-back-title" class="bits-shift-back">
+  <title id="bits-shift-back-title">Shifting 10110001 to the left by 3 and storing it in 8 bits gives 10001000. Shifting this back to the right by 3 gives 00010001. The three highest bits were 101 and are now 000.</title>
+  <style>
+    .bits-shift-back { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-back .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-back .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-back .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-back .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-back .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-back .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-back .middle { text-anchor: middle; }
+    .bits-shift-back .name { font-weight: bold; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">bits</text>
+  <rect class="cell" x="266" y="20" width="30" height="24"/><rect class="cell" x="296" y="20" width="30" height="24"/><rect class="cell" x="326" y="20" width="30" height="24"/><rect class="cell" x="356" y="20" width="30" height="24"/><rect class="cell" x="386" y="20" width="30" height="24"/><rect class="pick" x="176" y="20" width="30" height="24"/><rect class="pick" x="206" y="20" width="30" height="24"/><rect class="pick" x="236" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><text class="bit" x="221" y="37">0</text><text class="bit" x="251" y="37">1</text><text class="bit" x="281" y="37">1</text><text class="bit" x="311" y="37">0</text><text class="bit" x="341" y="37">0</text><text class="bit" x="371" y="37">0</text><text class="bit" x="401" y="37">1</text>
+  <text class="label" x="4" y="69">left = bits &lt;&lt; 3</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><rect class="cell" x="206" y="52" width="30" height="24"/><rect class="cell" x="236" y="52" width="30" height="24"/><rect class="cell" x="266" y="52" width="30" height="24"/><rect class="cell" x="296" y="52" width="30" height="24"/><rect class="cell" x="326" y="52" width="30" height="24"/><rect class="cell" x="356" y="52" width="30" height="24"/><rect class="cell" x="386" y="52" width="30" height="24"/><text class="bit" x="191" y="69">1</text><text class="bit" x="221" y="69">0</text><text class="bit" x="251" y="69">0</text><text class="bit" x="281" y="69">0</text><text class="bit" x="311" y="69">1</text><text class="bit" x="341" y="69">0</text><text class="bit" x="371" y="69">0</text><text class="bit" x="401" y="69">0</text>
+  <text class="label" x="4" y="101">back = left &gt;&gt; 3</text>
+  <rect class="cell" x="266" y="84" width="30" height="24"/><rect class="cell" x="296" y="84" width="30" height="24"/><rect class="cell" x="326" y="84" width="30" height="24"/><rect class="cell" x="356" y="84" width="30" height="24"/><rect class="cell" x="386" y="84" width="30" height="24"/><rect class="pick" x="176" y="84" width="30" height="24"/><rect class="pick" x="206" y="84" width="30" height="24"/><rect class="pick" x="236" y="84" width="30" height="24"/><text class="bit" x="191" y="101">0</text><text class="bit" x="221" y="101">0</text><text class="bit" x="251" y="101">0</text><text class="bit" x="281" y="101">1</text><text class="bit" x="311" y="101">0</text><text class="bit" x="341" y="101">0</text><text class="bit" x="371" y="101">0</text><text class="bit" x="401" y="101">1</text>
+</svg>

@@ -61,8 +61,8 @@ of them. Its value is `0b1011'0001`.
 
 ### **Set:** Turning a bit on
 
-The OR operator (`|`) results in a 1 if at least one of the two bits is 1. A 1 in
-the mask sets the bit, and a 0 keeps it:
+The OR operator (`|`) results in a 1 if at least one of the two bits is 1. A 1
+in the mask sets the bit, and a 0 keeps it:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/bits-set.svg"
@@ -117,15 +117,123 @@ if ((leds & 0b0010'0000) != 0) {
 The parentheses around `leds & 0b0010'0000` are required, because C++ evaluates
 `!=` before `&`.
 
-### **Shifting:** Creating a mask from a position
+## ↔️ **Shifting:** Moving bits to another position
 
-The shift operators move all of the bits to the left (`<<`) or to the right
-(`>>`). The positions that become empty are filled with 0. For example,
-`1U << 5` moves a 1 from bit 0 to bit 5. The picture shows the lowest 8 bits:
+A shift moves every bit of a number by the same number of positions. In the
+following examples, `bits` is a `hal::u8` with the value `0b1011'0001`, and the
+result is stored in a `hal::u8` again.
+
+### **Left Shift:** Moving bits to higher positions
+
+`bits << 3` moves every bit three positions to the left:
 
 <figure style="width: 100%; max-width: 560px">
---8<-- "assets/bits-shift.svg"
+--8<-- "assets/bits-shift-left.svg"
 </figure>
+
+- **The three highest bits are lost.** They move beyond bit 7, and a `hal::u8`
+  has no positions there.
+- **The three lowest positions become empty,** so they're filled with 0.
+
+### **Right Shift:** Moving bits to lower positions
+
+`bits >> 3` moves every bit three positions to the right:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-shift-right.svg"
+</figure>
+
+In this direction, the three **lowest** bits are lost, because there are no
+positions below bit 0. The three highest positions are filled with 0.
+
+### **Arithmetic Right Shift:** Keeping the sign
+
+Signed types, such as `hal::i8`, can store negative numbers. The highest bit is
+the **sign bit**, which is 1 if the number is negative. [Negative
+Numbers](#negative-numbers-twos-complement) explains this format.
+
+If a right shift filled the highest positions of a negative number with 0, the
+sign bit would become 0, and the number would become positive. For signed types,
+C++ therefore uses an **arithmetic** right shift, which fills them with copies
+of the sign bit. For example, `number` is a `hal::i8` with the value -80:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-shift-arithmetic.svg"
+</figure>
+
+The result is -10, which is -80 divided by 8. Each position of a right shift
+divides the number by 2, so three positions divide it by 8. If there is a
+remainder, a shift rounds down, and a division rounds toward 0. For example,
+`-79 >> 3` is -10, but `-79 / 8` is -9.
+
+The type of the number determines how the empty positions are filled:
+
+| Type | Name of the shift | Filled with | `0b1011'0000 >> 3` |
+| --- | --- | --- | --- |
+| Unsigned, such as `hal::u8` | Logical | Zeros | 176 becomes 22 |
+| Signed, such as `hal::i8` | Arithmetic | Copies of the sign bit | -80 becomes -10 |
+
+```cpp
+hal::u8 const without_sign = 0b1011'0000;  // 176
+hal::i8 const with_sign = -80;             // The same bits
+
+auto const logical = without_sign >> 3;    // 22
+auto const arithmetic = with_sign >> 3;    // -10
+```
+
+The lowest bits are lost in both cases. A positive signed number has a sign bit
+of 0, so its highest positions are filled with zeros.
+
+### **Lost Bits:** Why shifting back doesn't restore them
+
+A bit that's shifted out isn't stored anywhere. If you shift the number back,
+the empty positions are filled with 0, and not with the original bits:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-shift-back.svg"
+</figure>
+
+```cpp
+hal::u8 const bits = 0b1011'0001;
+hal::u8 const left = static_cast<hal::u8>(bits << 3);  // 0b1000'1000
+hal::u8 const back = static_cast<hal::u8>(left >> 3);  // 0b0001'0001
+```
+
+If you need the original number later, keep it in its own variable, like `bits`
+in this example.
+
+Losing bits can also be useful. For example, a right shift removes the bits
+below a field, which is the first step in [reading a
+field](#reading-a-field-removing-the-other-bits).
+
+To keep the highest bits in a left shift, store the result in a larger type:
+
+```cpp
+hal::u16 const wide = static_cast<hal::u16>(bits << 3);  // 0b101'1000'1000
+```
+
+??? question "When exactly are the bits lost?"
+
+    C++ converts a `hal::u8` or a `hal::u16` to a 32-bit number before it
+    shifts. In a left shift, the highest bits are therefore still there in the
+    result, and they're lost when you store it in a `hal::u8`. This is why
+    `wide` above contains all of them.
+
+    A `hal::u32` isn't converted to a larger type, so bits that move beyond bit
+    31 are lost immediately. In a right shift, the lowest bits are always lost
+    immediately, regardless of the type.
+
+### **Creating a Mask:** Shifting a single bit
+
+A shift can create a mask from the position of a bit. `1U` is a number in which
+only bit 0 is 1, so `1U << 5` has a 1 only at bit 5:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-shift-mask.svg"
+</figure>
+
+`1U` has 32 bits, so the bits that move beyond bit 7 aren't lost here. They're
+all 0.
 
 The result is the same as `0b0010'0000`, but it's easier to read if the
 datasheet lists the position of a bit:
@@ -135,36 +243,62 @@ leds |= 1U << 5;     // Turns on LED 5
 leds &= ~(1U << 5);  // Turns off LED 5
 ```
 
-`leds |= mask` is a shorter way to write `leds = leds | mask`. The same works for
-`&=` and `^=`.
+`leds |= mask` is a shorter way to write `leds = leds | mask`. The same works
+for `&=` and `^=`.
 
 ## 🧩 **Fields:** Several bits at once
 
-A field that has several bits contains a number, such as the data rate in bits 7
-to 4 of `CTRL_REG1`. To read it, shift the field to the right until it starts at
-bit 0, and then use a mask to remove the other bits:
+A field that has several bits contains a number. For example, bits 5 and 4 of
+the LIS3DH's `CTRL_REG4` register select the range of its measurements. In the
+following examples, the register has the value `0b1010'1000`, so the field
+contains `0b10`, which is 2 and selects a range of ±8 g.
+
+### **Reading a Field:** Removing the other bits
+
+Reading a field takes two steps, and each one removes the bits on one side of
+it. First, shift the register to the right until the field starts at bit 0. The
+bits below the field are lost:
 
 <figure style="width: 100%; max-width: 560px">
---8<-- "assets/bits-extract.svg"
+--8<-- "assets/bits-field-shift.svg"
+</figure>
+
+Then use a mask to remove the bits above the field. The mask has a 1 for each
+bit of the field, so `0b11` keeps the lowest two bits and clears the others:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-field-mask.svg"
 </figure>
 
 ```cpp
-hal::u8 const data_rate = (control >> 4) & 0b1111;
+hal::u8 const range = (ctrl_reg4 >> 4) & 0b11;  // 2
 ```
 
-To change a field, clear all of its bits first, and then insert the new number:
+The variable `ctrl_reg4` still contains all of the bits, because the result is
+stored in a different variable.
+
+### **Changing a Field:** Replacing the old bits
+
+To change a field, remove its old bits first, and then insert the new ones. This
+changes the range to `0b01`, which is ±4 g, and keeps the other settings:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/bits-field-change.svg"
+</figure>
 
 ```cpp
-control = (control & ~0b1111'0000) | (0b0101 << 4);
+ctrl_reg4 = (ctrl_reg4 & ~0b0011'0000) | (0b01 << 4);
 ```
 
 Without clearing the field first, any bits that were 1 before would still be 1.
+In this example, the field would contain `0b11`, which is ±16 g.
 
 ## 🧰 **libhal's Helpers:** Fields with names
 
 Shifts and masks are easy to get wrong, and hard to read. libhal-util includes
 functions that calculate them from the positions in the datasheet. First,
-describe each field with a [`hal::bit_mask`][bit_mask]:
+describe each field with a [`hal::bit_mask`][bit_mask]. For example, these are
+fields of `CTRL_REG1`, and `control` contains the value of this register:
 
 ```cpp
 constexpr auto data_rate = hal::bit_mask::from<4, 7>();
@@ -271,7 +405,8 @@ auto const acceleration = static_cast<hal::i16>(raw);
 
 Some measurements have fewer bits, such as 12. In a 16-bit variable, the sign is
 then at bit 11 instead of bit 15, so a negative number would be read as a large
-positive one. `hal::sign_extend()` copies the sign to the remaining bits:
+positive one. `hal::sign_extend()` copies the sign to the remaining bits, with
+an [arithmetic right shift](#arithmetic-right-shift-keeping-the-sign):
 
 ```cpp
 // The high byte contains bits 11 to 4, and the low byte bits 3 to 0
