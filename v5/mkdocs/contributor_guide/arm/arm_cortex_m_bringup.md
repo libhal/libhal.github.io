@@ -118,11 +118,34 @@ __libhal_stack_size = 1K;
 
 - **The addresses and sizes** of the flash memory and RAM are listed in the
   memory map chapter of the datasheet. If the chip has several separate blocks
-  of RAM, use the largest one. For example, the LPC4078 has a block of 64 kB and
-  one of 32 kB, and its script only contains the first one.
+  of RAM, use the largest one.
 - **The stack size** is the amount of RAM that's reserved for the stack, at the
   end of the RAM. If the program's variables don't leave enough space for it,
   the linker reports an error.
+
+!!! warning "Only one block of flash memory and one block of RAM are supported"
+
+    Many chips have more. For example, the LPC4078 has a block of 64 kB of RAM
+    and one of 32 kB, and its script only contains the first one. The linker
+    stores all variables and the stack in that block, and never uses the other
+    one. A variable with a `[[gnu::section]]` attribute is stored in the first
+    block as well, without a warning.
+
+    Applications and drivers can still use the other blocks through their
+    address, for example for a heap or a large buffer:
+
+    ```cpp
+    // The second block of RAM of the LPC4078
+    std::span<hal::byte> const second_ram(
+      reinterpret_cast<hal::byte*>(0x2000'0000), 32 * 1024);
+    ```
+
+    - **The startup code doesn't initialize this memory**, so its contents are
+      unknown at first. On some chips, it also has to be powered on.
+    - **The linker can't detect if two parts of a program use the same memory.**
+      The application should therefore decide what a block is used for. A driver
+      that needs a large buffer should take it as a parameter, instead of using
+      a fixed address.
 
 These five values are all you have to write. The other parts are already
 provided, and are combined by the linker in this order:
@@ -157,6 +180,16 @@ then calls `main()`. You don't have to write startup code for a new chip.
     memory. For example, the RP2040 expects a small bootloader in the first 256
     bytes. The provided scripts don't support this yet, so please describe it in
     your issue.
+
+??? question "Can an application use its own linker script?"
+
+    Yes. Set the option `use_default_linker_script` of libhal-arm-mcu to
+    `False`, and pass your script to the linker with `-T`. It then replaces all
+    three scripts above, so it can also store variables in several blocks of
+    memory.
+
+    Start with a copy of `picolibcpp.ld`, because the startup code requires the
+    symbols that it defines.
 
 ## 3️⃣ Peripherals and interrupts
 
