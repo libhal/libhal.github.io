@@ -4,11 +4,16 @@ This page explains how to add support for a new Arm Cortex-M microcontroller to
 [libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu). It uses the STM32F1
 as its example, which is the first family that libhal 5 supports.
 
-!!! note "This is the largest kind of contribution"
+!!! note "How long does this take?"
 
-    Adding a new family of chips takes several days. If a similar chip is
-    already supported, such as another STM32F1, only the first two steps may be
-    required.
+    Adding a new family of chips by hand can take a full day of work. A large
+    language model (LLM) can make it faster. Most of the time goes into design
+    decisions: how your chip's power, claims, pins and DMA should work. Much of
+    the rest is already provided, so your first program runs [after two
+    steps](#3-your-first-program).
+
+    If a similar chip is already supported, such as another STM32F1, only the
+    first two steps may be required.
 
     Please open an issue in
     [libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu/issues) before you
@@ -27,16 +32,19 @@ You also need a board with the chip, and a way to flash programs onto it. A
 debugger is highly recommended. See [Debugging
 Firmware](../../user_guide/debugging.md).
 
-The process consists of the following steps. After step 4, the chip can run a
-program that blinks an LED:
+These are the steps. A 🏁 marks a milestone, where something new works:
 
 1. **A Conan profile**, which selects the chip
 2. **A linker script**, which specifies the chip's memory
-3. **Lists of the chip's peripherals and interrupts**
-4. **Power, claims and pins**, which every driver depends on
-5. **The clocks**
-6. **Drivers** for the chip's peripherals
-7. **The demos**, which test the drivers
+3. **Your first program**<br>
+   🏁 You can flash and debug a program.
+4. **Lists of the chip's peripherals and interrupts**<br>
+   🏁 The `blinker` demo runs, without a real LED.
+5. **Power, claims and pins**, which every driver depends on<br>
+   🏁 The LED blinks.
+6. **The clocks**, which let the chip run at its full speed
+7. **Drivers** for the chip's peripherals<br>
+   🏁 Programs print text. After that, each driver makes another demo work.
 
 ## 1️⃣ The Conan profile
 
@@ -191,7 +199,90 @@ then calls `main()`. You don't have to write startup code for a new chip.
     Start with a copy of `picolibcpp.ld`, because the startup code requires the
     symbols that it defines.
 
-## 3️⃣ Peripherals and interrupts
+## 3️⃣ Your first program
+
+The demos in `v2/demos/` run on every supported chip. Each chip has a file in
+`demos/platforms/` with two parts:
+
+- **`initialize_platform()`** prepares the chip. Leave it empty for now.
+- **The functions in `resources`** return the drivers that the demos use.
+  They're declared in `resource_list.cppm`. You don't have any drivers yet, so
+  these functions throw an exception.
+
+Create the file for your chip, such as `demos/platforms/lpc4078.cpp`:
+
+```cpp
+module arm_mcu_demos;
+
+import std;
+
+import hal;
+import hal.arm_mcu.cortex_m;
+
+namespace resources {
+hal::static_ref<hal::serial> console()
+{
+  // When a program ends, main.cpp prints a message to the console. If this
+  // function threw an exception, it would be called over and over again.
+  while (true) {
+  }
+}
+
+hal::static_ref<hal::output_pin> status_led()
+{
+  throw hal::operation_not_supported(nullptr);
+}
+
+// ... all other functions in resource_list.cppm
+}  // namespace resources
+
+void initialize_platform()
+{
+}
+```
+
+These commands build all of the demos for your chip:
+
+```bash
+conan create v2 -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP --version latest --build=missing
+conan build v2/demos -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP
+```
+
+!!! warning "Run `conan create` after every change to the library"
+
+    The demos only work with the version of libhal-arm-mcu that's called
+    `latest`. The first command compiles your code, and stores it as `latest` in
+    the Conan cache on your computer. The second command builds the demos with
+    it.
+
+    If you skip the first command, the demos are built with your previous code,
+    or Conan reports that `libhal-arm-mcu/latest` can't be found.
+
+!!! success "🏁 Milestone: you can flash and debug a program"
+
+    Flash the `blank` demo, and set a breakpoint on `main`. If the debugger
+    stops there, the profile, the linker script and the startup code work.
+
+    `blank` does nothing, so it ends immediately. If you continue and then pause
+    the program, it's in `terminate_handler()` in `main.cpp`, which is waiting
+    for `console()`.
+
+??? failure "The demo builds, but doesn't run"
+
+    Check the following:
+
+    1. The program is at the correct address. Compare the linker script with the
+       datasheet.
+    2. The interrupts are initialized, if your program uses them.
+       `initialize_interrupts()` must be the first function that
+       `initialize_platform()` calls.
+    3. The clocks are configured correctly. To verify this, remove the call to
+       `configure_clocks()`, which leaves the chip on its internal clock.
+
+    A debugger shows where the program stops, which is usually the fastest way
+    to find the cause.
+
+## 4️⃣ Peripherals and interrupts
 
 Create a directory for the family in `v2/modules/`, and one in `v2/src/`. Name
 both after the family, such as `stm32f1` or `lpc40`. The family has its own
@@ -280,7 +371,7 @@ To create the list for your chip:
 
     `claim()` sets the bit of a peripheral in a `std::bitset`, so that two
     drivers can't use the same peripheral. See [Power, claims and
-    pins](#4-power-claims-and-pins).
+    pins](#5-power-claims-and-pins).
 
     A peripheral without an enable bit can be claimed, but it can't be powered
     on or off. One example is the independent watchdog of the STM32F1.
@@ -304,7 +395,69 @@ export enum class irq : cortex_m::irq_t
 
 The list must end with `max`, which determines the size of the interrupt table.
 
-## 4️⃣ Power, claims and pins
+### Blink without an LED
+
+`blinker` turns an LED on and off, and waits in between. You can already run it,
+because the drivers for waiting work on every Cortex-M processor. Add them to
+your platform file:
+
+```cpp
+import hal.arm_mcu.my_chip;
+
+void initialize_platform()
+{
+  using namespace mp_units::si::unit_symbols;
+
+  hal::cortex_m::initialize_interrupts<hal::my_chip::irq::max>();
+
+  // The frequency of the processor after a reset
+  static hal::cortex_m::systick_timer timer(12 * MHz);
+  static hal::cortex_m::wfi_waiter waiter(timer);
+}
+```
+
+The clocks don't have to be configured, because the chip starts with an internal
+clock. Its frequency is in the reference manual.
+
+You don't have a driver for the LED yet, so use an **inert** pin, which only
+remembers its level:
+
+```cpp
+class inert_output_pin final : public hal::output_pin
+{
+  void driver_configure(hal::pin_settings const&) override
+  {
+  }
+
+  bool driver_level() override
+  {
+    return m_level;
+  }
+
+  void driver_level(bool p_high) override
+  {
+    m_level = p_high;
+  }
+
+  bool m_level = false;
+};
+
+hal::static_ref<hal::output_pin> resources::status_led()
+{
+  static inert_output_pin led;
+  return led;
+}
+```
+
+!!! success "🏁 Milestone: `blinker` runs"
+
+    Set a breakpoint on the line with `m_level = p_high;`. The debugger should
+    stop there again and again, first after half a second, and then after two
+    seconds. Interrupts, the timer and `hal::sleep_for()` now work.
+
+    If the times are wrong, the frequency of `systick_timer` is wrong.
+
+## 5️⃣ Power, claims and pins
 
 Every driver depends on the following modules:
 
@@ -336,37 +489,130 @@ Once these modules work, write `output_pin` in `gpio.cppm`. Other drivers don't
 depend on it, but it's a good first driver, because it's small and shows that
 the modules work.
 
-**It's also the only driver that you need to blink an LED.** The time between
-the blinks is provided by `systick_timer` and `wfi_waiter`, which work on every
-Cortex-M processor. The clocks don't have to be configured, because the chip
-starts with an internal clock. `systick_timer` requires its frequency, which is
-in the reference manual.
+!!! success "🏁 Milestone: the LED blinks"
 
-## 5️⃣ The clocks
+    Return your `output_pin` from `status_led()`, instead of the inert pin. The
+    `blinker` demo now blinks the LED of your board.
+
+## 6️⃣ The clocks
 
 Many drivers require the clock frequency of their peripheral. For example, a
 UART driver uses it to calculate the baud rate.
 
-Implement two functions in `clock.cppm`:
+The reference manual contains a diagram of the **clock tree**. It shows how the
+clock signals get from the oscillators, through multipliers (**PLLs**) and
+dividers, to the processor and the peripherals. Implement three things in
+`clock.cppm`:
 
-- **`configure_clocks()`** applies the settings of the clock tree, which is
-  shown in a diagram in the reference manual.
-- **`frequency(peripheral)`** returns the clock frequency of a peripheral. It
-  should calculate the frequency from the registers, so that the result is
-  always correct.
+1. **The `clock_tree` structure**, which describes the settings of this diagram
+2. **`configure_clocks(clock_tree)`**, which applies these settings
+3. **`frequency(peripheral)`**, which returns the frequency of a peripheral
 
-!!! warning "Configure the flash memory first"
+### The `clock_tree` structure
 
-    Flash memory is often slower than the processor. Before you increase the
-    clock frequency, configure the **wait states** of the flash memory.
+**Give each part of the diagram its own structure, and nest them in the same way
+as in the diagram.** For example, this is a part of the structure for the
+STM32F1. Its AHB clock supplies the APB2 clock, which supplies the ADC clock:
 
-    The consequence of this mistake is that the processor reads incorrect
-    instructions, which causes crashes at seemingly random places.
+```cpp
+export struct clock_tree
+{
+  // The frequency of the crystal on the board. 0 means that there is none.
+  hal::hertz high_speed_external = 0 * MHz;
 
-## 6️⃣ The drivers
+  struct pll_t
+  {
+    bool enable = false;
+    pll_source source = pll_source::internal_8mhz_divided_by_2;
+    pll_multiply multiply = pll_multiply::multiply_by_2;
+  } pll = {};
 
-The following order is recommended, because the earlier drivers are useful for
-testing and implementing the later ones:
+  system_clock_select system_clock = system_clock_select::high_speed_internal;
+
+  struct ahb_t
+  {
+    ahb_divider divider = ahb_divider::divide_by_1;
+
+    struct apb2_t  // Up to 72 MHz
+    {
+      apb_divider divider = apb_divider::divide_by_1;
+
+      struct adc_t  // Up to 14 MHz
+      {
+        adc_divider divider = adc_divider::divide_by_2;
+      } adc = {};
+    } apb2 = {};
+  } ahb = {};
+};
+```
+
+An application only writes the settings that it changes, and they look like the
+diagram:
+
+```cpp
+// 8 MHz crystal * 9 = 72 MHz for the processor, and 72 MHz / 6 for the ADC
+hal::stm32f1::configure_clocks({
+  .high_speed_external = 8 * MHz,
+  .pll = {
+    .enable = true,
+    .source = hal::stm32f1::pll_source::high_speed_external,
+    .multiply = hal::stm32f1::pll_multiply::multiply_by_9,
+  },
+  .system_clock = hal::stm32f1::system_clock_select::pll,
+  .ahb = {
+    .apb2 = { .adc = { .divider = hal::stm32f1::adc_divider::divide_by_6 } },
+  },
+});
+```
+
+- **Use an enum for each source and divider.** An application can then only
+  choose options that the chip supports. Use the bits of the register as the
+  values, so that `configure_clocks()` doesn't have to convert them.
+- **Use the settings after a reset as the default values.** An application that
+  changes nothing then gets a configuration that works.
+- **Document the maximum frequency of each part**, and other rules, such as the
+  exact frequency that USB requires.
+
+The [structure for the STM32F1][stm32f1_clock] and the one for the
+[LPC40][lpc40_clock] in the previous version of the library are complete
+examples. `configure_clocks()` can also have a different design if that fits
+your chip better, but a structure like this works well for most chips.
+
+### Applying the settings
+
+`configure_clocks()` changes the clock that the processor is running on, so the
+order is important:
+
+1. Switch the processor to the internal oscillator. The other clocks can then be
+   changed safely.
+2. Turn on the external oscillators, and wait until they're stable.
+3. Configure the PLLs, turn them on, and wait until they're stable.
+4. Configure the dividers, so that no part exceeds its maximum frequency.
+5. Configure the **wait states** of the flash memory.
+6. Switch the processor to its new clock.
+
+!!! warning "Configure the flash memory before you increase the frequency"
+
+    Flash memory is often slower than the processor. The wait states make the
+    processor wait for it.
+
+    If there are too few of them, the processor reads incorrect instructions,
+    which causes crashes at seemingly random places.
+
+`frequency()` should calculate its result from the registers, so that it's
+always correct, even if `configure_clocks()` was never called. The frequency of
+an external crystal isn't in any register, so `configure_clocks()` has to store
+it.
+
+Call `configure_clocks()` in your platform file, right after
+`initialize_interrupts()`. Then pass the frequency of the processor to
+`systick_timer`, instead of the fixed value.
+
+## 7️⃣ The drivers
+
+Each driver has a demo. Return the driver from its function in your platform
+file, and run the demo to test it. The following order is recommended, because
+the earlier drivers are useful for testing and implementing the later ones:
 
 1. **A serial port**, which allows programs to print text. This is usually a
    **UART**, because USB to serial adapters are common. Some boards use **USB**
@@ -379,6 +625,16 @@ testing and implementing the later ones:
 4. **I2C and SPI**
 5. **ADC**
 6. **CAN and the others**
+
+!!! success "🏁 Milestone: programs print text"
+
+    Return your serial port from `console()`, and add
+    `hal::cortex_m::connect_stdio(resources::console());` to the end of
+    `initialize_platform()`. The `uart` demo and `std::printf()` now work.
+
+    Also return a clock from `clock()`, such as `hal::cortex_m::dwt_counter`. If
+    a program ends because of an exception, it now prints where that happened,
+    and then blinks the LED.
 
 Implement DMA early, because it affects the design of the drivers that use it.
 Support all of the controller's features if that isn't much more work. Features
@@ -584,50 +840,6 @@ void my_driver::interrupt_handler()
   transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
   the transfer itself. Measure both on your chip.
 
-## 7️⃣ Test it with the demos
-
-The demos in `v2/demos/` run on every supported chip. Each chip has a file in
-`demos/platforms/` that initializes the chip, and creates the drivers that the
-demos use. Copy `stm32f103c8.cpp`, and adapt it to your board.
-
-The demos get their drivers from functions such as `resources::status_led()`.
-Implement `status_led()` and `clock()` first. The other functions can throw
-`hal::operation_not_supported` until you've written their drivers.
-
-These commands build all of the demos for your chip:
-
-```bash
-conan create v2 -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP --version latest --build=missing
-conan build v2/demos -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP
-```
-
-!!! warning "Run `conan create` after every change to the library"
-
-    The demos only work with the version of libhal-arm-mcu that's called
-    `latest`. The first command compiles your code, and stores it as `latest` in
-    the Conan cache on your computer. The second command builds the demos with
-    it.
-
-    If you skip the first command, the demos are built with your previous code,
-    or Conan reports that `libhal-arm-mcu/latest` can't be found.
-
-Start with `blinker`, followed by `uart`, and then the demo for each of your
-drivers.
-
-??? failure "The demo builds, but doesn't run"
-
-    Check the following:
-
-    1. The program is at the correct address. Compare the linker script with the
-       datasheet.
-    2. The interrupts are initialized. `initialize_interrupts()` must be the
-       first function that your platform calls.
-    3. The clocks are configured correctly. To verify this, remove the call to
-       `configure_clocks()`, which leaves the chip on its internal clock.
-
-    A debugger shows where the program stops, which is usually the fastest way
-    to find the cause.
-
 ## 📬 Share it
 
 Open a separate pull request for each step, instead of a single large one at the
@@ -638,4 +850,6 @@ Describe the board that you used, and the tests that you performed. If a driver
 wasn't tested on hardware, add a warning to its documentation, and open an issue
 for the missing test.
 
+[stm32f1_clock]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32f1/clock.cppm
+[lpc40_clock]: https://github.com/libhal/libhal-arm-mcu/blob/main/v1/include/libhal-arm-mcu/lpc40/clock.hpp
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
