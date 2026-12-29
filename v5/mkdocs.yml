@@ -63,26 +63,29 @@ extra_javascript:
 
 docs_dir: mkdocs
 
-# Pages that nobody has written yet, so they aren't on the site. When you write
-# one, remove it here and add it to summary.md.
-exclude_docs: |
-  /contributor_guide/board_library.md
-  /contributor_guide/cpp_library.md
-  /education/actuators.md
-  /education/architecture.md
-  /education/bitmasking.md
-  /education/dac.md
-  /education/embedded_systems.md
-  /education/rtos.md
-  /education/sensors.md
-  /education/tbd.md
-  /education/timers_and_counters.md
-
 plugins:
   - search
   - literate-nav:
       nav_file: summary.md
       tab_length: 2
+  # Old addresses of pages that moved. When you move or rename a page, add it
+  # here, so that links and bookmarks still work.
+  - redirects:
+      redirect_maps:
+        contributor_guide/architecture.md: contributor_guide/design_decisions.md
+        contributor_guide/arm/arm_cortex_m_bringup.md: contributor_guide/add_a_cortex_m_chip.md
+        contributor_guide/error_handling.md: contributor_guide/error_handling_guidelines.md
+        contributor_guide/interface_design.md: contributor_guide/interface_guidelines.md
+        contributor_guide/organization.md: contributor_guide/ecosystem.md
+        education/adc.md: hardware/adc.md
+        education/canbus.md: hardware/can.md
+        education/dma.md: hardware/dma.md
+        education/gpio.md: hardware/gpio.md
+        education/i2c.md: hardware/i2c.md
+        education/pins.md: hardware/pins.md
+        education/pwm.md: hardware/pwm.md
+        education/spi.md: hardware/spi.md
+        education/uart.md: hardware/uart.md
 
 markdown_extensions:
   - admonition

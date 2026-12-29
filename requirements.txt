@@ -2,6 +2,7 @@ sphinx
 sphinx-rtd-theme
 mkdocs-material
 mkdocs-literate-nav
+mkdocs-redirects
 mkdoxy
 pydata-sphinx-theme
 myst_parser
