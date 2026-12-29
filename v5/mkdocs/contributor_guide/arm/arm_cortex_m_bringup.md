@@ -512,7 +512,8 @@ dividers, to the processor and the peripherals. Implement three things in
 
 **Give each part of the diagram its own structure, and nest them in the same way
 as in the diagram.** For example, this is a part of the structure for the
-STM32F1. Its AHB clock supplies the APB2 clock, which supplies the ADC clock:
+STM32F1. Its AHB clock supplies the APB1 and APB2 clocks, and the APB2 clock
+supplies the ADC clock:
 
 ```cpp
 export struct clock_tree
@@ -533,6 +534,11 @@ export struct clock_tree
   {
     ahb_divider divider = ahb_divider::divide_by_1;
 
+    struct apb1_t  // Up to 36 MHz
+    {
+      apb_divider divider = apb_divider::divide_by_1;
+    } apb1 = {};
+
     struct apb2_t  // Up to 72 MHz
     {
       apb_divider divider = apb_divider::divide_by_1;
@@ -550,7 +556,9 @@ An application only writes the settings that it changes, and they look like the
 diagram:
 
 ```cpp
-// 8 MHz crystal * 9 = 72 MHz for the processor, and 72 MHz / 6 for the ADC
+// Processor: 8 MHz crystal * 9 = 72 MHz
+// APB1: 72 MHz / 2 = 36 MHz
+// ADC: 72 MHz / 6 = 12 MHz
 hal::stm32f1::configure_clocks({
   .high_speed_external = 8 * MHz,
   .pll = {
@@ -560,6 +568,7 @@ hal::stm32f1::configure_clocks({
   },
   .system_clock = hal::stm32f1::system_clock_select::pll,
   .ahb = {
+    .apb1 = { .divider = hal::stm32f1::apb_divider::divide_by_2 },
     .apb2 = { .adc = { .divider = hal::stm32f1::adc_divider::divide_by_6 } },
   },
 });
