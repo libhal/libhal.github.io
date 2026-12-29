@@ -1853,7 +1853,7 @@ pins, so the available pins depend on the peripheral:</p>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">knob</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
 
 <span class="c1">// SPI: spi1 has fixed pins, so they aren't specified</span>
-<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">spi</span><span class="w"> </span><span class="nf">spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">dma_spi</span><span class="w"> </span><span class="nf">spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span>
 </code></pre></div>
 <p>The pins that each driver supports are listed in the API docs. Each family of
 chips has a page for them:</p>

@@ -2027,8 +2027,10 @@ button in time:</p>
 <span class="w">  </span><span class="c1">// Turn on the button's interrupt</span>
 <span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">subscription</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_button</span><span class="p">.</span><span class="n">on_trigger</span><span class="p">(</span><span class="n">press</span><span class="p">);</span>
 
+<span class="w">  </span><span class="c1">// The time limit starts here</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">waiting</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="n">p_time_limit</span><span class="p">);</span>
 <span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">press</span><span class="p">.</span><span class="n">happened</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">waiting</span><span class="p">.</span><span class="n">block_for</span><span class="p">(</span><span class="n">p_time_limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">waiting</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
@@ -2047,17 +2049,17 @@ use an operating system. The code is the same either way.</p>
 <li><strong>The <code>scope</code> comes before the interrupt is turned on.</strong> The
   <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4I0EN3hal8notifier5scopeE"><code>hal::notifier::scope</code></a> is what connects the notifier to the code
   that's waiting. Until it exists, <code>notify()</code> does nothing.</li>
-<li><strong>The wait is in a loop.</strong> <code>block_for()</code> can return early, for example because
-  of a leftover notification. So always check whether the event really happened,
-  and keep waiting if it didn't.</li>
+<li><strong>The wait is in a loop.</strong> <code>block_until()</code> can return early, for example
+  because of a leftover notification. So always check whether the event really
+  happened, and keep waiting if it didn't.</li>
 <li><strong>There's a time limit.</strong> Without one, a broken wire would stop your program
-  forever. <code>block_for()</code> returns <code>false</code> when the time is up. If waiting forever
-  is what you want, use <code>block()</code>.</li>
-<li><strong>Each call to <code>block_for()</code> starts the time limit over.</strong> That's fine here,
-  because every press ends the wait. But if your interrupt also fires for other
-  reasons, it could wake this loop again and again, and the time would never run
-  out. In that case, use a <code>hal::steady_clock</code> to work out when to give up, and
-  only wait for the time that's left.</li>
+  forever. <code>block_until()</code> returns <code>false</code> when the time is up. If waiting
+  forever is what you want, use <code>block()</code>.</li>
+<li><strong>The time limit starts before the loop.</strong> <code>start_timeout()</code> starts the time,
+  and <code>block_until()</code> waits for what's left of it. So the limit covers the whole
+  wait, even if something wakes this loop again and again. <code>block_for()</code> starts
+  its time over on each call, so in a loop like this one, the time might never
+  run out.</li>
 <li><strong>The interrupt is turned off at the end.</strong> <code>subscription</code> does that when the
   function returns, so the <code>scope</code> doesn't have to. <code>no_disarm</code> says so. In a
   driver, the <code>scope</code> usually does it, as the next section shows.</li>
@@ -2087,8 +2089,8 @@ interrupt handler is part of the driver too, but it runs on its own and notifies
 the waiter directly.</p>
 <p>After waking up, the driver reads the hardware's registers to check that all of
 the data was sent. As with the button, waking up doesn't prove it, because
-<code>block_for()</code> can return early. If the transfer isn't done, the driver goes back
-to waiting.</p>
+<code>block_until()</code> can return early. If the transfer isn't done, the driver goes
+back to waiting.</p>
 <p>In code:</p>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_spi::driver_transfer</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span>
 <span class="p">{</span>
@@ -2100,8 +2102,9 @@ to waiting.</p>
 <span class="w">  </span><span class="n">enable_interrupt</span><span class="p">();</span>
 <span class="w">  </span><span class="n">start_transfer</span><span class="p">();</span>
 
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
 <span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_finished</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
@@ -2139,9 +2142,10 @@ has the rules for drivers, including how to choose a time limit.</p>
 </ul>
 <h2 id="write-your-own-waiter">🧩 Write your own waiter</h2>
 <p>If your platform or operating system has no waiter yet, write a class that
-implements <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE"><code>hal::blocking_waiter</code></a>. It has five functions:
-sleep for a time, wait for a notification with and without a time limit, notify,
-and clear a leftover notification. Install it with
+implements <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE"><code>hal::blocking_waiter</code></a>. It has six functions:
+sleep for a time, wait for a notification, start a time limit, wait for a
+notification until that limit, notify, and clear a leftover notification.
+Install it with
 <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal19set_waiter_providerE15waiter_provider"><code>hal::set_waiter_provider()</code></a>.</p>
 <p>The source code of <a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/cortex_m/waiter.cppm"><code>hal::cortex_m::wfi_waiter</code></a> and the
 <a href="https://github.com/libhal/libhal-freertos/blob/main/v2/modules/hal.freertos.cppm">FreeRTOS waiter</a> are good examples. Both are short.</p>

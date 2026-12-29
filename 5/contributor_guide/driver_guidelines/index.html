@@ -1489,6 +1489,28 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
+  <a href="#drivers-that-use-dma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚚 Drivers that use DMA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#drivers-that-dont-use-dma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📤 Drivers that don't use DMA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#short-interrupt-handlers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2130,8 +2152,8 @@ again costs too much. For example, the STM32F1 PWM driver stores its duty
 cycles. That takes 20 bytes of RAM, but it saves 120 bytes of flash memory and
 keeps them exact when the frequency changes.</p>
 <h2 id="let-the-hardware-work">⚡ Let the hardware work</h2>
-<p><strong>Use what the hardware can do by itself, such as DMA, and don't copy data more
-than needed.</strong></p>
+<p><strong>Use what the hardware can do by itself, such as DMA and FIFOs, and don't copy
+data more than needed.</strong></p>
 <p>Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.</p>
 <p>Our STM32F1 drivers do this:</p>
@@ -2140,6 +2162,8 @@ does by itself is time that the CPU can spend on the application, or asleep.</p>
 <li><strong>Encoder:</strong> a timer counts the pulses.</li>
 <li><strong>CAN:</strong> filters drop the messages that the application doesn't want.</li>
 </ul>
+<p>There are separate rules for <a href="#drivers-that-use-dma">drivers that use DMA</a>, and
+for <a href="#drivers-that-dont-use-dma">drivers that don't</a>.</p>
 <h2 id="when-you-have-to-wait">🔔 When you have to wait</h2>
 <p><strong>When your driver has to wait, use <code>hal::sleep_for()</code> or a <code>hal::notifier</code>.
 They let the application choose what the CPU does in the meantime.</strong></p>
@@ -2174,9 +2198,10 @@ interrupt when they finish their work. There are two sides to it:</p>
 <span class="w">  </span><span class="p">});</span>
 
 <span class="w">  </span><span class="n">start_transfer</span><span class="p">();</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span><span class="w">  </span><span class="c1">// The 10 ms start here</span>
 <span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_finished</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Wait for notify(), but give up after 10 ms</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Wait for notify(), but give up when the 10 ms are over</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
@@ -2194,7 +2219,8 @@ the operation, which here means turning off the interrupt. That happens if the
 function returns and also if it throws an exception, so the interrupt is never
 left on by accident.</p>
 <p>The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up.
+is done. Always check the hardware again after waking up. The time limit covers
+the whole loop, however many times the function wakes up.
 <a href="../../user_guide/waiting/">How Waiting Works</a> explains each part of this
 example.</p>
 <p><strong>If the device can't tell you when it's done</strong>, check it in a loop, and call
@@ -2219,6 +2245,155 @@ parts that could have dealt with the problem safely.</p>
 </code></pre></div>
 <p>A <code>hal::i2c</code> already has a time limit for each transaction, so an I2C driver
 only needs its own when it waits for the device between them.</p>
+<h2 id="drivers-that-use-dma">🚚 Drivers that use DMA</h2>
+<p><strong>Claim the DMA channels in the constructor, and keep them until the driver is
+destroyed.</strong></p>
+<p>A channel has one owner. If it's already in use, the constructor throws
+<code>hal::device_or_resource_busy</code>, so a conflict is detected when the application
+starts.</p>
+<p>For example, here is how a driver for the STM32F1 transmits a buffer of any
+length. It uses <a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE"><code>hal::stm32f1::dma_channel</code></a>, which claims a
+channel in its constructor and releases it in its destructor:</p>
+<div class="highlight"><pre><span></span><code><span class="n">my_driver</span><span class="o">::</span><span class="n">my_driver</span><span class="p">()</span>
+<span class="w">  </span><span class="c1">// Claims the channel, or throws hal::device_or_resource_busy</span>
+<span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">m_dma</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">dma_request</span><span class="o">::</span><span class="n">spi1_tx</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="n">my_driver</span><span class="o">::</span><span class="n">send</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_data</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">notifier</span><span class="o">::</span><span class="n">scope</span><span class="w"> </span><span class="n">operation</span><span class="p">(</span>
+<span class="w">    </span><span class="c1">// Wakes this thread when the DMA interrupt calls its notify() function</span>
+<span class="w">    </span><span class="n">m_notifier</span><span class="p">,</span>
+<span class="w">    </span><span class="c1">// Called at the end of the scope, even if an exception is thrown</span>
+<span class="w">    </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">m_dma</span><span class="p">.</span><span class="n">stop</span><span class="p">();</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// One transfer can move up to 65,535 bytes</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">first</span><span class="p">(</span>
+<span class="w">      </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_data</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">max_dma_length</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">m_dma</span><span class="p">.</span><span class="n">transmit</span><span class="p">(</span>
+<span class="w">      </span><span class="c1">// Destination: the data register, which every byte is written to</span>
+<span class="w">      </span><span class="n">m_registers</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">,</span>
+<span class="w">      </span><span class="c1">// Source: the bytes to transmit</span>
+<span class="w">      </span><span class="n">part</span><span class="p">,</span>
+<span class="w">      </span><span class="c1">// Notified when the transfer is completed or has failed</span>
+<span class="w">      </span><span class="n">m_notifier</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// The time limit starts here. It's the expected duration at the current</span>
+<span class="w">    </span><span class="c1">// clock rate, with some margin.</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">transfer_time</span><span class="p">(</span><span class="n">part</span><span class="p">.</span><span class="n">size</span><span class="p">()));</span>
+
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">m_dma</span><span class="p">.</span><span class="n">remaining</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_dma</span><span class="p">.</span><span class="n">failed</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">io_error</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="c1">// Blocks until the notification, so this loop doesn't poll. The loop is</span>
+<span class="w">      </span><span class="c1">// needed because a notification can also be from an earlier operation.</span>
+<span class="w">      </span><span class="c1">// The time limit applies to the whole loop, not to each notification.</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">p_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">subspan</span><span class="p">(</span><span class="n">part</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>transmit()</code> takes the register by reference, because a register always exists.
+A pointer could be null.</p>
+<ul>
+<li><strong>The memory must remain valid until the transfer is complete.</strong> The DMA
+  controller continues to access the memory even if the buffer has been
+  destroyed, which can corrupt other data. In this example, the <code>scope</code> stops
+  the transfer if an exception is thrown, which prevents this.</li>
+<li><strong>Support any length.</strong> The caller doesn't have to know the limit of the DMA
+  controller, so divide the data into several transfers, as in the example. With
+  a limit of 65,535 bytes, 1 MB takes 16 transfers.</li>
+</ul>
+<details class="question">
+<summary>What if two drivers need the same channel?</summary>
+<p>The application can only use one of them. To resolve the conflict, it can
+use a different peripheral, which is connected to another channel.</p>
+<p>If a chip has many of these conflicts, also provide a <a href="#drivers-that-dont-use-dma">driver that doesn't
+use DMA</a>. For example, the STM32F1 has <code>dma_spi</code>
+and <code>polled_spi</code>. The application then chooses which peripheral uses the
+channel.</p>
+</details>
+<details class="question">
+<summary>What if a long transfer blocks other threads?</summary>
+<p>A driver transmits exactly what the application asks for. If an application
+transmits 1 MB at once, other threads that use the same driver have to wait
+until all of it has been transmitted. For example, this affects several
+devices on the same SPI bus.</p>
+<p>The application can solve this by dividing the data into smaller parts, and
+calling the driver once for each part. Other threads can use the driver
+between these calls. The driver and the scheduler can therefore remain
+simple.</p>
+</details>
+<details class="question">
+<summary>Does DMA work with the processor's cache?</summary>
+<p>Many small microcontrollers, such as the STM32F1, have no cache, so this
+isn't an issue. Larger processors, such as the Cortex-M7, have a data cache
+that isn't coherent with the DMA controller. A driver for these processors
+has to clean the cache before it transmits, and invalidate it after it
+receives.</p>
+</details>
+<h2 id="drivers-that-dont-use-dma">📤 Drivers that don't use DMA</h2>
+<p><strong>If the peripheral has a FIFO, use it.</strong></p>
+<p>Without one, the processor has to transfer each value separately, so it's
+usually busy until the transfer is complete. With a FIFO, the driver writes
+several values at once, and blocks until an interrupt reports that the FIFO is
+empty. Meanwhile, the processor can run other threads, or sleep.</p>
+<p>The depth of the FIFO is in the datasheet or the reference manual. For example,
+the MSPM0G3519 has 4 entries for UART and SPI, and 8 for I2C. The SPI and I2C
+peripherals of the STM32F1 have no FIFO, which is why its drivers without DMA
+are called <code>polled_spi</code> and <code>polled_i2c</code>.</p>
+<p>For example, here is how a driver transmits a buffer of any length with a FIFO:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_driver::send</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_data</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">notifier</span><span class="o">::</span><span class="n">scope</span><span class="w"> </span><span class="n">operation</span><span class="p">(</span>
+<span class="w">    </span><span class="n">m_notifier</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">disable_fifo_interrupt</span><span class="p">();</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">empty</span><span class="p">()</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="n">is_fifo_full</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">m_registers</span><span class="o">-&gt;</span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">front</span><span class="p">();</span>
+<span class="w">      </span><span class="n">p_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">subspan</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Blocks until the interrupt reports that the FIFO is empty</span>
+<span class="w">    </span><span class="n">enable_fifo_interrupt</span><span class="p">();</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="n">m_fifo_time_limit</span><span class="p">);</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_fifo_empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// The peripheral is still transmitting the last value at this point</span>
+<span class="w">  </span><span class="n">wait_until_idle</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_driver::interrupt_handler</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// The FIFO remains empty until send() continues, so without this line, the</span>
+<span class="w">  </span><span class="c1">// interrupt would fire again immediately</span>
+<span class="w">  </span><span class="n">disable_fifo_interrupt</span><span class="p">();</span>
+<span class="w">  </span><span class="n">m_notifier</span><span class="p">.</span><span class="n">notify</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>When receiving, use an interrupt that fires before the FIFO is full</strong>, such
+  as at half of its depth. The remaining entries store the values that arrive
+  until the driver reads the FIFO. If it's full, the next value is lost.</li>
+<li><strong>SPI receives a value for every value that it transmits.</strong> Never transmit
+  more values than the receive FIFO has space for.</li>
+<li><strong>Poll if the FIFO empties faster than a thread can wake up.</strong> At 8 MHz, SPI
+  transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
+  the transfer itself. Measure both on your chip.</li>
+</ul>
 <h2 id="short-interrupt-handlers">🏃 Short interrupt handlers</h2>
 <p><strong>An interrupt handler clears the interrupt's flag, then notifies the code
 that's waiting or calls a callback. Do everything else outside of the handler.</strong></p>

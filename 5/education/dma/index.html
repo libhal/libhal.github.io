@@ -1868,8 +1868,8 @@ an interrupt when it's complete.</p>
 <p>DMA isn't always faster. Configuring a transfer takes time, so for a few bytes,
 it's often faster if the processor transfers them.</p>
 <h2 id="drivers-using-dma-in-your-application">🧱 <strong>Drivers:</strong> Using DMA in your application</h2>
-<p>A driver that supports DMA uses it automatically, so your application usually
-doesn't have to configure it. These are common uses:</p>
+<p>A driver that uses DMA configures it by itself, so your application doesn't have
+to. These are common uses:</p>
 <table>
 <thead>
 <tr>
@@ -1893,7 +1893,9 @@ doesn't have to configure it. These are common uses:</p>
 </tbody>
 </table>
 <p>Which drivers use DMA depends on the chip, and is explained in each driver's API
-docs.</p>
+docs. Some peripherals have two drivers, so that your application can choose.
+For example, the STM32F1 has <code>hal::stm32f1::dma_spi</code> and
+<code>hal::stm32f1::polled_spi</code>.</p>
 <p>Most drivers wait until the transfer is complete. Your application determines
 what the processor does during this time, which is explained in <a href="../../user_guide/waiting/">How Waiting
 Works</a>.</p>
@@ -1902,16 +1904,19 @@ Works</a>.</p>
 transfer at a time. On many chips, each channel only supports certain
 peripherals, so two drivers may need the same channel. The channels of each
 peripheral are listed in the chip's reference manual.</p>
-<p>The driver determines what happens if its channel is already in use:</p>
+<p><strong>Each channel belongs to a single driver.</strong> A driver claims its channels when
+it's created, and keeps them for as long as it exists. If one of them is already
+in use, the constructor throws <code>hal::device_or_resource_busy</code>. You therefore
+find a conflict as soon as your application starts, rather than during a
+transfer.</p>
+<p>There are two ways to resolve a conflict. For example, <code>usart1</code> and <code>spi2</code> of an
+STM32F103 need the same channel:</p>
 <ul>
-<li><strong>Its constructor throws an exception</strong>, such as
-  <code>hal::device_or_resource_busy</code>, if it needs the channel for as long as it
-  exists.</li>
-<li><strong>The processor transfers the data instead</strong>, if the driver only needs the
-  channel during a transfer. This is slower, but it works.</li>
+<li><strong>Use a different peripheral</strong>, such as <code>usart2</code> instead of <code>usart1</code>.</li>
+<li><strong>Use a driver that doesn't need DMA</strong>, such as <code>hal::stm32f1::polled_spi</code>
+  instead of <code>hal::stm32f1::dma_spi</code>. The processor then transfers the data, so
+  it's busy until the transfer is complete.</li>
 </ul>
-<p>To resolve a conflict, use a different peripheral. For example, if <code>usart1</code> and
-<code>i2c2</code> need the same channel, use <code>usart2</code> instead of <code>usart1</code>.</p>
 <h2 id="memory-copier-copying-memory">🖼️ <strong>Memory Copier:</strong> Copying memory</h2>
 <p>DMA can also copy data from one location in RAM to another, such as saving
 received data before new data overwrites it. This is what the
@@ -1922,7 +1927,7 @@ received data before new data overwrites it. This is what the
 demos</a>
 contain an implementation that uses a
 <a href="https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE"><code>hal::stm32f1::dma_channel</code></a>.</p>
-<p>To use DMA in your own driver, see <a href="../../contributor_guide/arm/arm_cortex_m_bringup/#drivers-that-use-dma">Drivers that use
+<p>To use DMA in your own driver, see <a href="../../contributor_guide/driver_guidelines/#drivers-that-use-dma">Drivers that use
 DMA</a>.</p>
 
 

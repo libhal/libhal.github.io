@@ -2002,7 +2002,7 @@ drivers use to communicate with their device. For example, here is how to
 connect a flash memory and a display to an STM32F103:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_manager</span><span class="w"> </span><span class="nf">bus</span><span class="p">(</span>
-<span class="w">  </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="w">  </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">dma_spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
 
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">flash_select</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">});</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">display_select</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">});</span>
@@ -2011,7 +2011,7 @@ connect a flash memory and a display to an STM32F103:</p>
 <span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_channel</span><span class="w"> </span><span class="nf">display</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span><span class="w"> </span><span class="n">display_select</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">clock_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">MHz</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
 <ul>
-<li><strong><code>hal::stm32f1::spi</code></strong> is the driver for the chip's SPI peripheral. To find
+<li><strong><code>hal::stm32f1::dma_spi</code></strong> is a driver for the chip's SPI peripheral. To find
   the pins that it uses, see <a href="../pins/">Finding Your Pins</a>.</li>
 <li><strong><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4I0EN3hal15spi_bus_managerE"><code>hal::spi_bus_manager</code></a></strong> ensures that only one device
   uses the bus at a time. It creates the bus driver itself, so that no other
@@ -2019,10 +2019,10 @@ connect a flash memory and a display to an STM32F103:</p>
 <li><strong><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal15spi_bus_channelE"><code>hal::spi_bus_channel</code></a></strong> controls the CS pin of one
   device, and stores the settings of that device.</li>
 </ul>
-<p>On another platform, replace <code>hal::stm32f1::spi</code> and <code>hal::stm32f1::output_pin</code>
-with that platform's drivers. Each channel can then be passed to the driver of
-its device.</p>
-<p>There are two kinds of drivers for an SPI bus:</p>
+<p>On another platform, replace <code>hal::stm32f1::dma_spi</code> and
+<code>hal::stm32f1::output_pin</code> with that platform's drivers. Each channel can then
+be passed to the driver of its device.</p>
+<p>These are the available drivers for an SPI bus:</p>
 <table>
 <thead>
 <tr>
@@ -2033,18 +2033,27 @@ its device.</p>
 </thead>
 <tbody>
 <tr>
-<td>A driver for the chip's SPI peripheral, such as <code>hal::stm32f1::spi</code></td>
-<td>The peripheral transfers the bytes</td>
-<td>If the driver uses <a href="../dma/">DMA</a>, the processor can run other threads, or sleep to save power. Otherwise, it's busy until the transfer is complete.</td>
+<td><code>hal::stm32f1::dma_spi</code></td>
+<td><a href="../dma/">DMA</a> transfers the bytes</td>
+<td>The processor runs other threads, or sleeps to save power</td>
+</tr>
+<tr>
+<td><code>hal::stm32f1::polled_spi</code></td>
+<td>The processor transfers every byte</td>
+<td>The processor is busy until the transfer is complete</td>
 </tr>
 <tr>
 <td><a href="https://libhal.github.io/api/libhal-util/main/spi.html#_CPPv4N3hal12bit_bang_spiE"><code>hal::bit_bang_spi</code></a></td>
 <td>The processor controls ordinary pins in software</td>
-<td>The processor is busy until the transfer is complete</td>
+<td>The processor is busy, as with <code>polled_spi</code></td>
 </tr>
 </tbody>
 </table>
-<p>Prefer the driver for the SPI peripheral, because it's much faster.
+<p>Use <code>dma_spi</code> for long transfers, such as the image for a display. It requires
+two DMA channels and a <a href="../../user_guide/waiting/">waiter</a>. Use <code>polled_spi</code> if
+your transfers are short, or if another driver needs the same <a href="../dma/#channels-sharing-the-dma-controller">DMA
+channels</a>.</p>
+<p>Prefer both of them to <code>hal::bit_bang_spi</code>, because they're much faster.
 <code>hal::bit_bang_spi</code> is for platforms without an available SPI peripheral. On an
 STM32F103, for example, it's limited to about 180 kHz.</p>
 <h3 id="clock-rate-and-mode-choosing-the-settings"><strong>Clock Rate and Mode:</strong> Choosing the settings</h3>
@@ -2302,7 +2311,7 @@ manager, such as a FreeRTOS mutex. A thread that selects a device then waits
 until the other threads have released the bus:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_manager</span><span class="w"> </span><span class="nf">bus</span><span class="p">(</span>
-<span class="w">  </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="w">  </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">dma_spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
 </code></pre></div>
 <p><strong>The system must not select two devices at the same time.</strong> Both devices would
 drive the CIPO wire. If one transmits a 1 while the other transmits a 0, this

@@ -2826,8 +2826,8 @@ platform.</p>
 <details class="failure">
 <summary>The constructor throws hal::device_or_resource_busy</summary>
 <p>Another driver is already using the pin. Some drivers use pins that aren't
-named in your code. For example, <code>hal::stm32f1::spi</code> always uses PA5, PA6
-and PA7 for <code>spi1</code>.</p>
+named in your code. For example, <code>hal::stm32f1::dma_spi</code> always uses PA5,
+PA6 and PA7 for <code>spi1</code>.</p>
 </details>
 <details class="failure">
 <summary>The level of the output changes, but the device doesn't turn on</summary>
