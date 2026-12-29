@@ -173,8 +173,12 @@ Start with `constants.cppm`, which contains two lists: `peripheral` and `irq`.
 
 `peripheral` is an enum that contains every peripheral of the chip. **The
 numbers are chosen on purpose: each one is the position of the bit that enables
-the peripheral.** This allows a single function to enable any peripheral by its
-name, such as `power_on(peripheral::i2c1)`.
+the peripheral.** This mapping has two advantages:
+
+- **A single function can enable any peripheral by its name**, such as
+  `power_on(peripheral::i2c1)`.
+- **A compact bitset can track which peripherals are claimed**, with one bit for
+  each number.
 
 To create the list for your chip:
 
@@ -211,11 +215,11 @@ To create the list for your chip:
     The result is 1, which is the APB1ENR register, and the remainder is 21,
     which is the bit.
 
-??? question "What else are these numbers used for?"
+??? question "How do claims use these numbers?"
 
-    **They also track which peripherals are claimed.** `claim()` stores one bit
-    for each number in a `std::bitset`, so that two drivers can't use the same
-    peripheral. See [Power, claims and pins](#4-power-claims-and-pins).
+    `claim()` sets the bit of a peripheral in a `std::bitset`, so that two
+    drivers can't use the same peripheral. See [Power, claims and
+    pins](#4-power-claims-and-pins).
 
     The bitset needs a bit for every number up to the highest one, so keep the
     numbers compact. The STM32F1 has 100 numbers, which take 16 bytes of RAM.
