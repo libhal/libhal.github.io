@@ -380,15 +380,14 @@ constexpr hal::byte address = 0x18;    // The sensor's I2C address
 constexpr hal::byte ctrl_reg1 = 0x20;  // The register's address
 
 // Read
-auto const bytes = hal::write_then_read<1>(
-  i2c, address, { std::to_array<hal::byte>({ ctrl_reg1 }) });
+auto const bytes = hal::write_then_read<1>(i2c, address, ctrl_reg1);
 
 // Modify: 0101 selects 100 measurements per second
 hal::u8 const updated =
   hal::bit_value(bytes[0]).insert<data_rate>(0b0101U).get();
 
 // Write
-hal::write(i2c, address, { std::to_array<hal::byte>({ ctrl_reg1, updated }) });
+hal::write(i2c, address, { ctrl_reg1, updated });
 ```
 
 If you know the value of every field, you can write the whole register without
