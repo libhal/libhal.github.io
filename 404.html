@@ -73,7 +73,7 @@
 
     main {
       margin: 0 auto;
-      max-width: 50rem;
+      max-width: 58rem;
       padding: 8vh 1.5rem 3rem;
     }
 
@@ -108,6 +108,7 @@
       margin: 0;
       padding: .8rem 1rem;
       position: relative;
+      text-wrap: balance;
     }
 
     .speech::before {
@@ -182,7 +183,9 @@
     .device a:hover, .device a:focus-visible { border-color: var(--sda); outline: 2px solid var(--sda); }
 
     .missing > * { background: none; border-style: dashed; }
-    .missing small { color: var(--error); font-size: .8rem; }
+    /* The name of the error always fits on one line. */
+    .missing > * { container-type: inline-size; }
+    .missing small { color: var(--error); font-size: min(.85rem, 5.3cqi); white-space: nowrap; }
 
     /* The question that the logo sends to the missing page */
     .question {
@@ -230,8 +233,8 @@
     button:hover, button:focus-visible { border-color: var(--sda); outline: 2px solid var(--sda); }
 
     /* On a phone, the bus goes down the left side. */
-    @media (max-width: 40rem) {
-      main { padding-top: 2rem; }
+    @media (max-width: 52rem) {
+      main { max-width: 36rem; padding-top: 2rem; }
       .controller { gap: 1rem 1.5rem; grid-template-columns: 6.5rem 1fr; }
       h1 { grid-column: 1 / -1; text-align: left; }
 
@@ -285,7 +288,7 @@
       <li class="wire scl from-logo" aria-hidden="true"></li>
       <li class="question" aria-hidden="true"></li>
       <li class="device missing">
-        <div><strong><code id="address">This page</code></strong><small><code>hal::<wbr>no_such_file_or_directory</code></small></div>
+        <div><strong><code id="address">This page</code></strong><small><code>hal::no_such_file_or_directory</code></small></div>
       </li>
       <li class="device">
         <a href="/latest/"><strong>📖 Docs</strong><small>Guides, hardware and rules</small></a>
