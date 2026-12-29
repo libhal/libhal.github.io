@@ -590,7 +590,8 @@ your chip better, but a structure like this works well for most chips.
 ### Applying the settings
 
 `configure_clocks()` changes the clock that the processor is running on, so the
-order is important:
+order is important. **Follow the order in your chip's reference manual.** If the
+manual doesn't specify one, we suggest this order, which works for many chips:
 
 1. Switch the processor to the internal oscillator. The other clocks can then be
    changed safely.
