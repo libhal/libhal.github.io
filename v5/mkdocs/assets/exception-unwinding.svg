@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 354" role="img" aria-labelledby="exception-unwinding-title" class="exception-unwinding">
+  <title id="exception-unwinding-title">Three boxes, like steps that go down to the right. The first is the function read_freezer. Its try block reads the main sensor, and its catch block reads the backup sensor. An arrow labeled read goes from it down to the temperature sensor, p_main. An arrow labeled transaction goes from the temperature sensor down to the I2C driver. The I2C driver throws hal::no_such_device, because no device responded. A line goes from this throw straight up, through the temperature sensor, whose driver has no catch, to the catch block.</title>
+  <style>
+    .exception-unwinding { display: block; width: 100%; max-width: 430px; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .bold { font-size: 14px; font-weight: bold; }
+    .exception-unwinding .small { font-size: 12px; }
+    .exception-unwinding .code { font: 12px var(--md-code-font-family, monospace); }
+    .exception-unwinding .strong { font-weight: bold; }
+    .exception-unwinding .title { font-size: 14px; font-weight: bold; }
+    .exception-unwinding .middle { text-anchor: middle; }
+    .exception-unwinding .end { text-anchor: end; }
+    .exception-unwinding .part { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .exception-unwinding .keyword { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .exception-unwinding .call { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .exception-unwinding .tip { fill: var(--md-default-fg-color, #222); }
+    .exception-unwinding .error { fill: none; stroke: #8e24aa; stroke-width: 3; }
+    .exception-unwinding .error-box { fill: none; stroke: #8e24aa; stroke-width: 2; }
+  </style>
+  <rect class="part" x="4" y="8" width="384" height="114" rx="6"/>
+  <text class="code title" x="16" y="30">read_freezer()</text>
+  <rect class="keyword" x="14" y="42" width="168" height="50" rx="5"/>
+  <text class="code strong" x="24" y="62">try</text>
+  <text class="code" x="24" y="81">return p_main.read();</text>
+  <rect class="error-box" x="194" y="42" width="184" height="50" rx="5"/>
+  <text class="code strong" x="204" y="62">catch</text>
+  <text class="code" x="204" y="81">return p_backup.read();</text>
+  <rect class="part" x="58" y="162" width="330" height="72" rx="6"/>
+  <text class="bold" x="72" y="192">Temperature sensor</text>
+  <text class="code" x="208" y="192">p_main</text>
+  <text class="small" x="72" y="215">Its driver has no catch, so it stops too</text>
+  <rect class="part" x="112" y="274" width="276" height="72" rx="6"/>
+  <text class="bold" x="126" y="304">I2C driver</text>
+  <text class="small" x="126" y="327">No device responded</text>
+  <path class="call" d="M34 122V198H49"/>
+  <path class="tip" d="M47 192V204L58 198Z"/>
+  <text class="code" x="44" y="147">read()</text>
+  <path class="call" d="M86 234V310H103"/>
+  <path class="tip" d="M101 304V316L112 310Z"/>
+  <text class="code" x="96" y="259">transaction()</text>
+  <path class="error" d="M346 297V103"/>
+  <path fill="#8e24aa" d="M339 105H353L346 92Z"/>
+  <rect class="error-box" x="316" y="297" width="60" height="26" rx="5"/>
+  <text class="code middle" x="346" y="314">throw</text>
+  <text class="code end" x="336" y="147">hal::no_such_device</text>
+</svg>

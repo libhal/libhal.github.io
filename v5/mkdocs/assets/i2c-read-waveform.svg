@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 660" role="img" aria-labelledby="i2c-read-waveform-title" class="i2c-read-waveform">
+  <title id="i2c-read-waveform-title">SDA and SCL while the controller reads register 0x5C of a device, one byte per row: the start, the address 0x48 with a write bit, the register 0x5C, a second start, the address 0x48 with a read bit, then the bytes 0x19 and 0x00 from the device, and the stop. The controller acknowledges the first byte but not the last one.</title>
+  <style>
+    .i2c-read-waveform { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); text-anchor: middle; }
+    .i2c-read-waveform .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .i2c-read-waveform .sda { stroke: #0097a7; }
+    .i2c-read-waveform .scl { stroke: #f57c00; }
+    .i2c-read-waveform .dot { fill: #0097a7; }
+    .i2c-read-waveform .arrow { fill: #f57c00; }
+    .i2c-read-waveform .controller { fill: #808080; fill-opacity: 0.16; }
+    .i2c-read-waveform .device { fill: #43a047; fill-opacity: 0.3; }
+    .i2c-read-waveform .name { font-weight: bold; }
+    .i2c-read-waveform .left { text-anchor: start; }
+    .i2c-read-waveform .end { text-anchor: end; }
+  </style>
+  <!-- Row 1 -->
+  <rect class="controller" x="69" y="22" width="236" height="102" rx="4"/>
+  <text class="name" x="187" y="15">Address 0x48</text>
+  <rect class="controller" x="307" y="22" width="32" height="102" rx="4"/>
+  <text class="name" x="323" y="15">Write</text>
+  <rect class="device" x="341" y="22" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="15">ACK</text>
+  <text class="name" x="48" y="15">Start</text>
+  <text x="85" y="38">1</text>
+  <text x="119" y="38">0</text>
+  <text x="153" y="38">0</text>
+  <text x="187" y="38">1</text>
+  <text x="221" y="38">0</text>
+  <text x="255" y="38">0</text>
+  <text x="289" y="38">0</text>
+  <text x="323" y="38">0</text>
+  <text x="357" y="38">0</text>
+  <text class="end" x="30" y="62">SDA</text>
+  <text class="end" x="30" y="108">SCL</text>
+  <path class="wire sda" d="M42 46L52 46L55 70L69 70L72 46L103 46L106 70L171 70L174 46L205 46L208 70L386 70"/>
+  <path class="wire scl" d="M42 92L62 92L65 116L83 116L87 92L98 92L101 116L117 116L121 92L132 92L135 116L151 116L155 92L166 92L169 116L185 116L189 92L200 92L203 116L219 116L223 92L234 92L237 116L253 116L257 92L268 92L271 116L287 116L291 92L302 92L305 116L321 116L325 92L336 92L339 116L355 116L359 92L370 92L373 116L386 116"/>
+  <circle class="dot" cx="85" cy="46" r="4.5"/>
+  <path class="arrow" d="M85 98l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="70" r="4.5"/>
+  <path class="arrow" d="M119 98l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="70" r="4.5"/>
+  <path class="arrow" d="M153 98l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="46" r="4.5"/>
+  <path class="arrow" d="M187 98l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="70" r="4.5"/>
+  <path class="arrow" d="M221 98l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="70" r="4.5"/>
+  <path class="arrow" d="M255 98l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="70" r="4.5"/>
+  <path class="arrow" d="M289 98l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="70" r="4.5"/>
+  <path class="arrow" d="M323 98l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="70" r="4.5"/>
+  <path class="arrow" d="M357 98l6 11h-12z"/>
+  <!-- Row 2 -->
+  <rect class="controller" x="69" y="154" width="270" height="102" rx="4"/>
+  <text class="name" x="204" y="147">Register 0x5C</text>
+  <rect class="device" x="341" y="154" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="147">ACK</text>
+  <text x="85" y="170">0</text>
+  <text x="119" y="170">1</text>
+  <text x="153" y="170">0</text>
+  <text x="187" y="170">1</text>
+  <text x="221" y="170">1</text>
+  <text x="255" y="170">1</text>
+  <text x="289" y="170">0</text>
+  <text x="323" y="170">0</text>
+  <text x="357" y="170">0</text>
+  <text class="end" x="30" y="194">SDA</text>
+  <text class="end" x="30" y="240">SCL</text>
+  <path class="wire sda" d="M56 202L103 202L106 178L137 178L140 202L171 202L174 178L273 178L276 202L386 202"/>
+  <path class="wire scl" d="M56 248L83 248L87 224L98 224L101 248L117 248L121 224L132 224L135 248L151 248L155 224L166 224L169 248L185 248L189 224L200 224L203 248L219 248L223 224L234 224L237 248L253 248L257 224L268 224L271 248L287 248L291 224L302 224L305 248L321 248L325 224L336 224L339 248L355 248L359 224L370 224L373 248L386 248"/>
+  <circle class="dot" cx="85" cy="202" r="4.5"/>
+  <path class="arrow" d="M85 230l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="178" r="4.5"/>
+  <path class="arrow" d="M119 230l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="202" r="4.5"/>
+  <path class="arrow" d="M153 230l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="178" r="4.5"/>
+  <path class="arrow" d="M187 230l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="178" r="4.5"/>
+  <path class="arrow" d="M221 230l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="178" r="4.5"/>
+  <path class="arrow" d="M255 230l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="202" r="4.5"/>
+  <path class="arrow" d="M289 230l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="202" r="4.5"/>
+  <path class="arrow" d="M323 230l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="202" r="4.5"/>
+  <path class="arrow" d="M357 230l6 11h-12z"/>
+  <!-- Row 3 -->
+  <rect class="controller" x="69" y="286" width="236" height="102" rx="4"/>
+  <text class="name" x="187" y="279">Address 0x48</text>
+  <rect class="controller" x="307" y="286" width="32" height="102" rx="4"/>
+  <text class="name" x="323" y="279">Read</text>
+  <rect class="device" x="341" y="286" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="279">ACK</text>
+  <text class="name" x="48" y="279">Start</text>
+  <text x="85" y="302">1</text>
+  <text x="119" y="302">0</text>
+  <text x="153" y="302">0</text>
+  <text x="187" y="302">1</text>
+  <text x="221" y="302">0</text>
+  <text x="255" y="302">0</text>
+  <text x="289" y="302">0</text>
+  <text x="323" y="302">1</text>
+  <text x="357" y="302">0</text>
+  <text class="end" x="30" y="326">SDA</text>
+  <text class="end" x="30" y="372">SCL</text>
+  <path class="wire sda" d="M36 334L38 334L41 310L52 310L55 334L69 334L72 310L103 310L106 334L171 334L174 310L205 310L208 334L307 334L310 310L341 310L344 334L386 334"/>
+  <path class="wire scl" d="M36 380L43 380L46 356L62 356L65 380L83 380L87 356L98 356L101 380L117 380L121 356L132 356L135 380L151 380L155 356L166 356L169 380L185 380L189 356L200 356L203 380L219 380L223 356L234 356L237 380L253 380L257 356L268 356L271 380L287 380L291 356L302 356L305 380L321 380L325 356L336 356L339 380L355 380L359 356L370 356L373 380L386 380"/>
+  <circle class="dot" cx="85" cy="310" r="4.5"/>
+  <path class="arrow" d="M85 362l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="334" r="4.5"/>
+  <path class="arrow" d="M119 362l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="334" r="4.5"/>
+  <path class="arrow" d="M153 362l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="310" r="4.5"/>
+  <path class="arrow" d="M187 362l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="334" r="4.5"/>
+  <path class="arrow" d="M221 362l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="334" r="4.5"/>
+  <path class="arrow" d="M255 362l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="334" r="4.5"/>
+  <path class="arrow" d="M289 362l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="310" r="4.5"/>
+  <path class="arrow" d="M323 362l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="334" r="4.5"/>
+  <path class="arrow" d="M357 362l6 11h-12z"/>
+  <!-- Row 4 -->
+  <rect class="device" x="69" y="418" width="270" height="102" rx="4"/>
+  <text class="name" x="204" y="411">First byte 0x19</text>
+  <rect class="controller" x="341" y="418" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="411">ACK</text>
+  <text x="85" y="434">0</text>
+  <text x="119" y="434">0</text>
+  <text x="153" y="434">0</text>
+  <text x="187" y="434">1</text>
+  <text x="221" y="434">1</text>
+  <text x="255" y="434">0</text>
+  <text x="289" y="434">0</text>
+  <text x="323" y="434">1</text>
+  <text x="357" y="434">0</text>
+  <text class="end" x="30" y="458">SDA</text>
+  <text class="end" x="30" y="504">SCL</text>
+  <path class="wire sda" d="M56 466L171 466L174 442L239 442L242 466L307 466L310 442L341 442L344 466L386 466"/>
+  <path class="wire scl" d="M56 512L83 512L87 488L98 488L101 512L117 512L121 488L132 488L135 512L151 512L155 488L166 488L169 512L185 512L189 488L200 488L203 512L219 512L223 488L234 488L237 512L253 512L257 488L268 488L271 512L287 512L291 488L302 488L305 512L321 512L325 488L336 488L339 512L355 512L359 488L370 488L373 512L386 512"/>
+  <circle class="dot" cx="85" cy="466" r="4.5"/>
+  <path class="arrow" d="M85 494l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="466" r="4.5"/>
+  <path class="arrow" d="M119 494l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="466" r="4.5"/>
+  <path class="arrow" d="M153 494l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="442" r="4.5"/>
+  <path class="arrow" d="M187 494l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="442" r="4.5"/>
+  <path class="arrow" d="M221 494l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="466" r="4.5"/>
+  <path class="arrow" d="M255 494l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="466" r="4.5"/>
+  <path class="arrow" d="M289 494l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="442" r="4.5"/>
+  <path class="arrow" d="M323 494l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="466" r="4.5"/>
+  <path class="arrow" d="M357 494l6 11h-12z"/>
+  <!-- Row 5 -->
+  <rect class="device" x="69" y="550" width="270" height="102" rx="4"/>
+  <text class="name" x="204" y="543">Last byte 0x00</text>
+  <rect class="controller" x="341" y="550" width="32" height="102" rx="4"/>
+  <text class="name" x="357" y="543">NACK</text>
+  <text class="name" x="403" y="543">Stop</text>
+  <text x="85" y="566">0</text>
+  <text x="119" y="566">0</text>
+  <text x="153" y="566">0</text>
+  <text x="187" y="566">0</text>
+  <text x="221" y="566">0</text>
+  <text x="255" y="566">0</text>
+  <text x="289" y="566">0</text>
+  <text x="323" y="566">0</text>
+  <text x="357" y="566">1</text>
+  <text class="end" x="30" y="590">SDA</text>
+  <text class="end" x="30" y="636">SCL</text>
+  <path class="wire sda" d="M56 598L341 598L344 574L377 574L380 598L401 598L404 574L418 574"/>
+  <path class="wire scl" d="M56 644L83 644L87 620L98 620L101 644L117 644L121 620L132 620L135 644L151 644L155 620L166 620L169 644L185 644L189 620L200 620L203 644L219 644L223 620L234 620L237 644L253 644L257 620L268 620L271 644L287 644L291 620L302 620L305 644L321 644L325 620L336 620L339 644L355 644L359 620L370 620L373 644L387 644L390 620L418 620"/>
+  <circle class="dot" cx="85" cy="598" r="4.5"/>
+  <path class="arrow" d="M85 626l6 11h-12z"/>
+  <circle class="dot" cx="119" cy="598" r="4.5"/>
+  <path class="arrow" d="M119 626l6 11h-12z"/>
+  <circle class="dot" cx="153" cy="598" r="4.5"/>
+  <path class="arrow" d="M153 626l6 11h-12z"/>
+  <circle class="dot" cx="187" cy="598" r="4.5"/>
+  <path class="arrow" d="M187 626l6 11h-12z"/>
+  <circle class="dot" cx="221" cy="598" r="4.5"/>
+  <path class="arrow" d="M221 626l6 11h-12z"/>
+  <circle class="dot" cx="255" cy="598" r="4.5"/>
+  <path class="arrow" d="M255 626l6 11h-12z"/>
+  <circle class="dot" cx="289" cy="598" r="4.5"/>
+  <path class="arrow" d="M289 626l6 11h-12z"/>
+  <circle class="dot" cx="323" cy="598" r="4.5"/>
+  <path class="arrow" d="M323 626l6 11h-12z"/>
+  <circle class="dot" cx="357" cy="574" r="4.5"/>
+  <path class="arrow" d="M357 626l6 11h-12z"/>
+</svg>

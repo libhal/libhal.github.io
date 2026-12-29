@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 168" role="img" aria-labelledby="uart-wiring-title" class="uart-wiring">
+  <title id="uart-wiring-title">Three wires between your platform and another device. The TX and RX wires cross: TX of your platform goes to RX of the other device, and TX of the other device goes to RX of your platform. The third wire connects the grounds.</title>
+  <style>
+    .uart-wiring { display: block; width: 100%; margin: auto; font: 14px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .uart-wiring .box { fill: var(--md-code-bg-color, #f5f5f5); stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .uart-wiring .wire { fill: none; stroke-width: 3; stroke-linejoin: round; }
+    .uart-wiring .name { font-weight: bold; text-anchor: middle; }
+    .uart-wiring .end { text-anchor: end; }
+    .uart-wiring .yours { stroke: #1e88e5; }
+    .uart-wiring .theirs { stroke: #f57c00; }
+    .uart-wiring .ground { stroke: var(--md-default-fg-color--light, #777); }
+    .uart-wiring .gap { stroke: var(--md-default-bg-color, #fff); stroke-width: 11; }
+    .uart-wiring .yours-arrow { fill: #1e88e5; }
+    .uart-wiring .theirs-arrow { fill: #f57c00; }
+  </style>
+  <rect class="box" x="2" y="2" width="128" height="164" rx="8"/>
+  <text class="name" x="66" y="26">Your platform</text>
+  <text class="end" x="118" y="63">TX</text>
+  <text class="end" x="118" y="103">RX</text>
+  <text class="end" x="118" y="143">Ground</text>
+  <rect class="box" x="310" y="2" width="128" height="164" rx="8"/>
+  <text class="name" x="374" y="26">The other device</text>
+  <text x="322" y="63">TX</text>
+  <text x="322" y="103">RX</text>
+  <text x="322" y="143">Ground</text>
+  <!-- The gap shows that the wires cross without touching -->
+  <path class="wire theirs" d="M310 58H270L170 98H142"/>
+  <path class="wire gap" d="M200 70L240 86"/>
+  <path class="wire yours" d="M130 58H170L270 98H298"/>
+  <path class="theirs-arrow" d="M144 91V105L131 98Z"/>
+  <path class="yours-arrow" d="M296 91V105L309 98Z"/>
+  <path class="wire ground" d="M130 138H310"/>
+</svg>

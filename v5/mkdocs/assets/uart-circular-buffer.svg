@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 264" role="img" aria-labelledby="uart-circular-buffer-title" class="uart-circular-buffer">
+  <title id="uart-circular-buffer-title">A receive buffer of 8 bytes. After 8 bytes, it's full with A to H, the receive count is 8, and the next byte goes to index 0. After 11 bytes, I, J and K have overwritten A, B and C at index 0 to 2. The receive count is 11, and the next byte goes to index 3.</title>
+  <style>
+    .uart-circular-buffer { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .uart-circular-buffer .name { font-size: 14px; font-weight: bold; }
+    .uart-circular-buffer .middle { text-anchor: middle; }
+    .uart-circular-buffer .cell { fill: #1565c0; stroke: var(--md-default-bg-color, #fff); stroke-width: 2; }
+    .uart-circular-buffer .new { fill: #d84315; stroke: var(--md-default-bg-color, #fff); stroke-width: 2; }
+    .uart-circular-buffer .byte { fill: #fff; font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .uart-circular-buffer .index { fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .uart-circular-buffer .line { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .uart-circular-buffer .tip { fill: var(--md-default-fg-color, #222); }
+    .uart-circular-buffer .wrap { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; stroke-dasharray: 5 4; }
+    .uart-circular-buffer .wrap-tip { fill: var(--md-default-fg-color--light, #777); }
+  </style>
+  <text class="name" x="44" y="14">After 8 bytes: receive_count() is 8</text>
+  <path class="line" d="M66 26V38"/>
+  <path class="tip" d="M60 36H72L66 45Z"/>
+  <text x="77" y="37">Next byte</text>
+  <rect class="cell" x="44" y="48" width="44" height="36"/>
+  <text class="byte" x="66" y="72">A</text>
+  <text class="index" x="66" y="100">0</text>
+  <rect class="cell" x="88" y="48" width="44" height="36"/>
+  <text class="byte" x="110" y="72">B</text>
+  <text class="index" x="110" y="100">1</text>
+  <rect class="cell" x="132" y="48" width="44" height="36"/>
+  <text class="byte" x="154" y="72">C</text>
+  <text class="index" x="154" y="100">2</text>
+  <rect class="cell" x="176" y="48" width="44" height="36"/>
+  <text class="byte" x="198" y="72">D</text>
+  <text class="index" x="198" y="100">3</text>
+  <rect class="cell" x="220" y="48" width="44" height="36"/>
+  <text class="byte" x="242" y="72">E</text>
+  <text class="index" x="242" y="100">4</text>
+  <rect class="cell" x="264" y="48" width="44" height="36"/>
+  <text class="byte" x="286" y="72">F</text>
+  <text class="index" x="286" y="100">5</text>
+  <rect class="cell" x="308" y="48" width="44" height="36"/>
+  <text class="byte" x="330" y="72">G</text>
+  <text class="index" x="330" y="100">6</text>
+  <rect class="cell" x="352" y="48" width="44" height="36"/>
+  <text class="byte" x="374" y="72">H</text>
+  <text class="index" x="374" y="100">7</text>
+  <path class="wrap" d="M398 66H414V114H26V66H34"/>
+  <path class="wrap-tip" d="M33 60V72L43 66Z"/>
+  <text class="name" x="44" y="144">After 11 bytes: receive_count() is 11</text>
+  <path class="line" d="M198 156V168"/>
+  <path class="tip" d="M192 166H204L198 175Z"/>
+  <text x="209" y="167">Next byte</text>
+  <rect class="new" x="44" y="178" width="44" height="36"/>
+  <text class="byte" x="66" y="202">I</text>
+  <text class="index" x="66" y="230">0</text>
+  <rect class="new" x="88" y="178" width="44" height="36"/>
+  <text class="byte" x="110" y="202">J</text>
+  <text class="index" x="110" y="230">1</text>
+  <rect class="new" x="132" y="178" width="44" height="36"/>
+  <text class="byte" x="154" y="202">K</text>
+  <text class="index" x="154" y="230">2</text>
+  <rect class="cell" x="176" y="178" width="44" height="36"/>
+  <text class="byte" x="198" y="202">D</text>
+  <text class="index" x="198" y="230">3</text>
+  <rect class="cell" x="220" y="178" width="44" height="36"/>
+  <text class="byte" x="242" y="202">E</text>
+  <text class="index" x="242" y="230">4</text>
+  <rect class="cell" x="264" y="178" width="44" height="36"/>
+  <text class="byte" x="286" y="202">F</text>
+  <text class="index" x="286" y="230">5</text>
+  <rect class="cell" x="308" y="178" width="44" height="36"/>
+  <text class="byte" x="330" y="202">G</text>
+  <text class="index" x="330" y="230">6</text>
+  <rect class="cell" x="352" y="178" width="44" height="36"/>
+  <text class="byte" x="374" y="202">H</text>
+  <text class="index" x="374" y="230">7</text>
+  <text class="middle" x="220" y="256">I, J and K overwrote A, B and C</text>
+</svg>

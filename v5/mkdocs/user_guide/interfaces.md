@@ -37,16 +37,15 @@ as the position of a knob or how bright a room is.
 
 | Interface | What it does | Used for |
 | --- | --- | --- |
-| [`hal::adc16`][adc16] | Measures a voltage, with up to 16 bits | Knobs, light sensors |
-| [`hal::adc24`][adc24] | Measures a voltage, with 17 to 24 bits | Weighing scales |
+| [`hal::adc16`][adc16] | Measures a voltage | Knobs, light sensors |
 | [`hal::dac16`][dac16] | Outputs a voltage | Speed inputs of motor controllers |
 | [`hal::pwm16`][pwm16] | Switches pins on and off quickly | LED brightness, motor speed |
 | [`hal::stream_adc16`][stream_adc16] | Measures at a steady rate | Recording audio |
 | [`hal::stream_dac16`][stream_dac16] | Outputs voltages at a steady rate | Playing audio |
 
 An ADC reports where the voltage is in its range, not the voltage itself. A
-`hal::adc16` always reads from 0 to 65,535, even if its hardware has fewer bits,
-so code works with any of them.
+`hal::adc16` returns a percentage of that range, so your code works with any
+ADC.
 
 A `hal::pwm16` is a group of outputs that share one frequency. Each output is a
 [`hal::pwm16_channel`][pwm16_channel] with its own duty cycle, which is how much
@@ -55,12 +54,13 @@ of the time it's on:
 ```cpp
 // Set an LED's brightness with a knob
 hal::pwm16_channel led = pwm.channels()[0];
-led.duty_cycle(hal::upercent16(knob.read()));
+led.duty_cycle(knob.read());
 ```
 
-[`hal::upercent16`][upercent16] is a percentage from 0 to 65,535, where 65,535 is
-100%, so it matches what an ADC reads. You can also write a duty cycle as a
-floating-point number from 0 to 1, such as `led.duty_cycle(0.25f)` for 25%.
+Both the reading and the duty cycle are a [`hal::upercent16`][upercent16], which
+stores a percentage as a number from 0 to 65,535. You can also write a duty
+cycle as a floating-point number from 0 to 1, such as `led.duty_cycle(0.25f)`
+for 25%.
 
 ## 📡 Communication
 
@@ -306,7 +306,6 @@ Most applications only pass these to drivers:
 
 [accelerometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
-[adc24]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc24E
 [angular_velocity_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal23angular_velocity_sensorE
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [basic_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE

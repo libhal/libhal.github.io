@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-labelledby="can-message-title" class="can-message">
+  <title id="can-message-title">The parts of a standard CAN message with their number of bits, in the order of transmission. Start: 1. ID: 11, from 0 to 0x7FF. Flags: 3. Length: 4, from 0 to 8. Data: 0 to 64, from 0 to 0xFF per byte. Checksum: 16. ACK: 2. End: 7. Your program sets the ID, flags, length and data.</title>
+  <style>
+    .can-message { display: block; width: 100%; max-width: 640px; margin: auto; font: 12.5px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .can-message .name { font-weight: bold; }
+    .can-message .middle { text-anchor: middle; }
+    .can-message .end { text-anchor: end; }
+    .can-message .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .can-message .canh { stroke: #f57c00; } .can-message .canl { stroke: #0097a7; } .can-message .bus { stroke: #43a047; } .can-message .own { stroke: #808080; }
+    .can-message .tcanh { fill: #f57c00; } .can-message .tcanl { fill: #0097a7; }
+    .can-message .dot { fill: #43a047; } .can-message .wrong { fill: #8e24aa; }
+    .can-message .measure { fill: none; stroke: #43a047; stroke-width: 2; } .can-message .measure-tip { fill: #43a047; }
+    .can-message .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-message .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .can-message .part { fill: #808080; fill-opacity: 0.16; }
+    .can-message .ok { fill: #43a047; fill-opacity: 0.3; }
+    .can-message .part-name { font-size: 12px; }
+    .can-message .box { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .can-message .problem { fill: #8e24aa; fill-opacity: 0.3; }
+    .can-message .mark { fill: none; stroke: #ab47bc; stroke-width: 2.5; }
+    .can-message .tip { fill: #ab47bc; }
+  </style>
+  <text x="0" y="66">Bits</text>
+  <text x="0" y="86">Range</text>
+  <rect class="part box" x="36" y="14" width="38" height="32"/>
+  <text class="name part-name middle" x="55" y="34">Start</text>
+  <text class="middle" x="55" y="66">1</text>
+  <rect class="ok box" x="74" y="14" width="78" height="32"/>
+  <text class="name part-name middle" x="113" y="34">ID</text>
+  <text class="middle" x="113" y="66">11</text>
+  <text class="middle" x="113" y="86">0 to 0x7FF</text>
+  <rect class="ok box" x="152" y="14" width="42" height="32"/>
+  <text class="name part-name middle" x="173" y="34">Flags</text>
+  <text class="middle" x="173" y="66">3</text>
+  <rect class="ok box" x="194" y="14" width="50" height="32"/>
+  <text class="name part-name middle" x="219" y="34">Length</text>
+  <text class="middle" x="219" y="66">4</text>
+  <text class="middle" x="219" y="86">0 to 8</text>
+  <rect class="ok box" x="244" y="14" width="68" height="32"/>
+  <text class="name part-name middle" x="278" y="34">Data</text>
+  <text class="middle" x="278" y="66">0 to 64</text>
+  <text class="middle" x="278" y="86">0 to 0xFF</text>
+  <text class="middle" x="278" y="102">per byte</text>
+  <rect class="part box" x="312" y="14" width="66" height="32"/>
+  <text class="name part-name middle" x="345" y="34">Checksum</text>
+  <text class="middle" x="345" y="66">16</text>
+  <rect class="part box" x="378" y="14" width="32" height="32"/>
+  <text class="name part-name middle" x="394" y="34">ACK</text>
+  <text class="middle" x="394" y="66">2</text>
+  <rect class="part box" x="410" y="14" width="28" height="32"/>
+  <text class="name part-name middle" x="424" y="34">End</text>
+  <text class="middle" x="424" y="66">7</text>
+</svg>

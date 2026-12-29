@@ -61,14 +61,13 @@ A driver can follow its datasheet exactly and still not work. Datasheets have
 mistakes, and it's easy to misunderstand them. So the most important test for a
 driver is to run it on real hardware.
 
-Unit tests are small programs that check code on your computer. They're best for
-code that doesn't need hardware, such as math. To test a driver this way, you
-need code that simulates how the hardware behaves, and that takes a lot of time
-to write by hand. [Writing a Driver](writing_a_driver.md#test-it) explains what
-we do instead.
+To unit test a driver, you replace the interfaces that it uses with mocks. These
+tests can take days to write by hand, so we prefer to have an LLM write them.
+[Writing a Driver](writing_a_driver.md#test-it) explains how.
 
-If something is hard to test, its API may have a problem. Look at the design
-again before you work around it.
+Unit tests are also the first code that uses a new API, so read them to find out
+whether it's easy to use. If something is hard to test, its API may have a
+problem. Look at the design again before you work around it.
 
 We also plan to test on real hardware automatically, whenever code changes.
 
@@ -126,10 +125,9 @@ along, even if it never waits itself.
 **It should always be clear which part of the program owns an object, and
 nothing should use an object after it's destroyed.**
 
-Suppose that a driver keeps using an I2C bus that was already destroyed. That
-part of memory may now hold something completely different, so the program can
-crash, or it can keep running and do the wrong thing. This is one of the hardest
-kinds of mistakes to find.
+Suppose that a driver keeps using an I2C bus that was already destroyed. This is
+undefined behavior. The program can crash, or it can keep running and do the
+wrong thing. This is one of the hardest kinds of mistakes to find.
 
 To prevent it, every object has one owner, which decides when it's created and
 destroyed:
