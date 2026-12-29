@@ -540,19 +540,31 @@ To see a whole driver of each kind, look at these:
 3. Open a pull request with only this driver in it. Say what you tested, and if
    you tested it on hardware.
 
+If your work has several parts, such as two drivers, or a driver and a change
+that it depends on, submit it as a [stack of pull requests][stacks], with one
+pull request for each part. Each one builds on the one below it, and only shows
+its own changes. Reviews are then faster, and you don't have to wait for one
+before you continue with the next part.
+
+GitHub doesn't support stacks from a fork. If you can't push to the repository,
+open the pull requests one at a time instead.
+
 !!! tip "Have an LLM update the docs"
 
     It's less likely than a person to forget an API that changed. It doesn't
     have to come up with anything new. It only reads your diff and puts each
     change in the right place.
 
-Each repository's `CONTRIBUTING.md` has the rest of the steps.
+Our
+[contributing rules](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+have the rest of the steps.
 
 [exception]: https://libhal.github.io/api/libhal/main/error.html#_CPPv4N3hal9exceptionE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
 [pwm16]: https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E
 [ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE
 [sleep_for]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration
+[stacks]: https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart
 [stm32f1_gpio_source]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/src/stm32f1/gpio.cpp
 [stm32f1_input_pin]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f19input_pinE
 [stm32f1_output_pin]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/gpio.html#_CPPv4N3hal7stm32f110output_pinE
