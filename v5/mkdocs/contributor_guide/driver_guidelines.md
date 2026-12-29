@@ -173,8 +173,8 @@ keeps them exact when the frequency changes.
 
 ## ⚡ Let the hardware work
 
-**Use what the hardware can do by itself, such as DMA, and don't copy data more
-than needed.**
+**Use what the hardware can do by itself, such as DMA and FIFOs, and don't copy
+data more than needed.**
 
 Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.
@@ -184,6 +184,11 @@ Our STM32F1 drivers do this:
 - **Serial:** DMA puts each received byte into the buffer.
 - **Encoder:** a timer counts the pulses.
 - **CAN:** filters drop the messages that the application doesn't want.
+
+**If your driver doesn't use DMA, use the peripheral's FIFO, if it has one.**
+Fill it, and then [wait for its interrupt](#when-you-have-to-wait) instead of
+polling for each byte. The CPU can then run other threads or sleep while the
+FIFO is transmitted.
 
 ## 🔔 When you have to wait
 
@@ -227,9 +232,10 @@ void my_spi::driver_transfer(/* ... */)
   });
 
   start_transfer();
+  auto limit = operation.start_timeout(10ms);  // The 10 ms start here
   while (not is_finished()) {
-    // Wait for notify(), but give up after 10 ms
-    if (not operation.block_for(10ms)) {
+    // Wait for notify(), but give up when the 10 ms are over
+    if (not operation.block_until(limit)) {
       throw hal::timed_out(this);
     }
   }
@@ -249,7 +255,8 @@ function returns and also if it throws an exception, so the interrupt is never
 left on by accident.
 
 The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up.
+is done. Always check the hardware again after waking up. The time limit covers
+the whole loop, however many times the function wakes up.
 [How Waiting Works](../user_guide/waiting.md) explains each part of this
 example.
 

@@ -26,7 +26,7 @@ hal::stm32f1::output_pin led({ .port = 'C', .pin = 13 });
 hal::stm32f1::adc::channel knob(adc1, hal::stm32f1::adc_pins::pb0);
 
 // SPI: spi1 has fixed pins, so they aren't specified
-hal::stm32f1::spi spi(hal::stm32f1::peripheral::spi1);
+hal::stm32f1::dma_spi spi(hal::stm32f1::peripheral::spi1);
 ```
 
 The pins that each driver supports are listed in the API docs. Each family of

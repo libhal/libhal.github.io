@@ -28,8 +28,8 @@ it's often faster if the processor transfers them.
 
 ## 🧱 **Drivers:** Using DMA in your application
 
-A driver that supports DMA uses it automatically, so your application usually
-doesn't have to configure it. These are common uses:
+A driver that uses DMA configures it by itself, so your application doesn't have
+to. These are common uses:
 
 | Peripheral | What DMA does |
 | --- | --- |
@@ -38,7 +38,9 @@ doesn't have to configure it. These are common uses:
 | [ADC](adc.md) | Stores samples in memory at a constant rate |
 
 Which drivers use DMA depends on the chip, and is explained in each driver's API
-docs.
+docs. Some peripherals have two drivers, so that your application can choose.
+For example, the STM32F1 has `hal::stm32f1::dma_spi` and
+`hal::stm32f1::polled_spi`.
 
 Most drivers wait until the transfer is complete. Your application determines
 what the processor does during this time, which is explained in [How Waiting
@@ -51,16 +53,19 @@ transfer at a time. On many chips, each channel only supports certain
 peripherals, so two drivers may need the same channel. The channels of each
 peripheral are listed in the chip's reference manual.
 
-The driver determines what happens if its channel is already in use:
+**Each channel belongs to a single driver.** A driver claims its channels when
+it's created, and keeps them for as long as it exists. If one of them is already
+in use, the constructor throws `hal::device_or_resource_busy`. You therefore
+find a conflict as soon as your application starts, rather than during a
+transfer.
 
-- **Its constructor throws an exception**, such as
-  `hal::device_or_resource_busy`, if it needs the channel for as long as it
-  exists.
-- **The processor transfers the data instead**, if the driver only needs the
-  channel during a transfer. This is slower, but it works.
+There are two ways to resolve a conflict. For example, `usart1` and `spi2` of an
+STM32F103 need the same channel:
 
-To resolve a conflict, use a different peripheral. For example, if `usart1` and
-`i2c2` need the same channel, use `usart2` instead of `usart1`.
+- **Use a different peripheral**, such as `usart2` instead of `usart1`.
+- **Use a driver that doesn't need DMA**, such as `hal::stm32f1::polled_spi`
+  instead of `hal::stm32f1::dma_spi`. The processor then transfers the data, so
+  it's busy until the transfer is complete.
 
 ## 🖼️ **Memory Copier:** Copying memory
 
