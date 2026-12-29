@@ -315,13 +315,6 @@ Every driver depends on the following modules:
   See [Claimed hardware](../driver_guidelines.md#claimed-hardware).
 - **Pins** (`pin.cppm`): configures a pin as an input, an output, or one of its
   alternate functions, such as the TX pin of a UART.
-- **Output pins** (`gpio.cppm`): the first driver, `output_pin`.
-
-**`output_pin` is the only driver that you need to blink an LED.** The time
-between the blinks is provided by `systick_timer` and `wfi_waiter`, which work
-on every Cortex-M processor. The clocks don't have to be configured, because the
-chip starts with an internal clock. `systick_timer` requires its frequency,
-which is in the reference manual.
 
 ??? question "Why is there no interface for configuring pins?"
 
@@ -336,6 +329,18 @@ which is in the reference manual.
     settings that some applications need. Each family therefore has its own
     functions and types for its pins. You don't have to support every setting.
     Start with the ones that your drivers require.
+
+### Your first driver: `output_pin`
+
+Once these modules work, write `output_pin` in `gpio.cppm`. Other drivers don't
+depend on it, but it's a good first driver, because it's small and shows that
+the modules work.
+
+**It's also the only driver that you need to blink an LED.** The time between
+the blinks is provided by `systick_timer` and `wfi_waiter`, which work on every
+Cortex-M processor. The clocks don't have to be configured, because the chip
+starts with an internal clock. `systick_timer` requires its frequency, which is
+in the reference manual.
 
 ## 5️⃣ The clocks
 
