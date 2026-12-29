@@ -210,33 +210,41 @@ Start with `constants.cppm`, which contains two lists: `peripheral` and `irq`.
 ### The `peripheral` list
 
 `peripheral` is an enum that contains every peripheral of the chip. **The
-numbers are chosen on purpose: each one is the position of the bit that enables
-the peripheral.** This mapping has two advantages:
+numbers are chosen on purpose: `power_on()` can determine from each number which
+bit enables the peripheral.** This mapping has two advantages:
 
 - **A single function can enable any peripheral by its name**, such as
   `power_on(peripheral::i2c1)`.
-- **A compact bitset can track which peripherals are claimed**, with one bit for
-  each number.
+- **A small `std::bitset` can track which peripherals are claimed**, with one bit
+  for each number.
 
 To create the list for your chip:
 
 1. Find the registers that enable the peripherals in the reference manual.
    They're often called "clock enable" or "power control" registers.
-2. Number these registers, starting with 0.
-3. Calculate the number of each peripheral: `32 * register + bit`.
-4. Add the peripherals that have no enable bit after the last register.
+2. Choose how `power_on()` gets from a number to the register and the bit. This
+   depends on the chip, because these registers can have very different layouts.
+   The examples below show a formula and a table.
+3. Assign the numbers. **Start with 0, and keep them compact**, because the
+   bitset needs a bit for every number up to the highest one. The bitset can have
+   any size, so the number of peripherals doesn't have to be a multiple of 32.
+4. Add the peripherals that have no enable bit at the end.
+5. Set `peripheral_count` to the highest number plus one. This is the size of the
+   bitset.
 
-!!! example "Example: the STM32F1"
+!!! example "Example: a formula for the STM32F1"
 
-    The STM32F1 has three of these registers, one for each of its buses: AHB,
-    APB1 and APB2. **Your chip has different registers and different bits**, so
-    don't copy these numbers:
+    The STM32F1 has three of these registers with 32 bits each, one for each of
+    its buses: AHB, APB1 and APB2. The number of a peripheral is therefore
+    `32 * register + bit`. **This formula and these numbers are only for the
+    STM32F1**, so don't copy them:
 
     ```cpp
     constexpr u32 ahb_bus = 32 * 0;     // Register 0: AHBENR
     constexpr u32 apb1_bus = 32 * 1;    // Register 1: APB1ENR
     constexpr u32 apb2_bus = 32 * 2;    // Register 2: APB2ENR
     constexpr u32 beyond_bus = 32 * 3;  // No enable bit
+    constexpr u32 peripheral_count = beyond_bus + 4;
 
     export enum class peripheral : u8
     {
@@ -253,15 +261,25 @@ To create the list for your chip:
     The result is 1, which is the APB1ENR register, and the remainder is 21,
     which is the bit.
 
+    Some numbers are unused, because some bits of the registers are. The STM32F1
+    has 100 numbers, so its bitset takes 16 bytes of RAM.
+
+!!! example "Example: a table for the MSPM0"
+
+    On the MSPM0, each peripheral has its own power register, so there's no
+    shared register with a bit for each peripheral. A formula based on the
+    addresses of the registers would result in very large numbers, and in a very
+    large bitset.
+
+    Number the peripherals 0, 1, 2 and so on instead. `power_on()` then uses the
+    number as the index of a `constexpr` table, which contains the address of
+    each register.
+
 ??? question "How do claims use these numbers?"
 
     `claim()` sets the bit of a peripheral in a `std::bitset`, so that two
     drivers can't use the same peripheral. See [Power, claims and
     pins](#4-power-claims-and-pins).
-
-    The bitset needs a bit for every number up to the highest one, so keep the
-    numbers compact. The STM32F1 has 100 numbers, which take 16 bytes of RAM.
-    Unused numbers in between are fine, because they only take one bit each.
 
     A peripheral without an enable bit can be claimed, but it can't be powered
     on or off. One example is the independent watchdog of the STM32F1.
