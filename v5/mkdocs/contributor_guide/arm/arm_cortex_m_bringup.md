@@ -594,7 +594,9 @@ order is important:
 
 1. Switch the processor to the internal oscillator. The other clocks can then be
    changed safely.
-2. Turn on the external oscillators, and wait until they're stable.
+2. Turn on the external oscillators, and wait until they're stable. Don't wait
+   for the 32.768 kHz crystal of a real-time clock, because it can take several
+   seconds to start.
 3. Configure the PLLs, turn them on, and wait until they're stable.
 4. Configure the dividers, so that no part exceeds its maximum frequency.
 5. Configure the **wait states** of the flash memory.
