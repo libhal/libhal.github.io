@@ -278,7 +278,7 @@
     <div class="controller">
       <h1><span>404</span> Page not found</h1>
       <img class="logo" src="/latest/assets/logo.png" alt="The libhal logo, a chip" width="1530" height="2072">
-      <p class="speech" id="speech" role="status">I'm sorry, Dave. I'm afraid I can't find that page.</p>
+      <p class="speech" id="speech" role="status">Are you sure that's the right address? All I get is a NACK.</p>
     </div>
 
     <ul class="bus" id="bus">
@@ -302,11 +302,12 @@
   </main>
 
   <script>
+    // What the logo says after each click. The last one is what it says first.
     const answers = [
       "I asked again. Still no answer.",
       "The bus works fine. That page just isn't on it.",
-      "Are you sure that's the right address? All I get is a NACK.",
       "I'm sorry, Dave. I'm afraid I can't find that page.",
+      "Are you sure that's the right address? All I get is a NACK.",
     ];
     let next = 0;
 
