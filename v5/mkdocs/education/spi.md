@@ -60,7 +60,7 @@ connect a flash memory and a display to an STM32F103:
 ```cpp
 hal::no_op_lock lock;
 hal::spi_bus_manager bus(
-  [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); }, lock);
+  [] { return hal::stm32f1::dma_spi(hal::stm32f1::peripheral::spi1); }, lock);
 
 hal::stm32f1::output_pin flash_select({ .port = 'A', .pin = 4 });
 hal::stm32f1::output_pin display_select({ .port = 'B', .pin = 0 });
@@ -69,7 +69,7 @@ hal::spi_bus_channel flash(bus, flash_select, { .clock_rate = 10 * MHz });
 hal::spi_bus_channel display(bus, display_select, { .clock_rate = 4 * MHz });
 ```
 
-- **`hal::stm32f1::spi`** is the driver for the chip's SPI peripheral. To find
+- **`hal::stm32f1::dma_spi`** is a driver for the chip's SPI peripheral. To find
   the pins that it uses, see [Finding Your Pins](pins.md).
 - **[`hal::spi_bus_manager`][spi_bus_manager]** ensures that only one device
   uses the bus at a time. It creates the bus driver itself, so that no other
@@ -77,18 +77,24 @@ hal::spi_bus_channel display(bus, display_select, { .clock_rate = 4 * MHz });
 - **[`hal::spi_bus_channel`][spi_bus_channel]** controls the CS pin of one
   device, and stores the settings of that device.
 
-On another platform, replace `hal::stm32f1::spi` and `hal::stm32f1::output_pin`
-with that platform's drivers. Each channel can then be passed to the driver of
-its device.
+On another platform, replace `hal::stm32f1::dma_spi` and
+`hal::stm32f1::output_pin` with that platform's drivers. Each channel can then
+be passed to the driver of its device.
 
-There are two kinds of drivers for an SPI bus:
+These are the available drivers for an SPI bus:
 
 | Driver | How it works | During a transfer |
 | --- | --- | --- |
-| A driver for the chip's SPI peripheral, such as `hal::stm32f1::spi` | The peripheral transfers the bytes | If the driver uses [DMA](dma.md), the processor can run other threads, or sleep to save power. Otherwise, it's busy until the transfer is complete. |
-| [`hal::bit_bang_spi`][bit_bang_spi] | The processor controls ordinary pins in software | The processor is busy until the transfer is complete |
+| `hal::stm32f1::dma_spi` | [DMA](dma.md) transfers the bytes | The processor runs other threads, or sleeps to save power |
+| `hal::stm32f1::polled_spi` | The processor transfers every byte | The processor is busy until the transfer is complete |
+| [`hal::bit_bang_spi`][bit_bang_spi] | The processor controls ordinary pins in software | The processor is busy, as with `polled_spi` |
 
-Prefer the driver for the SPI peripheral, because it's much faster.
+Use `dma_spi` for long transfers, such as the image for a display. It requires
+two DMA channels and a [waiter](../user_guide/waiting.md). Use `polled_spi` if
+your transfers are short, or if another driver needs the same [DMA
+channels](dma.md#channels-sharing-the-dma-controller).
+
+Prefer both of them to `hal::bit_bang_spi`, because they're much faster.
 `hal::bit_bang_spi` is for platforms without an available SPI peripheral. On an
 STM32F103, for example, it's limited to about 180 kHz.
 
@@ -217,7 +223,7 @@ until the other threads have released the bus:
 ```cpp
 hal::freertos::mutex lock;
 hal::spi_bus_manager bus(
-  [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); }, lock);
+  [] { return hal::stm32f1::dma_spi(hal::stm32f1::peripheral::spi1); }, lock);
 ```
 
 **The system must not select two devices at the same time.** Both devices would

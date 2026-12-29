@@ -400,8 +400,8 @@ a pin](../contributor_guide/writing_a_driver.md#implement-a-pin).
 ??? failure "The constructor throws hal::device_or_resource_busy"
 
     Another driver is already using the pin. Some drivers use pins that aren't
-    named in your code. For example, `hal::stm32f1::spi` always uses PA5, PA6
-    and PA7 for `spi1`.
+    named in your code. For example, `hal::stm32f1::dma_spi` always uses PA5,
+    PA6 and PA7 for `spi1`.
 
 ??? failure "The level of the output changes, but the device doesn't turn on"
 

@@ -173,8 +173,8 @@ keeps them exact when the frequency changes.
 
 ## ⚡ Let the hardware work
 
-**Use what the hardware can do by itself, such as DMA, and don't copy data more
-than needed.**
+**Use what the hardware can do by itself, such as DMA and FIFOs, and don't copy
+data more than needed.**
 
 Microcontrollers have little speed and memory to spare. Each thing the hardware
 does by itself is time that the CPU can spend on the application, or asleep.
@@ -184,6 +184,11 @@ Our STM32F1 drivers do this:
 - **Serial:** DMA puts each received byte into the buffer.
 - **Encoder:** a timer counts the pulses.
 - **CAN:** filters drop the messages that the application doesn't want.
+
+**If your driver doesn't use DMA, use the peripheral's FIFO, if it has one.**
+Fill it, and then [wait for its interrupt](#when-you-have-to-wait) instead of
+polling for each byte. The CPU can then run other threads or sleep while the
+FIFO is transmitted.
 
 ## 🔔 When you have to wait
 
