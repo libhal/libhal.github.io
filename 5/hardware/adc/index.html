@@ -1,0 +1,2581 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../pwm/">
+      
+      
+        <link rel="next" href="../uart/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>ADC - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adc-analog-to-digital-converter" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADC
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#samples-and-resolution-how-an-adc-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚙️ Samples and Resolution: How an ADC works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⚙️ Samples and Resolution: How an ADC works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#learn-more-about-adcs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learn more about ADCs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-reading-a-voltage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧱 Channels: Reading a voltage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rescaling-converting-a-reading-to-another-unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔢 Rescaling: Converting a reading to another unit
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔢 Rescaling: Converting a reading to another unit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#voltage-divider-measuring-a-higher-voltage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Voltage Divider: Measuring a higher voltage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#averaging-reducing-noise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Averaging: Reducing noise
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sample-rate-sampling-at-a-constant-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎙️ Sample Rate: Sampling at a constant rate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-an-adc-writing-a-class-that-needs-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Using an ADC: Writing a class that needs one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adc-analog-to-digital-converter">ADC: Analog to Digital Converter</h1>
+<p>An ADC converts an analog voltage into a number. It's used to read sensors with
+an analog output, such as knobs, light sensors and microphones, and to measure
+the voltage of a battery.</p>
+<h2 id="samples-and-resolution-how-an-adc-works">⚙️ <strong>Samples and Resolution:</strong> How an ADC works</h2>
+<p>A digital pin can only read a high or a low level, but the voltage of an analog
+signal can be anything in between. An ADC measures this voltage at a certain
+moment and converts it into a number. Each measurement is called a <strong>sample</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="adc-title" class="adc-sampling">
+  <title id="adc-title">A voltage that changes smoothly over time between 0 and 3.3 volts. An ADC measures it at regular moments, shown as dots. A reading of 0 means 0 volts, and 65,535 means 3.3 volts.</title>
+  <style>
+    .adc-sampling { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-sampling .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-sampling .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-sampling .signal { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-sampling .sample { fill: none; stroke: #ef6c00; stroke-width: 1.5; opacity: 0.6; }
+    .adc-sampling .dot { fill: #ef6c00; }
+    .adc-sampling .bluedot { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+  </style>
+  <text x="4" y="24">65,535 (3.3 V)</text>
+  <path class="limit" d="M40 32H424"/>
+  <path class="axis" d="M40 32V210H424"/>
+  <text x="4" y="228">0 (0 V)</text>
+  <text x="386" y="228">Time</text>
+  <path class="sample" d="M56 210V85.5"/><circle class="dot" cx="56" cy="85.5" r="5"/>
+  <path class="sample" d="M88 210V73.0"/><circle class="dot" cx="88" cy="73.0" r="5"/>
+  <path class="sample" d="M120 210V87.3"/><circle class="dot" cx="120" cy="87.3" r="5"/>
+  <path class="sample" d="M152 210V93.8"/><circle class="dot" cx="152" cy="93.8" r="5"/>
+  <path class="sample" d="M184 210V82.7"/><circle class="dot" cx="184" cy="82.7" r="5"/>
+  <path class="sample" d="M216 210V82.8"/><circle class="dot" cx="216" cy="82.8" r="5"/>
+  <path class="sample" d="M248 210V117.1"/><circle class="dot" cx="248" cy="117.1" r="5"/>
+  <path class="sample" d="M280 210V164.1"/><circle class="dot" cx="280" cy="164.1" r="5"/>
+  <path class="sample" d="M312 210V181.1"/><circle class="dot" cx="312" cy="181.1" r="5"/>
+  <path class="sample" d="M344 210V158.9"/><circle class="dot" cx="344" cy="158.9" r="5"/>
+  <path class="sample" d="M376 210V131.1"/><circle class="dot" cx="376" cy="131.1" r="5"/>
+  <path class="sample" d="M408 210V125.4"/><circle class="dot" cx="408" cy="125.4" r="5"/>
+  <path class="signal" d="M40 105.6L44 99.9L48 94.6L52 89.7L56 85.5L60 81.7L64 78.6L68 76.2L72 74.3L76 73.1L80 72.6L84 72.5L88 73.0L92 74.0L96 75.3L100 77.0L104 78.9L108 81.0L112 83.1L116 85.2L120 87.3L124 89.1L128 90.8L132 92.1L136 93.2L140 93.9L144 94.2L148 94.2L152 93.8L156 93.1L160 92.0L164 90.7L168 89.2L172 87.6L176 85.9L180 84.3L184 82.7L188 81.3L192 80.2L196 79.4L200 79.1L204 79.2L208 79.8L212 81.0L216 82.8L220 85.2L224 88.2L228 91.8L232 95.9L236 100.6L240 105.7L244 111.2L248 117.1L252 123.2L256 129.4L260 135.7L264 141.9L268 147.9L272 153.7L276 159.1L280 164.1L284 168.5L288 172.4L292 175.6L296 178.1L300 179.9L304 181.0L308 181.4L312 181.1L316 180.0L320 178.4L324 176.1L328 173.4L332 170.2L336 166.7L340 162.9L344 158.9L348 154.9L352 150.9L356 146.9L360 143.2L364 139.6L368 136.4L372 133.6L376 131.1L380 129.0L384 127.4L388 126.2L392 125.4L396 124.9L400 124.8L404 125.0L408 125.4L412 125.9L416 126.5L420 127.1"/>
+  <path class="bluedot" d="M70 248H98"/><text x="106" y="252">Voltage on the pin</text>
+  <circle class="dot" cx="262" cy="248" r="5"/><text x="274" y="252">Readings</text>
+</svg>
+
+</figure>
+
+<p>The ADC measures the voltage of the pin relative to a <strong>reference voltage</strong>,
+which is often the chip's supply voltage, such as 3.3 V. A reading of 0 means 0
+V, and the maximum reading means that the voltage of the pin is equal to the
+reference voltage.</p>
+<p>The <strong>resolution</strong> is the number of different values that the ADC can return. A
+12-bit ADC has 4,096 values. With a 3.3 V reference, they're about 0.8 mV apart.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't go above the reference voltage</p>
+<p>A higher voltage causes current to flow into the chip through parts of the
+pin that aren't designed for it, which can overheat and destroy them. Check
+the limits in your chip's datasheet, because analog pins can be more
+sensitive than digital ones. For example, some digital pins of an STM32F103
+survive 5 V, but its analog pins don't. See <a href="#voltage-divider-measuring-a-higher-voltage">Voltage
+Divider</a>.</p>
+</div>
+<h3 id="learn-more-about-adcs">Learn more about ADCs</h3>
+<p><strong>🎥 Watch:</strong> this 10 minute video by element14 shows the different kinds of
+ADCs, and how each one works.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/g4BvbAKNQ90" title="How Do ADCs Work?, a video by element14" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+<p><strong>📖 Read:</strong> SparkFun's tutorial is short and easy to follow.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/analog-to-digital-conversion/all" target="_blank">Open SparkFun's ADC tutorial</a></p>
+<h2 id="channels-reading-a-voltage">🧱 <strong>Channels:</strong> Reading a voltage</h2>
+<p>In libhal, an analog input is represented by the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E"><code>hal::adc16</code></a>
+interface. For example, it can read the position of a knob.</p>
+<p>A knob is often a <strong>potentiometer</strong>. Inside, a contact moves along a curved
+resistor when you turn the knob. One end of the resistor is connected to the
+reference voltage and the other end to ground. The contact is connected to the
+pin, so the voltage of the pin depends on the position of the knob:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 226" role="img" aria-labelledby="adc-potentiometer-title" class="adc-potentiometer">
+  <title id="adc-potentiometer-title">The inside of a potentiometer at three positions of its knob. A curved resistor goes from a terminal connected to ground to a terminal connected to 3.3 volts. A contact that turns with the knob touches the resistor and is connected to the terminal in the middle, which goes to the pin. At 0 degrees the pin gets 0 volts and the reading is 0. At 135 degrees it gets 1.65 volts and the reading is 32,768. At 270 degrees it gets 3.3 volts and the reading is 65,535.</title>
+  <style>
+    .adc-potentiometer { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-potentiometer .name { font-weight: bold; }
+    .adc-potentiometer .middle { text-anchor: middle; }
+    .adc-potentiometer .on { fill: #fff; text-anchor: middle; }
+    .adc-potentiometer .edge { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 10; stroke-linecap: round; }
+    .adc-potentiometer .hole { fill: #fff; stroke: none; }
+    .adc-potentiometer .shaft { fill: #9e9e9e; stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <g id="adc-potentiometer-body">
+      <g fill="#b4582a" opacity="0.3"><circle r="51"/><rect x="-58" y="22" width="116" height="40" rx="6"/></g>
+      <g fill="none" stroke-width="13">
+      <path stroke="#2087e3" d="M-27.6 27.6A39 39 0 0 1 -30.8 23.9"/>
+      <path stroke="#2585df" d="M-30.3 24.5A39 39 0 0 1 -33.1 20.6"/>
+      <path stroke="#2984db" d="M-32.7 21.2A39 39 0 0 1 -35.1 17.0"/>
+      <path stroke="#2d82d7" d="M-34.7 17.7A39 39 0 0 1 -36.7 13.2"/>
+      <path stroke="#3280d3" d="M-36.4 14.0A39 39 0 0 1 -37.9 9.3"/>
+      <path stroke="#367ecf" d="M-37.7 10.1A39 39 0 0 1 -38.6 5.3"/>
+      <path stroke="#3b7dcc" d="M-38.5 6.1A39 39 0 0 1 -39.0 1.2"/>
+      <path stroke="#3f7bc8" d="M-38.9 2.0A39 39 0 0 1 -38.9 -2.9"/>
+      <path stroke="#4479c4" d="M-38.9 -2.0A39 39 0 0 1 -38.4 -6.9"/>
+      <path stroke="#4877c0" d="M-38.5 -6.1A39 39 0 0 1 -37.5 -10.9"/>
+      <path stroke="#4c76bc" d="M-37.7 -10.1A39 39 0 0 1 -36.1 -14.7"/>
+      <path stroke="#5174b8" d="M-36.4 -14.0A39 39 0 0 1 -34.4 -18.4"/>
+      <path stroke="#5572b4" d="M-34.7 -17.7A39 39 0 0 1 -32.3 -21.9"/>
+      <path stroke="#5a70b0" d="M-32.7 -21.2A39 39 0 0 1 -29.8 -25.2"/>
+      <path stroke="#5e6fac" d="M-30.3 -24.5A39 39 0 0 1 -27.0 -28.1"/>
+      <path stroke="#636da8" d="M-27.6 -27.6A39 39 0 0 1 -23.9 -30.8"/>
+      <path stroke="#676ba4" d="M-24.5 -30.3A39 39 0 0 1 -20.6 -33.1"/>
+      <path stroke="#6b69a1" d="M-21.2 -32.7A39 39 0 0 1 -17.0 -35.1"/>
+      <path stroke="#70689d" d="M-17.7 -34.7A39 39 0 0 1 -13.2 -36.7"/>
+      <path stroke="#746699" d="M-14.0 -36.4A39 39 0 0 1 -9.3 -37.9"/>
+      <path stroke="#796495" d="M-10.1 -37.7A39 39 0 0 1 -5.3 -38.6"/>
+      <path stroke="#7d6291" d="M-6.1 -38.5A39 39 0 0 1 -1.2 -39.0"/>
+      <path stroke="#82608d" d="M-2.0 -38.9A39 39 0 0 1 2.9 -38.9"/>
+      <path stroke="#865f89" d="M2.0 -38.9A39 39 0 0 1 6.9 -38.4"/>
+      <path stroke="#8a5d85" d="M6.1 -38.5A39 39 0 0 1 10.9 -37.5"/>
+      <path stroke="#8f5b81" d="M10.1 -37.7A39 39 0 0 1 14.7 -36.1"/>
+      <path stroke="#93597d" d="M14.0 -36.4A39 39 0 0 1 18.4 -34.4"/>
+      <path stroke="#985879" d="M17.7 -34.7A39 39 0 0 1 21.9 -32.3"/>
+      <path stroke="#9c5676" d="M21.2 -32.7A39 39 0 0 1 25.2 -29.8"/>
+      <path stroke="#a05472" d="M24.5 -30.3A39 39 0 0 1 28.1 -27.0"/>
+      <path stroke="#a5526e" d="M27.6 -27.6A39 39 0 0 1 30.8 -23.9"/>
+      <path stroke="#a9516a" d="M30.3 -24.5A39 39 0 0 1 33.1 -20.6"/>
+      <path stroke="#ae4f66" d="M32.7 -21.2A39 39 0 0 1 35.1 -17.0"/>
+      <path stroke="#b24d62" d="M34.7 -17.7A39 39 0 0 1 36.7 -13.2"/>
+      <path stroke="#b74b5e" d="M36.4 -14.0A39 39 0 0 1 37.9 -9.3"/>
+      <path stroke="#bb4a5a" d="M37.7 -10.1A39 39 0 0 1 38.6 -5.3"/>
+      <path stroke="#bf4856" d="M38.5 -6.1A39 39 0 0 1 39.0 -1.2"/>
+      <path stroke="#c44652" d="M38.9 -2.0A39 39 0 0 1 38.9 2.9"/>
+      <path stroke="#c8444e" d="M38.9 2.0A39 39 0 0 1 38.4 6.9"/>
+      <path stroke="#cd434b" d="M38.5 6.1A39 39 0 0 1 37.5 10.9"/>
+      <path stroke="#d14147" d="M37.7 10.1A39 39 0 0 1 36.1 14.7"/>
+      <path stroke="#d63f43" d="M36.4 14.0A39 39 0 0 1 34.4 18.4"/>
+      <path stroke="#da3d3f" d="M34.7 17.7A39 39 0 0 1 32.3 21.9"/>
+      <path stroke="#de3c3b" d="M32.7 21.2A39 39 0 0 1 29.8 25.2"/>
+      <path stroke="#e33a37" d="M30.3 24.5A39 39 0 0 1 27.6 27.6"/>
+      </g>
+      <path fill="none" stroke="#1e88e5" stroke-width="11" stroke-linejoin="round" d="M-32.3 21.8L-27.1 28.1L-44 52V60"/>
+      <path fill="none" stroke="#e53935" stroke-width="11" stroke-linejoin="round" d="M32.3 21.8L27.1 28.1L44 52V60"/>
+      <rect x="-52" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle cx="-44" cy="71" r="3.5" fill="#fff"/>
+      <rect x="36" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle cx="44" cy="71" r="3.5" fill="#fff"/>
+      <text text-anchor="middle" x="-46" y="96">Ground</text>
+      <text text-anchor="middle" x="44" y="96">3.3 V</text>
+    </g>
+  </defs>
+  <text class="name middle" x="76" y="14">Knob at 0°</text>
+  <g transform="translate(76 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#1e88e5"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#1e88e5" stroke-width="7"/>
+    <path class="edge" d="M-12.0 12.0L-27.6 27.6"/>
+    <path fill="none" stroke="#1e88e5" stroke-width="6" stroke-linecap="round" d="M-12.0 12.0L-27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#1565c0"/>
+    <text class="on" y="121">Pin: 0 V</text>
+    <text class="name middle" y="147">Reading: 0</text>
+  </g>
+  <text class="name middle" x="228" y="14">Knob at 135°</text>
+  <g transform="translate(228 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#82608d" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#82608d"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#82608d" stroke-width="7"/>
+    <path class="edge" d="M0.0 -17.0L0.0 -39.0"/>
+    <path fill="none" stroke="#82608d" stroke-width="6" stroke-linecap="round" d="M0.0 -17.0L0.0 -39.0"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#82608d"/>
+    <text class="on" y="121">Pin: 1.65 V</text>
+    <text class="name middle" y="147">Reading: 32,768</text>
+  </g>
+  <text class="name middle" x="380" y="14">Knob at 270°</text>
+  <g transform="translate(380 76)">
+    <use href="#adc-potentiometer-body"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" d="M0 17V52"/>
+    <path fill="none" stroke="#e53935" stroke-width="3" d="M0 78V104"/>
+    <rect x="-8" y="50" width="16" height="30" rx="4" fill="#e53935"/><circle class="hole" cy="71" r="3.5"/>
+    <circle r="16" fill="none" stroke="#e53935" stroke-width="7"/>
+    <path class="edge" d="M12.0 12.0L27.6 27.6"/>
+    <path fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round" d="M12.0 12.0L27.6 27.6"/>
+    <circle class="shaft" r="10"/>
+    <rect x="-41" y="103" width="82" height="26" rx="4" fill="#c62828"/>
+    <text class="on" y="121">Pin: 3.3 V</text>
+    <text class="name middle" y="147">Reading: 65,535</text>
+  </g>
+</svg>
+
+</figure>
+
+<p>Here is how to read a knob on pin PB0 of an STM32F103:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="w"> </span><span class="nf">adc1</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">knob</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+</code></pre></div>
+<p>On another platform, replace <code>hal::stm32f1::adc</code> with that platform's ADC
+driver.</p>
+<p>A chip usually has only a few ADCs, but each one can measure many pins. The ADC
+is created once, and a <strong>channel</strong> is created for each pin. The lock protects
+the ADC if several threads use its channels. If your program has a single
+thread, use a <code>hal::no_op_lock</code>.</p>
+<p><strong>A reading is a percentage of the reference voltage.</strong> A
+<a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a> stores it as a number from 0 to 65,535, and
+<code>reading.value()</code> returns this number. The range is the same for every ADC, even
+if it has a lower resolution. For example, the ADC of an STM32F103 has 12 bits,
+and its driver scales each reading to 16 bits. This allows your code to work
+with any ADC, regardless of its resolution.</p>
+<details class="question">
+<summary>Why doesn't the interface provide the resolution?</summary>
+<p>Every program and driver would then have to read the resolution and use it
+in its calculations. This would be slower, require more code, and be a
+common source of bugs. With a fixed range, 65,535 always means 100%.</p>
+<p>The resolution still affects the readings. A 12-bit ADC has 4,096 different
+values, so they're about 16 apart.</p>
+</details>
+<h2 id="rescaling-converting-a-reading-to-another-unit">🔢 <strong>Rescaling:</strong> Converting a reading to another unit</h2>
+<p><code>hal::rescale()</code> converts a percentage to a value in another range. Its
+parameters are the percentage, and the values for 0% and 100%:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">angular</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">deg</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">mV</span><span class="p">;</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+
+<span class="c1">// An angle: the knob turns 270 degrees</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">270</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">;</span>
+
+<span class="c1">// A voltage, with a 3.3 V reference</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">voltage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3'300</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+</code></pre></div>
+<p><code>hal::rescale()</code> returns a plain number, and multiplying it by <code>deg</code> or <code>mV</code>
+gives it a <a href="../../user_guide/fundamentals/#units">unit</a>. You can pass <code>angle</code>
+directly to a servo's <code>position()</code> function, but passing <code>voltage</code> to it doesn't
+compile.</p>
+<p>The conversion only uses integer math, so it's also fast on processors without
+floating-point hardware.</p>
+<p>The brightness of an LED is also a percentage, so it doesn't require a
+conversion:</p>
+<div class="highlight"><pre><span></span><code><span class="n">led</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
+</code></pre></div>
+<h3 id="voltage-divider-measuring-a-higher-voltage"><strong>Voltage Divider:</strong> Measuring a higher voltage</h3>
+<p>A battery often has a higher voltage than the ADC allows. For example, four AA
+batteries in series have a voltage of 6 V. This circuit is called a <strong>voltage
+divider</strong>. It reduces the voltage with two resistors:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 214" role="img" aria-labelledby="adc-voltage-divider-title" class="adc-voltage-divider">
+  <title id="adc-voltage-divider-title">A voltage divider. A 10 kiloohm resistor connects four AA batteries, 6 volts in total, to the pin, and another 10 kiloohm resistor connects the pin to ground. The pin gets 3 volts. A diode points from the pin to the 3.3 volt supply.</title>
+  <style>
+    .adc-voltage-divider { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-voltage-divider .name { font-weight: bold; }
+    .adc-voltage-divider .middle { text-anchor: middle; }
+    .adc-voltage-divider .on { fill: #fff; text-anchor: middle; }
+    .adc-voltage-divider .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-voltage-divider .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .adc-voltage-divider .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-voltage-divider .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .adc-voltage-divider .top { fill: url(#adc-voltage-divider-top); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-voltage-divider .bottom { fill: url(#adc-voltage-divider-bottom); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+  </style>
+  <defs>
+    <linearGradient id="adc-voltage-divider-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+    <linearGradient id="adc-voltage-divider-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#82618d"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="middle" x="124" y="16">4 AA batteries: 6 V</text>
+  <path class="high" d="M112 24H136M124 24V36"/>
+  <path class="mid" d="M124 78V126M124 102H300M218 102V82"/>
+  <path class="low" d="M124 168V180M108 180H140M114 186H134M120 192H128"/>
+  <rect class="top" x="115" y="36" width="18" height="42"/>
+  <text class="name" x="144" y="62">10 kΩ</text>
+  <rect class="bottom" x="115" y="126" width="18" height="42"/>
+  <text class="name" x="144" y="152">10 kΩ</text>
+  <text class="middle" x="124" y="210">Ground</text>
+  <text class="middle" x="218" y="16">3.3 V</text>
+  <path class="high" d="M206 24H230M218 24V63"/>
+  <path class="part" d="M208 82H228L218 64ZM212 69H208V64H228V59H224"/>
+  <text x="236" y="77">Diode</text>
+  <rect x="300" y="88" width="92" height="28" rx="4" fill="#82618d"/>
+  <text class="on" x="346" y="107">Pin: 3 V</text>
+</svg>
+
+</figure>
+
+<p>The same current flows through both resistors, so the voltage across each one is
+proportional to its resistance. The lower resistor has 10 kΩ of the 20 kΩ in
+total, so the voltage of the pin is half of the batteries' voltage. In the
+picture, the color fades from red at 6 V to blue at 0 V.</p>
+<details class="info">
+<summary>The voltage divider equation</summary>
+<p>The voltage of the pin depends on the battery's voltage and the resistance
+of both resistors:</p>
+<p><div>
+<math display="block"><msub><mi>V</mi><mtext>pin</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>battery</mtext></msub><mo>×</mo><mfrac><msub><mi>R</mi><mtext>lower</mtext></msub><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow></mfrac></math>
+</div></p>
+<p>For the circuit above:</p>
+<p><div>
+<math display="block"><mn>6</mn><mtext>&nbsp;V</mtext><mo>×</mo><mfrac><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow><mrow><mn>10</mn><mtext>&nbsp;kΩ</mtext><mo>+</mo><mn>10</mn><mtext>&nbsp;kΩ</mtext></mrow></mfrac><mo>=</mo><mn>3</mn><mtext>&nbsp;V</mtext></math>
+</div></p>
+<p>The highest voltage that a voltage divider can measure is the one that puts
+the pin at the reference voltage:</p>
+<p><div>
+<math display="block"><msub><mi>V</mi><mtext>max</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>reference</mtext></msub><mo>×</mo><mfrac><mrow><msub><mi>R</mi><mtext>upper</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>lower</mtext></msub></mrow><msub><mi>R</mi><mtext>lower</mtext></msub></mfrac></math>
+</div></p>
+<p>With a 3.3 V reference, the limit of the circuit above is 6.6 V. If the
+upper resistor has 30 kΩ, the limit is 13.2 V.</p>
+</details>
+<div class="admonition info">
+<p class="admonition-title">What's the diode?</p>
+<p><figure style="width: 100%; max-width: 160px; margin: 0.5em auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 84" role="img" aria-labelledby="schottky-diode-title" class="schottky-diode">
+  <title id="schottky-diode-title">The symbol of a Schottky diode: a triangle that points at a bar with bent ends, and a wire on each side. An arrow shows that the current flows in the direction of the triangle.</title>
+  <style>
+    .schottky-diode { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schottky-diode .name { font-weight: bold; }
+    .schottky-diode .middle { text-anchor: middle; }
+    .schottky-diode .on { fill: #fff; text-anchor: middle; }
+    .schottky-diode .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .schottky-diode .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .schottky-diode .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .schottky-diode .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .schottky-diode .arrow { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linecap: round; }
+  </style>
+  <text class="middle" x="80" y="13">Current</text>
+  <path class="arrow" d="M50 22H110M103 17L110 22L103 27"/>
+  <path class="part" style="stroke-width: 3" d="M6 58H62M98 58H154M62 38V78L98 58ZM88 44V38H98V78H108V72"/>
+</svg></p>
+</figure>
+<p>A <strong>diode</strong> only allows current to flow in one direction. This one protects
+the pin if the battery's voltage is too high, for example if someone
+connects a 12 V battery.</p>
+<p>Normally the voltage of the pin is below 3.3 V, so no current flows through
+the diode. If the voltage of the pin rises to about 3.6 V, the diode
+conducts the current to the 3.3 V supply, which prevents the voltage from
+rising further. With a 12 V battery, the upper resistor limits this current
+to less than 1 mA.</p>
+<p>Use a <strong>Schottky diode</strong>, such as a BAT54. It conducts at a lower voltage
+than the diodes inside most chips, so the current flows through it and not
+through the chip.</p>
+</div>
+<p>With a 3.3 V reference, this circuit can measure up to 6.6 V, which is the
+voltage that a reading of 100% represents:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">reading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">battery_pin</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">battery_voltage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">reading</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+</code></pre></div>
+<p>Choose the resistors for the highest voltage that the battery can have. New
+alkaline AA batteries have about 1.6 V each, so four of them have 6.4 V, which
+is below the limit of 6.6 V. For a higher voltage, use an upper resistor with a
+higher resistance, and change the range in the code to match.</p>
+<h3 id="averaging-reducing-noise"><strong>Averaging:</strong> Reducing noise</h3>
+<p>Electrical noise causes small variations between readings, even if the voltage
+is constant. The average of several readings reduces this noise:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">16</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">().</span><span class="n">value</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">average</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">);</span>
+</code></pre></div>
+<p>Prefer a power of two for the number of readings, such as 8, 16 or 32, because
+the processor can divide by those the fastest.</p>
+<details class="question">
+<summary>Why is a power of two faster?</summary>
+<p>Dividing by 16 is the same as shifting the bits of a positive number 4
+places to the right, because 16 is 2⁴. Processors can shift in a single
+instruction. Other divisions take longer, and small processors such as the
+Cortex-M0+ have no division instruction, so they call a function instead.</p>
+<p>Prefer to write <code>sum / 16</code> instead of <code>sum &gt;&gt; 4</code>. The compiler replaces the
+division with a shift for you, and the code still shows that it calculates
+an average. Use an unsigned type for the sum, because signed numbers need
+extra instructions to round negative values correctly.</p>
+<p><a href="https://godbolt.org/z/5c4Kscvaj">Compare the instructions</a> on Compiler Explorer.</p>
+</details>
+<h2 id="sample-rate-sampling-at-a-constant-rate">🎙️ <strong>Sample Rate:</strong> Sampling at a constant rate</h2>
+<p>Audio and vibration measurements require a constant time between samples. If
+your program reads the ADC in a loop, this time varies with the other work that
+the program does.</p>
+<p>With the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal12stream_adc16E"><code>hal::stream_adc16</code></a> interface, the hardware controls
+the timing of the samples. It fills a block of memory with samples while your
+program sleeps:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">stream</span><span class="w"> </span><span class="nf">microphone</span><span class="p">(</span>
+<span class="w">  </span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="o">&gt;</span><span class="w"> </span><span class="n">samples</span><span class="p">{};</span>
+<span class="n">microphone</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="n">samples</span><span class="p">);</span><span class="w">  </span><span class="c1">// Takes 32 ms</span>
+</code></pre></div>
+<p>To record more samples than fit in memory, use <code>read_blocks()</code>. It fills one
+block while your program processes another, without losing any samples in
+between:</p>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="w"> </span><span class="n">blocks</span><span class="p">{};</span>
+<span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="n">microphone</span><span class="p">.</span><span class="n">read_blocks</span><span class="p">([</span><span class="o">&amp;</span><span class="p">](</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_full</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// The block that the ADC just filled. It's empty the first two times.</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">p_full</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">write_to_sd_card</span><span class="p">(</span><span class="n">p_full</span><span class="p">);</span><span class="w">  </span><span class="c1">// Your own function that uses the samples</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">finished</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span><span class="w">  </span><span class="c1">// Stops the recording</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// Alternate between the two blocks</span>
+<span class="w">  </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">next</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">blocks</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">blocks</span><span class="p">[</span><span class="n">next</span><span class="p">];</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Your program must finish processing a block before the next one is full, which
+takes 32 ms in this example. Otherwise, samples are lost and <code>read_blocks()</code>
+throws <code>hal::io_error</code>. Larger blocks allow more time.</p>
+<p>Each sample is a number from 0 to 65,535, where 65,535 is 100%. The bits below
+the ADC's resolution can have any value. For a 12-bit ADC, ignore the lowest 4
+bits.</p>
+<div class="admonition tip">
+<p class="admonition-title">Choosing the sample rate</p>
+<p>The highest frequency that you can measure is half of the sample rate. This
+is called the <a href="https://en.wikipedia.org/wiki/Nyquist_frequency"><strong>Nyquist frequency</strong></a>, or Nyquist limit. The sample
+rate must therefore be more than twice the highest frequency in the signal.
+For example, clear speech needs frequencies up to about 7 kHz, so 16 kHz is
+a suitable rate. At a lower rate, high frequencies appear as incorrect low
+frequencies in the samples. This is called <strong>aliasing</strong>.</p>
+</div>
+<h2 id="using-an-adc-writing-a-class-that-needs-one">🛠️ <strong>Using an ADC:</strong> Writing a class that needs one</h2>
+<p>A class can perform the conversion, so that the rest of your program only uses
+the result. This class measures four AA batteries through the voltage divider
+from above:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">si</span><span class="o">::</span><span class="n">unit_symbols</span><span class="o">::</span><span class="n">mV</span><span class="p">;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">battery</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">battery</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_pin</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_pin</span><span class="p">(</span><span class="n">p_pin</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">microvolts</span><span class="w"> </span><span class="n">voltage</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">rescale</span><span class="p">(</span><span class="n">m_pin</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">6'600</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Returns true below 1.1 V per AA battery</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">is_low</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">voltage</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4'400</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">mV</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_pin</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the ADC without owning it, so the ADC must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if it doesn't.</p>
+<p>The class works with any <code>hal::adc16</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">battery_pin</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb1</span><span class="p">);</span>
+<span class="n">battery</span><span class="w"> </span><span class="nf">robot_battery</span><span class="p">(</span><span class="n">battery_pin</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">robot_battery</span><span class="p">.</span><span class="n">is_low</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">stop_motors</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>To contribute a class like this to libhal as a driver, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>. To add support for new
+hardware, see <a href="../../contributor_guide/writing_a_driver/#peripherals-and-adapters">Peripherals and
+adapters</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The reading changes while nothing is connected</summary>
+<p>This is normal, and it doesn't damage the chip. A pin that isn't connected
+is floating, so its voltage is affected by electrical noise. Connect it to
+ground, and the reading should be close to 0%.</p>
+</details>
+<details class="failure">
+<summary>The reading is always 0% or 100%</summary>
+<p>The voltage is outside of the ADC's range, or the wrong pin is connected.
+Measure the voltage of the pin with a multimeter.</p>
+</details>
+<details class="failure">
+<summary>The reading is always slightly too low</summary>
+<p>The <strong>impedance</strong> of the signal is likely too high. The impedance is the
+resistance between the source of the signal and the pin, and it limits how
+much current the signal can provide. For a voltage divider, it's the
+resistance of both resistors in parallel, such as 5 kΩ for two 10 kΩ
+resistors.</p>
+<p>To take a sample, the ADC connects a very small capacitor to the pin for a
+short time, and then measures the capacitor's voltage. If the impedance is
+high, the current is too small to charge the capacitor in time:</p>
+<p><figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 204" role="img" aria-labelledby="adc-impedance-title" class="adc-impedance">
+  <title id="adc-impedance-title">On the left, a signal reaches the pin through its impedance. Inside the ADC, a switch connects the pin to a small capacitor. On the right, the voltage of the capacitor over time. With a low impedance, it reaches the voltage of the signal long before the ADC measures it. With a high impedance, it's still rising when the ADC measures it, so the reading is too low.</title>
+  <style>
+    .adc-impedance { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-impedance .name { font-weight: bold; }
+    .adc-impedance .middle { text-anchor: middle; }
+    .adc-impedance .chip { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 4; stroke-linecap: round; }
+    .adc-impedance .bar { fill: url(#adc-impedance-fade); stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-impedance .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-impedance .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .adc-impedance .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-impedance .pin { fill: #82618d; }
+    .adc-impedance .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .adc-impedance .limit { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 5 4; }
+    .adc-impedance .fast { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .adc-impedance .slow { fill: none; stroke: #ef6c00; stroke-width: 2.5; }
+    .adc-impedance .fastdot { fill: #1e88e5; }
+    .adc-impedance .slowdot { fill: #ef6c00; }
+  </style>
+  <defs>
+    <linearGradient id="adc-impedance-fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+  </defs>
+  <path class="high" d="M4 76H24"/>
+  <rect class="bar" x="24" y="67" width="44" height="18"/>
+  <text class="middle" x="46" y="58">Impedance</text>
+  <text x="2" y="104">Signal</text>
+  <path class="mid" d="M69 76H121M149 76H168V107"/>
+  <rect class="chip" x="96" y="26" width="100" height="150" rx="6"/>
+  <text class="name middle" x="146" y="46">ADC</text>
+  <rect class="pin" x="88" y="68" width="16" height="16" rx="2"/>
+  <text x="66" y="104">Pin</text>
+  <circle class="mid" cx="126" cy="76" r="4"/>
+  <circle class="mid" cx="146" cy="76" r="4"/>
+  <path class="part" style="stroke-width: 3" d="M124 69H148"/>
+  <path class="part" d="M155 109H181M155 117H181"/>
+  <path class="low" d="M168 119V134M154 134H182M160 140H176M165 146H171"/>
+  <text class="middle" x="146" y="167">Capacitor</text>
+  <text class="name" x="226" y="16">Voltage of the capacitor</text>
+  <text x="226" y="49">Voltage of the signal</text>
+  <path class="limit" d="M226 56H448M400 56V176"/>
+  <path class="axis" d="M226 56V176H448"/>
+  <path class="fast" d="M226 176.0L232 144.0L238 120.5L244 103.3L250 90.7L256 81.4L262 74.6L268 69.7L274 66.0L280 63.3L286 61.4L292 59.9L298 58.9L304 58.1L310 57.6L316 57.1L322 56.8L328 56.6L334 56.4L340 56.3L346 56.2L352 56.2L358 56.1L364 56.1L370 56.1L376 56.1L382 56.0L388 56.0L394 56.0L400 56.0"/>
+  <path class="slow" d="M226 176.0L232 170.0L238 164.2L244 158.8L250 153.6L256 148.7L262 144.0L268 139.5L274 135.3L280 131.3L286 127.5L292 123.9L298 120.5L304 117.3L310 114.2L316 111.2L322 108.5L328 105.8L334 103.3L340 100.9L346 98.6L352 96.5L358 94.5L364 92.5L370 90.7L376 88.9L382 87.3L388 85.7L394 84.2L400 82.8"/>
+  <circle class="fastdot" cx="400" cy="56" r="5"/>
+  <circle class="slowdot" cx="400" cy="82.8" r="5"/>
+  <text x="300" y="75">Low impedance</text>
+  <text x="298" y="152">High impedance</text>
+  <text x="409" y="87.8">Too low</text>
+  <text x="226" y="194">Time</text>
+  <text x="450" y="194" style="text-anchor: end">The ADC measures</text>
+</svg></p>
+</figure>
+<p>The chip's datasheet lists the highest impedance that its ADC allows. There
+are three ways to reduce the impedance of a signal:</p>
+<ul>
+<li><strong>Use smaller resistors.</strong> More current flows through them, so they drain
+  a battery faster.</li>
+<li><strong>Connect a 100 nF capacitor</strong> between the pin and ground. It stores
+  enough charge to fill the ADC's capacitor immediately. It also smooths the
+  signal, so only use it for a voltage that changes slowly, such as a
+  battery's.</li>
+<li><strong>Add a buffer amplifier.</strong> Some sensors can only provide a very small
+  current, and their voltage changes if you connect a load to them. A buffer
+  amplifier copies the voltage of the sensor, but draws almost no current
+  from it.</li>
+</ul>
+<p>A buffer amplifier is an operational amplifier (op-amp) with its output
+connected to its negative input:</p>
+<p><figure style="width: 100%; max-width: 340px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" role="img" aria-labelledby="adc-buffer-amplifier-title" class="adc-buffer-amplifier">
+  <title id="adc-buffer-amplifier-title">A buffer amplifier between a sensor and a pin. The sensor is connected to the positive input of an op-amp. The output of the op-amp is connected to the pin and back to its own negative input. The op-amp is supplied with 3.3 volts.</title>
+  <style>
+    .adc-buffer-amplifier { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .adc-buffer-amplifier .middle { text-anchor: middle; }
+    .adc-buffer-amplifier .on { fill: #fff; text-anchor: middle; }
+    .adc-buffer-amplifier .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .adc-buffer-amplifier .sign { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .adc-buffer-amplifier .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .adc-buffer-amplifier .mid { fill: none; stroke: #82618d; stroke-width: 3; stroke-linejoin: round; }
+    .adc-buffer-amplifier .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .adc-buffer-amplifier .box { fill: #82618d; }
+  </style>
+  <text class="middle" x="146" y="13">3.3 V</text>
+  <path class="high" d="M134 20H158M146 20V51"/>
+  <path class="low" d="M146 101V112M132 112H160M137 118H155M142 124H150"/>
+  <text x="166" y="122">Ground</text>
+  <path class="mid" d="M68 58H115M187 76H258M226 76V142H92V94H115"/>
+  <circle class="box" cx="226" cy="76" r="4.5"/>
+  <path class="part" d="M116 34V118L188 76Z"/>
+  <path class="sign" d="M122 58H132M127 53V63M122 94H132"/>
+  <rect class="box" x="4" y="44" width="66" height="28" rx="4"/>
+  <text class="on" x="37" y="63">Sensor</text>
+  <rect class="box" x="258" y="62" width="66" height="28" rx="4"/>
+  <text class="on" x="291" y="81">Pin</text>
+</svg></p>
+</figure>
+<p>Choose a <strong>rail-to-rail</strong> op-amp, such as an MCP6001. The output of other
+op-amps can't get close to 0 V or to their supply voltage, so the lowest and
+highest readings would be wrong.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../pwm/" class="md-footer__link md-footer__link--prev" aria-label="Previous: PWM">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                PWM
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../uart/" class="md-footer__link md-footer__link--next" aria-label="Next: UART">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                UART
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>

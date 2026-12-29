@@ -1,0 +1,2364 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../pins/">
+      
+      
+        <link rel="next" href="../adc/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>PWM - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pwm-pulse-width-modulation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              PWM
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#duty-cycle-how-pwm-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚙️ Duty Cycle: How PWM works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⚙️ Duty Cycle: How PWM works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#learn-more-about-pwm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learn more about PWM
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-creating-a-pwm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧱 Channels: Creating a PWM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#percentages-setting-the-duty-cycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 Percentages: Setting the duty cycle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="💡 Percentages: Setting the duty cycle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synchronized-outputs-changing-several-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synchronized Outputs: Changing several together
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frequency-choosing-the-right-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎚️ Frequency: Choosing the right one
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🎚️ Frequency: Choosing the right one">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resolution-why-a-higher-frequency-has-fewer-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resolution: Why a higher frequency has fewer steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-frequency-why-all-channels-have-the-same-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Frequency: Why all channels have the same one
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rc-servo-moving-to-an-angle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🦾 RC Servo: Moving to an angle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-a-channel-writing-a-class-that-needs-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Using a Channel: Writing a class that needs one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="pwm-pulse-width-modulation">PWM: Pulse Width Modulation</h1>
+<p>PWM turns a pin on and off very quickly, which can simulate an average between
+the two levels. The longer the pin is on each time, the higher the average. It's
+used to dim LEDs, control the speed of motors, and move servos.</p>
+<h2 id="duty-cycle-how-pwm-works">⚙️ <strong>Duty Cycle:</strong> How PWM works</h2>
+<p>A digital pin only has two levels: low (0 V) and high, such as 3.3 V. PWM
+alternates between them repeatedly:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="pwm-title" class="pwm-duty">
+  <title id="pwm-title">Three PWM signals with the same period. The first is high for 25% of each period, the second for 50% and the third for 75%. A dashed line shows the average voltage of each, which is 25%, 50% and 75% of the full voltage.</title>
+  <style>
+    .pwm-duty { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .pwm-duty .name { font-size: 14px; font-weight: bold; }
+    .pwm-duty .on { fill: #1565c0; opacity: 0.35; }
+    .pwm-duty .wave { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .pwm-duty .average { fill: none; stroke: #ef6c00; stroke-width: 2; stroke-dasharray: 6 4; }
+    .pwm-duty .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .pwm-duty .middle { text-anchor: middle; }
+  </style>
+  <text class="name" x="4" y="42">25%</text>
+  <path class="on" d="M60 60V20H90V60zM180 60V20H210V60zM300 60V20H330V60z"/>
+  <path class="wave" d="M60 60V20H90V60H180V20H210V60H300V20H330V60H420"/>
+  <path class="average" d="M60 50H420"/>
+  <text class="name" x="4" y="112">50%</text>
+  <path class="on" d="M60 130V90H120V130zM180 130V90H240V130zM300 130V90H360V130z"/>
+  <path class="wave" d="M60 130V90H120V130H180V90H240V130H300V90H360V130H420"/>
+  <path class="average" d="M60 110H420"/>
+  <text class="name" x="4" y="182">75%</text>
+  <path class="on" d="M60 200V160H150V200zM180 200V160H270V200zM300 200V160H390V200z"/>
+  <path class="wave" d="M60 200V160H150V200H180V160H270V200H300V160H390V200H420"/>
+  <path class="average" d="M60 170H420"/>
+  <path class="axis" d="M60 212v10M60 217H180M180 212v10"/>
+  <text class="middle" x="120" y="236">One period</text>
+  <path class="average" d="M232 217H262"/>
+  <text x="270" y="221">Average voltage</text>
+  <path class="wave" d="M232 246H262"/>
+  <text x="270" y="250">The pin</text>
+</svg>
+
+</figure>
+
+<p>The signal has two properties:</p>
+<ul>
+<li>The <strong>frequency</strong> is the number of repetitions per second. The duration of one
+  repetition is called the <strong>period</strong>. At 1 kHz (1,000 repetitions per second),
+  the period is 1 ms.</li>
+<li>The <strong>duty cycle</strong> is the percentage of each period during which the pin is
+  high.</li>
+</ul>
+<p>At a duty cycle of 25%, a 3.3 V pin is high for a quarter of the time, so its
+average voltage is about 0.8 V. Motors and the human eye can't follow these fast
+changes, and only respond to the average.</p>
+<p>The pin itself never outputs 0.8 V. If a device requires a constant voltage, use
+a DAC, which is represented by the <a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E"><code>hal::dac16</code></a> interface.</p>
+<div class="admonition example">
+<p class="admonition-title">Try it: the PWM Simulator</p>
+<p>See how the duty cycle changes the average voltage, an LED and a motor. The
+simulator runs in your browser, so you don't need any hardware.</p>
+<p><a class="md-button md-button--primary" href="../../visualizations/pwm.html" target="_blank">🎛️ Open the simulator</a></p>
+<p>Try these:</p>
+<ol>
+<li>Press <strong>Play</strong>, then press <strong>25%</strong>, <strong>50%</strong> and <strong>75%</strong>. Watch the LED
+   and the motor.</li>
+<li>Move the <strong>Frequency</strong> slider. The period changes, but the average
+   voltage stays the same.</li>
+</ol>
+</div>
+<h3 id="learn-more-about-pwm">Learn more about PWM</h3>
+<p><strong>🎥 Watch:</strong> this 13 minute video by Rohde &amp; Schwarz explains how PWM works and
+what it's used for.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/nXFoVSN3u-E" title="Understanding Pulse Width Modulation, a video by Rohde &amp; Schwarz" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+<p><strong>📖 Read:</strong> SparkFun's tutorial has more examples.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/pulse-width-modulation/all" target="_blank">Open SparkFun's PWM tutorial</a></p>
+<h2 id="channels-creating-a-pwm">🧱 <strong>Channels:</strong> Creating a PWM</h2>
+<p>In libhal, the <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a> interface represents a group of outputs
+that share one frequency. Each output is a
+<a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE"><code>hal::pwm16_channel</code></a>, which has its own duty cycle.</p>
+<p>For example, here is how to control two LEDs with timer 3 of an STM32F103, on
+pins PB4 and PB5:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">timer3</span><span class="p">;</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="p">,</span><span class="w"> </span><span class="n">timer3</span><span class="o">::</span><span class="n">pb5</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="w"> </span><span class="p">});</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">red</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channel</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">green</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channel</span><span class="o">&lt;</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb5</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+<p>On another platform, replace <code>hal::stm32f1::pwm</code> with that platform's PWM
+driver.</p>
+<p>On many chips, only some of the pins support PWM, because each one is connected
+to a certain timer. <a href="../pins/">Finding Your Pins</a> explains how to look up the
+supported pins. The STM32F1's driver verifies the pins
+when your program is compiled, so a pin that the timer doesn't support results
+in a compile error.</p>
+<p>The outputs can belong to your microcontroller, or to a separate chip that
+provides additional PWM outputs. For example:</p>
+<table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>Outputs</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hal::stm32f1::pwm</code></td>
+<td>Up to 4 for each timer</td>
+<td>Up to half of the timer's clock</td>
+</tr>
+<tr>
+<td><a href="https://github.com/libhal/libhal-expander/blob/main/v2/modules/pca9685.cppm"><code>hal::expander::pca9685</code></a></td>
+<td>16, over I2C</td>
+<td>24 Hz to 1,526 Hz</td>
+</tr>
+</tbody>
+</table>
+<!-- TODO(libhal/libhal-expander#69): Remove this warning once the driver has
+     been tested on hardware. -->
+
+<div class="admonition warning">
+<p class="admonition-title">Not tested on hardware yet</p>
+<p>The <code>pca9685</code> driver passes its unit tests, but nobody has run it on a real
+chip.
+<a href="https://github.com/libhal/libhal-expander/issues/69">libhal-expander#69</a>
+tracks this.</p>
+</div>
+<h2 id="percentages-setting-the-duty-cycle">💡 <strong>Percentages:</strong> Setting the duty cycle</h2>
+<p>A duty cycle is represented by a <a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a>, which is a
+percentage from 0% to 100%. It can be created in several ways:</p>
+<div class="highlight"><pre><span></span><code><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span><span class="w">            </span><span class="c1">// An ADC's reading</span>
+<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span><span class="w">                  </span><span class="c1">// A constant, 0.0 to 1.0</span>
+<span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// 25 out of 100</span>
+</code></pre></div>
+<ul>
+<li><strong>A <code>hal::upercent16</code></strong> can be used directly, such as the reading of a
+  <a href="../adc/"><code>hal::adc16</code></a>.</li>
+<li><strong>A decimal number</strong>, such as <code>0.25f</code>, is the easiest to read. It should only
+  be used as a constant, which is a number that's written directly in your code.
+  The compiler converts it, so there is no cost at run time.</li>
+<li><strong><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4I0EN3hal5scaleE"><code>hal::scale</code></a></strong> uses integer math, which is fast. Its second
+  parameter is the value that represents 100%. Use it for values that change at
+  run time.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Avoid floating-point calculations at run time</p>
+<p>Decimal numbers (<code>float</code> and <code>double</code>) are called <strong>floating-point</strong>
+numbers. Many microcontrollers have no hardware for floating-point
+calculations, so the compiler adds functions that perform them in software.
+These functions are slow, and increase the size of your program. Prefer to
+use integers and <code>hal::scale</code> instead.</p>
+</div>
+<p>Values above the range are limited to 100%, and values below it are limited to
+0%.</p>
+<p>This code gradually increases the brightness of an LED:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">percent</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w"> </span><span class="n">percent</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">red</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">percent</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">20</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>After <code>duty_cycle()</code> returns, the pin's signal keeps that duty cycle until you
+set another one. Your program can perform other work in the meantime.</p>
+<h3 id="synchronized-outputs-changing-several-together"><strong>Synchronized Outputs:</strong> Changing several together</h3>
+<p>If several outputs are set one after another, they can change in different
+periods. This is a problem for some applications, such as motors that are
+controlled with three wires. <code>duty_cycles()</code> changes all of the outputs at the
+same time:</p>
+<div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">().</span><span class="n">duty_cycles</span><span class="p">(</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">to_array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">upercent16</span><span class="o">&gt;</span><span class="p">({</span><span class="w"> </span><span class="mf">0.1f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9f</span><span class="w"> </span><span class="p">}));</span>
+</code></pre></div>
+<h2 id="frequency-choosing-the-right-one">🎚️ <strong>Frequency:</strong> Choosing the right one</h2>
+<p>The ideal frequency depends on the device:</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Frequency</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LED</td>
+<td>About 10 kHz</td>
+<td>At lower frequencies, even at 1 kHz, flickering can be visible when the LED or your eyes move</td>
+</tr>
+<tr>
+<td>Motor</td>
+<td>About 20 kHz</td>
+<td>Lower frequencies cause an audible whine</td>
+</tr>
+<tr>
+<td>RC servo</td>
+<td>50 Hz</td>
+<td>The standard frequency for servos. See <a href="#rc-servo-moving-to-an-angle">RC Servo</a>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mi">20</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span>
+</code></pre></div>
+<p>The hardware can't generate every frequency exactly, so the driver uses the
+closest one that's possible. <code>frequency()</code> without a parameter returns the
+actual frequency.</p>
+<h3 id="resolution-why-a-higher-frequency-has-fewer-steps"><strong>Resolution:</strong> Why a higher frequency has fewer steps</h3>
+<p>A PWM output only supports a limited number of different duty cycles, which is
+called its <strong>resolution</strong>. It's determined by how many times the timer counts
+during one period. A higher frequency has a shorter period, and therefore fewer
+counts. For example, the timer of an STM32F103 counts 72 million times per
+second. At 20 kHz, there are 3,600 counts per period, which allows 3,600
+different duty cycles. At 1 kHz, there are more than 65,000.</p>
+<h3 id="shared-frequency-why-all-channels-have-the-same-one"><strong>Shared Frequency:</strong> Why all channels have the same one</h3>
+<p>All channels of a <code>hal::pwm16</code> use the same timer, so they have the same
+frequency. If your application requires two frequencies, such as for an LED and
+a servo, use two timers.</p>
+<h2 id="rc-servo-moving-to-an-angle">🦾 <strong>RC Servo:</strong> Moving to an angle</h2>
+<p>An RC servo is a motor that moves to a certain angle and holds it. The angle is
+determined by the length of each pulse. A pulse of 1 ms moves the servo to one
+end of its range, and a pulse of 2 ms moves it to the other end:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 262" role="img" aria-labelledby="pwm-servo-title" class="pwm-servo">
+  <title id="pwm-servo-title">Three pulses and the angle that a servo turns to for each. A pulse of 1 millisecond is 0 degrees, 1.5 milliseconds is 90 degrees, and 2 milliseconds is 180 degrees. A new pulse comes every 20 milliseconds.</title>
+  <style>
+    .pwm-servo { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .pwm-servo .name { font-size: 14px; font-weight: bold; }
+    .pwm-servo .middle { text-anchor: middle; }
+    .pwm-servo .on { fill: #1565c0; opacity: 0.35; }
+    .pwm-servo .wave { fill: none; stroke: #1e88e5; stroke-width: 2.5; }
+    .pwm-servo .body { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; }
+    .pwm-servo .detail { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .pwm-servo .arm { fill: none; stroke: #ef6c00; stroke-width: 7; stroke-linecap: round; }
+    .pwm-servo .shaft { fill: var(--md-default-fg-color, #222); }
+  </style>
+  <text class="name middle" x="130" y="16">Pulse</text>
+  <text class="name middle" x="345" y="16">Servo</text>
+  <path class="on" d="M40 72V38H100V72z"/>
+  <path class="wave" d="M10 72H40V38H100V72H250"/>
+  <text class="middle" x="70" y="60">1 ms</text>
+  <path class="body" d="M311 27H355L361 33V77L355 83H311L305 77V33Z"/>
+  <circle class="detail" cx="313" cy="35" r="2.5"/><circle class="detail" cx="313" cy="75" r="2.5"/><circle class="detail" cx="353" cy="35" r="2.5"/><circle class="detail" cx="353" cy="75" r="2.5"/>
+  <circle class="detail" cx="333" cy="55" r="14"/>
+  <path class="arm" d="M333 55H369"/>
+  <circle class="shaft" cx="333" cy="55" r="4"/>
+  <text class="name" x="384" y="60">0°</text>
+  <path class="on" d="M40 148V114H130V148z"/>
+  <path class="wave" d="M10 148H40V114H130V148H250"/>
+  <text class="middle" x="85" y="136">1.5 ms</text>
+  <path class="body" d="M311 103H355L361 109V153L355 159H311L305 153V109Z"/>
+  <circle class="detail" cx="313" cy="111" r="2.5"/><circle class="detail" cx="313" cy="151" r="2.5"/><circle class="detail" cx="353" cy="111" r="2.5"/><circle class="detail" cx="353" cy="151" r="2.5"/>
+  <circle class="detail" cx="333" cy="131" r="14"/>
+  <path class="arm" d="M333 131V95"/>
+  <circle class="shaft" cx="333" cy="131" r="4"/>
+  <text class="name" x="384" y="136">90°</text>
+  <path class="on" d="M40 224V190H160V224z"/>
+  <path class="wave" d="M10 224H40V190H160V224H250"/>
+  <text class="middle" x="100" y="212">2 ms</text>
+  <path class="body" d="M311 179H355L361 185V229L355 235H311L305 229V185Z"/>
+  <circle class="detail" cx="313" cy="187" r="2.5"/><circle class="detail" cx="313" cy="227" r="2.5"/><circle class="detail" cx="353" cy="187" r="2.5"/><circle class="detail" cx="353" cy="227" r="2.5"/>
+  <circle class="detail" cx="333" cy="207" r="14"/>
+  <path class="arm" d="M333 207H297"/>
+  <circle class="shaft" cx="333" cy="207" r="4"/>
+  <text class="name" x="384" y="212">180°</text>
+  <text class="middle" x="130" y="254">A new pulse comes every 20 ms</text>
+</svg>
+
+</figure>
+
+<p>The <code>hal::actuator::rc_servo</code> driver, from <code>libhal-actuator</code>, calculates the
+length of the pulse for each angle:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Hz</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">actuator</span><span class="o">::</span><span class="n">rc_servo</span><span class="w"> </span><span class="nf">servo</span><span class="p">(</span><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span>
+<span class="w">                              </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">max_position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">180</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="w"> </span><span class="p">});</span>
+
+<span class="n">servo</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="mi">90</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span><span class="w">  </span><span class="c1">// The middle</span>
+</code></pre></div>
+<p>The range and the pulse widths vary between servos. Some servos only turn 90°,
+which is the driver's default for <code>max_position</code>, and others require shorter or
+longer pulses. Look up these values in your servo's datasheet, and pass them as
+<a href="https://github.com/libhal/libhal-actuator/blob/main/v2/modules/rc_servo.cppm">settings</a>.</p>
+<h2 id="using-a-channel-writing-a-class-that-needs-one">🛠️ <strong>Using a Channel:</strong> Writing a class that needs one</h2>
+<p>The human eye is more sensitive to changes at a low brightness, so an LED with a
+duty cycle of 50% looks almost as bright as one at 100%. This class compensates
+for this by squaring the brightness. For example, a brightness of 50% results in
+a duty cycle of 25%, which looks about half as bright:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">lamp</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">lamp</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_led</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_led</span><span class="p">(</span><span class="n">p_led</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">brightness</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Sets the perceived brightness, from 0 to 100</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">brightness</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">p_percent</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">squared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_percent</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p_percent</span><span class="p">;</span>
+<span class="w">    </span><span class="n">m_led</span><span class="o">-&gt;</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">scale</span><span class="p">{</span><span class="w"> </span><span class="n">squared</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_led</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the channel without owning it, so the channel must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if it doesn't.</p>
+<p>The class works with any channel:</p>
+<div class="highlight"><pre><span></span><code><span class="n">lamp</span><span class="w"> </span><span class="nf">desk_lamp</span><span class="p">(</span><span class="n">red</span><span class="p">);</span>
+<span class="n">desk_lamp</span><span class="p">.</span><span class="n">brightness</span><span class="p">(</span><span class="mi">50</span><span class="p">);</span>
+</code></pre></div>
+<p>If a device requires a certain frequency, state this in the documentation of the
+class, because the other channels share the same frequency.</p>
+<p>To contribute a class like this to libhal as a driver, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>. To add support for new
+hardware, see <a href="../../contributor_guide/writing_a_driver/#peripherals-and-adapters">Peripherals and
+adapters</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>Motor doesn't turn when connected directly to an MCU pin</summary>
+<p><strong>Disconnect the pin from the terminals of the motor.</strong> Never connect a
+motor directly to a pin. Use a motor driver instead.</p>
+<p>A pin can only supply a very small current, which is enough for an LED, but
+not for a motor. The current of the motor flows through the small
+transistors inside the chip, which overheat and can be destroyed. A motor
+driver has larger transistors, which supply this current, and is controlled
+by the PWM pin.</p>
+</details>
+<details class="failure">
+<summary>The motor hums, but doesn't turn</summary>
+<p>At a low duty cycle, the torque of the motor is too small to overcome
+<strong>static friction</strong>, which holds the motor and its load in place while
+they're at rest. Increase the duty cycle until the motor starts to move. For
+most motors, 10% isn't enough.</p>
+<p>Once the motor is moving, there is less friction, so a lower duty cycle can
+be enough to keep it moving.</p>
+</details>
+<details class="failure">
+<summary>The LED looks almost as bright at 50% as at 100%</summary>
+<p>The human eye is more sensitive to changes at a low brightness. The
+<a href="#using-a-channel-writing-a-class-that-needs-one"><code>lamp</code> class</a> compensates
+for this.</p>
+</details>
+<details class="failure">
+<summary>The constructor throws hal::device_or_resource_busy</summary>
+<p>Another driver is already using the timer or one of the pins. A timer can
+usually only be used by one driver at a time. For example, a timer that's
+used by <code>hal::stm32f1::pwm</code> can't also be used by <code>hal::stm32f1::timer</code> or
+an encoder.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../pins/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Finding Your Pins">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Finding Your Pins
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../adc/" class="md-footer__link md-footer__link--next" aria-label="Next: ADC">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                ADC
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
