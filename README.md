@@ -95,7 +95,8 @@ To start the docs of a new major version, such as libhal 6:
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
+See the [contributing rules](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
+that all libhal repos share.
 
 ## License
 
