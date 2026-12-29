@@ -84,6 +84,10 @@ version has its own folder, and
 - Versions 0.1 to 4.5 were published before the folders existed. Only their
   published pages are left, on the `gh-pages` branch.
 
+[`404.html`](404.html) is the "page not found" page of the whole site. It sends
+addresses without a version, such as `libhal.github.io/getting_started/`, to
+`/latest/`. If you add a folder to the docs, add it to the list in that file.
+
 To start the docs of a new major version, such as libhal 6:
 
 1. Copy `v5/` to `v6/`.
