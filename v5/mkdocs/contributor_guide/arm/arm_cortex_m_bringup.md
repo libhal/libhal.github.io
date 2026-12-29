@@ -1,704 +1,874 @@
-# 🧠 ARM Cortex-M Series Platform Bringup
+# 🆕 Add a Cortex-M Chip
 
-!!! warning
-    These docs use libhal v4 and do not represent v5.
+This page explains how to add support for a new Arm Cortex-M microcontroller to
+[libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu). It uses the STM32F1
+as its example, which is the first family that libhal 5 supports.
 
-To fully bring up an ARM Cortex-M series microcontroller for libhal, several
-critical elements need to be implemented:
+!!! note "How long does this take?"
 
-1. Conan profiles
-2. Linker scripts
-3. Continuous Integration & Deployment
-4. Platform Constants
-5. Core APIs
+    Adding a new family of chips by hand can take a full day of work. A large
+    language model (LLM) can make it faster. Most of the time goes into design
+    decisions: how your chip's power, claims, pins and DMA should work. Much of
+    the rest is already provided, so your first program runs [after two
+    steps](#3-your-first-program).
 
-To ensure peripheral drivers operate without conflicts, such as clashing power
-control implementations, the following APIs must be implemented:
+    If a similar chip is already supported, such as another STM32F1, only the
+    first two steps may be required.
 
-1. Power control
-2. Pin Multiplexing
-3. Clock tree
-4. Direct Memory Access (DMA)
+    Please open an issue in
+    [libhal-arm-mcu](https://github.com/libhal/libhal-arm-mcu/issues) before you
+    start, so that other contributors don't work on the same chip.
 
-While not all devices support these features, and many drivers can function
-without them, implementing them ensures comprehensive peripheral support. For
-instance, on the LPC40xx series, GPIOs are enabled by default, and simple tasks
-like blinking an LED don't require knowledge of the system's clock speed or DMA.
+## 📖 Get ready
 
-However, accommodating all features enables support for all potential
-peripheral drivers.
+You need two documents from the vendor of the chip:
 
-Keep in mind that, as with all libhal tutorials, adaptability is key. Some
-chips may deviate from standard architectures; in such cases, a fundamental
-understanding and sound judgment are essential to ensure your system functions
-effectively.
+- The **datasheet** describes the pins, the memory sizes and the electrical
+  characteristics.
+- The **reference manual** describes every register. For the STM32F1, it's
+  RM0008.
 
-## 🚀 Getting Started
+You also need a board with the chip, and a way to flash programs onto it. A
+debugger is highly recommended. See [Debugging
+Firmware](../../user_guide/debugging.md).
 
-libhal provides a template repository for ARM Cortex-M series platforms. Begin
-by visiting
-[`libhal-__platform__`](https://github.com/libhal/libhal-__platform__),
-clicking "Use this template," and then "Create new repository."
+These are the steps. A 🏁 marks a milestone, where something new works:
 
-Your project should be named `libhal-<insert platform name>`. This standard
-naming triggers the GitHub action
-[update_name.yml](https://github.com/libhal/libhal-__platform__/blob/main/.github/workflows/update_name.yml)
-to create a pull request that updates names and files within the repo from
-`__platform__` to your chosen name. Merge this pull request to proceed to the
-next phase.
+1. **A Conan profile**, which selects the chip
+2. **A linker script**, which specifies the chip's memory
+3. **Your first program**<br>
+   🏁 You can flash and debug a program.
+4. **Lists of the chip's peripherals and interrupts**<br>
+   🏁 The `blinker` demo runs, without a real LED.
+5. **Power, claims and pins**, which every driver depends on<br>
+   🏁 The LED blinks.
+6. **The clocks**, which let the chip run at its full speed
+7. **Drivers** for the chip's peripherals<br>
+   🏁 Programs print text. After that, each driver makes another demo work.
 
-!!! note
+## 1️⃣ The Conan profile
 
-    If there is demand for platform names without the `libhal-` prefix, we can
-    modify `update_name.yml` to accommodate this. Currently, we support only
-    prefixed package names.
+A profile contains the settings that Conan uses to build for a chip. The
+profiles are in the `profiles/hal/mcu/` directory of
+[conan-config2](https://github.com/libhal/conan-config2).
 
-## 🌐 Conan Profiles
+First, create a file for the family, which contains the settings that all of its
+chips have in common. For example, this is `stm32f1`:
 
-Libhal leverages Conan's robust profile system to specify the architecture and
-operating system for which an application is built. If you are new to libhal,
-refer to the "Getting Started" guide for details on building applications using
-compiler and platform profiles.
-
-A microcontroller family consists of microcontrollers with nearly identical
-designs but variations in memory, storage, and peripherals. Since these
-variations share a common architecture, drivers can typically operate across
-the family.
-
-Creating a Conan profile begins with understanding the device family. This
-determines the number of profiles needed. For example, the RP2040, which is a
-single-device family, would have one profile simply named `rp2040`. However, a
-chip family with 15 variations would require a distinct profile for each
-variant.
-
-### Components of a Typical Profile
-
-Below is an example of a Conan profile for the `rp2040` microcontroller:
-
-```plaintext
+```jinja
 [settings]
 build_type=MinSizeRel
 os=baremetal
-arch=cortex-m0plus
+arch=cortex-m3
 libc=custom
 
 [options]
-*:platform=rp2040
+*:platform={{ platform }}
 ```
 
-#### Explanation of Settings
+Set `arch` to the processor of your chip. These are all of the supported values:
 
-- **`[settings]`**: This section configures the build environment for your code.
-- **`build_type`**: Defaults to `MinSizeRel`, optimizing for the smallest
-  binary size, which is crucial for embedded applications.
-- **`os`**: Always set to `baremetal` for ARM Cortex-M processors, indicating a
-  direct hardware operation without a traditional operating system.
-- **`arch`**: Specifies the processor architecture. It is essential to consult
-  the user manual to identify the correct architecture as variations within the
-  same family may exist. For instance, the LPC4078 uses a Cortex-M4F (with
-  floating point unit), unlike the LPC4072, which uses a Cortex-M4 (without
-  floating point unit). Supported architectures include `cortex-m0`,
-  `cortex-m0plus`, `cortex-m1`, `cortex-m3`, `cortex-m4`, `cortex-m4f`,
-  `cortex-m7`, `cortex-m7f`, `cortex-m7d`, `cortex-m23`, `cortex-m33`,
-  `cortex-m33f`, `cortex-m33p`, `cortex-m35p`, `cortex-m55`, and `cortex-m85`.
-- **`libc`**: Should be set to `custom` to accommodate picolibc, which is
-  preferable over the default newlib-nano used by the GNU ARM toolchain.
+- **Cortex-M0:** `cortex-m0`
+- **Cortex-M0+:** `cortex-m0plus`
+- **Cortex-M1:** `cortex-m1`
+- **Cortex-M3:** `cortex-m3`
+- **Cortex-M4:** `cortex-m4`, or `cortex-m4f` with an FPU
+- **Cortex-M7:** `cortex-m7`, `cortex-m7f` with a single-precision FPU, or
+  `cortex-m7d` with a double-precision FPU
+- **Cortex-M23:** `cortex-m23`
+- **Cortex-M33:** `cortex-m33`, or `cortex-m33f` with an FPU
+- **Cortex-M35P:** `cortex-m35p`, or `cortex-m35pf` with an FPU
+- **Cortex-M55:** `cortex-m55`, which doesn't use the FPU yet
+- **Cortex-M85:** `cortex-m85`, which doesn't use the FPU yet
 
-#### Options Section
+Then, create a file for each chip. For example, this is `stm32f103c8`:
 
-- **`[options]`**: This section defines library options for the build process.
-  It facilitates the selection of specific package options within
-  `conanfile.py`.
-- **`*:platform=rp2040`**: This setting universally applies the `rp2040`
-  platform option across all packages, using `*` as a wildcard to ensure it
-  affects all compiled packages.
-
-#### Customizing Your Profile
-
-To tailor this profile for different platforms, replace `rp2040` with the
-relevant platform name and adjust `arch` to match the specific CPU architecture
-of your device. This customized approach ensures that the build settings are
-perfectly aligned with the hardware specifications of the microcontroller you
-are working with.
-
-### Using Profile Templates
-
-Conan has the ability to use Jinja templates in its profiles allowing for the composition and expansion of profiles. So if you have a ton of devices in the same family with nearly identical bits of information, you can make a template for them. Check out the following examples:
-
-=== "libhal-lpc40"
-
-    Notice how the only thing that changes between these are the architecture
-    and the platform.
-
-    `libhal-lpc40/conan/v2/lpc40`:
-
-    ```
-    [settings]
-    build_type=MinSizeRel
-    os=baremetal
-    arch={{ arch }}
-    libc=custom
-
-    [options]
-    *:platform={{ platform }}
-    ```
-
-    `libhal-lpc40/conan/v2/lpc4078`:
-
-    ```
-    {% set platform = "lpc4078" %}
-    {% set arch = "cortex-m4f" %}
-    {% include "lpc40" %}
-    ```
-
-    `libhal-lpc40/conan/v2/lpc4072`:
-
-    ```
-    {% set platform = "lpc4072" %}
-    {% set arch = "cortex-m4" %}
-    {% include "lpc40" %}
-    ```
-
-=== "libhal-stm32f1"
-
-    The only difference between the chips with respect to the settings and options is just the platform name so the template only needs to be used for the platform variable.
-
-    `libhal-stm32f1/conan/v2/stm32f103`:
-    ```
-    [settings]
-    build_type=MinSizeRel
-    os=baremetal
-    arch=cortex-m3
-    libc=custom
-
-    [options]
-    *:platform={{ platform }}
-    ```
-
-    `libhal-stm32f1/conan/v2/stm32f103c8`:
-    ```
-    {% set platform = "stm32f103c8" %}
-    {% include "stm32f1" %}
-    ```
-
-    `libhal-stm32f1/conan/v2/stm32f103vc`:
-    ```
-    {% set platform = "stm32f103vc" %}
-    {% include "stm32f1" %}
-    ```
-
----
-
-### Directory structure
-
-In order to allow changes into the future, it is advised to put your profiles
-in a `v1` or `vN` directory. This way, if there is a significant change between
-the profiles into the future, code can still use the original profiles they
-used before.
-
-## 🔗 Linker Scripts
-
-Linker scripts play a crucial role in defining the memory layout of embedded
-systems. They are used to organize different types of data within the binary,
-such as code, initialized data, uninitialized data, read-only data, and thread
-local storage. These scripts also outline the memory regions available for the
-application.
-
-The finer details about linker scripts and how they work can be found in the
-resources below:
-
-- [Mastering the GNU linker script by AllThingsEmbedded](https://allthingsembedded.com/post/2020-04-11-mastering-the-gnu-linker-script/): Easy to learn 13 min read
-- ["The most thoroughly commented linker script (probably)" by Thea "Stargirl" Flowers](https://blog.thea.codes/the-most-thoroughly-commented-linker-script/):
-  A very thoroughly documented and easy read on linker scripts
-- [GNU Linker Scripts](https://ftp.gnu.org/old-gnu/Manuals/ld-2.9.1/html_chapter/ld_3.html): Full user specification, if you need or want those details
-
-This section will not go into detail about linker scripts but will provide you all of the steps to port your device to libhal platform library.
-
-### Standard Linker Script Template
-
-The `libhal-arm-mcu` library provides standardized linker script templates,
-which can be easily adapted for specific platforms. An example template is
-available at:
-[`libhal-arm-mcu/linker_scripts/libhal-arm-mcu/standard.ld`](https://github.com/libhal/libhal-arm-mcu/blob/main/linker_scripts/libhal-arm-mcu/standard.ld).
-
-To utilize these templates, include the following definitions in your linker
-scripts directory:
-
-```ld
-__flash = 0x00000000;
-__flash_size = 64K;
-__ram = 0x10000000;
-__ram_size = 16K;
-__stack_size = 1K;
-
-INCLUDE "libhal-arm-mcu/standard.ld"
+```jinja
+{% set platform = "stm32f103c8" %}
+{% include "stm32f1" %}
 ```
 
-The above configuration is an example from the
-[`lpc4072`](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4072.ld)
-script.
+Conan profiles are
+[Jinja](https://jinja.palletsprojects.com/en/stable/templates/) templates, which
+Conan renders before it reads the settings:
 
-### Customizing Linker Scripts
+1. `{% set platform = "stm32f103c8" %}` assigns the name of the chip to the
+   variable `platform`.
+2. `{% include "stm32f1" %}` inserts the contents of the family's file.
+3. `{{ platform }}` in the family's file is replaced with the value of the
+   variable, so the last line becomes `*:platform=stm32f103c8`.
 
-You need to specify:
+The `platform` option tells libhal-arm-mcu which chip the program is for. It's
+used to select the linker script and the chip's file in the demos.
 
-- The location and size of the flash memory within the device's address space.
-- The location and size of the main RAM.
-- The minimum stack size before the build should fail, typically set to `1K`
-  for libhal. Adjust this based on available RAM.
+If the chips of a family have different processors, `arch` can be a variable as
+well. For example, only some chips of the LPC40 family have an FPU, so the
+profile of each chip sets `arch`:
 
-Each variation within a chip family, such as those in the LPC40xx series,
-requires its own linker script due to differences in flash and RAM sizes:
+- **`cortex-m4`:** LPC4072 and LPC4074
+- **`cortex-m4f`:** LPC4076, LPC4078 and LPC4088
 
-For example the chips in the LPC40xx series are:
+Conan's documentation explains [how profiles are
+rendered](https://docs.conan.io/2/reference/config_files/profiles.html#profile-rendering).
 
-- [lpc4072](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4072.ld)
-- [lpc4074](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4074.ld)
-- [lpc4076](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4076.ld)
-- [lpc4078](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4078.ld)
-- [lpc4088](https://github.com/libhal/libhal-lpc40/blob/main/linker_scripts/libhal-lpc40/lpc4088.ld)
+## 2️⃣ The linker script
 
-Each has their own unique ram and flash amounts.
+The linker script specifies the addresses and sizes of the chip's memory. The
+scripts are in `v2/linker_scripts/`. For example, this is `stm32f10xx8.ld`:
 
-Similarly, the STM32F10x series has distinct linker scripts for each variant based on flash and RAM requirements, such as:
-
-- [stm32f10xx4.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xx4.ld)
-- [stm32f10xx6.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xx6.ld)
-- [stm32f10xx8.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xx8.ld)
-- [stm32f10xxb.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxb.ld)
-- [stm32f10xxc.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxc.ld)
-- [stm32f10xxd.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxd.ld)
-- [stm32f10xxe.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxe.ld)
-- [stm32f10xxf.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxf.ld)
-- [stm32f10xxg.ld](https://github.com/libhal/libhal-stm32f1/blob/main/linker_scripts/libhal-stm32f1/stm32f10xxg.ld)
-
-The STM32F103C8 belongs to the STM32F1 series of microcontrollers, which are
-part of the STM32 family of devices from STMicroelectronics. The naming scheme
-for this series can be broken down as follows:
-
-- **STM32**: Indicates the family of ARM Cortex-M microcontrollers.
-- **F1**: Indicates the series within the STM32 family, specifically the
-  STM32F1 series.
-- **03**: Indicates the sub-family, which in this case is the STM32F103
-  sub-family. The '1' before '03' generally represents the sub-category within
-  the series.
-- **C**: Indicates the package type and number of pins (e.g., 'C' typically
-  indicates an LQFP48 package with 48 pins).
-- **8**: Indicates the memory size, specifically the Flash memory size, in this
-  case, 64 KB of Flash memory.
-
-All devices in this family have just 20kB of RAM. Thus the only part of the
-profile name that matters in terms of determining the appropriate flash size is
-the last digit. That digits can be `4`, `6`, `8`, `b`, `c`, `d`, `e`, `f`, `g`,
-which is why we have that many linker scripts above. The exact reason why each
-number and letter is used is not known to the writer, but is also not
-important. All that we need to do is map those profile names to the correct
-`.ld` file.
-
-### Handling Multiple Flash and RAM Configurations
-
-Currently, `libhal-arm-mcu` supports MCUs with single flash and RAM
-configurations. For support for multi-flash and multi-RAM devices, consider
-contributing or following the development on this GitHub issue:
-[Add multi flash & multi ram linker scripts](https://github.com/libhal/libhal-arm-mcu/issues/16).
-In order to communicate to the build system what your linker scripts are and
-where to find them, we must add to the conan package's `cpp_info.exelinkflags`
-array. This property describes to conan what link flags should be added if a
-package depends on this package. See the code below.
-
-### Integrating Linker Scripts into Build Systems
-
-To properly integrate your linker scripts with the Conan build system, add the appropriate link flags to the `cpp_info.exelinkflags` array in your package. This setup ensures that the linker scripts are correctly recognized and used during the build process.
-
-```python
-def package_info(self):
-    self.cpp_info.set_property("cmake_target_name", "libhal::__platform__")
-    self.cpp_info.libs = ["libhal-__platform__"]
-
-    if self.settings.os == "baremetal" and self._use_linker_script:
-        self.add_linker_scripts_to_link_flags()
-
-def add_linker_scripts_to_link_flags(self):
-    platform = str(self.options.platform)
-    self.cpp_info.exelinkflags = [
-        "-L" + os.path.join(self.package_folder, "linker_scripts"),
-        "-T" + os.path.join("libhal-__platform__", platform + ".ld"),
-    ]
+```text
+__libhal_flash = 0x08000000;
+__libhal_flash_size = 64K;
+__libhal_ram = 0x20000000;
+__libhal_ram_size = 20K;
+__libhal_stack_size = 1K;
 ```
 
-### Implementing Linker Scripts for Your Platform
+- **The addresses and sizes** of the flash memory and RAM are listed in the
+  memory map chapter of the datasheet. If the chip has several separate blocks
+  of RAM, use the largest one.
+- **The stack size** is the amount of RAM that's reserved for the stack, at the
+  end of the RAM. If the program's variables don't leave enough space for it,
+  the linker reports an error.
 
-#### 1. Download and Review the User Manual
+!!! warning "Only one block of flash memory and one block of RAM are supported"
 
-Begin by downloading and reviewing the user manual for your microcontroller.
-The datasheet may provide some information, but the user manual will typically
-contain a comprehensive memory map. Search for the section labeled "memory map"
-to find detailed information about the sizes of the device's flash and RAM.
+    Many chips have more. For example, the LPC4078 has a block of 64 kB of RAM
+    and one of 32 kB, and its script only contains the first one. The linker
+    stores all variables and the stack in that block, and never uses the other
+    one. A variable with a `[[gnu::section]]` attribute is stored in the first
+    block as well, without a warning.
 
-#### 2. Determine the Naming Scheme
+    Applications and drivers can still use the other blocks through their
+    address, for example for a heap or a large buffer:
 
-Device naming schemes vary. Some, like the `lpc4078`, have straightforward
-names, while others, like the `stm32f10x`, incorporate coded symbols. Establish
-a clear naming strategy for your linker scripts. Each profile should correspond
-to exactly one linker script, although a single linker script can apply to
-multiple profiles if the hardware characteristics are identical.
-
-#### 3. Populate the Linker Script
-
-Fill out the linker script with the specific memory addresses and sizes for
-your device:
-
-```ld
-__flash = ???;
-__flash_size = ???;
-__ram = ???;
-__ram_size = ???;
-__stack_size = 1K;
-
-INCLUDE "libhal-arm-mcu/standard.ld"
-```
-
-#### 4. Repeat for All Variants
-
-Continue this process for each device variant within the chip family, ensuring
-that all have appropriate linker scripts reflecting their specific memory
-configurations.
-
-#### 5. Update `add_linker_scripts_to_link_flags()` in `conanfile.py`
-
-Modify the `add_linker_scripts_to_link_flags()` function in your `conanfile.py`
-to correctly link the appropriate scripts based on the platform:
-
-For devices like the STM32 family, where multiple variants exist, implement a
-dynamic approach to link the correct script:
-
-```python
-def add_linker_scripts_to_link_flags(self):
-    linker_script_name = list(str(self.options.platform))
-    # Replace unneeded characters with 'x' to denote a generic script
-    linker_script_name[8] = 'x'
-    linker_script_name[9] = 'x'
-    linker_script_name = "".join(linker_script_name)
-
-    self.cpp_info.exelinkflags = [
-        "-L" + os.path.join(self.package_folder, "linker_scripts"),
-        "-T" + os.path.join("libhal-stm32f1", linker_script_name + ".ld"),
-    ]
-```
-
-This adjustment allows you to use a single script for similar variants by
-replacing specific parts of the chip identifier with a 'don't care' symbol
-('x'). Think of it like bit masking but for letters.
-
-For some devices with XIP (eXecute In Place) external flash memory interfaces
-packages can opt to conan's package "option" feature, allowing the user to
-specify the size in the command line, their own profile, or set the option
-directly in the final application `conanfile.py`.
-
-#### 6. Testing
-
-Once all scripts are in place, it's time to test:
-
-To build the package, run:
-```bash
-conan create . -pr YOUR_PROFILE -pr arm-gcc-12.3 --version=latest
-```
-
-To build your demos, use:
-```bash
-VERBOSE=1 conan build demos -pr YOUR_PROFILE -pr arm-gcc-12.3
-```
-
-On Windows:
-```bash
-$env:VERBOSE=1 conan build demos -pr YOUR_PROFILE -pr arm-gcc-12.3
-```
-
-Ensure verbose output is enabled to check the `-Tyour_linker_script.ld` command
-argument during the build process. Verify the binary fits the addresses
-specified in the linker script with:
-
-```bash
-arm-none-eabi-readelf -S demos/build/YOUR_PROFILE/MinSizeRel/blinker.elf
-```
-
-Confirm the `.init` section aligns with the flash address and `.data` with the
-RAM address. If these match, your implementation is successful.
-
-!!! error "Troubleshooting"
-
-    If commands do not execute as expected, particularly on Linux or macOS,
-    source your environment variables with:
-
-    ```bash
-    source demos/build/YOUR_PROFILE/MinSizeRel/generators/conanbuild.sh
+    ```cpp
+    // The second block of RAM of the LPC4078
+    std::span<hal::byte> const second_ram(
+      reinterpret_cast<hal::byte*>(0x2000'0000), 32 * 1024);
     ```
 
-## 🔄 Continuous Integration & Deployment
+    - **The startup code doesn't initialize this memory**, so its contents are
+      unknown at first. On some chips, it also has to be powered on.
+    - **The linker can't detect if two parts of a program use the same memory.**
+      The application should therefore decide what a block is used for. A driver
+      that needs a large buffer should take it as a parameter, instead of using
+      a fixed address.
 
-Continuous Integration (CI) ensures that code in the main branch of any libhal
-library—or code intended for the main branch—builds successfully and passes all
-tests. This process is crucial for maintaining code quality and functionality
-over time.
+These five values are all you have to write. The other parts are already
+provided, and are combined by the linker in this order:
 
-!!! warning
+1. **Your script** defines the five values.
+2. **`picolibc_llvm.ld`** in libhal-arm-mcu passes them on to picolibc, which is
+   the C library that libhal uses. It also reserves the first 64 bytes of the
+   flash memory for the interrupt table that the processor uses when it starts.
+3. **`picolibcpp.ld`** is part of the LLVM toolchain. It determines where the
+   code, the constants, the variables and the thread-local variables are stored.
 
-    The CI system is currently optimized for use within the libhal
-    organization. Efforts are underway to enhance its usability for other
-    organizations without requiring a fork or clone of the `libhal/ci`
-    repository.
+[picolibc](https://github.com/picolibc/picolibc) also provides the startup code.
+It copies the initial values of the variables from the flash memory to the RAM,
+sets the other variables to zero, calls the constructors of global objects, and
+then calls `main()`. You don't have to write startup code for a new chip.
 
-### Branch & Pull Request Checks
+??? question "How is the linker script selected?"
 
-The `libhal-__platform__` includes a pre-configured
-[`ci.yml`](https://github.com/libhal/libhal-__platform__/blob/main/.github/workflows/ci.yml)
-GitHub Action script, which provides an overview of our automated testing
-approach:
+    The build passes your script and `picolibc_llvm.ld` to the linker
+    automatically. If your script has the same name as the platform, such as
+    `lpc4078.ld`, nothing else is required.
 
-```yaml
-on:
-  workflow_dispatch:
-  pull_request:
-  push:
-    branches:
-      - main
-  schedule:
-    - cron: "0 12 * * 0"
-```
+    Chips with the same memory can share a file. This requires a rule for the
+    family in `_resolve_linker_script()` in `v2/conanfile.py`. For example, the
+    rule for the STM32F1 replaces two characters of the name with `x`, because
+    they don't affect the memory. The STM32F103C8 and the STM32F103R8 therefore
+    both use `stm32f10xx8.ld`.
 
-Key Features:
+??? question "What if the chip needs other data in its flash memory?"
 
-- **Scheduled Tests:** The CI system automatically tests the main branch daily
-  to ensure ongoing compatibility and to detect any issues caused by changes in
-  other packages or the infrastructure.
-- **Pull Request Tests:** All pull requests undergo CI tests to ensure that new
-  contributions do not introduce bugs or compatibility issues.
-- **Manual Trigger:** The `workflow_dispatch` event allows for manual CI runs
-  without needing to push updates or create pull requests.
+    Some chips expect more than the interrupt table at the start of the flash
+    memory. For example, the RP2040 expects a small bootloader in the first 256
+    bytes. The provided scripts don't support this yet, so please describe it in
+    your issue.
 
-```yaml
-jobs:
-  library_checks:
-    uses: libhal/ci/.github/workflows/library_check.yml@5.x.y
-    secrets: inherit
+??? question "Can an application use its own linker script?"
 
-  deploy_cortex-m4f_check:
-    uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
-    with:
-      arch: cortex-m4f
-      os: baremetal
-      compiler: gcc
-      compiler_version: 12.3
-      compiler_package: arm-gnu-toolchain
-    secrets: inherit
+    Yes. Set the option `use_default_linker_script` of libhal-arm-mcu to
+    `False`, and pass your script to the linker with `-T`. It then replaces all
+    three scripts above, so it can also store variables in several blocks of
+    memory.
 
-  deploy_cortex-m4_check:
-    uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
-    with:
-      arch: cortex-m4
-      os: baremetal
-      compiler: gcc
-      compiler_version: 12.3
-      compiler_package: arm-gnu-toolchain
-    secrets: inherit
+    Start with a copy of `picolibcpp.ld`, because the startup code requires the
+    symbols that it defines.
 
-  demo_check_profile1:
-    uses: libhal/ci/.github/workflows/demo_builder.yml@5.x.y
-    with:
-      compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
-      compiler_profile: v1/arm-gcc-12.3
-      platform_profile_url: https://github.com/libhal/libhal-__platform__.git
-      platform_profile: v1/profile1
-    secrets: inherit
+## 3️⃣ Your first program
 
-  demo_check_profile2:
-    uses: libhal/ci/.github/workflows/demo_builder.yml@5.x.y
-    with:
-      compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
-      compiler_profile: v1/arm-gcc-12.3
-      platform_profile_url: https://github.com/libhal/libhal-__platform__.git
-      platform_profile: v1/profile2
-    secrets: inherit
-```
+The demos in `v2/demos/` run on every supported chip. Each chip has a file in
+`demos/platforms/` with two parts:
 
-Key Checks:
+- **`initialize_platform()`** prepares the chip. Leave it empty for now.
+- **The functions in `resources`** return the drivers that the demos use.
+  They're declared in `resource_list.cppm`. You don't have any drivers yet, so
+  these functions throw an exception.
 
-- **Library Checks:** Ensures packaging in host mode, conducts host side tests,
-  verifies API documentation (Doxygen comments), and checks code formatting.
-- **Deployment Checks:** Uses `deploy.yml` to simulate the deployment process
-  for all `build_type`s such as `Debug`, `MinSizeRel`, and `Release`, without a
-  specific `version` input for a dry run.
-- **Demo Application Checks:** Ensures demo applications remain functional
-  after changes using `demo_builder.yml`. This script should specify the paths
-  to compiler and platform profiles, using these to download and build the
-  applications.
+Create the file for your chip, such as `demos/platforms/lpc4078.cpp`:
 
-Each `ci.yml` configuration should include these checks. If a package does not
-include demos, the demo check can be omitted, though it is generally
-recommended to include demos to demonstrate the library's capabilities.
+```cpp
+module arm_mcu_demos;
 
-## 📜 Platform Constants
+import std;
 
-Now we've reached the point where we can start modifying the C++ source code.
-The first area to start with is defining the `peripheral` and `irq` enumeration
-class constants. These outline the set of peripherals and interrupt requests
-that can be used on the platform.
+import hal;
+import hal.arm_mcu.cortex_m;
 
-Here's a guide section for "Peripheral Constants" that you can use in your
-documentation. This section explains how to map peripheral identifiers to their
-respective power and clock control registers, tailored specifically for an API
-like the one you're designing for libhal.
+namespace resources {
+hal::static_ref<hal::serial> console()
+{
+  // When a program ends, main.cpp prints a message to the console. If this
+  // function threw an exception, it would be called over and over again.
+  while (true) {
+  }
+}
 
-### Peripheral Constants
+hal::static_ref<hal::output_pin> status_led()
+{
+  throw hal::operation_not_supported(nullptr);
+}
 
-In the libhal ecosystem, peripheral constants play a crucial role in the power
-and clock management APIs. These constants uniquely identify each peripheral
-and correspond directly to control bits in the power and clock registers. This
-design ensures efficient and straightforward management of peripheral power
-states and clock frequencies.
+// ... all other functions in resource_list.cppm
+}  // namespace resources
 
-#### Defining Peripheral Constants
-
-Peripheral constants are defined in an enumeration where each constant
-corresponds to a specific bit in a device's power or clock enable registers.
-This method allows direct manipulation of these registers using bit operations,
-which are both fast and memory-efficient.
-
-```C++
-namespace hal::your_platform {
-  /// List of each peripheral and their power on id number for this platform
-  enum class peripheral : std::uint8_t
-  {
-    // Examples
-    gpio = 0,
-    uart0 = 1,
-    spi1 = 2,
-    // More peripherals follow...
-    max, // Placeholder for the count of peripherals
-  };
+void initialize_platform()
+{
 }
 ```
 
-#### Mapping to Power Registers
+These commands build all of the demos for your chip:
 
-1. **Locate Power Registers:** First, consult the power management section of
-   your microcontroller's user manual. Identify the registers responsible for
-   powering peripherals. These are often labeled as power control registers or
-   clock enable registers.
+```bash
+conan create v2 -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP --version latest --build=missing
+conan build v2/demos -pr:a hal/tc/llvm-23 -pr hal/mcu/YOUR_CHIP
+```
 
-2. **Understand Register Layout:** Registers typically control multiple
-   peripherals. Each bit in a register corresponds to the power state of one
-   peripheral. For instance, bit 0 might control the power for the GPIO
-   interface, bit 1 for the UART0, and so on.
+!!! warning "Run `conan create` after every change to the library"
 
-3. **Designing the Enumeration:** Define each peripheral in the enum class such
-   that the value of the enum matches the bit position in the power register.
-   For a microcontroller with two 32-bit power registers:
-   - Peripherals controlled by the first register will have IDs 0 to 31.
-   - Peripherals controlled by the second register will have IDs 32 to 63.
+    The demos only work with the version of libhal-arm-mcu that's called
+    `latest`. The first command compiles your code, and stores it as `latest` in
+    the Conan cache on your computer. The second command builds the demos with
+    it.
 
-4. **Bitwise Operations:** With each peripheral ID corresponding directly to a
-   bit position, you can toggle power by applying bitwise operations. For
-   example, to power on a peripheral, the operation would be:
+    If you skip the first command, the demos are built with your previous code,
+    or Conan reports that `libhal-arm-mcu/latest` can't be found.
 
-   ```C++
-   power_register |= (1 << static_cast<int>(peripheral::uart0));
-   ```
+!!! success "🏁 Milestone: you can flash and debug a program"
 
-   To power it off:
+    Flash the `blank` demo, and set a breakpoint on `main`. If the debugger
+    stops there, the profile, the linker script and the startup code work.
 
-   ```C++
-   power_register &= ~(1 << static_cast<int>(peripheral::uart0));
-   ```
+    `blank` does nothing, so it ends immediately. If you continue and then pause
+    the program, it's in `terminate_handler()` in `main.cpp`, which is waiting
+    for `console()`.
 
-#### Example Usage
+??? failure "The demo builds, but doesn't run"
 
-Consider a scenario where the ADC peripheral is mapped to bit 12 in the power
-control register. By defining the `adc` constant as 12 in the enum, you enable
-straightforward manipulation:
+    Check the following:
 
-- **Power On:** `power_register |= (1 << static_cast<int>(peripheral::adc));`
-- **Check Power State:** `bool isPowered = power_register & (1 << static_cast<int>(peripheral::adc));`
-- **Power Off:** `power_register &= ~(1 << static_cast<int>(peripheral::adc));`
+    1. The program is at the correct address. Compare the linker script with the
+       datasheet.
+    2. The interrupts are initialized, if your program uses them.
+       `initialize_interrupts()` must be the first function that
+       `initialize_platform()` calls.
+    3. The clocks are configured correctly. To verify this, remove the call to
+       `configure_clocks()`, which leaves the chip on its internal clock.
 
-#### Benefits
+    A debugger shows where the program stops, which is usually the fastest way
+    to find the cause.
 
-This mapping strategy ensures that your power and clock management API is both
-efficient and easy to use. It reduces the overhead of calculating bit masks and
-positions dynamically, leading to faster execution and cleaner code.
+## 4️⃣ Peripherals and interrupts
 
-This guide section aims to clarify the process of defining and using peripheral
-constants within the libhal framework, providing a structured approach to
-managing device resources effectively.
+Create a directory for the family in `v2/modules/`, and one in `v2/src/`. Name
+both after the family, such as `stm32f1` or `lpc40`. The family has its own
+namespace with the same name, such as `hal::stm32f1`.
 
-!!! note
+Chips belong to the same family if they share a reference manual and have the
+same peripherals. Similar names aren't sufficient. For example, the STM32F411
+and the STM32F40x have different reference manuals, so they're separate
+families: `stm32f411` and `stm32f40`.
 
-    Your microcontroller may use multiple bits or have a more complicated
-    scheme to power control. If that is the case, then it is up to you to
-    determine what is the best scheme for powering on peripheral on the device
-    that driver and potentially users can utilize.
+Add each new file to `v2/CMakeLists.txt`. The library contains the code for
+every family, so your code also has to compile for the other processors.
 
-### IRQ Constants
+Start with `constants.cppm`, which contains two lists: `peripheral` and `irq`.
 
-It may be useful to understand how ARM Cortex M exceptions work. To learn these
-details, we'd highly recommend reading
-[A Practical guide to ARM Cortex-M Exception Handling by Chris Coleman of Memfault](https://interrupt.memfault.com/blog/arm-cortex-m-exceptions-and-nvic).
+### The `peripheral` list
 
-The maximum number of interrupts for Cortex-M series CPUs varies depending on
-the specific model within the Cortex-M family. Here is a breakdown of the
-maximum interrupt numbers for different Cortex-M series processors:
+`peripheral` is an enum that contains every peripheral of the chip. **The
+numbers are chosen on purpose: `power_on()` can determine from each number which
+bit enables the peripheral.** This mapping has two advantages:
 
-1. **Cortex-M0/M0+**: Supports up to 32 external interrupts.
-2. **Cortex-M3/M4/M7/M33/M35P**: Supports up to 240 external interrupts.
-3. **Cortex-M23**: Supports up to 32 external interrupts.
+- **A single function can enable any peripheral by its name**, such as
+  `power_on(peripheral::i2c1)`.
+- **A small `std::bitset` can track which peripherals are claimed**, with one
+  bit for each number.
 
-The exact number of interrupts available in a specific microcontroller will
-also depend on the chip and the specific features they have included. Consult
-the technical reference manual or datasheet for the mcu to get the precise
-number of interrupts supported and what they map to.
+To create the list for your chip:
 
-```C++
-// The enum class type must always be `std::int16_t`, representing the
-// maximum number of IRQs a Cortex-M processor can support. This type is also
-// used for the input parameter that specifies the IRQ number.
-enum class irq : std::int16_t
+1. Find the registers that enable the peripherals in the reference manual.
+   They're often called "clock enable" or "power control" registers.
+2. Choose how `power_on()` gets from a number to the register and the bit. This
+   depends on the chip, because these registers can have very different layouts.
+   The examples below show a formula and a table.
+3. Assign the numbers. **Start with 0, and keep them compact**, because the
+   bitset needs a bit for every number up to the highest one. The bitset can
+   have any size, so the number of peripherals doesn't have to be a multiple of
+   32.
+4. Add the peripherals that have no enable bit at the end.
+5. Set `peripheral_count` to the highest number plus one. This is the size of
+   the bitset.
+
+!!! example "Example: a formula for the STM32F1"
+
+    The STM32F1 has three of these registers with 32 bits each, one for each of
+    its buses: AHB, APB1 and APB2. The number of a peripheral is therefore
+    `32 * register + bit`. **This formula and these numbers are only for the
+    STM32F1**, so don't copy them:
+
+    ```cpp
+    constexpr u32 ahb_bus = 32 * 0;     // Register 0: AHBENR
+    constexpr u32 apb1_bus = 32 * 1;    // Register 1: APB1ENR
+    constexpr u32 apb2_bus = 32 * 2;    // Register 2: APB2ENR
+    constexpr u32 beyond_bus = 32 * 3;  // No enable bit
+    constexpr u32 peripheral_count = beyond_bus + 4;
+
+    export enum class peripheral : u8
+    {
+      dma1 = ahb_bus + 0,
+      timer2 = apb1_bus + 0,
+      i2c1 = apb1_bus + 21,
+      gpio_a = apb2_bus + 2,
+      independent_watchdog = beyond_bus + 3,
+      // ...
+    };
+    ```
+
+    For example, `i2c1` is 32 + 21 = 53. `power_on()` divides this number by 32.
+    The result is 1, which is the APB1ENR register, and the remainder is 21,
+    which is the bit.
+
+    Some numbers are unused, because some bits of the registers are. The STM32F1
+    has 100 numbers, so its bitset takes 16 bytes of RAM.
+
+!!! example "Example: a table for the MSPM0"
+
+    On the MSPM0, each peripheral has its own power register, so there's no
+    shared register with a bit for each peripheral. A formula based on the
+    addresses of the registers would result in very large numbers, and in a very
+    large bitset.
+
+    Number the peripherals 0, 1, 2 and so on instead. `power_on()` then uses the
+    number as the index of a `constexpr` table, which contains the address of
+    each register.
+
+??? question "How do claims use these numbers?"
+
+    `claim()` sets the bit of a peripheral in a `std::bitset`, so that two
+    drivers can't use the same peripheral. See [Power, claims and
+    pins](#5-power-claims-and-pins).
+
+    A peripheral without an enable bit can be claimed, but it can't be powered
+    on or off. One example is the independent watchdog of the STM32F1.
+
+### The `irq` list
+
+`irq` contains a number for each interrupt. The numbers are listed in the
+**vector table**, in the **NVIC** chapter of the reference manual. For example,
+the list for the STM32F1 starts like this:
+
+```cpp
+export enum class irq : cortex_m::irq_t
 {
-  watchdog_timer = 0, // The first IRQ must always be zero
-  timer0 = 1,
-  timer1 = 2,
-  uart0 = 5,
-  uart1 = 6,
-  pwm1 = 9,
-  i2c0 = 10,
-  i2c1 = 11,
-  i2c2 = 12,
-  reserved0 = 13, // Fill gaps with reserved IRQs
-  spi0 = 14,
-  spi1 = 15,
-  pll0 = 16,
-  rtc = 17,
-  // ... Add the rest...
-  max, // The final entry must ALWAYS be "max"
+  window_watchdog = 0,
+  pvd = 1,
+  tamper = 2,
+  // ...
+  max,
 };
 ```
 
-When referencing your user manual, look for the term **NVIC**, which stands for
-**Nested Vector Interrupt Controller**. This is a typical title in ARM MCU
-data sheets for where the interrupts IRQs are defined. The NVIC section in the
-manual typically includes IRQ numbers for each peripheral. Integrate these
-numbers into the enum class, assigning them as corresponding values.
-Additionally, you may encounter **ISER**, or **Interrupt Set-Enable Register**,
-which is the ARM designation for the register controlling interrupt enabling.
+The list must end with `max`, which determines the size of the interrupt table.
 
-## 🧩 Implementing the core APIs
+### Blink without an LED
 
-To be written.
+`blinker` turns an LED on and off, and waits in between. You can already run it,
+because the drivers for waiting work on every Cortex-M processor. Add them to
+your platform file:
 
-<!--
-Here are documents that go over how to implement the following core APIs
+```cpp
+import hal.arm_mcu.my_chip;
 
-- [Implementing Power Control]()
-- [Implementing Direct Memory Access]()
-- [Implementing a Clock Tree & Clock Configuration]()
-- [Implementing Pin Multiplexing]()
--->
+void initialize_platform()
+{
+  using namespace mp_units::si::unit_symbols;
+
+  hal::cortex_m::initialize_interrupts<hal::my_chip::irq::max>();
+
+  // The frequency of the processor after a reset
+  static hal::cortex_m::systick_timer timer(12 * MHz);
+  static hal::cortex_m::wfi_waiter waiter(timer);
+}
+```
+
+The clocks don't have to be configured, because the chip starts with an internal
+clock. Its frequency is in the reference manual.
+
+You don't have a driver for the LED yet, so use an **inert** pin, which only
+remembers its level:
+
+```cpp
+class inert_output_pin final : public hal::output_pin
+{
+  void driver_configure(hal::pin_settings const&) override
+  {
+  }
+
+  bool driver_level() override
+  {
+    return m_level;
+  }
+
+  void driver_level(bool p_high) override
+  {
+    m_level = p_high;
+  }
+
+  bool m_level = false;
+};
+
+hal::static_ref<hal::output_pin> resources::status_led()
+{
+  static inert_output_pin led;
+  return led;
+}
+```
+
+!!! success "🏁 Milestone: `blinker` runs"
+
+    Set a breakpoint on the line with `m_level = p_high;`. The debugger should
+    stop there again and again, first after half a second, and then after two
+    seconds. Interrupts, the timer and `hal::sleep_for()` now work.
+
+    If the times are wrong, the frequency of `systick_timer` is wrong.
+
+## 5️⃣ Power, claims and pins
+
+Every driver depends on the following modules:
+
+- **Power** (`power.cppm`): `power_on()`, `power_off()` and `reset_peripheral()`
+  for any `peripheral`.
+- **Claims** (`claim.cppm`): tracks which peripherals and pins are in use, so
+  that the constructor of a second driver throws `hal::device_or_resource_busy`.
+  See [Claimed hardware](../driver_guidelines.md#claimed-hardware).
+- **Pins** (`pin.cppm`): configures a pin as an input, an output, or one of its
+  alternate functions, such as the TX pin of a UART.
+
+??? question "Why is there no interface for configuring pins?"
+
+    The settings of a pin are very different on each chip. For example:
+
+    - The STM32F1 has alternate functions, and a maximum output frequency.
+    - The LPC40 also has a slew rate, hysteresis, a glitch filter and an
+      inverted mode.
+    - The nRF52 has several drive strengths, and pins that can wake the chip.
+
+    An interface for all of them would either be very large, or leave out
+    settings that some applications need. Each family therefore has its own
+    functions and types for its pins. You don't have to support every setting.
+    Start with the ones that your drivers require.
+
+### Your first driver: `output_pin`
+
+Once these modules work, write `output_pin` in `gpio.cppm`. Other drivers don't
+depend on it, but it's a good first driver, because it's small and shows that
+the modules work.
+
+!!! success "🏁 Milestone: the LED blinks"
+
+    Return your `output_pin` from `status_led()`, instead of the inert pin. The
+    `blinker` demo now blinks the LED of your board.
+
+## 6️⃣ The clocks
+
+Many drivers require the clock frequency of their peripheral. For example, a
+UART driver uses it to calculate the baud rate.
+
+The reference manual contains a diagram of the **clock tree**. It shows how the
+clock signals get from the oscillators, through multipliers (**PLLs**) and
+dividers, to the processor and the peripherals. Implement three things in
+`clock.cppm`:
+
+1. **The `clock_tree` structure**, which describes the settings of this diagram
+2. **`configure_clocks(clock_tree)`**, which applies these settings
+3. **`frequency(peripheral)`**, which returns the frequency of a peripheral
+
+### The `clock_tree` structure
+
+**Give each part of the diagram its own structure, and nest them in the same way
+as in the diagram.** For example, this is a part of the structure for the
+STM32F1. Its AHB clock supplies the APB1 and APB2 clocks, and the APB2 clock
+supplies the ADC clock:
+
+```cpp
+export struct clock_tree
+{
+  // The frequency of the crystal on the board. 0 means that there is none.
+  hal::hertz high_speed_external = 0 * MHz;
+
+  struct pll_t
+  {
+    bool enable = false;
+    pll_source source = pll_source::internal_8mhz_divided_by_2;
+    pll_multiply multiply = pll_multiply::multiply_by_2;
+  } pll = {};
+
+  system_clock_select system_clock = system_clock_select::high_speed_internal;
+
+  struct ahb_t
+  {
+    ahb_divider divider = ahb_divider::divide_by_1;
+
+    struct apb1_t  // Up to 36 MHz
+    {
+      apb_divider divider = apb_divider::divide_by_1;
+    } apb1 = {};
+
+    struct apb2_t  // Up to 72 MHz
+    {
+      apb_divider divider = apb_divider::divide_by_1;
+
+      struct adc_t  // Up to 14 MHz
+      {
+        adc_divider divider = adc_divider::divide_by_2;
+      } adc = {};
+    } apb2 = {};
+  } ahb = {};
+};
+```
+
+An application only writes the settings that it changes, and they look like the
+diagram:
+
+```cpp
+// Processor: 8 MHz crystal * 9 = 72 MHz
+// APB1: 72 MHz / 2 = 36 MHz
+// ADC: 72 MHz / 6 = 12 MHz
+hal::stm32f1::configure_clocks({
+  .high_speed_external = 8 * MHz,
+  .pll = {
+    .enable = true,
+    .source = hal::stm32f1::pll_source::high_speed_external,
+    .multiply = hal::stm32f1::pll_multiply::multiply_by_9,
+  },
+  .system_clock = hal::stm32f1::system_clock_select::pll,
+  .ahb = {
+    .apb1 = { .divider = hal::stm32f1::apb_divider::divide_by_2 },
+    .apb2 = { .adc = { .divider = hal::stm32f1::adc_divider::divide_by_6 } },
+  },
+});
+```
+
+- **Use an enum for each source and divider.** An application can then only
+  choose options that the chip supports. Use the bits of the register as the
+  values, so that `configure_clocks()` doesn't have to convert them.
+- **Use the settings after a reset as the default values.** An application that
+  changes nothing then gets a configuration that works.
+- **Document the maximum frequency of each part**, and other rules, such as the
+  exact frequency that USB requires.
+
+The [structure for the STM32F1][stm32f1_clock] and the one for the
+[LPC40][lpc40_clock] in the previous version of the library are complete
+examples. `configure_clocks()` can also have a different design if that fits
+your chip better, but a structure like this works well for most chips.
+
+### Applying the settings
+
+`configure_clocks()` changes the clock that the processor is running on, so the
+order is important. **Follow the order in your chip's reference manual.** If the
+manual doesn't specify one, we suggest this order, which works for many chips:
+
+1. Switch the processor to the internal oscillator. The other clocks can then be
+   changed safely.
+2. Turn on the external oscillators, and wait until they're stable. Don't wait
+   for the 32.768 kHz crystal of a real-time clock, because it can take several
+   seconds to start.
+3. Configure the PLLs, turn them on, and wait until they're stable.
+4. Configure the dividers, so that no part exceeds its maximum frequency.
+5. Configure the **wait states** of the flash memory.
+6. Switch the processor to its new clock.
+
+!!! warning "Configure the flash memory before you increase the frequency"
+
+    Flash memory is often slower than the processor. The wait states make the
+    processor wait for it.
+
+    If there are too few of them, the processor reads incorrect instructions,
+    which causes crashes at seemingly random places.
+
+`frequency()` should calculate its result from the registers, so that it's
+always correct, even if `configure_clocks()` was never called. The frequency of
+an external crystal isn't in any register, so `configure_clocks()` has to store
+it.
+
+Call `configure_clocks()` in your platform file, right after
+`initialize_interrupts()`. Then pass the frequency of the processor to
+`systick_timer`, instead of the fixed value.
+
+## 7️⃣ The drivers
+
+Each driver has a demo. Return the driver from its function in your platform
+file, and run the demo to test it.
+
+**You can write the drivers in any order**, so start with the ones that your
+project needs. If you have no preference, we recommend this order:
+
+1. **A UART**, which allows programs to print text. If your board doesn't connect
+   the UART to its USB port, connect a USB to serial adapter to the TX and RX
+   pins. The UART can receive data with interrupts at first, so it doesn't need
+   DMA yet.
+2. **DMA**, which makes most of the following drivers more efficient. To test it
+   by itself, write a memory copier for the `dma` demo. The UART can then
+   receive data without using the processor.
+3. **Timers**, including PWM
+4. **ADC**, which is usually simple
+5. **I2C and SPI**
+6. **CAN and the others**
+7. **USB**, because it's by far the largest driver. Don't start with it, even if
+   USB is the only connector on your board.
+
+!!! success "🏁 Milestone: programs print text"
+
+    Return your UART driver from `console()`, and add
+    `hal::cortex_m::connect_stdio(resources::console());` to the end of
+    `initialize_platform()`. The `uart` demo and `std::printf()` now work.
+
+    Also return a clock from `clock()`, such as `hal::cortex_m::dwt_counter`. If
+    a program ends because of an exception, it now prints where that happened,
+    and then blinks the LED.
+
+Implement DMA early, because it affects the design of the drivers that use it.
+Support all of the controller's features if that isn't much more work. Features
+that no driver uses can still be removed later.
+
+[Writing a Driver](../writing_a_driver.md) and [Driver
+Guidelines](../driver_guidelines.md) explain how to write these drivers.
+
+**Reuse existing drivers where possible.** Vendors often use the same peripheral
+in many chips. The code that all STM32 chips have in common is in
+`v2/modules/stm32_generic/`. If your chip is an STM32, it may already support
+many of the peripherals.
+
+The following features are the same for every Cortex-M processor, and are
+already provided in `hal::cortex_m`:
+
+| Feature | Name |
+| --- | --- |
+| Interrupts | `initialize_interrupts()`, `enable_interrupt()` |
+| A timer | `systick_timer` |
+| A clock, on a Cortex-M3 or later | `dwt_counter` |
+| A waiter | `wfi_waiter` |
+| Restarting the chip | `reset()` |
+
+### Drivers that use DMA
+
+The [DMA](../../education/dma.md) chapter of the chip's reference manual
+contains the information that a DMA driver requires:
+
+- **Channels:** how many there are, and which peripherals each one supports.
+- **Registers:** the **source address**, the **destination address**, and the
+  **length**, which is the number of values to transfer.
+- **Increment and stride:** whether each address increases after every value.
+  When a UART transmits a buffer, the source address increases, but the
+  destination is always the same data register. Some controllers also support a
+  **stride**, which is the distance between two values. For example, a stride of
+  2 skips every second value.
+- **Value sizes:** often 8, 16 and 32 bits.
+- **Endianness:** whether the controller can reverse the byte order of each
+  value. This is useful for devices that transmit the most significant byte
+  first.
+- **Circular mode:** the transfer restarts at the beginning of the buffer
+  automatically. A `hal::serial` driver uses this to receive data without using
+  the processor. If the controller doesn't support it, restart the transfer in
+  the interrupt for completed transfers. This interrupt has to run before the
+  next value arrives, or data is lost.
+- **Interrupts:** for completed and failed transfers.
+
+Implement a class that claims a channel in its constructor, and releases it in
+its destructor. [`hal::stm32f1::dma_channel`][dma_channel] is a good example
+([source](https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32f1/dma.cppm)).
+
+For example, here is how a driver uses this class to transmit a buffer of any
+length:
+
+```cpp
+my_driver::my_driver()
+  // Claims the channel, or throws hal::device_or_resource_busy
+  : m_dma(hal::stm32f1::dma_request::spi1_tx)
+{
+  // ...
+}
+
+void my_driver::send(std::span<hal::byte const> p_data)
+{
+  hal::notifier::scope operation(
+    // Wakes this thread when the DMA interrupt calls its notify() function
+    m_notifier,
+    // Called at the end of the scope, even if an exception is thrown
+    [this]() noexcept { m_dma.stop(); });
+
+  while (not p_data.empty()) {
+    // One transfer can move up to 65,535 bytes
+    auto const part = p_data.first(
+      std::min<std::size_t>(p_data.size(), hal::stm32f1::max_dma_length));
+
+    m_dma.transmit(
+      // Destination: the data register, which every byte is written to
+      m_registers->data,
+      // Source: the bytes to transmit
+      part,
+      // Notified when the transfer is completed or has failed
+      m_notifier);
+
+    // The time limit starts here. It's the expected duration at the current
+    // clock rate, with some margin.
+    auto limit = operation.start_timeout(2 * transfer_time(part.size()));
+
+    while (m_dma.remaining() != 0) {
+      if (m_dma.failed()) {
+        throw hal::io_error(this);
+      }
+      // Blocks until the notification, so this loop doesn't poll. The loop is
+      // needed because a notification can also be from an earlier operation.
+      // The time limit applies to the whole loop, not to each notification.
+      if (not operation.block_until(limit)) {
+        throw hal::timed_out(this);
+      }
+    }
+
+    p_data = p_data.subspan(part.size());
+  }
+}
+```
+
+`transmit()` takes the register by reference, because a register always exists.
+A pointer could be null.
+
+- **The memory must remain valid until the transfer is complete.** The DMA
+  controller continues to access the memory even if the buffer has been
+  destroyed, which can corrupt other data. In this example, the `scope` stops
+  the transfer if an exception is thrown, which prevents this.
+- **A channel has one owner.** Claim the channels in the constructor of your
+  driver, and keep them until the driver is destroyed. If a channel is already
+  in use, the constructor throws `hal::device_or_resource_busy`, so a conflict
+  is detected when the application starts.
+- **Support any length.** The caller doesn't have to know the limit of the DMA
+  controller, so divide the data into several transfers, as in the example. With
+  a limit of 65,535 bytes, 1 MB takes 16 transfers.
+
+??? question "What if two drivers need the same channel?"
+
+    The application can only use one of them. To resolve the conflict, it can
+    use a different peripheral, which is connected to another channel.
+
+    If a chip has many of these conflicts, also provide a [driver that doesn't
+    use DMA](#drivers-that-dont-use-dma). For example, the STM32F1 has `dma_spi`
+    and `polled_spi`. The application then chooses which peripheral uses the
+    channel.
+
+??? question "What if a long transfer blocks other threads?"
+
+    A driver transmits exactly what the application asks for. If an application
+    transmits 1 MB at once, other threads that use the same driver have to wait
+    until all of it has been transmitted. For example, this affects several
+    devices on the same SPI bus.
+
+    The application can solve this by dividing the data into smaller parts, and
+    calling the driver once for each part. Other threads can use the driver
+    between these calls. The driver and the scheduler can therefore remain
+    simple.
+
+??? question "Does DMA work with the processor's cache?"
+
+    Many small microcontrollers, such as the STM32F1, have no cache, so this
+    isn't an issue. Larger processors, such as the Cortex-M7, have a data cache
+    that isn't coherent with the DMA controller. A driver for these processors
+    has to clean the cache before it transmits, and invalidate it after it
+    receives.
+
+### Drivers that don't use DMA
+
+**If the peripheral has a FIFO, use it.** Without one, the processor has to
+transfer each value separately, so it's usually busy until the transfer is
+complete. With a FIFO, the driver writes several values at once, and blocks
+until an interrupt reports that the FIFO is empty. Meanwhile, the processor can
+run other threads, or sleep.
+
+The depth of the FIFO is in the datasheet or the reference manual. For example,
+the MSPM0G3519 has 4 entries for UART and SPI, and 8 for I2C. The SPI and I2C
+peripherals of the STM32F1 have no FIFO, which is why its drivers without DMA
+are called `polled_spi` and `polled_i2c`.
+
+For example, here is how a driver transmits a buffer of any length with a FIFO:
+
+```cpp
+void my_driver::send(std::span<hal::byte const> p_data)
+{
+  hal::notifier::scope operation(
+    m_notifier, [this]() noexcept { disable_fifo_interrupt(); });
+
+  while (not p_data.empty()) {
+    while (not p_data.empty() and not is_fifo_full()) {
+      m_registers->data = p_data.front();
+      p_data = p_data.subspan(1);
+    }
+
+    // Blocks until the interrupt reports that the FIFO is empty
+    enable_fifo_interrupt();
+    auto limit = operation.start_timeout(m_fifo_time_limit);
+    while (not is_fifo_empty()) {
+      if (not operation.block_until(limit)) {
+        throw hal::timed_out(this);
+      }
+    }
+  }
+  // The peripheral is still transmitting the last value at this point
+  wait_until_idle();
+}
+
+void my_driver::interrupt_handler()
+{
+  // The FIFO remains empty until send() continues, so without this line, the
+  // interrupt would fire again immediately
+  disable_fifo_interrupt();
+  m_notifier.notify();
+}
+```
+
+- **When receiving, use an interrupt that fires before the FIFO is full**, such
+  as at half of its depth. The remaining entries store the values that arrive
+  until the driver reads the FIFO. If it's full, the next value is lost.
+- **SPI receives a value for every value that it transmits.** Never transmit
+  more values than the receive FIFO has space for.
+- **Poll if the FIFO empties faster than a thread can wake up.** At 8 MHz, SPI
+  transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
+  the transfer itself. Measure both on your chip.
+
+## 📬 Share it
+
+Open a separate pull request for each step, instead of a single large one at the
+end. Small pull requests are faster to review, and allow problems to be found
+early.
+
+Describe the board that you used, and the tests that you performed. If a driver
+wasn't tested on hardware, add a warning to its documentation, and open an issue
+for the missing test.
+
+[stm32f1_clock]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32f1/clock.cppm
+[lpc40_clock]: https://github.com/libhal/libhal-arm-mcu/blob/main/v1/include/libhal-arm-mcu/lpc40/clock.hpp
+[dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
