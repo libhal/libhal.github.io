@@ -2511,13 +2511,22 @@ objects and a clock, and implements <code>hal::i2c</code>.</p>
 <li>Open a pull request with only this driver in it. Say what you tested, and if
    you tested it on hardware.</li>
 </ol>
+<p>If your work has several parts, such as two drivers, or a driver and a change
+that it depends on, submit it as a <a href="https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart">stack of pull requests</a>, with one
+pull request for each part. Each one builds on the one below it, and only shows
+its own changes. Reviews are then faster, and you don't have to wait for one
+before you continue with the next part.</p>
+<p>GitHub doesn't support stacks from a fork. If you can't push to the repository,
+open the pull requests one at a time instead.</p>
 <div class="admonition tip">
 <p class="admonition-title">Have an LLM update the docs</p>
 <p>It's less likely than a person to forget an API that changed. It doesn't
 have to come up with anything new. It only reads your diff and puts each
 change in the right place.</p>
 </div>
-<p>Each repository's <code>CONTRIBUTING.md</code> has the rest of the steps.</p>
+<p>Our
+<a href="https://github.com/libhal/.github/blob/main/CONTRIBUTING.md">contributing rules</a>
+have the rest of the steps.</p>
 
 
 
