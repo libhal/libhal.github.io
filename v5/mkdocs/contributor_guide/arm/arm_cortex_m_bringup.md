@@ -620,18 +620,21 @@ Call `configure_clocks()` in your platform file, right after
 ## 7️⃣ The drivers
 
 Each driver has a demo. Return the driver from its function in your platform
-file, and run the demo to test it. The following order is recommended, because
-the earlier drivers are useful for testing and implementing the later ones:
+file, and run the demo to test it.
+
+**You can write the drivers in any order**, so start with the ones that your
+project needs. If you have no preference, we recommend this order:
 
 1. **A UART**, which allows programs to print text. If your board doesn't connect
    the UART to its USB port, connect a USB to serial adapter to the TX and RX
    pins. The UART can receive data with interrupts at first, so it doesn't need
    DMA yet.
-2. **DMA**, which makes most of the following drivers more efficient. The UART
-   can then receive data without using the processor.
+2. **DMA**, which makes most of the following drivers more efficient. To test it
+   by itself, write a memory copier for the `dma` demo. The UART can then
+   receive data without using the processor.
 3. **Timers**, including PWM
-4. **I2C and SPI**
-5. **ADC**
+4. **ADC**, which is usually simple
+5. **I2C and SPI**
 6. **CAN and the others**
 7. **USB**, because it's by far the largest driver. Don't start with it, even if
    USB is the only connector on your board.
