@@ -25,7 +25,7 @@ you start, so that other contributors don't work on the same chip.
 - **The datasheet and the reference manual** of the chip, from its vendor
 - **A board** with the chip, and a way to flash programs onto it
 - **A debugger**, which is highly recommended. See [Debugging
-  Firmware](../../user_guide/debugging.md).
+  Firmware](../user_guide/debugging.md).
 
 ## 🪜 The steps
 
@@ -43,5 +43,5 @@ A 🏁 marks a milestone, where something new works:
 7. **Drivers** for the chip's peripherals<br>
    🏁 Programs print text. After that, each driver makes another demo work.
 
-[Driver Guidelines](../driver_guidelines.md) has the rules for the drivers,
-including [how to use DMA](../driver_guidelines.md#drivers-that-use-dma).
+[Driver Guidelines](driver_guidelines.md) has the rules for the drivers,
+including [how to use DMA](driver_guidelines.md#drivers-that-use-dma).

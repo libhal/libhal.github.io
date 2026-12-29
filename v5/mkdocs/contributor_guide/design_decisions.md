@@ -26,14 +26,14 @@ virtual functions instead, for these reasons:
   it. With virtual functions, a new type of I2C driver only adds its own code
   and its own vtable. Everything that uses the interface stays the same.
 - **Virtual functions cost very little.** Each class that implements an
-  interface has a [vtable](interface_design.md#how-virtual-functions-work) in
-  ROM, which all objects of that class share. The vtables of different classes
-  that implement the same interface have the same structure and size. For
-  example, the vtable of an output pin driver takes 20 bytes. Each driver object
-  stores a pointer to the vtable of its class, which takes 4 bytes of RAM. Each
-  call is an indirect call through the vtable, which takes a few more clock
-  cycles. For example, setting a pin on an STM32F103 at 72 MHz takes about 34
-  clock cycles with a virtual function, and 30 with a normal function call.
+  interface has a [vtable](interface_guidelines.md#how-virtual-functions-work)
+  in ROM, which all objects of that class share. The vtables of different
+  classes that implement the same interface have the same structure and size.
+  For example, the vtable of an output pin driver takes 20 bytes. Each driver
+  object stores a pointer to the vtable of its class, which takes 4 bytes of
+  RAM. Each call is an indirect call through the vtable, which takes a few more
+  clock cycles. For example, setting a pin on an STM32F103 at 72 MHz takes about
+  34 clock cycles with a virtual function, and 30 with a normal function call.
 - **The driver can be selected at run time**, and a unit test can replace it
   with a mock.
 
@@ -91,8 +91,8 @@ A template class can be faster if the call is inlined. That's why we allow
 template classes for small adapters, such as `hal::lambda_output_pin`, which do
 little more than pass a call on.
 
-[Interface Guidelines](interface_design.md) explains how virtual functions work,
-and how libhal's interfaces are designed.
+[Interface Guidelines](interface_guidelines.md) explains how virtual functions
+work, and how libhal's interfaces are designed.
 
 ## 🚨 Exceptions for errors
 
@@ -157,7 +157,8 @@ the number of threads:
 **We consider this an acceptable minimum for every application that uses
 libhal.**
 
-[Error Handling Guidelines](error_handling.md) explains how to use them.
+[Error Handling Guidelines](error_handling_guidelines.md) explains how to use
+them.
 
 ## ⏳ Functions are blocking operations
 
@@ -260,7 +261,7 @@ library. With separate libraries, a change only affects the library that
 contains it. For example, a change to a sensor driver doesn't require a new
 version of the motor drivers.
 
-[Ecosystem Organization](organization.md) lists the libraries.
+[Ecosystem Organization](ecosystem.md) lists the libraries.
 
 ## 🚚 Conan and compiled packages
 

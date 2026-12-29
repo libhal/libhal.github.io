@@ -6,7 +6,7 @@ these errors by throwing an **exception**. This page explains how your
 application can handle them.
 
 If you're writing a driver, see [Error Handling
-Guidelines](../contributor_guide/error_handling.md).
+Guidelines](../contributor_guide/error_handling_guidelines.md).
 
 ## 🎣 **Try and Catch:** Catching an error
 

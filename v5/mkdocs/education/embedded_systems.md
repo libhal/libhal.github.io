@@ -1,3 +1,0 @@
-# Introduction to Embedded Systems
-
-Coming soon...

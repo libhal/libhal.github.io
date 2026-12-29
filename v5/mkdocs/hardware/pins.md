@@ -13,7 +13,7 @@ pins, so the available pins depend on the peripheral:
 | Peripheral | Available pins |
 | --- | --- |
 | [GPIO](gpio.md) | Usually all pins |
-| [ADC](adc.md), [PWM](pwm.md), [CAN](canbus.md) | Selected from a list of supported pins |
+| [ADC](adc.md), [PWM](pwm.md), [CAN](can.md) | Selected from a list of supported pins |
 | [UART](uart.md), [SPI](spi.md), [I2C](i2c.md) | Usually fixed for each peripheral |
 
 For example, here is how the pins are specified for the drivers of an STM32F103:
@@ -79,7 +79,7 @@ auto knob = hal::micromod::a0();
 ```
 
 All of the libraries are listed in [Ecosystem
-Organization](../contributor_guide/organization.md).
+Organization](../contributor_guide/ecosystem.md).
 
 ## 🚦 **Claimed Pins:** When two drivers use the same pin
 
