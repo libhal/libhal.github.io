@@ -20,7 +20,8 @@ V, and the maximum reading means that the voltage of the pin is equal to the
 reference voltage.
 
 The **resolution** is the number of different values that the ADC can return. A
-12-bit ADC has 4,096 values. With a 3.3 V reference, they're about 0.8 mV apart.
+12-bit ADC has 4,096 values. With a 3.3 V reference, they're about 800 µV
+(microvolts) apart.
 
 !!! warning "Don't go above the reference voltage"
 

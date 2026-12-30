@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 166" role="img" aria-labelledby="dac-pwm-filter-title" class="dac-pwm-filter">
+  <title id="dac-pwm-filter-title">A low-pass filter. A 1 kiloohm resistor connects the PWM pin to the output, and a 10 microfarad capacitor connects the output to ground. The PWM signal alternates between high and low, and the output has a constant voltage of about 1.2 volts.</title>
+  <style>
+    .dac-pwm-filter { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .dac-pwm-filter .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .dac-pwm-filter .middle { text-anchor: middle; }
+    .dac-pwm-filter .end { text-anchor: end; }
+    .dac-pwm-filter .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .dac-pwm-filter .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .dac-pwm-filter .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .dac-pwm-filter .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .dac-pwm-filter .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .dac-pwm-filter .arrow { fill: #e53935; }
+    .dac-pwm-filter .arrow-low { fill: #1e88e5; }
+    .dac-pwm-filter .pwm { fill: none; stroke: #0097a7; stroke-width: 2.5; }
+    .dac-pwm-filter .smooth { fill: none; stroke: #ef6c00; stroke-width: 2.5; }
+    .dac-pwm-filter .wire { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+    .dac-pwm-filter .axis { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+  </style>
+  <path class="pwm" d="M8 58V30H16V58H30V30H38V58H52V30H60V58H74V30H82V58H96"/><text x="8" y="20">PWM, 36%</text>
+  <rect x="8" y="72" width="66" height="28" rx="4" fill="#00838f"/><text class="middle" style="fill:#fff" x="41" y="91">PWM pin</text>
+  <path class="wire" d="M74 86H128M176 86H340M236 86V112M236 120V146"/>
+  <rect class="part" x="128" y="77" width="48" height="18"/><text class="middle" x="152" y="70">1 kΩ</text>
+  <path class="part" stroke-width="3" d="M220 112H252M220 120H252"/><text x="260" y="121">10 µF</text>
+  <path class="low" d="M222 146H250M227 152H245M232 158H240"/><text x="258" y="157">Ground</text>
+  <rect x="340" y="72" width="88" height="28" rx="4" fill="#e65100"/><text class="middle" style="fill:#fff" x="384" y="91">Output</text>
+  <path class="smooth" d="M340 48H428"/><path class="axis" d="M340 58H428"/><text x="340" y="38">About 1.2 V</text>
+</svg>
