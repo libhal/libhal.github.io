@@ -464,9 +464,6 @@ constexpr auto buzzer = hal::bit_mask::from<14>();
 hal::bit_modify(output).set<led>().clear<buzzer>();
 ```
 
-An application rarely needs this, because libhal's drivers control the registers
-for you.
-
 ## 🔧 **Troubleshooting:** When something goes wrong
 
 ??? failure "Changing one setting resets another one"
