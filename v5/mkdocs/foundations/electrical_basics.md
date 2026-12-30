@@ -141,7 +141,8 @@ Voltage dividers are common in sensor circuits:
 
 - **A battery** with a voltage that's too high for an analog pin can be measured
   through a voltage divider. See [Voltage
-  Divider](adc.md#voltage-divider-measuring-a-higher-voltage) on the ADC page.
+  Divider](../hardware/adc.md#voltage-divider-measuring-a-higher-voltage) on the
+  ADC page.
 - **A light sensor** can be a resistor whose resistance depends on the light.
   Together with a second resistor, it produces a voltage that an ADC can
   measure.
@@ -225,7 +226,8 @@ so only one of the transistors is on at a time:
 - **When the gates are at 3.3 V,** the N-channel MOSFET is on, and connects the
   pin to ground, so the pin is low.
 
-The pictures on the [GPIO](gpio.md) page show these transistors as switches.
+The pictures on the [GPIO](../hardware/gpio.md) page show these transistors as
+switches.
 
 These transistors are tiny, so their on-resistance is much higher than that of a
 separate MOSFET. For example, an output of an STM32F103 can be up to 0.4 V above

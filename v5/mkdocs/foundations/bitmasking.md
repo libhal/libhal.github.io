@@ -5,7 +5,8 @@ masking is how a program reads or changes some of the bits without affecting the
 others. You need it to write a driver, or to understand the code of one.
 
 libhal's drivers control the bits for you. If you only want to use them,
-continue with [GPIO](gpio.md), and come back when you need this page.
+continue with [GPIO](../hardware/gpio.md), and come back when you need this
+page.
 
 ## 🗄️ **Registers:** Settings made of bits
 
@@ -409,10 +410,10 @@ compiler calculates the result, and your program only contains the final number.
 
 ### **Sensor Registers:** Changing a field over I2C
 
-Many sensors are connected over [I2C](i2c.md), which transmits bytes between
-chips over two wires. The registers of a sensor are changed in three steps,
-which are called **read-modify-write**. Read the register, change the field, and
-write the register back:
+Many sensors are connected over [I2C](../hardware/i2c.md), which transmits bytes
+between chips over two wires. The registers of a sensor are changed in three
+steps, which are called **read-modify-write**. Read the register, change the
+field, and write the register back:
 
 ```cpp
 constexpr hal::byte address = 0x18;    // The sensor's I2C address
