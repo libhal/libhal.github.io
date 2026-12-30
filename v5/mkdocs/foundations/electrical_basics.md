@@ -1,8 +1,8 @@
 # Electrical Basics
 
-This page explains the electrical terms that the other Hardware pages use, such
-as voltage, current, ground and resistance. It also shows how a pin can turn on
-a device that needs more current than the pin can supply.
+This page explains the electrical terms that the Hardware pages use, such as
+voltage, current, ground and resistance. It also shows how a pin can turn on a
+device that needs more current than the pin can supply.
 
 ## 🔋 **Voltage and Current:** What flows in a circuit
 

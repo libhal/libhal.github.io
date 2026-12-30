@@ -4,6 +4,9 @@ A GPIO pin is a pin of a chip that your program can control directly. An
 **output** turns something on or off, such as an LED. An **input** reads whether
 something is on or off, such as a button.
 
+If terms such as voltage, current and ground are new to you, start with
+[Electrical Basics](../foundations/electrical_basics.md).
+
 ## ↕️ **Logic Levels:** High and low
 
 A pin has two **logic levels**:
@@ -44,9 +47,10 @@ while (true) {
 On another platform, replace `hal::stm32f1::output_pin` with that platform's
 output pin driver.
 
-The following circuit shows how the pin controls the LED. An output has two
-transistors inside the chip, which act as switches, and only one of them is on
-at a time. Red represents a high voltage, and blue represents a low voltage:
+The following circuit shows how the pin controls the LED. An output has [two
+transistors](../foundations/electrical_basics.md#output-pins-two-transistors-inside-the-chip)
+inside the chip, which act as switches, and only one of them is on at a time.
+Red represents a high voltage, and blue represents a low voltage:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/gpio-output.svg"
@@ -88,13 +92,17 @@ should stay well below the maximum.
 
 - **An LED** requires a resistor in series. An LED barely limits the current
   that flows through it, so without a resistor, the current exceeds the maximum
-  of the LED and the pin. A 330 Ω resistor is suitable for most LEDs. The LEDs
-  that are built into a board already have one.
+  of the LED and the pin. A 330 Ω resistor is suitable for most LEDs, and [LED
+  Resistor](../foundations/electrical_basics.md#led-resistor-calculating-the-current-of-an-led)
+  shows how to calculate the current. The LEDs that are built into a board
+  already have one.
 - **A motor, relay or pump** requires much more current than a pin can supply.
   Use a driver board, which is controlled by the pin, and has larger transistors
   that supply the current. When a motor or a relay turns off, its coil also
   generates a short spike of high voltage, which driver boards are designed to
-  handle.
+  handle. [Switching a Large
+  Load](../foundations/electrical_basics.md#switching-a-large-load-controlling-a-pump-with-a-pin)
+  explains the circuit.
 
 [Open SparkFun's LED tutorial](https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all){ .md-button .md-button--primary target=_blank }
 
@@ -262,7 +270,8 @@ them can activate. A normal output, like the one for the LED above, is called
 and the other connects it to ground.
 
 If one device pulls the wire high while another pulls it low, this creates a
-**short circuit**:
+[**short
+circuit**](../foundations/electrical_basics.md#short-circuit-a-path-without-resistance):
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/gpio-short-circuit.svg"
@@ -406,8 +415,10 @@ a pin](../contributor_guide/writing_a_driver.md#implement-a-pin).
 ??? failure "The level of the output changes, but the device doesn't turn on"
 
     If the voltage of the pin changes between 0 V and 3.3 V when you measure it
-    with a multimeter, your code works. The device may require more current or a
-    higher voltage than a pin of a microcontroller can supply.
+    [with a
+    multimeter](../foundations/electrical_basics.md#using-a-multimeter-finding-problems),
+    your code works. The device may require more current or a higher voltage
+    than a pin of a microcontroller can supply.
 
 [edge_triggered_interrupt]: https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE
 [input_pin]: https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE

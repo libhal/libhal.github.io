@@ -139,7 +139,9 @@ divider**. It reduces the voltage with two resistors:
 The same current flows through both resistors, so the voltage across each one is
 proportional to its resistance. The lower resistor has 10 kΩ of the 20 kΩ in
 total, so the voltage of the pin is half of the batteries' voltage. In the
-picture, the color fades from red at 6 V to blue at 0 V.
+picture, the color fades from red at 6 V to blue at 0 V. [Electrical
+Basics](../foundations/electrical_basics.md#voltage-divider-two-resistors-in-series)
+has an example with two different resistors.
 
 ??? info "The voltage divider equation"
 
@@ -350,7 +352,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 ??? failure "The reading is always 0% or 100%"
 
     The voltage is outside of the ADC's range, or the wrong pin is connected.
-    Measure the voltage of the pin with a multimeter.
+    Measure the voltage of the pin [with a
+    multimeter](../foundations/electrical_basics.md#using-a-multimeter-finding-problems).
 
 ??? failure "The reading is always slightly too low"
 
