@@ -89,6 +89,37 @@ To pause your program for a certain time, use `hal::sleep_for()` instead of
 reading a clock in a loop. The CPU can then sleep, or run other threads. See
 [How Waiting Works](../user_guide/waiting.md).
 
+### **Long Measurements:** Using a timer as the clock
+
+The hardware counter behind `dwt_counter` only has 32 bits, so it overflows
+every 59.6 s at 72 MHz. The driver extends it to 64 bits, but it only notices an
+overflow when `uptime()` is called. If the code that you measure takes longer
+than that, the result is too short.
+
+For a long measurement, use a timer as the clock.
+[`timer_clock_16bit`][timer_clock_16bit] counts each overflow with an interrupt,
+so the result is correct, regardless of how long the code takes. You can also
+choose a longer tick, which is less precise, but results in fewer overflows:
+
+```cpp
+using mp_units::si::unit_symbols::Hz;
+
+hal::stm32f1::timer_clock_16bit clock(hal::stm32f1::peripheral::timer4,
+                                      { .max_interrupt_rate = 1 * Hz });
+```
+
+`max_interrupt_rate` is the highest number of overflows per second that you
+accept, because each one interrupts your program. The driver then chooses the
+shortest possible tick. With a 72 MHz clock:
+
+| Overflows per second | One tick |
+| --- | --- |
+| 1 | 15.3 µs |
+| 20 (default) | 0.76 µs |
+| 1,099 | 13.9 ns |
+
+For code that takes minutes, a tick of 15.3 µs is still very precise.
+
 ## ⏰ **Timed Interrupts:** Running code at a certain time
 
 A [`hal::timed_interrupt`][timed_interrupt] runs a callback after a delay, even
@@ -277,7 +308,8 @@ Assign the timers before you connect anything:
    them up.
 2. **Timed interrupts** can use any of the remaining timers.
 3. **Clocks** often don't need one, because many processors have a separate
-   counter for this, such as the `dwt_counter` above.
+   counter for this, such as the `dwt_counter` above. Only use a timer for [long
+   measurements](#long-measurements-using-a-timer-as-the-clock).
 
 ## 🛠️ **Using a Clock:** Writing a class that needs one
 
@@ -365,12 +397,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 ??? failure "The measured time is too short"
 
     The clock's hardware counter has probably overflowed more than once between
-    two calls to `uptime()`. For example, `hal::cortex_m::dwt_counter` uses a
-    32-bit counter, which overflows every 59.6 s at 72 MHz. The driver extends
-    it to 64 bits, but it only detects an overflow when `uptime()` is called.
-    Call it at least once per overflow, or use a clock that counts its overflows
-    with an interrupt, such as
-    [`hal::stm32f1::timer_clock_16bit`][timer_clock_16bit].
+    two calls to `uptime()`. Call it more often, or use a timer as the clock.
+    See [Long Measurements](#long-measurements-using-a-timer-as-the-clock).
 
 [duration_from_cycles]: https://libhal.github.io/api/libhal-util/main/units.html#_CPPv4N3hal20duration_from_cyclesE5hertzN3hal3u64E
 [dwt_counter]: https://libhal.github.io/api/libhal-arm-mcu/main/cortex_m/dwt_counter.html#_CPPv4N3hal8cortex_m11dwt_counterE
