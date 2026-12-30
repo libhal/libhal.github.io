@@ -249,7 +249,7 @@ number of counts per turn:
 ```cpp
 auto const milliamps = hal::to_milliamperes(current_sensor.read());
 auto const tilt = hal::to_milli_gravity(accelerometer.read().x);
-auto const turns = hal::to_revolutions(encoder.read(), encoder.scale());
+auto const angle = hal::to_microdegrees(encoder.read(), encoder.scale());
 ```
 
 ## 🦾 Motors and servos
