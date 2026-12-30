@@ -244,6 +244,25 @@ two edges on A and two on B, so an encoder with 1,000 pulses per revolution has
 4,000 counts per revolution. The count starts at 0 when the driver is created,
 and has 64 bits, so it isn't limited to a certain number of turns.
 
+??? tip "Recommended: give the distance a unit"
+
+    A plain number doesn't show that it's a distance in millimeters. With a
+    [unit](../user_guide/fundamentals.md#units), the compiler knows:
+
+    ```cpp
+    using mp_units::si::unit_symbols::mm;
+
+    constexpr auto distance_per_turn = 200 * mm;
+
+    auto const distance =
+      (counts * distance_per_turn * scale.revolutions) / scale.counts;
+    ```
+
+    Passing `distance` to a function that expects an angle doesn't compile. If a
+    function expects a length in another unit, such as `hal::micrometers`, the
+    compiler converts it. This is just as fast and precise as the plain number,
+    because the calculation still uses integers.
+
 ## 🤝 **Sharing Timers:** One driver per timer
 
 A chip only has a few timers, and each one can only be used by one driver at a
