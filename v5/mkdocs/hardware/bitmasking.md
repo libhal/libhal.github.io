@@ -454,8 +454,9 @@ example, a [variable that a callback changes][interrupts] during an interrupt is
 also `volatile`. Otherwise, a loop that waits for the change could read the
 variable once, and never notice it.
 
-[`hal::bit_modify`][bit_modify] reads the register, applies all of the changes,
-and writes the result back once:
+[`hal::bit_modify`][bit_modify] is made for `volatile` variables. It applies all
+of your changes in a single read-modify-write, so the register only changes
+once:
 
 ```cpp
 constexpr auto led = hal::bit_mask::from<13>();
@@ -463,6 +464,10 @@ constexpr auto buzzer = hal::bit_mask::from<14>();
 
 hal::bit_modify(output).set<led>().clear<buzzer>();
 ```
+
+With separate `|=` and `&=` statements, each one reads and writes the register.
+These two changes would then take two reads and two writes, and the pins would
+change one after the other.
 
 ## 🔧 **Troubleshooting:** When something goes wrong
 
