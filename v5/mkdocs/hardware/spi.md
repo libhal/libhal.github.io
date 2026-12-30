@@ -228,7 +228,8 @@ hal::spi_bus_manager bus(
 
 **The system must not select two devices at the same time.** Both devices would
 drive the CIPO wire. If one transmits a 1 while the other transmits a 0, this
-creates a **short circuit**:
+creates a [**short
+circuit**](../foundations/electrical_basics.md#short-circuit-a-path-without-resistance):
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/spi-short-circuit.svg"

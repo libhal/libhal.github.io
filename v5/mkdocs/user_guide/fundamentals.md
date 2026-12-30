@@ -6,7 +6,9 @@ be able to read one and connect a driver yourself. It helps to do
 
 The example is a fan that turns on when it gets hot. It reads the temperature
 from a TMP102 sensor and controls the fan with one pin. (A pin can't power a
-real fan, so the pin would switch a transistor or relay that does.)
+real fan, so the pin would switch a
+[transistor](../foundations/electrical_basics.md#switching-a-large-load-controlling-a-pump-with-a-pin)
+or relay that does.)
 
 ## 💡 The big idea
 

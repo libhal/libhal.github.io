@@ -36,10 +36,11 @@ a device with a 5 V supply:
   released wires equal. The 30 kΩ resistors keep both of them at about 2.5 V, so
   that they don't [float](gpio.md#input-pins-reading-a-button). They're too
   large to affect a 0.
-- **45 Ω:** this isn't a real resistor. Each switch is a transistor with a
-  diode, which protects the device from high voltages on the bus. Together, they
-  lose about 1.5 V, the same as a 45 Ω resistor would. This is why CANH is at
-  3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
+- **45 Ω:** this isn't a real resistor. Each switch is a
+  [transistor](../foundations/electrical_basics.md#transistors-switches-without-moving-parts)
+  with a diode, which protects the device from high voltages on the bus.
+  Together, they lose about 1.5 V, the same as a 45 Ω resistor would. This is
+  why CANH is at 3.5 V instead of 5 V, and CANL at 1.5 V instead of 0 V.
 
 The voltages depend on the device, but only the difference between the wires
 matters. For an example with real values, see the [SN65HVD1050's

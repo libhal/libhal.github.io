@@ -223,8 +223,10 @@ application knows every device on the bus.
 ### **Pull-up Size:** Choosing the resistors
 
 The wires of the bus and the pins of the chips store a small amount of charge,
-like a capacitor. When a wire is released, its pull-up resistor has to charge it
-before it's high. A smaller resistor charges it faster:
+like a
+[capacitor](../foundations/electrical_basics.md#capacitors-storing-a-small-charge).
+When a wire is released, its pull-up resistor has to charge it before it's high.
+A smaller resistor charges it faster:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/i2c-rise.svg"

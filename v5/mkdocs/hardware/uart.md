@@ -8,7 +8,8 @@ receivers and Bluetooth modules.
 ## ⚙️ **Frames and Baud Rate:** How a UART works
 
 Each wire carries data in one direction. The TX line of each device connects to
-the RX line of the other, and both devices must share a common ground:
+the RX line of the other, and both devices must share [a common
+ground](../foundations/electrical_basics.md#ground-the-point-that-voltages-are-measured-from):
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/uart-wiring.svg"

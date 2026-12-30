@@ -80,9 +80,11 @@ outputs the same voltage with a larger current.
 ## 🌊 **PWM as a DAC:** Using a resistor and a capacitor
 
 A [PWM](pwm.md) pin alternates between low and high, and its average voltage
-depends on the duty cycle. A resistor and a capacitor can turn this signal into
-a nearly constant voltage. This circuit is called a **low-pass filter**, because
-it removes the fast changes and keeps the slow ones:
+depends on the duty cycle. A resistor and a
+[capacitor](../foundations/electrical_basics.md#capacitors-storing-a-small-charge)
+can turn this signal into a nearly constant voltage. This circuit is called a
+**low-pass filter**, because it removes the fast changes and keeps the slow
+ones:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/dac-pwm-filter.svg"

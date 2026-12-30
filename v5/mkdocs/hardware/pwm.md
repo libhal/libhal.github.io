@@ -272,8 +272,9 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
     A pin can only supply a very small current, which is enough for an LED, but
     not for a motor. The current of the motor flows through the small
     transistors inside the chip, which overheat and can be destroyed. A motor
-    driver has larger transistors, which supply this current, and is controlled
-    by the PWM pin.
+    driver has [larger
+    transistors](../foundations/electrical_basics.md#switching-a-large-load-controlling-a-pump-with-a-pin),
+    which supply this current, and is controlled by the PWM pin.
 
 ??? failure "The motor hums, but doesn't turn"
 
