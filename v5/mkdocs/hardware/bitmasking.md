@@ -402,8 +402,10 @@ hal::u8 const updated = hal::bit_value(control)
                           .get();
 ```
 
-The compiler calculates the masks and the shifts, so these functions are as fast
-as the operators above.
+The masks are template arguments, so the compiler knows them when it builds your
+program, and can choose the fastest instructions. For example, a Cortex-M3 reads
+or inserts a field with a single instruction. If every value is a constant, the
+compiler calculates the result, and your program only contains the final number.
 
 ### **Sensor Registers:** Changing a field over I2C
 
