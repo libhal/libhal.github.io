@@ -16,5 +16,5 @@
   <circle class="event" cx="278.0" cy="150" r="5"/>
   <circle class="event" cx="394.0" cy="150" r="5"/>
   <path class="axis" d="M162.0 162v12M162.0 168H278.0M278.0 162v12"/><text class="middle" x="220.0" y="188">8 ticks</text>
-  <circle class="event" cx="52" cy="206" r="5"/><text x="64" y="210">The count returns to 0, and the timer can generate an interrupt</text>
+  <circle class="event" cx="24" cy="206" r="5"/><text x="36" y="210">The count returns to 0, and the timer can generate an interrupt</text>
 </svg>
