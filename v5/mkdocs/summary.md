@@ -8,8 +8,10 @@
   - [🧑🏿‍💻 Setting up VS Code](user_guide/setup_vscode.md)
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
+- 🎓 Foundations
+  - [Electrical Basics](foundations/electrical_basics.md)
+  - [Bit Masking](foundations/bitmasking.md)
 - 🔌 Hardware
-  - [Electrical Basics](hardware/electrical_basics.md)
   - [GPIO](hardware/gpio.md)
   - [Finding Your Pins](hardware/pins.md)
   - [PWM](hardware/pwm.md)
