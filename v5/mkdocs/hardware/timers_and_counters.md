@@ -143,11 +143,12 @@ driver.
   number of ticks, so the callback never runs early.
 - **`cancel()`** stops the timer. `scheduled()` returns whether it's running.
 
-The callback runs inside an interrupt, so it has to be short and can't wait for
-anything. For example, `blinker` is only suitable for a pin of the
-microcontroller, because changing its level takes a few instructions. A pin of a
-chip that's connected over I2C takes much longer and can throw an exception.
-[Interrupts](../user_guide/interfaces.md#interrupts) lists all of the rules.
+The callback runs inside an interrupt, so it has to be short, can't wait for
+anything, and must not throw an exception. For example, `blinker` is only
+suitable for a pin of the microcontroller. Changing the level of such a pin
+takes a few instructions, and most drivers never throw an exception when they do
+it. A pin of a chip that's connected over I2C takes much longer and can throw
+one. [Interrupts](../user_guide/interfaces.md#interrupts) lists all of the rules.
 
 ??? question "Why not blink in a loop with hal::sleep_for()?"
 
