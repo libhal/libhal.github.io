@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 244" role="img" aria-labelledby="electrical-load-switch-title" class="electrical-load-switch">
+  <title id="electrical-load-switch-title">A pin controls a pump through an N-channel MOSFET. The pump is connected between 5 volts and the drain, and the source is connected to ground. A 100 kiloohm resistor connects the gate to ground, and a diode is connected in parallel to the pump. When the pin is low, no current flows. When it is high, current flows from 5 volts through the pump and the MOSFET to ground.</title>
+  <style>
+    .electrical-load-switch { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-load-switch .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-load-switch .middle { text-anchor: middle; }
+    .electrical-load-switch .end { text-anchor: end; }
+    .electrical-load-switch .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-load-switch .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-load-switch .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-load-switch .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-load-switch .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-load-switch .arrow { fill: #e53935; }
+    .electrical-load-switch .arrow-low { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-load-switch-m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+    <linearGradient id="electrical-load-switch-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="110" y="16">pump.level(false)</text>
+  <text class="middle" x="140" y="40">5 V</text><path class="high" d="M128 47H152M140 47V62"/>
+  <rect x="114" y="62" width="52" height="34" rx="4" fill="#e53935" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle" style="fill:#fff" x="140" y="84">Pump</text>
+  <path class="high" d="M140 96V138H124"/>
+  <path class="high" d="M140 54H188V70"/><path class="high" d="M188 88V104H140"/><path class="part" d="M178 88H198L188 71ZM178 70H198"/><text class="middle" x="188" y="124">Diode</text>
+  <path class="low" d="M140 214V174H124M124 156H140V174"/>
+  <path class="part" stroke-width="3" d="M124 131V145M124 149V163M124 167V181"/><path class="part" stroke-width="3" d="M117 134V178"/><path d="M125 156L134 151V161Z" fill="#1e88e5"/>
+  <text x="150" y="161">MOSFET</text>
+  <path class="low" d="M56 156H116M82 156V166"/><rect x="4" y="142" width="54" height="28" rx="4" fill="#1565c0"/><text class="middle" style="fill:#fff" x="31" y="161">Pin</text>
+  <rect x="74" y="166" width="16" height="34" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path class="low" d="M82 200V214"/><text class="end" x="70" y="188">100 kΩ</text>
+  <path class="low" d="M82 214H140M111 214V222M97 222H125M102 228H120M107 234H115"/><text x="131" y="236">Ground</text>
+  <text class="name" x="334" y="16">pump.level(true)</text>
+  <text class="middle" x="364" y="40">5 V</text><path class="high" d="M352 47H376M364 47V62"/>
+  <rect x="338" y="62" width="52" height="34" rx="4" fill="url(#electrical-load-switch-m)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle" style="fill:#fff" x="364" y="84">Pump</text>
+  <path class="low" d="M364 96V138H348"/>
+  <path class="high" d="M364 54H412V70"/><path class="low" d="M412 88V104H364"/><path class="part" d="M402 88H422L412 71ZM402 70H422"/><text class="middle" x="412" y="124">Diode</text>
+  <path class="low" d="M364 214V174H348M348 156H364V174"/>
+  <path class="part" stroke-width="3" d="M348 131V145M348 149V163M348 167V181"/><path class="part" stroke-width="3" d="M341 134V178"/><path d="M349 156L358 151V161Z" fill="#1e88e5"/>
+  <text x="374" y="161">MOSFET</text>
+  <path class="arrow-low" d="M359 112H369L364 122Z"/><path class="arrow-low" d="M359 194H369L364 204Z"/>
+  <path class="high" d="M280 156H340M306 156V166"/><rect x="228" y="142" width="54" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="255" y="161">Pin</text>
+  <rect x="298" y="166" width="16" height="34" fill="url(#electrical-load-switch-g)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path class="low" d="M306 200V214"/><text class="end" x="294" y="188">100 kΩ</text>
+  <path class="low" d="M306 214H364M335 214V222M321 222H349M326 228H344M331 234H339"/><text x="355" y="236">Ground</text>
+</svg>

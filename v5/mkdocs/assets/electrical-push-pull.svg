@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 258" role="img" aria-labelledby="electrical-push-pull-title" class="electrical-push-pull">
+  <title id="electrical-push-pull-title">The two transistors of an output pin inside a microcontroller, one above the other. The P-channel MOSFET is between 3.3 volts and the pin, and the N-channel MOSFET is between the pin and ground. Their gates are connected to each other. With the gates at 0 volts, the P-channel MOSFET is on, and connects the pin to 3.3 volts. With the gates at 3.3 volts, the N-channel MOSFET is on, and connects the pin to ground.</title>
+  <style>
+    .electrical-push-pull { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-push-pull .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-push-pull .middle { text-anchor: middle; }
+    .electrical-push-pull .end { text-anchor: end; }
+    .electrical-push-pull .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-push-pull .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-push-pull .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-push-pull .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-push-pull .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-push-pull .arrow { fill: #e53935; }
+    .electrical-push-pull .arrow-low { fill: #1e88e5; }
+    .electrical-push-pull .bold { font-size: 14px; font-weight: bold; }
+  </style>
+  <text class="name" x="77" y="16">Pin high</text>
+  <rect class="part" x="6" y="26" width="142" height="226" rx="6"/><text class="middle" x="77" y="44">Microcontroller</text>
+  <text class="end" x="92" y="76">3.3 V</text><path class="high" d="M98 72H122M110 72V90"/>
+  <path class="low" d="M110 196V222M96 222H124M101 228H119M106 234H114"/><text class="end" x="90" y="234">Ground</text>
+  <path class="part" stroke-width="3" d="M94 83V97M94 101V115M94 119V133M87 86V130"/>
+  <path class="high" d="M110 90H94M94 108H110V90"/><path class="high" d="M94 126H110"/>
+  <path class="high" style="stroke-width:5" d="M110 90H94V126H110"/>
+  <path d="M104 108L95 103V113Z" fill="#e53935"/>
+  <path class="low" d="M86 108H50"/><text class="bold" x="119" y="113">On</text>
+  <path class="part" stroke-width="3" d="M94 153V167M94 171V185M94 189V203M87 156V200"/>
+  <path class="low" d="M110 196H94M94 178H110V196"/><path class="high" d="M94 160H110"/>
+  <path d="M95 178L104 173V183Z" fill="#1e88e5"/>
+  <path class="low" d="M86 178H50"/><text class="" x="119" y="183">Off</text>
+  <path class="low" d="M16 143H50M50 106.5V179.5"/>
+  <text x="12" y="136">0 V</text><text x="12" y="160">Gates</text>
+  <text x="14" y="96">P-channel</text><text x="14" y="200">N-channel</text>
+  <path class="high" d="M110 126V160"/><path class="high" style="stroke-width:5" d="M110 126V143H174"/>
+  <path class="high" style="stroke-width:5" d="M110 72V90"/>
+  <rect x="140" y="135" width="16" height="16" rx="2" fill="#c62828"/><text x="154" y="130">Pin</text>
+  <text class="bold" x="180" y="148">3.3 V</text>
+  <text class="name" x="297" y="16">Pin low</text>
+  <rect class="part" x="226" y="26" width="142" height="226" rx="6"/><text class="middle" x="297" y="44">Microcontroller</text>
+  <text class="end" x="312" y="76">3.3 V</text><path class="high" d="M318 72H342M330 72V90"/>
+  <path class="low" d="M330 196V222M316 222H344M321 228H339M326 234H334"/><text class="end" x="310" y="234">Ground</text>
+  <path class="part" stroke-width="3" d="M314 83V97M314 101V115M314 119V133M307 86V130"/>
+  <path class="high" d="M330 90H314M314 108H330V90"/><path class="low" d="M314 126H330"/>
+  <path d="M324 108L315 103V113Z" fill="#e53935"/>
+  <path class="high" d="M306 108H270"/><text class="" x="339" y="113">Off</text>
+  <path class="part" stroke-width="3" d="M314 153V167M314 171V185M314 189V203M307 156V200"/>
+  <path class="low" d="M330 196H314M314 178H330V196"/><path class="low" d="M314 160H330"/>
+  <path class="low" style="stroke-width:5" d="M330 160H314V196H330"/>
+  <path d="M315 178L324 173V183Z" fill="#1e88e5"/>
+  <path class="high" d="M306 178H270"/><text class="bold" x="339" y="183">On</text>
+  <path class="high" d="M236 143H270M270 106.5V179.5"/>
+  <text x="232" y="136">3.3 V</text><text x="232" y="160">Gates</text>
+  <text x="234" y="96">P-channel</text><text x="234" y="200">N-channel</text>
+  <path class="low" d="M330 126V160"/><path class="low" style="stroke-width:5" d="M330 160V143H394"/>
+  <path class="low" style="stroke-width:5" d="M330 196V222"/>
+  <rect x="360" y="135" width="16" height="16" rx="2" fill="#1565c0"/><text x="374" y="130">Pin</text>
+  <text class="bold" x="400" y="148">0 V</text>
+</svg>

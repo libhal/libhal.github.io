@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" role="img" aria-labelledby="electrical-short-circuit-title" class="electrical-short-circuit">
+  <title id="electrical-short-circuit-title">A 3 volt battery, a resistor and an LED, with a switch that connects the positive terminal of the battery directly to ground. While the switch is open, a small current flows through the resistor and the LED, and the LED is on. When the switch is closed, it creates a short circuit. A large current flows through the switch, because no resistor limits it, and the LED is off. Never do this, because it can damage the supply.</title>
+  <style>
+    .electrical-short-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-short-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-short-circuit .middle { text-anchor: middle; }
+    .electrical-short-circuit .end { text-anchor: end; }
+    .electrical-short-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-short-circuit .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-short-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-short-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-short-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-short-circuit .arrow { fill: #e53935; }
+    .electrical-short-circuit .arrow-low { fill: #1e88e5; }
+    .electrical-short-circuit .thick { fill: none; stroke: #e53935; stroke-width: 6; stroke-linejoin: round; }
+    .electrical-short-circuit .thick-low { fill: none; stroke: #1e88e5; stroke-width: 6; stroke-linejoin: round; }
+    .electrical-short-circuit .bold { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-short-circuit-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+    <linearGradient id="electrical-short-circuit-wire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="105" y="16">Switch open</text>
+  <path class="high" d="M28 100V48H182V72M90 48V90"/><path class="low" d="M28 109V206H182V188M90 126V206"/>
+  <circle cx="90" cy="90" r="4" fill="#e53935"/><circle cx="90" cy="126" r="4" fill="#1e88e5"/><path class="off" d="M91 124L108 95"/>
+  <rect x="173" y="72" width="18" height="42" fill="url(#electrical-short-circuit-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#957098" d="M182 114V166"/>
+  <path d="M170 166H194L182 187ZM170 188H194" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M198 170L206 162M202 178L210 170" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="arrow" d="M132 43V53L142 48Z"/><path class="arrow-low" d="M142 201V211L132 206Z"/>
+  <text class="middle" x="136" y="38">Small current</text><text x="98" y="140">Switch</text>
+  <text class="end" x="168" y="82">Resistor</text><text class="end" x="162" y="181">LED</text>
+  <path class="part" d="M14 100H42"/><path class="part" stroke-width="5" d="M21 109H35"/>
+  <text x="46" y="98">+</text><text x="46" y="118">−</text><text x="40" y="138">3 V</text>
+  <path class="low" d="M42 206V218M28 218H56M33 224H51M38 230H46"/><text x="62" y="230">Ground</text>
+  <text class="name" x="327" y="16">Switch closed: short circuit</text>
+  <path class="off" d="M312 48H404V72M404 114V166M404 188V206H312"/>
+  <rect class="off" x="395" y="72" width="18" height="42"/><path class="off" d="M392 166H416L404 187ZM392 188H416"/>
+  <text class="end" x="386" y="181">Off</text>
+  <path class="thick" d="M250 100V48H312V60"/><path class="thick-low" d="M250 109V206H312V194"/>
+  <rect x="309" y="48" width="6" height="158" fill="url(#electrical-short-circuit-wire)"/>
+  <circle cx="312" cy="90" r="6" fill="#bb4a5c"/><circle cx="312" cy="126" r="6" fill="#82618d"/>
+  <path class="arrow" d="M276 38V58L292 48Z"/><path d="M302 154H322L312 174Z" fill="#4a77bd"/><path class="arrow-low" d="M304 196V216L288 206Z"/>
+  <text class="bold" x="326" y="86">Large</text><text class="bold" x="326" y="103">current</text>
+  <text x="326" y="126">No resistor</text><text x="326" y="142">to limit it</text>
+  <path d="M244 244L260 272H228Z" fill="#fdd835" stroke="#222" stroke-width="2" stroke-linejoin="round"/><path d="M244 253V262M244 265.5V268" stroke="#222" stroke-width="2.5"/>
+  <text class="bold" x="268" y="256">Never do this!</text><text x="268" y="272">It can damage the supply.</text>
+  <path class="part" d="M236 100H264"/><path class="part" stroke-width="5" d="M243 109H257"/>
+  <text x="268" y="98">+</text><text x="268" y="118">−</text><text x="262" y="138">3 V</text>
+  <path class="low" d="M264 206V218M250 218H278M255 224H273M260 230H268"/><text x="284" y="230">Ground</text>
+</svg>

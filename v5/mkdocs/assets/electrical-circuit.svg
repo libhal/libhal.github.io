@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="electrical-circuit-title" class="electrical-circuit">
+  <title id="electrical-circuit-title">A battery, a switch, a resistor and an LED in a loop. When the switch is open, the loop is interrupted, so no current flows and the LED is off. When it is closed, current flows from the positive terminal of the battery through the switch, the resistor and the LED back to the negative terminal, and the LED is on.</title>
+  <style>
+    .electrical-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-circuit .middle { text-anchor: middle; }
+    .electrical-circuit .end { text-anchor: end; }
+    .electrical-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-circuit .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-circuit .arrow { fill: #e53935; }
+    .electrical-circuit .arrow-low { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-circuit-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="101" y="16">Switch open</text>
+  <path class="high" d="M30 100V48H72"/>
+  <path class="part" d="M16 100H44"/><path class="part" stroke-width="5" d="M23 109H37"/>
+  <text x="48" y="98">+</text><text x="48" y="118">−</text><text x="42" y="138">3 V</text>
+  <path class="low" d="M30 109V206H166V188"/>
+  <circle cx="74" cy="48" r="4" fill="#e53935"/><circle cx="108" cy="48" r="4" fill="#1e88e5"/>
+  <path class="off" d="M76 46L104 30"/><path class="low" d="M108 48H166V72M166 114V166"/>
+  <rect x="157" y="72" width="18" height="42" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="part" d="M154 166H178L166 187ZM154 188H178"/>
+  <text class="end" x="72" y="36">Switch</text>
+  <text class="end" x="150" y="97">Resistor</text><text class="end" x="146" y="181">LED</text>
+  <path class="low" d="M66 206V218M52 218H80M57 224H75M62 230H70"/><text x="86" y="230">Ground</text>
+  <text class="name" x="333" y="16">Switch closed</text>
+  <path class="high" d="M262 100V48H304"/>
+  <path class="part" d="M248 100H276"/><path class="part" stroke-width="5" d="M255 109H269"/>
+  <text x="280" y="98">+</text><text x="280" y="118">−</text><text x="274" y="138">3 V</text>
+  <path class="low" d="M262 109V206H398V188"/>
+  <path class="high" d="M304 48H398V72"/><circle cx="306" cy="48" r="4" fill="#e53935"/><circle cx="340" cy="48" r="4" fill="#e53935"/>
+  <rect x="389" y="72" width="18" height="42" fill="url(#electrical-circuit-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#957098" d="M398 114V166"/>
+  <path d="M386 166H410L398 187ZM386 188H410" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M416 170L424 162M420 178L428 170" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="arrow" d="M358 43V53L368 48Z"/><path class="arrow-low" d="M338 201V211L328 206Z"/>
+  <text class="middle" x="322" y="36">Switch</text>
+  <text class="end" x="382" y="97">Resistor</text><text class="end" x="378" y="181">LED</text>
+  <path class="low" d="M298 206V218M284 218H312M289 224H307M294 230H302"/><text x="318" y="230">Ground</text>
+</svg>

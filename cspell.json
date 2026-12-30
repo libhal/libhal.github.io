@@ -196,7 +196,11 @@
     "picolibcpp",
     "AHBENR",
     "subspan",
-    "MSPM"
+    "MSPM",
+    "microfarads",
+    "MOSFET",
+    "MOSFETs",
+    "nanofarads"
   ],
   "ignorePaths": [
     "build/",
