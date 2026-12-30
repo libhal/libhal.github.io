@@ -81,10 +81,16 @@ means one after the other.
 ### **Short Circuit:** A path without resistance
 
 A **short circuit** is a path between the supply voltage and ground that has
-almost no resistance, such as a wire that touches both. According to Ohm's law,
-a very low resistance results in a very large current. The current heats up
-everything that it flows through. It can destroy parts, melt the insulation of
-wires, and cause a battery to catch fire.
+almost no resistance, such as a wire that touches both:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/electrical-short-circuit.svg"
+</figure>
+
+According to Ohm's law, a very low resistance results in a very large current.
+It's usually more than the supply can deliver, so the voltage collapses, and the
+LED turns off. The current heats up everything that it flows through. It can
+destroy parts, melt the insulation of wires, and cause a battery to catch fire.
 
 Disconnect the power before you change the wiring, and check the supply voltage
 and ground for a short circuit before you connect it again. [Using a
