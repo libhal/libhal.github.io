@@ -81,7 +81,7 @@ means one after the other.
 ### **Short Circuit:** A path without resistance
 
 A **short circuit** is a path between the supply voltage and ground that has
-almost no resistance, such as a wire that touches both:
+almost no resistance. In this circuit, closing the switch creates one:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/electrical-short-circuit.svg"
@@ -90,7 +90,11 @@ almost no resistance, such as a wire that touches both:
 According to Ohm's law, a very low resistance results in a very large current.
 It's usually more than the supply can deliver, so the voltage collapses, and the
 LED turns off. The current heats up everything that it flows through. It can
-destroy parts, melt the insulation of wires, and cause a battery to catch fire.
+destroy the supply and other parts, melt the insulation of wires, and cause a
+battery to catch fire.
+
+Most short circuits are accidents, such as a loose wire or a piece of metal that
+touches both the supply voltage and ground.
 
 Disconnect the power before you change the wiring, and check the supply voltage
 and ground for a short circuit before you connect it again. [Using a
@@ -208,10 +212,20 @@ between the supply voltage and a device.
 
 ### **Output Pins:** Two transistors inside the chip
 
-An output pin has one of each. The P-channel MOSFET connects the pin to the
-supply voltage when the level is high, and the N-channel MOSFET connects it to
-ground when the level is low. The pictures on the [GPIO](gpio.md) page show them
-as switches.
+An output pin has one of each, one above the other. This is called a
+**push-pull** output, or a **totem pole**. Both gates receive the same signal,
+so only one of the transistors is on at a time:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/electrical-push-pull.svg"
+</figure>
+
+- **When the gates are at 0 V,** the P-channel MOSFET is on, and connects the pin
+  to the supply voltage, so the pin is high.
+- **When the gates are at 3.3 V,** the N-channel MOSFET is on, and connects the
+  pin to ground, so the pin is low.
+
+The pictures on the [GPIO](gpio.md) page show these transistors as switches.
 
 These transistors are tiny, so their on-resistance is much higher than that of a
 separate MOSFET. For example, an output of an STM32F103 can be up to 0.4 V above
