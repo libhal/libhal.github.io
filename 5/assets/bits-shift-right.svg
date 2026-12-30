@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-shift-right-title" class="bits-shift-right">
+  <title id="bits-shift-right-title">Shifting 10110001 to the right by 3. Every bit moves three positions to the right. The three lowest bits, 001, move beyond bit 0 and are lost, and three zeros fill the highest positions. The result is 00010110.</title>
+  <style>
+    .bits-shift-right { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-right .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-right .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-right .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-right .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-right .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-right .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-right .middle { text-anchor: middle; }
+    .bits-shift-right .name { font-weight: bold; }
+    .bits-shift-right .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-right .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-right .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-right .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-right .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-right .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-right .tip { fill: #ef6c00; }
+    .bits-shift-right .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-right .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-right .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="114" y="12">7</text><text class="pos" x="142" y="12">6</text><text class="pos" x="170" y="12">5</text><text class="pos" x="198" y="12">4</text><text class="pos" x="226" y="12">3</text><text class="pos" x="254" y="12">2</text><text class="pos" x="282" y="12">1</text><text class="pos" x="310" y="12">0</text>
+  <text class="label" x="4" y="37">bits</text><text class="label" x="4" y="105">bits &gt;&gt; 3</text>
+  <rect class="pick" x="100" y="20" width="28" height="24"/><text class="bit" x="114" y="37">1</text><path class="move" d="M114.0 47L191.6 82.1"/><path class="tip" d="M198.0 85L190.2 85.3L193.1 78.9Z"/><rect class="pick" x="184" y="88" width="28" height="24"/><text class="bit" x="198" y="105">1</text>
+  <rect class="pick" x="128" y="20" width="28" height="24"/><text class="bit" x="142" y="37">0</text><path class="move" d="M142.0 47L219.6 82.1"/><path class="tip" d="M226.0 85L218.2 85.3L221.1 78.9Z"/><rect class="pick" x="212" y="88" width="28" height="24"/><text class="bit" x="226" y="105">0</text>
+  <rect class="pick" x="156" y="20" width="28" height="24"/><text class="bit" x="170" y="37">1</text><path class="move" d="M170.0 47L247.6 82.1"/><path class="tip" d="M254.0 85L246.2 85.3L249.1 78.9Z"/><rect class="pick" x="240" y="88" width="28" height="24"/><text class="bit" x="254" y="105">1</text>
+  <rect class="pick" x="184" y="20" width="28" height="24"/><text class="bit" x="198" y="37">1</text><path class="move" d="M198.0 47L275.6 82.1"/><path class="tip" d="M282.0 85L274.2 85.3L277.1 78.9Z"/><rect class="pick" x="268" y="88" width="28" height="24"/><text class="bit" x="282" y="105">1</text>
+  <rect class="pick" x="212" y="20" width="28" height="24"/><text class="bit" x="226" y="37">0</text><path class="move" d="M226.0 47L303.6 82.1"/><path class="tip" d="M310.0 85L302.2 85.3L305.1 78.9Z"/><rect class="pick" x="296" y="88" width="28" height="24"/><text class="bit" x="310" y="105">0</text>
+  <rect class="pick" x="240" y="20" width="28" height="24"/><text class="bit" x="254" y="37">0</text><path class="fade" d="M254.0 47L331.6 82.1"/><path class="fade-tip" d="M338.0 85L330.2 85.3L333.1 78.9Z"/><rect class="gone" x="324" y="88" width="28" height="24"/><text class="gone-bit" x="338" y="105">0</text><path class="cross" d="M348 91L328 109"/>
+  <rect class="pick" x="268" y="20" width="28" height="24"/><text class="bit" x="282" y="37">0</text><path class="fade" d="M282.0 47L359.6 82.1"/><path class="fade-tip" d="M366.0 85L358.2 85.3L361.1 78.9Z"/><rect class="gone" x="352" y="88" width="28" height="24"/><text class="gone-bit" x="366" y="105">0</text><path class="cross" d="M376 91L356 109"/>
+  <rect class="pick" x="296" y="20" width="28" height="24"/><text class="bit" x="310" y="37">1</text><path class="fade" d="M310.0 47L387.6 82.1"/><path class="fade-tip" d="M394.0 85L386.2 85.3L389.1 78.9Z"/><rect class="gone" x="380" y="88" width="28" height="24"/><text class="gone-bit" x="394" y="105">1</text><path class="cross" d="M404 91L384 109"/>
+  <rect class="new" x="100" y="88" width="28" height="24"/><text class="bit" x="114" y="105">0</text><rect class="new" x="128" y="88" width="28" height="24"/><text class="bit" x="142" y="105">0</text><rect class="new" x="156" y="88" width="28" height="24"/><text class="bit" x="170" y="105">0</text>
+  <path class="edge" d="M324 82V118"/>
+  <text class="middle" x="366" y="130">Lost</text><text class="middle" x="142" y="130">New zeros</text>
+</svg>

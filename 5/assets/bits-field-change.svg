@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 194" role="img" aria-labelledby="bits-field-change-title" class="bits-field-change">
+  <title id="bits-field-change-title">Changing bits 5 and 4 of 10101000 from 10 to 01. The AND with 11001111 removes the old bits, which gives 10001000. The OR with 00010000 inserts the new ones, which gives 10011000.</title>
+  <style>
+    .bits-field-change { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-field-change .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-field-change .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-change .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-field-change .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-change .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-field-change .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-field-change .middle { text-anchor: middle; }
+    .bits-field-change .name { font-weight: bold; }
+    .bits-field-change .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-field-change .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-field-change .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-field-change .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-change .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-field-change .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-change .tip { fill: #ef6c00; }
+    .bits-field-change .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-field-change .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-field-change .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">ctrl_reg4</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><rect class="cell" x="206" y="20" width="30" height="24"/><text class="bit" x="221" y="37">0</text><rect class="gone" x="236" y="20" width="30" height="24"/><text class="gone-bit" x="251" y="37">1</text><path class="cross" d="M261 23L241 41"/><rect class="gone" x="266" y="20" width="30" height="24"/><text class="gone-bit" x="281" y="37">0</text><path class="cross" d="M291 23L271 41"/><rect class="cell" x="296" y="20" width="30" height="24"/><text class="bit" x="311" y="37">1</text><rect class="cell" x="326" y="20" width="30" height="24"/><text class="bit" x="341" y="37">0</text><rect class="cell" x="356" y="20" width="30" height="24"/><text class="bit" x="371" y="37">0</text><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="401" y="37">0</text>
+  <text class="label" x="4" y="69">&amp; ~0b0011'0000</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><text class="bit" x="191" y="69">1</text><rect class="cell" x="206" y="52" width="30" height="24"/><text class="bit" x="221" y="69">1</text><rect class="pick" x="236" y="52" width="30" height="24"/><text class="bit" x="251" y="69">0</text><rect class="pick" x="266" y="52" width="30" height="24"/><text class="bit" x="281" y="69">0</text><rect class="cell" x="296" y="52" width="30" height="24"/><text class="bit" x="311" y="69">1</text><rect class="cell" x="326" y="52" width="30" height="24"/><text class="bit" x="341" y="69">1</text><rect class="cell" x="356" y="52" width="30" height="24"/><text class="bit" x="371" y="69">1</text><rect class="cell" x="386" y="52" width="30" height="24"/><text class="bit" x="401" y="69">1</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Field cleared</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><text class="bit" x="191" y="109">1</text><rect class="cell" x="206" y="92" width="30" height="24"/><text class="bit" x="221" y="109">0</text><rect class="new" x="236" y="92" width="30" height="24"/><text class="bit" x="251" y="109">0</text><rect class="new" x="266" y="92" width="30" height="24"/><text class="bit" x="281" y="109">0</text><rect class="cell" x="296" y="92" width="30" height="24"/><text class="bit" x="311" y="109">1</text><rect class="cell" x="326" y="92" width="30" height="24"/><text class="bit" x="341" y="109">0</text><rect class="cell" x="356" y="92" width="30" height="24"/><text class="bit" x="371" y="109">0</text><rect class="cell" x="386" y="92" width="30" height="24"/><text class="bit" x="401" y="109">0</text>
+  <text class="label" x="4" y="141">| (0b01 &lt;&lt; 4)</text>
+  <rect class="cell" x="176" y="124" width="30" height="24"/><text class="bit" x="191" y="141">0</text><rect class="cell" x="206" y="124" width="30" height="24"/><text class="bit" x="221" y="141">0</text><rect class="pick" x="236" y="124" width="30" height="24"/><text class="bit" x="251" y="141">0</text><rect class="pick" x="266" y="124" width="30" height="24"/><text class="bit" x="281" y="141">1</text><rect class="cell" x="296" y="124" width="30" height="24"/><text class="bit" x="311" y="141">0</text><rect class="cell" x="326" y="124" width="30" height="24"/><text class="bit" x="341" y="141">0</text><rect class="cell" x="356" y="124" width="30" height="24"/><text class="bit" x="371" y="141">0</text><rect class="cell" x="386" y="124" width="30" height="24"/><text class="bit" x="401" y="141">0</text>
+  <path class="line" d="M4 156H416"/>
+  <text class="name" x="4" y="181">Result</text>
+  <rect class="cell" x="176" y="164" width="30" height="24"/><text class="bit" x="191" y="181">1</text><rect class="cell" x="206" y="164" width="30" height="24"/><text class="bit" x="221" y="181">0</text><rect class="pick" x="236" y="164" width="30" height="24"/><text class="bit" x="251" y="181">0</text><rect class="pick" x="266" y="164" width="30" height="24"/><text class="bit" x="281" y="181">1</text><rect class="cell" x="296" y="164" width="30" height="24"/><text class="bit" x="311" y="181">1</text><rect class="cell" x="326" y="164" width="30" height="24"/><text class="bit" x="341" y="181">0</text><rect class="cell" x="356" y="164" width="30" height="24"/><text class="bit" x="371" y="181">0</text><rect class="cell" x="386" y="164" width="30" height="24"/><text class="bit" x="401" y="181">0</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" role="img" aria-labelledby="bits-register-title" class="bits-register">
+  <title id="bits-register-title">The CTRL_REG1 register. Bits 7 to 4 select the data rate, bit 3 enables the low-power mode, and bits 2 to 0 enable the Z, Y and X axes. Its value after a reset is 00000111.</title>
+  <style>
+    .bits-register { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-register .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-register .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-register .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-register .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-register .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-register .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-register .middle { text-anchor: middle; }
+    .bits-register .name { font-weight: bold; }
+  </style>
+  <text class="pos" x="38" y="14">7</text><rect class="pick" x="12" y="22" width="52" height="46"/><text class="middle" x="38" y="40">ODR3</text><text class="bit" x="38" y="60">0</text>
+  <text class="pos" x="90" y="14">6</text><rect class="pick" x="64" y="22" width="52" height="46"/><text class="middle" x="90" y="40">ODR2</text><text class="bit" x="90" y="60">0</text>
+  <text class="pos" x="142" y="14">5</text><rect class="pick" x="116" y="22" width="52" height="46"/><text class="middle" x="142" y="40">ODR1</text><text class="bit" x="142" y="60">0</text>
+  <text class="pos" x="194" y="14">4</text><rect class="pick" x="168" y="22" width="52" height="46"/><text class="middle" x="194" y="40">ODR0</text><text class="bit" x="194" y="60">0</text>
+  <text class="pos" x="246" y="14">3</text><rect class="cell" x="220" y="22" width="52" height="46"/><text class="middle" x="246" y="40">LPen</text><text class="bit" x="246" y="60">0</text>
+  <text class="pos" x="298" y="14">2</text><rect class="cell" x="272" y="22" width="52" height="46"/><text class="middle" x="298" y="40">Zen</text><text class="bit" x="298" y="60">1</text>
+  <text class="pos" x="350" y="14">1</text><rect class="cell" x="324" y="22" width="52" height="46"/><text class="middle" x="350" y="40">Yen</text><text class="bit" x="350" y="60">1</text>
+  <text class="pos" x="402" y="14">0</text><rect class="cell" x="376" y="22" width="52" height="46"/><text class="middle" x="402" y="40">Xen</text><text class="bit" x="402" y="60">1</text>
+  <path class="line" fill="none" d="M14 76V82H218V76"/><text class="middle" x="116" y="98">Data rate</text><text class="middle" x="246" y="98">Low</text><text class="middle" x="246" y="113">power</text><path class="line" fill="none" d="M274 76V82H426V76"/><text class="middle" x="350" y="98">Enable Z, Y and X</text>
+</svg>

@@ -1,0 +1,3184 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../electrical_basics/">
+      
+      
+        <link rel="next" href="../../hardware/gpio/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Bit Masking - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#bit-masking" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Bit Masking
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../electrical_basics/" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#registers-settings-made-of-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗄️ Registers: Settings made of bits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#binary-and-hexadecimal-writing-bits-in-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔢 Binary and Hexadecimal: Writing bits in code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#masks-changing-single-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎭 Masks: Changing single bits
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🎭 Masks: Changing single bits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#set-turning-a-bit-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Set: Turning a bit on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear-turning-a-bit-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear: Turning a bit off
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toggle-switching-a-bit-to-the-opposite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toggle: Switching a bit to the opposite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-reading-a-bit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check: Reading a bit
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shifting-moving-bits-to-another-position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ↔️ Shifting: Moving bits to another position
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="↔️ Shifting: Moving bits to another position">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#left-shift-moving-bits-to-higher-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Left Shift: Moving bits to higher positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#right-shift-moving-bits-to-lower-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Right Shift: Moving bits to lower positions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arithmetic-right-shift-keeping-the-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arithmetic Right Shift: Keeping the sign
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lost-bits-why-shifting-back-doesnt-restore-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lost Bits: Why shifting back doesn't restore them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sign-extension-converting-a-signed-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sign Extension: Converting a signed field
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creating-a-mask-shifting-a-single-bit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a Mask: Shifting a single bit
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fields-several-bits-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧩 Fields: Several bits at once
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧩 Fields: Several bits at once">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reading-a-field-removing-the-other-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a Field: Removing the other bits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changing-a-field-replacing-the-old-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing a Field: Replacing the old bits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#joining-bytes-numbers-larger-than-8-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔗 Joining Bytes: Numbers larger than 8 bits
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔗 Joining Bytes: Numbers larger than 8 bits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#negative-numbers-twos-complement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative Numbers: Two's complement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#libhals-helpers-fields-with-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧰 libhal's Helpers: Fields with names
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧰 libhal&#39;s Helpers: Fields with names">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sensor-registers-changing-a-field-over-i2c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensor Registers: Changing a field over I2C
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#peripheral-registers-changing-a-field-in-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Peripheral Registers: Changing a field in memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="bit-masking">Bit Masking</h1>
+<p>Chips and sensors are controlled by changing individual bits of a number. Bit
+masking is how a program reads or changes some of the bits without affecting the
+others. You need it to write a driver, or to understand the code of one.</p>
+<p>libhal's drivers control the bits for you. If you only want to use them,
+continue with <a href="../../hardware/gpio/">GPIO</a>, and come back when you need this
+page.</p>
+<h2 id="registers-settings-made-of-bits">🗄️ <strong>Registers:</strong> Settings made of bits</h2>
+<p>A <strong>register</strong> is a small piece of memory inside a chip that controls what the
+chip does, or reports its state. Each register has an <strong>address</strong>, and usually
+contains 8, 16 or 32 bits.</p>
+<p>One register often contains several settings, and a group of bits that belong
+together is called a <strong>field</strong>. For example, the LIS3DH is an accelerometer. Its
+<code>CTRL_REG1</code> register contains the following fields:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" role="img" aria-labelledby="bits-register-title" class="bits-register">
+  <title id="bits-register-title">The CTRL_REG1 register. Bits 7 to 4 select the data rate, bit 3 enables the low-power mode, and bits 2 to 0 enable the Z, Y and X axes. Its value after a reset is 00000111.</title>
+  <style>
+    .bits-register { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-register .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-register .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-register .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-register .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-register .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-register .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-register .middle { text-anchor: middle; }
+    .bits-register .name { font-weight: bold; }
+  </style>
+  <text class="pos" x="38" y="14">7</text><rect class="pick" x="12" y="22" width="52" height="46"/><text class="middle" x="38" y="40">ODR3</text><text class="bit" x="38" y="60">0</text>
+  <text class="pos" x="90" y="14">6</text><rect class="pick" x="64" y="22" width="52" height="46"/><text class="middle" x="90" y="40">ODR2</text><text class="bit" x="90" y="60">0</text>
+  <text class="pos" x="142" y="14">5</text><rect class="pick" x="116" y="22" width="52" height="46"/><text class="middle" x="142" y="40">ODR1</text><text class="bit" x="142" y="60">0</text>
+  <text class="pos" x="194" y="14">4</text><rect class="pick" x="168" y="22" width="52" height="46"/><text class="middle" x="194" y="40">ODR0</text><text class="bit" x="194" y="60">0</text>
+  <text class="pos" x="246" y="14">3</text><rect class="cell" x="220" y="22" width="52" height="46"/><text class="middle" x="246" y="40">LPen</text><text class="bit" x="246" y="60">0</text>
+  <text class="pos" x="298" y="14">2</text><rect class="cell" x="272" y="22" width="52" height="46"/><text class="middle" x="298" y="40">Zen</text><text class="bit" x="298" y="60">1</text>
+  <text class="pos" x="350" y="14">1</text><rect class="cell" x="324" y="22" width="52" height="46"/><text class="middle" x="350" y="40">Yen</text><text class="bit" x="350" y="60">1</text>
+  <text class="pos" x="402" y="14">0</text><rect class="cell" x="376" y="22" width="52" height="46"/><text class="middle" x="402" y="40">Xen</text><text class="bit" x="402" y="60">1</text>
+  <path class="line" fill="none" d="M14 76V82H218V76"/><text class="middle" x="116" y="98">Data rate</text><text class="middle" x="246" y="98">Low</text><text class="middle" x="246" y="113">power</text><path class="line" fill="none" d="M274 76V82H426V76"/><text class="middle" x="350" y="98">Enable Z, Y and X</text>
+</svg>
+
+</figure>
+
+<p>The bits are numbered from right to left, starting at 0. The datasheet of a chip
+lists its registers and describes what each field does. In this register, the
+data rate is a field of 4 bits, and each axis has a field of 1 bit that enables
+it.</p>
+<p>To change the data rate, your program has to change bits 7 to 4 and keep the
+other four. Otherwise, it could disable an axis by accident.</p>
+<h2 id="binary-and-hexadecimal-writing-bits-in-code">🔢 <strong>Binary and Hexadecimal:</strong> Writing bits in code</h2>
+<p>C++ supports two ways of writing a number that show its bits:</p>
+<ul>
+<li><strong>Binary</strong> numbers start with <code>0b</code>, and each digit is one bit.</li>
+<li><strong>Hexadecimal</strong> numbers start with <code>0x</code>, and each digit represents 4 bits. The
+  digits after 9 are A to F, which represent 10 to 15.</li>
+</ul>
+<p>The <code>'</code> character separates the digits into groups, and doesn't change the
+number. All of these are the same number:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b1011'0001</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xB1</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">177</span><span class="p">;</span>
+</code></pre></div>
+<p>Use an unsigned type for bits, such as <code>hal::u8</code>, <code>hal::u16</code> or <code>hal::u32</code>. The
+number in the name is the number of bits.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/binary/all" target="_blank">Open SparkFun's binary tutorial</a></p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/hexadecimal/all" target="_blank">Open SparkFun's hexadecimal tutorial</a></p>
+<h2 id="masks-changing-single-bits">🎭 <strong>Masks:</strong> Changing single bits</h2>
+<p>A <strong>mask</strong> is a number that selects bits. It has a 1 at the position of each bit
+that you want to change or read, and a 0 everywhere else. An operator then
+combines the mask with the value, one bit at a time.</p>
+<p>In the following examples, <code>leds</code> controls eight LEDs, and each bit turns on one
+of them. Its value is <code>0b1011'0001</code>.</p>
+<h3 id="set-turning-a-bit-on"><strong>Set:</strong> Turning a bit on</h3>
+<p>The OR operator (<code>|</code>) results in a 1 if at least one of the two bits is 1. A 1
+in the mask sets the bit, and a 0 keeps it:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 122" role="img" aria-labelledby="bits-set-title" class="bits-set">
+  <title id="bits-set-title">10110001 OR 00000100 is 10110101. Only bit 2 changes, to 1.</title>
+  <style>
+    .bits-set { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-set .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-set .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-set .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-set .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-set .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-set .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-set .middle { text-anchor: middle; }
+    .bits-set .name { font-weight: bold; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">leds</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><rect class="cell" x="206" y="20" width="30" height="24"/><rect class="cell" x="236" y="20" width="30" height="24"/><rect class="cell" x="266" y="20" width="30" height="24"/><rect class="cell" x="296" y="20" width="30" height="24"/><rect class="cell" x="326" y="20" width="30" height="24"/><rect class="cell" x="356" y="20" width="30" height="24"/><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><text class="bit" x="221" y="37">0</text><text class="bit" x="251" y="37">1</text><text class="bit" x="281" y="37">1</text><text class="bit" x="311" y="37">0</text><text class="bit" x="341" y="37">0</text><text class="bit" x="371" y="37">0</text><text class="bit" x="401" y="37">1</text>
+  <text class="label" x="4" y="69">| 0b0000'0100</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><rect class="cell" x="206" y="52" width="30" height="24"/><rect class="cell" x="236" y="52" width="30" height="24"/><rect class="cell" x="266" y="52" width="30" height="24"/><rect class="cell" x="296" y="52" width="30" height="24"/><rect class="cell" x="356" y="52" width="30" height="24"/><rect class="cell" x="386" y="52" width="30" height="24"/><rect class="pick" x="326" y="52" width="30" height="24"/><text class="bit" x="191" y="69">0</text><text class="bit" x="221" y="69">0</text><text class="bit" x="251" y="69">0</text><text class="bit" x="281" y="69">0</text><text class="bit" x="311" y="69">0</text><text class="bit" x="341" y="69">1</text><text class="bit" x="371" y="69">0</text><text class="bit" x="401" y="69">0</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Result</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><rect class="cell" x="206" y="92" width="30" height="24"/><rect class="cell" x="236" y="92" width="30" height="24"/><rect class="cell" x="266" y="92" width="30" height="24"/><rect class="cell" x="296" y="92" width="30" height="24"/><rect class="cell" x="356" y="92" width="30" height="24"/><rect class="cell" x="386" y="92" width="30" height="24"/><rect class="pick" x="326" y="92" width="30" height="24"/><text class="bit" x="191" y="109">1</text><text class="bit" x="221" y="109">0</text><text class="bit" x="251" y="109">1</text><text class="bit" x="281" y="109">1</text><text class="bit" x="311" y="109">0</text><text class="bit" x="341" y="109">1</text><text class="bit" x="371" y="109">0</text><text class="bit" x="401" y="109">1</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">leds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="mb">0b0000'0100</span><span class="p">;</span><span class="w">  </span><span class="c1">// Turns on LED 2</span>
+</code></pre></div>
+<h3 id="clear-turning-a-bit-off"><strong>Clear:</strong> Turning a bit off</h3>
+<p>The AND operator (<code>&amp;</code>) results in a 1 only if both bits are 1. The NOT operator
+(<code>~</code>) inverts the mask, so it has a 0 at the selected position. The 0 clears the
+bit, and each 1 keeps the others:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 122" role="img" aria-labelledby="bits-clear-title" class="bits-clear">
+  <title id="bits-clear-title">10110001 AND 11101111 is 10100001. Only bit 4 changes, to 0.</title>
+  <style>
+    .bits-clear { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-clear .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-clear .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-clear .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-clear .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-clear .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-clear .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-clear .middle { text-anchor: middle; }
+    .bits-clear .name { font-weight: bold; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">leds</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><rect class="cell" x="206" y="20" width="30" height="24"/><rect class="cell" x="236" y="20" width="30" height="24"/><rect class="cell" x="266" y="20" width="30" height="24"/><rect class="cell" x="296" y="20" width="30" height="24"/><rect class="cell" x="326" y="20" width="30" height="24"/><rect class="cell" x="356" y="20" width="30" height="24"/><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><text class="bit" x="221" y="37">0</text><text class="bit" x="251" y="37">1</text><text class="bit" x="281" y="37">1</text><text class="bit" x="311" y="37">0</text><text class="bit" x="341" y="37">0</text><text class="bit" x="371" y="37">0</text><text class="bit" x="401" y="37">1</text>
+  <text class="label" x="4" y="69">&amp; ~0b0001'0000</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><rect class="cell" x="206" y="52" width="30" height="24"/><rect class="cell" x="236" y="52" width="30" height="24"/><rect class="cell" x="296" y="52" width="30" height="24"/><rect class="cell" x="326" y="52" width="30" height="24"/><rect class="cell" x="356" y="52" width="30" height="24"/><rect class="cell" x="386" y="52" width="30" height="24"/><rect class="pick" x="266" y="52" width="30" height="24"/><text class="bit" x="191" y="69">1</text><text class="bit" x="221" y="69">1</text><text class="bit" x="251" y="69">1</text><text class="bit" x="281" y="69">0</text><text class="bit" x="311" y="69">1</text><text class="bit" x="341" y="69">1</text><text class="bit" x="371" y="69">1</text><text class="bit" x="401" y="69">1</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Result</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><rect class="cell" x="206" y="92" width="30" height="24"/><rect class="cell" x="236" y="92" width="30" height="24"/><rect class="cell" x="296" y="92" width="30" height="24"/><rect class="cell" x="326" y="92" width="30" height="24"/><rect class="cell" x="356" y="92" width="30" height="24"/><rect class="cell" x="386" y="92" width="30" height="24"/><rect class="pick" x="266" y="92" width="30" height="24"/><text class="bit" x="191" y="109">1</text><text class="bit" x="221" y="109">0</text><text class="bit" x="251" y="109">1</text><text class="bit" x="281" y="109">0</text><text class="bit" x="311" y="109">0</text><text class="bit" x="341" y="109">0</text><text class="bit" x="371" y="109">0</text><text class="bit" x="401" y="109">1</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">leds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="mb">0b0001'0000</span><span class="p">;</span><span class="w">  </span><span class="c1">// Turns off LED 4</span>
+</code></pre></div>
+<h3 id="toggle-switching-a-bit-to-the-opposite"><strong>Toggle:</strong> Switching a bit to the opposite</h3>
+<p>The XOR operator (<code>^</code>) results in a 1 if the two bits are different. A 1 in the
+mask inverts the bit, and a 0 keeps it:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 122" role="img" aria-labelledby="bits-toggle-title" class="bits-toggle">
+  <title id="bits-toggle-title">10110001 XOR 00000001 is 10110000. Only bit 0 changes, to the opposite value.</title>
+  <style>
+    .bits-toggle { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-toggle .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-toggle .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-toggle .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-toggle .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-toggle .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-toggle .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-toggle .middle { text-anchor: middle; }
+    .bits-toggle .name { font-weight: bold; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">leds</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><rect class="cell" x="206" y="20" width="30" height="24"/><rect class="cell" x="236" y="20" width="30" height="24"/><rect class="cell" x="266" y="20" width="30" height="24"/><rect class="cell" x="296" y="20" width="30" height="24"/><rect class="cell" x="326" y="20" width="30" height="24"/><rect class="cell" x="356" y="20" width="30" height="24"/><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><text class="bit" x="221" y="37">0</text><text class="bit" x="251" y="37">1</text><text class="bit" x="281" y="37">1</text><text class="bit" x="311" y="37">0</text><text class="bit" x="341" y="37">0</text><text class="bit" x="371" y="37">0</text><text class="bit" x="401" y="37">1</text>
+  <text class="label" x="4" y="69">^ 0b0000'0001</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><rect class="cell" x="206" y="52" width="30" height="24"/><rect class="cell" x="236" y="52" width="30" height="24"/><rect class="cell" x="266" y="52" width="30" height="24"/><rect class="cell" x="296" y="52" width="30" height="24"/><rect class="cell" x="326" y="52" width="30" height="24"/><rect class="cell" x="356" y="52" width="30" height="24"/><rect class="pick" x="386" y="52" width="30" height="24"/><text class="bit" x="191" y="69">0</text><text class="bit" x="221" y="69">0</text><text class="bit" x="251" y="69">0</text><text class="bit" x="281" y="69">0</text><text class="bit" x="311" y="69">0</text><text class="bit" x="341" y="69">0</text><text class="bit" x="371" y="69">0</text><text class="bit" x="401" y="69">1</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Result</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><rect class="cell" x="206" y="92" width="30" height="24"/><rect class="cell" x="236" y="92" width="30" height="24"/><rect class="cell" x="266" y="92" width="30" height="24"/><rect class="cell" x="296" y="92" width="30" height="24"/><rect class="cell" x="326" y="92" width="30" height="24"/><rect class="cell" x="356" y="92" width="30" height="24"/><rect class="pick" x="386" y="92" width="30" height="24"/><text class="bit" x="191" y="109">1</text><text class="bit" x="221" y="109">0</text><text class="bit" x="251" y="109">1</text><text class="bit" x="281" y="109">1</text><text class="bit" x="311" y="109">0</text><text class="bit" x="341" y="109">0</text><text class="bit" x="371" y="109">0</text><text class="bit" x="401" y="109">0</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">leds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="mb">0b0000'0001</span><span class="p">;</span><span class="w">  </span><span class="c1">// Toggles LED 0</span>
+</code></pre></div>
+<h3 id="check-reading-a-bit"><strong>Check:</strong> Reading a bit</h3>
+<p>The AND operator with the mask clears every bit except the selected one. If the
+result isn't 0, the bit is set:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 122" role="img" aria-labelledby="bits-check-title" class="bits-check">
+  <title id="bits-check-title">10110001 AND 00100000 is 00100000, which isn't 0, because bit 5 is 1.</title>
+  <style>
+    .bits-check { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-check .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-check .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-check .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-check .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-check .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-check .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-check .middle { text-anchor: middle; }
+    .bits-check .name { font-weight: bold; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">leds</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><rect class="cell" x="206" y="20" width="30" height="24"/><rect class="cell" x="236" y="20" width="30" height="24"/><rect class="cell" x="266" y="20" width="30" height="24"/><rect class="cell" x="296" y="20" width="30" height="24"/><rect class="cell" x="326" y="20" width="30" height="24"/><rect class="cell" x="356" y="20" width="30" height="24"/><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><text class="bit" x="221" y="37">0</text><text class="bit" x="251" y="37">1</text><text class="bit" x="281" y="37">1</text><text class="bit" x="311" y="37">0</text><text class="bit" x="341" y="37">0</text><text class="bit" x="371" y="37">0</text><text class="bit" x="401" y="37">1</text>
+  <text class="label" x="4" y="69">&amp; 0b0010'0000</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><rect class="cell" x="206" y="52" width="30" height="24"/><rect class="cell" x="266" y="52" width="30" height="24"/><rect class="cell" x="296" y="52" width="30" height="24"/><rect class="cell" x="326" y="52" width="30" height="24"/><rect class="cell" x="356" y="52" width="30" height="24"/><rect class="cell" x="386" y="52" width="30" height="24"/><rect class="pick" x="236" y="52" width="30" height="24"/><text class="bit" x="191" y="69">0</text><text class="bit" x="221" y="69">0</text><text class="bit" x="251" y="69">1</text><text class="bit" x="281" y="69">0</text><text class="bit" x="311" y="69">0</text><text class="bit" x="341" y="69">0</text><text class="bit" x="371" y="69">0</text><text class="bit" x="401" y="69">0</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Result</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><rect class="cell" x="206" y="92" width="30" height="24"/><rect class="cell" x="266" y="92" width="30" height="24"/><rect class="cell" x="296" y="92" width="30" height="24"/><rect class="cell" x="326" y="92" width="30" height="24"/><rect class="cell" x="356" y="92" width="30" height="24"/><rect class="cell" x="386" y="92" width="30" height="24"/><rect class="pick" x="236" y="92" width="30" height="24"/><text class="bit" x="191" y="109">0</text><text class="bit" x="221" y="109">0</text><text class="bit" x="251" y="109">1</text><text class="bit" x="281" y="109">0</text><text class="bit" x="311" y="109">0</text><text class="bit" x="341" y="109">0</text><text class="bit" x="371" y="109">0</text><text class="bit" x="401" y="109">0</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">leds</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mb">0b0010'0000</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// LED 5 is on</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The parentheses around <code>leds &amp; 0b0010'0000</code> are required, because C++ evaluates
+<code>!=</code> before <code>&amp;</code>.</p>
+<h2 id="shifting-moving-bits-to-another-position">↔️ <strong>Shifting:</strong> Moving bits to another position</h2>
+<p>A shift moves every bit of a number by the same number of positions. In the
+following examples, <code>bits</code> is a <code>hal::u8</code> with the value <code>0b1011'0001</code>, and the
+result is stored in a <code>hal::u8</code> again.</p>
+<h3 id="left-shift-moving-bits-to-higher-positions"><strong>Left Shift:</strong> Moving bits to higher positions</h3>
+<p><code>bits &lt;&lt; 3</code> moves every bit three positions to the left:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-shift-left-title" class="bits-shift-left">
+  <title id="bits-shift-left-title">Shifting 10110001 to the left by 3. Every bit moves three positions to the left. The three highest bits, 101, move beyond bit 7 and are lost, and three zeros fill the lowest positions. The result is 10001000.</title>
+  <style>
+    .bits-shift-left { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-left .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-left .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-left .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-left .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-left .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-left .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-left .middle { text-anchor: middle; }
+    .bits-shift-left .name { font-weight: bold; }
+    .bits-shift-left .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-left .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-left .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-left .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-left .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-left .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-left .tip { fill: #ef6c00; }
+    .bits-shift-left .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-left .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-left .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="198" y="12">7</text><text class="pos" x="226" y="12">6</text><text class="pos" x="254" y="12">5</text><text class="pos" x="282" y="12">4</text><text class="pos" x="310" y="12">3</text><text class="pos" x="338" y="12">2</text><text class="pos" x="366" y="12">1</text><text class="pos" x="394" y="12">0</text>
+  <text class="label" x="4" y="37">bits</text><text class="label" x="4" y="105">bits &lt;&lt; 3</text>
+  <rect class="pick" x="184" y="20" width="28" height="24"/><text class="bit" x="198" y="37">1</text><path class="fade" d="M198.0 47L120.4 82.1"/><path class="fade-tip" d="M114.0 85L118.9 78.9L121.8 85.3Z"/><rect class="gone" x="100" y="88" width="28" height="24"/><text class="gone-bit" x="114" y="105">1</text><path class="cross" d="M124 91L104 109"/>
+  <rect class="pick" x="212" y="20" width="28" height="24"/><text class="bit" x="226" y="37">0</text><path class="fade" d="M226.0 47L148.4 82.1"/><path class="fade-tip" d="M142.0 85L146.9 78.9L149.8 85.3Z"/><rect class="gone" x="128" y="88" width="28" height="24"/><text class="gone-bit" x="142" y="105">0</text><path class="cross" d="M152 91L132 109"/>
+  <rect class="pick" x="240" y="20" width="28" height="24"/><text class="bit" x="254" y="37">1</text><path class="fade" d="M254.0 47L176.4 82.1"/><path class="fade-tip" d="M170.0 85L174.9 78.9L177.8 85.3Z"/><rect class="gone" x="156" y="88" width="28" height="24"/><text class="gone-bit" x="170" y="105">1</text><path class="cross" d="M180 91L160 109"/>
+  <rect class="pick" x="268" y="20" width="28" height="24"/><text class="bit" x="282" y="37">1</text><path class="move" d="M282.0 47L204.4 82.1"/><path class="tip" d="M198.0 85L202.9 78.9L205.8 85.3Z"/><rect class="pick" x="184" y="88" width="28" height="24"/><text class="bit" x="198" y="105">1</text>
+  <rect class="pick" x="296" y="20" width="28" height="24"/><text class="bit" x="310" y="37">0</text><path class="move" d="M310.0 47L232.4 82.1"/><path class="tip" d="M226.0 85L230.9 78.9L233.8 85.3Z"/><rect class="pick" x="212" y="88" width="28" height="24"/><text class="bit" x="226" y="105">0</text>
+  <rect class="pick" x="324" y="20" width="28" height="24"/><text class="bit" x="338" y="37">0</text><path class="move" d="M338.0 47L260.4 82.1"/><path class="tip" d="M254.0 85L258.9 78.9L261.8 85.3Z"/><rect class="pick" x="240" y="88" width="28" height="24"/><text class="bit" x="254" y="105">0</text>
+  <rect class="pick" x="352" y="20" width="28" height="24"/><text class="bit" x="366" y="37">0</text><path class="move" d="M366.0 47L288.4 82.1"/><path class="tip" d="M282.0 85L286.9 78.9L289.8 85.3Z"/><rect class="pick" x="268" y="88" width="28" height="24"/><text class="bit" x="282" y="105">0</text>
+  <rect class="pick" x="380" y="20" width="28" height="24"/><text class="bit" x="394" y="37">1</text><path class="move" d="M394.0 47L316.4 82.1"/><path class="tip" d="M310.0 85L314.9 78.9L317.8 85.3Z"/><rect class="pick" x="296" y="88" width="28" height="24"/><text class="bit" x="310" y="105">1</text>
+  <rect class="new" x="324" y="88" width="28" height="24"/><text class="bit" x="338" y="105">0</text><rect class="new" x="352" y="88" width="28" height="24"/><text class="bit" x="366" y="105">0</text><rect class="new" x="380" y="88" width="28" height="24"/><text class="bit" x="394" y="105">0</text>
+  <path class="edge" d="M184 82V118"/>
+  <text class="middle" x="142" y="130">Lost</text><text class="middle" x="366" y="130">New zeros</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>The three highest bits are lost.</strong> They move beyond bit 7, and a <code>hal::u8</code>
+  has no positions there.</li>
+<li><strong>The three lowest positions become empty,</strong> so they're filled with 0.</li>
+</ul>
+<h3 id="right-shift-moving-bits-to-lower-positions"><strong>Right Shift:</strong> Moving bits to lower positions</h3>
+<p><code>bits &gt;&gt; 3</code> moves every bit three positions to the right:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-shift-right-title" class="bits-shift-right">
+  <title id="bits-shift-right-title">Shifting 10110001 to the right by 3. Every bit moves three positions to the right. The three lowest bits, 001, move beyond bit 0 and are lost, and three zeros fill the highest positions. The result is 00010110.</title>
+  <style>
+    .bits-shift-right { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-right .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-right .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-right .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-right .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-right .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-right .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-right .middle { text-anchor: middle; }
+    .bits-shift-right .name { font-weight: bold; }
+    .bits-shift-right .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-right .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-right .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-right .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-right .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-right .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-right .tip { fill: #ef6c00; }
+    .bits-shift-right .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-right .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-right .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="114" y="12">7</text><text class="pos" x="142" y="12">6</text><text class="pos" x="170" y="12">5</text><text class="pos" x="198" y="12">4</text><text class="pos" x="226" y="12">3</text><text class="pos" x="254" y="12">2</text><text class="pos" x="282" y="12">1</text><text class="pos" x="310" y="12">0</text>
+  <text class="label" x="4" y="37">bits</text><text class="label" x="4" y="105">bits &gt;&gt; 3</text>
+  <rect class="pick" x="100" y="20" width="28" height="24"/><text class="bit" x="114" y="37">1</text><path class="move" d="M114.0 47L191.6 82.1"/><path class="tip" d="M198.0 85L190.2 85.3L193.1 78.9Z"/><rect class="pick" x="184" y="88" width="28" height="24"/><text class="bit" x="198" y="105">1</text>
+  <rect class="pick" x="128" y="20" width="28" height="24"/><text class="bit" x="142" y="37">0</text><path class="move" d="M142.0 47L219.6 82.1"/><path class="tip" d="M226.0 85L218.2 85.3L221.1 78.9Z"/><rect class="pick" x="212" y="88" width="28" height="24"/><text class="bit" x="226" y="105">0</text>
+  <rect class="pick" x="156" y="20" width="28" height="24"/><text class="bit" x="170" y="37">1</text><path class="move" d="M170.0 47L247.6 82.1"/><path class="tip" d="M254.0 85L246.2 85.3L249.1 78.9Z"/><rect class="pick" x="240" y="88" width="28" height="24"/><text class="bit" x="254" y="105">1</text>
+  <rect class="pick" x="184" y="20" width="28" height="24"/><text class="bit" x="198" y="37">1</text><path class="move" d="M198.0 47L275.6 82.1"/><path class="tip" d="M282.0 85L274.2 85.3L277.1 78.9Z"/><rect class="pick" x="268" y="88" width="28" height="24"/><text class="bit" x="282" y="105">1</text>
+  <rect class="pick" x="212" y="20" width="28" height="24"/><text class="bit" x="226" y="37">0</text><path class="move" d="M226.0 47L303.6 82.1"/><path class="tip" d="M310.0 85L302.2 85.3L305.1 78.9Z"/><rect class="pick" x="296" y="88" width="28" height="24"/><text class="bit" x="310" y="105">0</text>
+  <rect class="pick" x="240" y="20" width="28" height="24"/><text class="bit" x="254" y="37">0</text><path class="fade" d="M254.0 47L331.6 82.1"/><path class="fade-tip" d="M338.0 85L330.2 85.3L333.1 78.9Z"/><rect class="gone" x="324" y="88" width="28" height="24"/><text class="gone-bit" x="338" y="105">0</text><path class="cross" d="M348 91L328 109"/>
+  <rect class="pick" x="268" y="20" width="28" height="24"/><text class="bit" x="282" y="37">0</text><path class="fade" d="M282.0 47L359.6 82.1"/><path class="fade-tip" d="M366.0 85L358.2 85.3L361.1 78.9Z"/><rect class="gone" x="352" y="88" width="28" height="24"/><text class="gone-bit" x="366" y="105">0</text><path class="cross" d="M376 91L356 109"/>
+  <rect class="pick" x="296" y="20" width="28" height="24"/><text class="bit" x="310" y="37">1</text><path class="fade" d="M310.0 47L387.6 82.1"/><path class="fade-tip" d="M394.0 85L386.2 85.3L389.1 78.9Z"/><rect class="gone" x="380" y="88" width="28" height="24"/><text class="gone-bit" x="394" y="105">1</text><path class="cross" d="M404 91L384 109"/>
+  <rect class="new" x="100" y="88" width="28" height="24"/><text class="bit" x="114" y="105">0</text><rect class="new" x="128" y="88" width="28" height="24"/><text class="bit" x="142" y="105">0</text><rect class="new" x="156" y="88" width="28" height="24"/><text class="bit" x="170" y="105">0</text>
+  <path class="edge" d="M324 82V118"/>
+  <text class="middle" x="366" y="130">Lost</text><text class="middle" x="142" y="130">New zeros</text>
+</svg>
+
+</figure>
+
+<p>In this direction, the three <strong>lowest</strong> bits are lost, because there are no
+positions below bit 0. The three highest positions are filled with 0.</p>
+<h3 id="arithmetic-right-shift-keeping-the-sign"><strong>Arithmetic Right Shift:</strong> Keeping the sign</h3>
+<p>Signed types, such as <code>hal::i8</code>, can store negative numbers. The highest bit is
+the <strong>sign bit</strong>, which is 1 if the number is negative. <a href="#negative-numbers-twos-complement">Negative
+Numbers</a> explains this format.</p>
+<p>If a right shift filled the highest positions of a negative number with 0, the
+sign bit would become 0, and the number would become positive. For signed types,
+C++ therefore uses an <strong>arithmetic</strong> right shift, which fills them with copies
+of the sign bit. For example, <code>number</code> is a <code>hal::i8</code> with the value -80:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-shift-arithmetic-title" class="bits-shift-arithmetic">
+  <title id="bits-shift-arithmetic-title">An arithmetic shift of the signed number 10110000, which is -80, to the right by 3. Every bit moves three positions to the right. The three lowest bits are lost, and the highest positions are filled with copies of the sign bit, which is 1. The result is 11110110, which is -10.</title>
+  <style>
+    .bits-shift-arithmetic { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-arithmetic .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-arithmetic .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-arithmetic .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-arithmetic .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-arithmetic .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-arithmetic .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-arithmetic .middle { text-anchor: middle; }
+    .bits-shift-arithmetic .name { font-weight: bold; }
+    .bits-shift-arithmetic .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-arithmetic .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-arithmetic .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-arithmetic .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-arithmetic .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-arithmetic .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-arithmetic .tip { fill: #ef6c00; }
+    .bits-shift-arithmetic .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-arithmetic .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-arithmetic .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="114" y="12">7</text><text class="pos" x="142" y="12">6</text><text class="pos" x="170" y="12">5</text><text class="pos" x="198" y="12">4</text><text class="pos" x="226" y="12">3</text><text class="pos" x="254" y="12">2</text><text class="pos" x="282" y="12">1</text><text class="pos" x="310" y="12">0</text>
+  <text class="label" x="4" y="37">number</text><text class="label" x="4" y="105">number &gt;&gt; 3</text>
+  <rect class="sign" x="100" y="20" width="28" height="24"/><text class="bit" x="114" y="37">1</text><path class="move" d="M114.0 47L191.6 82.1"/><path class="tip" d="M198.0 85L190.2 85.3L193.1 78.9Z"/><rect class="sign" x="184" y="88" width="28" height="24"/><text class="bit" x="198" y="105">1</text>
+  <rect class="pick" x="128" y="20" width="28" height="24"/><text class="bit" x="142" y="37">0</text><path class="move" d="M142.0 47L219.6 82.1"/><path class="tip" d="M226.0 85L218.2 85.3L221.1 78.9Z"/><rect class="pick" x="212" y="88" width="28" height="24"/><text class="bit" x="226" y="105">0</text>
+  <rect class="pick" x="156" y="20" width="28" height="24"/><text class="bit" x="170" y="37">1</text><path class="move" d="M170.0 47L247.6 82.1"/><path class="tip" d="M254.0 85L246.2 85.3L249.1 78.9Z"/><rect class="pick" x="240" y="88" width="28" height="24"/><text class="bit" x="254" y="105">1</text>
+  <rect class="pick" x="184" y="20" width="28" height="24"/><text class="bit" x="198" y="37">1</text><path class="move" d="M198.0 47L275.6 82.1"/><path class="tip" d="M282.0 85L274.2 85.3L277.1 78.9Z"/><rect class="pick" x="268" y="88" width="28" height="24"/><text class="bit" x="282" y="105">1</text>
+  <rect class="pick" x="212" y="20" width="28" height="24"/><text class="bit" x="226" y="37">0</text><path class="move" d="M226.0 47L303.6 82.1"/><path class="tip" d="M310.0 85L302.2 85.3L305.1 78.9Z"/><rect class="pick" x="296" y="88" width="28" height="24"/><text class="bit" x="310" y="105">0</text>
+  <rect class="pick" x="240" y="20" width="28" height="24"/><text class="bit" x="254" y="37">0</text><path class="fade" d="M254.0 47L331.6 82.1"/><path class="fade-tip" d="M338.0 85L330.2 85.3L333.1 78.9Z"/><rect class="gone" x="324" y="88" width="28" height="24"/><text class="gone-bit" x="338" y="105">0</text><path class="cross" d="M348 91L328 109"/>
+  <rect class="pick" x="268" y="20" width="28" height="24"/><text class="bit" x="282" y="37">0</text><path class="fade" d="M282.0 47L359.6 82.1"/><path class="fade-tip" d="M366.0 85L358.2 85.3L361.1 78.9Z"/><rect class="gone" x="352" y="88" width="28" height="24"/><text class="gone-bit" x="366" y="105">0</text><path class="cross" d="M376 91L356 109"/>
+  <rect class="pick" x="296" y="20" width="28" height="24"/><text class="bit" x="310" y="37">0</text><path class="fade" d="M310.0 47L387.6 82.1"/><path class="fade-tip" d="M394.0 85L386.2 85.3L389.1 78.9Z"/><rect class="gone" x="380" y="88" width="28" height="24"/><text class="gone-bit" x="394" y="105">0</text><path class="cross" d="M404 91L384 109"/>
+  <rect class="sign" x="100" y="88" width="28" height="24"/><text class="bit" x="114" y="105">1</text><rect class="sign" x="128" y="88" width="28" height="24"/><text class="bit" x="142" y="105">1</text><rect class="sign" x="156" y="88" width="28" height="24"/><text class="bit" x="170" y="105">1</text>
+  <path class="edge" d="M324 82V118"/>
+  <text class="middle" x="366" y="130">Lost</text><text class="middle" x="142" y="130">Copies of the sign</text>
+</svg>
+
+</figure>
+
+<p>The result is -10, which is -80 divided by 8. Each position of a right shift
+divides the number by 2, so three positions divide it by 8. If there is a
+remainder, a shift rounds down, and a division rounds toward 0. For example,
+<code>-79 &gt;&gt; 3</code> is -10, but <code>-79 / 8</code> is -9.</p>
+<p>The type of the number determines how the empty positions are filled:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name of the shift</th>
+<th>Filled with</th>
+<th><code>0b1011'0000 &gt;&gt; 3</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsigned, such as <code>hal::u8</code></td>
+<td>Logical</td>
+<td>Zeros</td>
+<td>176 becomes 22</td>
+</tr>
+<tr>
+<td>Signed, such as <code>hal::i8</code></td>
+<td>Arithmetic</td>
+<td>Copies of the sign bit</td>
+<td>-80 becomes -10</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">without_sign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b1011'0000</span><span class="p">;</span><span class="w">  </span><span class="c1">// 176</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">i8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">with_sign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-80</span><span class="p">;</span><span class="w">             </span><span class="c1">// The same bits</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">logical</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">without_sign</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">    </span><span class="c1">// 22</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">arithmetic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">with_sign</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">    </span><span class="c1">// -10</span>
+</code></pre></div>
+<p>The lowest bits are lost in both cases. A positive signed number has a sign bit
+of 0, so its highest positions are filled with zeros.</p>
+<h3 id="lost-bits-why-shifting-back-doesnt-restore-them"><strong>Lost Bits:</strong> Why shifting back doesn't restore them</h3>
+<p>A bit that's shifted out isn't stored anywhere. If you shift the number back,
+the empty positions are filled with 0, and not with the original bits. In the
+following picture, the original bits are orange, and the new zeros are blue:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 222" role="img" aria-labelledby="bits-shift-back-title" class="bits-shift-back">
+  <title id="bits-shift-back-title">Shifting 10110001 to the left by 3 gives 10001000. The three highest bits, 101, are lost, and three zeros are added at the lowest positions. Shifting this back to the right by 3 gives 00010001. The five lowest bits are back at their original positions, and the three highest positions contain new zeros.</title>
+  <style>
+    .bits-shift-back { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-back .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-back .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-back .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-back .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-back .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-back .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-back .middle { text-anchor: middle; }
+    .bits-shift-back .name { font-weight: bold; }
+    .bits-shift-back .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-back .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-back .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-back .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-back .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-back .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-back .tip { fill: #ef6c00; }
+    .bits-shift-back .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-back .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-back .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="184" y="12">7</text><text class="pos" x="208" y="12">6</text><text class="pos" x="232" y="12">5</text><text class="pos" x="256" y="12">4</text><text class="pos" x="280" y="12">3</text><text class="pos" x="304" y="12">2</text><text class="pos" x="328" y="12">1</text><text class="pos" x="352" y="12">0</text>
+  <text class="label" x="4" y="37">bits</text>
+  <rect class="pick" x="172" y="20" width="24" height="24"/><text class="bit" x="184" y="37">1</text><rect class="pick" x="196" y="20" width="24" height="24"/><text class="bit" x="208" y="37">0</text><rect class="pick" x="220" y="20" width="24" height="24"/><text class="bit" x="232" y="37">1</text><rect class="pick" x="244" y="20" width="24" height="24"/><text class="bit" x="256" y="37">1</text><rect class="pick" x="268" y="20" width="24" height="24"/><text class="bit" x="280" y="37">0</text><rect class="pick" x="292" y="20" width="24" height="24"/><text class="bit" x="304" y="37">0</text><rect class="pick" x="316" y="20" width="24" height="24"/><text class="bit" x="328" y="37">0</text><rect class="pick" x="340" y="20" width="24" height="24"/><text class="bit" x="352" y="37">1</text><path class="fade" d="M184.0 47L118.0 85.5"/><path class="fade-tip" d="M112.0 89L116.3 82.4L119.8 88.5Z"/><rect class="gone" x="100" y="92" width="24" height="24"/><text class="gone-bit" x="112" y="109">1</text><path class="cross" d="M120 95L104 113"/><path class="fade" d="M208.0 47L142.0 85.5"/><path class="fade-tip" d="M136.0 89L140.3 82.4L143.8 88.5Z"/><rect class="gone" x="124" y="92" width="24" height="24"/><text class="gone-bit" x="136" y="109">0</text><path class="cross" d="M144 95L128 113"/><path class="fade" d="M232.0 47L166.0 85.5"/><path class="fade-tip" d="M160.0 89L164.3 82.4L167.8 88.5Z"/><rect class="gone" x="148" y="92" width="24" height="24"/><text class="gone-bit" x="160" y="109">1</text><path class="cross" d="M168 95L152 113"/><path class="move" d="M256.0 47L190.0 85.5"/><path class="tip" d="M184.0 89L188.3 82.4L191.8 88.5Z"/><path class="move" d="M280.0 47L214.0 85.5"/><path class="tip" d="M208.0 89L212.3 82.4L215.8 88.5Z"/><path class="move" d="M304.0 47L238.0 85.5"/><path class="tip" d="M232.0 89L236.3 82.4L239.8 88.5Z"/><path class="move" d="M328.0 47L262.0 85.5"/><path class="tip" d="M256.0 89L260.3 82.4L263.8 88.5Z"/><path class="move" d="M352.0 47L286.0 85.5"/><path class="tip" d="M280.0 89L284.3 82.4L287.8 88.5Z"/>
+  <rect class="pick" x="172" y="92" width="24" height="24"/><text class="bit" x="184" y="109">1</text><rect class="pick" x="196" y="92" width="24" height="24"/><text class="bit" x="208" y="109">0</text><rect class="pick" x="220" y="92" width="24" height="24"/><text class="bit" x="232" y="109">0</text><rect class="pick" x="244" y="92" width="24" height="24"/><text class="bit" x="256" y="109">0</text><rect class="pick" x="268" y="92" width="24" height="24"/><text class="bit" x="280" y="109">1</text><rect class="new" x="292" y="92" width="24" height="24"/><text class="bit" x="304" y="109">0</text><rect class="new" x="316" y="92" width="24" height="24"/><text class="bit" x="328" y="109">0</text><rect class="new" x="340" y="92" width="24" height="24"/><text class="bit" x="352" y="109">0</text><path class="edge" d="M172 87V121"/>
+  <text class="label" x="4" y="109">bits &lt;&lt; 3</text>
+  <path class="move" d="M184.0 119L250.0 157.5"/><path class="tip" d="M256.0 161L248.2 160.5L251.7 154.4Z"/><path class="move" d="M208.0 119L274.0 157.5"/><path class="tip" d="M280.0 161L272.2 160.5L275.7 154.4Z"/><path class="move" d="M232.0 119L298.0 157.5"/><path class="tip" d="M304.0 161L296.2 160.5L299.7 154.4Z"/><path class="move" d="M256.0 119L322.0 157.5"/><path class="tip" d="M328.0 161L320.2 160.5L323.7 154.4Z"/><path class="move" d="M280.0 119L346.0 157.5"/><path class="tip" d="M352.0 161L344.2 160.5L347.7 154.4Z"/><path class="fade" d="M304.0 119L370.0 157.5"/><path class="fade-tip" d="M376.0 161L368.2 160.5L371.7 154.4Z"/><rect class="gone" x="364" y="164" width="24" height="24"/><text class="gone-bit" x="376" y="181">0</text><path class="cross" d="M384 167L368 185"/><path class="fade" d="M328.0 119L394.0 157.5"/><path class="fade-tip" d="M400.0 161L392.2 160.5L395.7 154.4Z"/><rect class="gone" x="388" y="164" width="24" height="24"/><text class="gone-bit" x="400" y="181">0</text><path class="cross" d="M408 167L392 185"/><path class="fade" d="M352.0 119L418.0 157.5"/><path class="fade-tip" d="M424.0 161L416.2 160.5L419.7 154.4Z"/><rect class="gone" x="412" y="164" width="24" height="24"/><text class="gone-bit" x="424" y="181">0</text><path class="cross" d="M432 167L416 185"/>
+  <rect class="new" x="172" y="164" width="24" height="24"/><text class="bit" x="184" y="181">0</text><rect class="new" x="196" y="164" width="24" height="24"/><text class="bit" x="208" y="181">0</text><rect class="new" x="220" y="164" width="24" height="24"/><text class="bit" x="232" y="181">0</text><rect class="pick" x="244" y="164" width="24" height="24"/><text class="bit" x="256" y="181">1</text><rect class="pick" x="268" y="164" width="24" height="24"/><text class="bit" x="280" y="181">0</text><rect class="pick" x="292" y="164" width="24" height="24"/><text class="bit" x="304" y="181">0</text><rect class="pick" x="316" y="164" width="24" height="24"/><text class="bit" x="328" y="181">0</text><rect class="pick" x="340" y="164" width="24" height="24"/><text class="bit" x="352" y="181">1</text><path class="edge" d="M364 159V193"/>
+  <text class="label" x="4" y="181">left &gt;&gt; 3</text>
+  <rect class="pick" x="100" y="202" width="14" height="14"/><text x="120" y="214">Original bits</text><rect class="new" x="214" y="202" width="14" height="14"/><text x="234" y="214">New zeros</text><path class="cross" d="M326 203L314 215"/><text x="333" y="214">Lost</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mb">0b1011'0001</span><span class="p">;</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="o">&gt;</span><span class="p">(</span><span class="n">bits</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span><span class="w">  </span><span class="c1">// 0b1000'1000</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="o">&gt;</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span><span class="w">  </span><span class="c1">// 0b0001'0001</span>
+</code></pre></div>
+<p>The five lowest bits are back at their original positions, but the three highest
+ones are gone. If you need the original number later, keep it in its own
+variable, like <code>bits</code> in this example.</p>
+<p>Losing bits can also be useful. For example, a right shift removes the bits
+below a field, which is the first step in <a href="#reading-a-field-removing-the-other-bits">reading a
+field</a>.</p>
+<p>To keep the highest bits in a left shift, store the result in a larger type:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">wide</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">bits</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span><span class="w">  </span><span class="c1">// 0b101'1000'1000</span>
+</code></pre></div>
+<details class="question">
+<summary>When exactly are the bits lost?</summary>
+<p>C++ converts a <code>hal::u8</code> or a <code>hal::u16</code> to a 32-bit number before it
+shifts. In a left shift, the highest bits are therefore still there in the
+result, and they're lost when you store it in a <code>hal::u8</code>. This is why
+<code>wide</code> above contains all of them.</p>
+<p>A <code>hal::u32</code> isn't converted to a larger type, so bits that move beyond bit
+31 are lost immediately. In a right shift, the lowest bits are always lost
+immediately, regardless of the type.</p>
+</details>
+<h3 id="sign-extension-converting-a-signed-field"><strong>Sign Extension:</strong> Converting a signed field</h3>
+<p>Shifting left and back is also useful for signed numbers that have an unusual
+size. For example, many sensors and ADCs provide a signed 12-bit measurement in
+a 16-bit register. Its sign bit is bit 11, but the sign bit of a <code>hal::i16</code> is
+bit 15. Without a conversion, your program would read the measurement in the
+following picture as 2,854 instead of -1,242.</p>
+<p>Converting it is called <strong>sign extension</strong>. Shift the number to the left until
+its sign bit is the highest bit, and then use an arithmetic right shift to move
+it back:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 272" role="img" aria-labelledby="bits-sign-extend-title" class="bits-sign-extend">
+  <title id="bits-sign-extend-title">Extending the sign of a 12-bit number in a 16-bit variable. Shifting 0000101100100110 to the left by 4 moves the sign bit from bit 11 to bit 15 and adds four zeros at the lowest positions. An arithmetic shift to the right by 4 removes these zeros and fills the four highest positions with copies of the sign bit, which is 1. The result is 1111101100100110, which is -1,242.</title>
+  <style>
+    .bits-sign-extend { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-sign-extend .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-sign-extend .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-sign-extend .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-sign-extend .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-sign-extend .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-sign-extend .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-sign-extend .middle { text-anchor: middle; }
+    .bits-sign-extend .name { font-weight: bold; }
+    .bits-sign-extend .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-sign-extend .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-sign-extend .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-sign-extend .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-sign-extend .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-sign-extend .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-sign-extend .tip { fill: #ef6c00; }
+    .bits-sign-extend .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-sign-extend .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-sign-extend .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="pos" x="85" y="30">15</text><text class="pos" x="103" y="30">14</text><text class="pos" x="121" y="30">13</text><text class="pos" x="139" y="30">12</text><text class="pos" x="157" y="30">11</text><text class="pos" x="175" y="30">10</text><text class="pos" x="193" y="30">9</text><text class="pos" x="211" y="30">8</text><text class="pos" x="229" y="30">7</text><text class="pos" x="247" y="30">6</text><text class="pos" x="265" y="30">5</text><text class="pos" x="283" y="30">4</text><text class="pos" x="301" y="30">3</text><text class="pos" x="319" y="30">2</text><text class="pos" x="337" y="30">1</text><text class="pos" x="355" y="30">0</text>
+  <text class="label" x="4" y="14">raw</text>
+  <rect class="cell" x="76" y="38" width="18" height="24"/><text class="bit" x="85" y="55">0</text><rect class="cell" x="94" y="38" width="18" height="24"/><text class="bit" x="103" y="55">0</text><rect class="cell" x="112" y="38" width="18" height="24"/><text class="bit" x="121" y="55">0</text><rect class="cell" x="130" y="38" width="18" height="24"/><text class="bit" x="139" y="55">0</text><rect class="sign" x="148" y="38" width="18" height="24"/><text class="bit" x="157" y="55">1</text><rect class="pick" x="166" y="38" width="18" height="24"/><text class="bit" x="175" y="55">0</text><rect class="pick" x="184" y="38" width="18" height="24"/><text class="bit" x="193" y="55">1</text><rect class="pick" x="202" y="38" width="18" height="24"/><text class="bit" x="211" y="55">1</text><rect class="pick" x="220" y="38" width="18" height="24"/><text class="bit" x="229" y="55">0</text><rect class="pick" x="238" y="38" width="18" height="24"/><text class="bit" x="247" y="55">0</text><rect class="pick" x="256" y="38" width="18" height="24"/><text class="bit" x="265" y="55">1</text><rect class="pick" x="274" y="38" width="18" height="24"/><text class="bit" x="283" y="55">0</text><rect class="pick" x="292" y="38" width="18" height="24"/><text class="bit" x="301" y="55">0</text><rect class="pick" x="310" y="38" width="18" height="24"/><text class="bit" x="319" y="55">1</text><rect class="pick" x="328" y="38" width="18" height="24"/><text class="bit" x="337" y="55">1</text><rect class="pick" x="346" y="38" width="18" height="24"/><text class="bit" x="355" y="55">0</text><path class="fade" d="M85.0 65L19.1 101.6"/><path class="fade-tip" d="M13.0 105L17.4 98.5L20.8 104.7Z"/><rect class="gone" x="4" y="126" width="18" height="24"/><text class="gone-bit" x="13" y="143">0</text><path class="cross" d="M18 129L8 147"/><path class="fade" d="M103.0 65L37.1 101.6"/><path class="fade-tip" d="M31.0 105L35.4 98.5L38.8 104.7Z"/><rect class="gone" x="22" y="126" width="18" height="24"/><text class="gone-bit" x="31" y="143">0</text><path class="cross" d="M36 129L26 147"/><path class="fade" d="M121.0 65L55.1 101.6"/><path class="fade-tip" d="M49.0 105L53.4 98.5L56.8 104.7Z"/><rect class="gone" x="40" y="126" width="18" height="24"/><text class="gone-bit" x="49" y="143">0</text><path class="cross" d="M54 129L44 147"/><path class="fade" d="M139.0 65L73.1 101.6"/><path class="fade-tip" d="M67.0 105L71.4 98.5L74.8 104.7Z"/><rect class="gone" x="58" y="126" width="18" height="24"/><text class="gone-bit" x="67" y="143">0</text><path class="cross" d="M72 129L62 147"/><path class="move" d="M157.0 65L91.1 101.6"/><path class="tip" d="M85.0 105L89.4 98.5L92.8 104.7Z"/><path class="move" d="M175.0 65L109.1 101.6"/><path class="tip" d="M103.0 105L107.4 98.5L110.8 104.7Z"/><path class="move" d="M193.0 65L127.1 101.6"/><path class="tip" d="M121.0 105L125.4 98.5L128.8 104.7Z"/><path class="move" d="M211.0 65L145.1 101.6"/><path class="tip" d="M139.0 105L143.4 98.5L146.8 104.7Z"/><path class="move" d="M229.0 65L163.1 101.6"/><path class="tip" d="M157.0 105L161.4 98.5L164.8 104.7Z"/><path class="move" d="M247.0 65L181.1 101.6"/><path class="tip" d="M175.0 105L179.4 98.5L182.8 104.7Z"/><path class="move" d="M265.0 65L199.1 101.6"/><path class="tip" d="M193.0 105L197.4 98.5L200.8 104.7Z"/><path class="move" d="M283.0 65L217.1 101.6"/><path class="tip" d="M211.0 105L215.4 98.5L218.8 104.7Z"/><path class="move" d="M301.0 65L235.1 101.6"/><path class="tip" d="M229.0 105L233.4 98.5L236.8 104.7Z"/><path class="move" d="M319.0 65L253.1 101.6"/><path class="tip" d="M247.0 105L251.4 98.5L254.8 104.7Z"/><path class="move" d="M337.0 65L271.1 101.6"/><path class="tip" d="M265.0 105L269.4 98.5L272.8 104.7Z"/><path class="move" d="M355.0 65L289.1 101.6"/><path class="tip" d="M283.0 105L287.4 98.5L290.8 104.7Z"/>
+  <rect class="sign" x="76" y="126" width="18" height="24"/><text class="bit" x="85" y="143">1</text><rect class="pick" x="94" y="126" width="18" height="24"/><text class="bit" x="103" y="143">0</text><rect class="pick" x="112" y="126" width="18" height="24"/><text class="bit" x="121" y="143">1</text><rect class="pick" x="130" y="126" width="18" height="24"/><text class="bit" x="139" y="143">1</text><rect class="pick" x="148" y="126" width="18" height="24"/><text class="bit" x="157" y="143">0</text><rect class="pick" x="166" y="126" width="18" height="24"/><text class="bit" x="175" y="143">0</text><rect class="pick" x="184" y="126" width="18" height="24"/><text class="bit" x="193" y="143">1</text><rect class="pick" x="202" y="126" width="18" height="24"/><text class="bit" x="211" y="143">0</text><rect class="pick" x="220" y="126" width="18" height="24"/><text class="bit" x="229" y="143">0</text><rect class="pick" x="238" y="126" width="18" height="24"/><text class="bit" x="247" y="143">1</text><rect class="pick" x="256" y="126" width="18" height="24"/><text class="bit" x="265" y="143">1</text><rect class="pick" x="274" y="126" width="18" height="24"/><text class="bit" x="283" y="143">0</text><rect class="new" x="292" y="126" width="18" height="24"/><text class="bit" x="301" y="143">0</text><rect class="new" x="310" y="126" width="18" height="24"/><text class="bit" x="319" y="143">0</text><rect class="new" x="328" y="126" width="18" height="24"/><text class="bit" x="337" y="143">0</text><rect class="new" x="346" y="126" width="18" height="24"/><text class="bit" x="355" y="143">0</text><path class="edge" d="M76 121V155"/>
+  <text class="label" x="4" y="119">top = raw &lt;&lt; 4</text>
+  <path class="move" d="M85.0 153L150.9 189.6"/><path class="tip" d="M157.0 193L149.2 192.7L152.6 186.5Z"/><path class="move" d="M103.0 153L168.9 189.6"/><path class="tip" d="M175.0 193L167.2 192.7L170.6 186.5Z"/><path class="move" d="M121.0 153L186.9 189.6"/><path class="tip" d="M193.0 193L185.2 192.7L188.6 186.5Z"/><path class="move" d="M139.0 153L204.9 189.6"/><path class="tip" d="M211.0 193L203.2 192.7L206.6 186.5Z"/><path class="move" d="M157.0 153L222.9 189.6"/><path class="tip" d="M229.0 193L221.2 192.7L224.6 186.5Z"/><path class="move" d="M175.0 153L240.9 189.6"/><path class="tip" d="M247.0 193L239.2 192.7L242.6 186.5Z"/><path class="move" d="M193.0 153L258.9 189.6"/><path class="tip" d="M265.0 193L257.2 192.7L260.6 186.5Z"/><path class="move" d="M211.0 153L276.9 189.6"/><path class="tip" d="M283.0 193L275.2 192.7L278.6 186.5Z"/><path class="move" d="M229.0 153L294.9 189.6"/><path class="tip" d="M301.0 193L293.2 192.7L296.6 186.5Z"/><path class="move" d="M247.0 153L312.9 189.6"/><path class="tip" d="M319.0 193L311.2 192.7L314.6 186.5Z"/><path class="move" d="M265.0 153L330.9 189.6"/><path class="tip" d="M337.0 193L329.2 192.7L332.6 186.5Z"/><path class="move" d="M283.0 153L348.9 189.6"/><path class="tip" d="M355.0 193L347.2 192.7L350.6 186.5Z"/><path class="fade" d="M301.0 153L366.9 189.6"/><path class="fade-tip" d="M373.0 193L365.2 192.7L368.6 186.5Z"/><rect class="gone" x="364" y="214" width="18" height="24"/><text class="gone-bit" x="373" y="231">0</text><path class="cross" d="M378 217L368 235"/><path class="fade" d="M319.0 153L384.9 189.6"/><path class="fade-tip" d="M391.0 193L383.2 192.7L386.6 186.5Z"/><rect class="gone" x="382" y="214" width="18" height="24"/><text class="gone-bit" x="391" y="231">0</text><path class="cross" d="M396 217L386 235"/><path class="fade" d="M337.0 153L402.9 189.6"/><path class="fade-tip" d="M409.0 193L401.2 192.7L404.6 186.5Z"/><rect class="gone" x="400" y="214" width="18" height="24"/><text class="gone-bit" x="409" y="231">0</text><path class="cross" d="M414 217L404 235"/><path class="fade" d="M355.0 153L420.9 189.6"/><path class="fade-tip" d="M427.0 193L419.2 192.7L422.6 186.5Z"/><rect class="gone" x="418" y="214" width="18" height="24"/><text class="gone-bit" x="427" y="231">0</text><path class="cross" d="M432 217L422 235"/>
+  <rect class="sign" x="76" y="214" width="18" height="24"/><text class="bit" x="85" y="231">1</text><rect class="sign" x="94" y="214" width="18" height="24"/><text class="bit" x="103" y="231">1</text><rect class="sign" x="112" y="214" width="18" height="24"/><text class="bit" x="121" y="231">1</text><rect class="sign" x="130" y="214" width="18" height="24"/><text class="bit" x="139" y="231">1</text><rect class="sign" x="148" y="214" width="18" height="24"/><text class="bit" x="157" y="231">1</text><rect class="pick" x="166" y="214" width="18" height="24"/><text class="bit" x="175" y="231">0</text><rect class="pick" x="184" y="214" width="18" height="24"/><text class="bit" x="193" y="231">1</text><rect class="pick" x="202" y="214" width="18" height="24"/><text class="bit" x="211" y="231">1</text><rect class="pick" x="220" y="214" width="18" height="24"/><text class="bit" x="229" y="231">0</text><rect class="pick" x="238" y="214" width="18" height="24"/><text class="bit" x="247" y="231">0</text><rect class="pick" x="256" y="214" width="18" height="24"/><text class="bit" x="265" y="231">1</text><rect class="pick" x="274" y="214" width="18" height="24"/><text class="bit" x="283" y="231">0</text><rect class="pick" x="292" y="214" width="18" height="24"/><text class="bit" x="301" y="231">0</text><rect class="pick" x="310" y="214" width="18" height="24"/><text class="bit" x="319" y="231">1</text><rect class="pick" x="328" y="214" width="18" height="24"/><text class="bit" x="337" y="231">1</text><rect class="pick" x="346" y="214" width="18" height="24"/><text class="bit" x="355" y="231">0</text><path class="edge" d="M364 209V243"/>
+  <text class="label" x="4" y="207">top &gt;&gt; 4, which is -1,242</text>
+  <rect class="sign" x="60" y="252" width="14" height="14"/><text x="80" y="264">Sign bit and its copies</text><rect class="new" x="238" y="252" width="14" height="14"/><text x="258" y="264">New zeros</text><path class="cross" d="M350 253L338 265"/><text x="357" y="264">Lost</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">raw</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">measurement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">top</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w">  </span><span class="c1">// -1,242</span>
+</code></pre></div>
+<p>The type of <code>top</code> has to be signed. Otherwise, the right shift would fill the
+highest positions with zeros.</p>
+<p>This also works for a signed field in the middle of a register. The left shift
+removes the bits above the field, and the right shift removes the bits below it,
+so you don't need a mask.</p>
+<p><code>hal::sign_extend()</code> does the same, and is easier to read:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">measurement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">sign_extend</span><span class="o">&lt;</span><span class="mi">12</span><span class="o">&gt;</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span><span class="w">  </span><span class="c1">// -1,242</span>
+</code></pre></div>
+<p>This is the fastest way to convert the number, because it only takes two shifts,
+and no comparison. Some processors, such as the Cortex-M3, can even do both in a
+single instruction, and the compiler uses it automatically.</p>
+<h3 id="creating-a-mask-shifting-a-single-bit"><strong>Creating a Mask:</strong> Shifting a single bit</h3>
+<p>A shift can create a mask from the position of a bit. <code>1U</code> is a number in which
+only bit 0 is 1, so <code>1U &lt;&lt; 5</code> has a 1 only at bit 5:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-shift-mask-title" class="bits-shift-mask">
+  <title id="bits-shift-mask-title">Shifting 00000001 to the left by 5. Every bit moves five positions to the left, so the 1 moves from bit 0 to bit 5. Five zeros move to bits 8 to 12, and five new zeros fill the lowest positions.</title>
+  <style>
+    .bits-shift-mask { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-shift-mask .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-shift-mask .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-mask .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-shift-mask .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-mask .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-shift-mask .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-shift-mask .middle { text-anchor: middle; }
+    .bits-shift-mask .name { font-weight: bold; }
+    .bits-shift-mask .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-shift-mask .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-shift-mask .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-shift-mask .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-shift-mask .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-shift-mask .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-shift-mask .tip { fill: #ef6c00; }
+    .bits-shift-mask .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-shift-mask .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-shift-mask .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="220" y="12">7</text><text class="pos" x="246" y="12">6</text><text class="pos" x="270" y="12">5</text><text class="pos" x="296" y="12">4</text><text class="pos" x="320" y="12">3</text><text class="pos" x="346" y="12">2</text><text class="pos" x="370" y="12">1</text><text class="pos" x="396" y="12">0</text>
+  <text class="label" x="4" y="37">1U</text><text class="label" x="4" y="105">1U &lt;&lt; 5</text>
+  <rect class="pick" x="208" y="20" width="25" height="24"/><text class="bit" x="220" y="37">0</text><path class="fade" d="M220.5 47L102.2 83.0"/><path class="fade-tip" d="M95.5 85L101.2 79.6L103.2 86.3Z"/><rect class="gone" x="83" y="88" width="25" height="24"/><text class="gone-bit" x="96" y="105">0</text>
+  <rect class="pick" x="233" y="20" width="25" height="24"/><text class="bit" x="246" y="37">0</text><path class="fade" d="M245.5 47L127.2 83.0"/><path class="fade-tip" d="M120.5 85L126.2 79.6L128.2 86.3Z"/><rect class="gone" x="108" y="88" width="25" height="24"/><text class="gone-bit" x="120" y="105">0</text>
+  <rect class="pick" x="258" y="20" width="25" height="24"/><text class="bit" x="270" y="37">0</text><path class="fade" d="M270.5 47L152.2 83.0"/><path class="fade-tip" d="M145.5 85L151.2 79.6L153.2 86.3Z"/><rect class="gone" x="133" y="88" width="25" height="24"/><text class="gone-bit" x="146" y="105">0</text>
+  <rect class="pick" x="283" y="20" width="25" height="24"/><text class="bit" x="296" y="37">0</text><path class="fade" d="M295.5 47L177.2 83.0"/><path class="fade-tip" d="M170.5 85L176.2 79.6L178.2 86.3Z"/><rect class="gone" x="158" y="88" width="25" height="24"/><text class="gone-bit" x="170" y="105">0</text>
+  <rect class="pick" x="308" y="20" width="25" height="24"/><text class="bit" x="320" y="37">0</text><path class="fade" d="M320.5 47L202.2 83.0"/><path class="fade-tip" d="M195.5 85L201.2 79.6L203.2 86.3Z"/><rect class="gone" x="183" y="88" width="25" height="24"/><text class="gone-bit" x="196" y="105">0</text>
+  <rect class="pick" x="333" y="20" width="25" height="24"/><text class="bit" x="346" y="37">0</text><path class="move" d="M345.5 47L227.2 83.0"/><path class="tip" d="M220.5 85L226.2 79.6L228.2 86.3Z"/><rect class="pick" x="208" y="88" width="25" height="24"/><text class="bit" x="220" y="105">0</text>
+  <rect class="pick" x="358" y="20" width="25" height="24"/><text class="bit" x="370" y="37">0</text><path class="move" d="M370.5 47L252.2 83.0"/><path class="tip" d="M245.5 85L251.2 79.6L253.2 86.3Z"/><rect class="pick" x="233" y="88" width="25" height="24"/><text class="bit" x="246" y="105">0</text>
+  <rect class="pick" x="383" y="20" width="25" height="24"/><text class="bit" x="396" y="37">1</text><path class="move" d="M395.5 47L277.2 83.0"/><path class="tip" d="M270.5 85L276.2 79.6L278.2 86.3Z"/><rect class="pick" x="258" y="88" width="25" height="24"/><text class="bit" x="270" y="105">1</text>
+  <rect class="new" x="283" y="88" width="25" height="24"/><text class="bit" x="296" y="105">0</text><rect class="new" x="308" y="88" width="25" height="24"/><text class="bit" x="320" y="105">0</text><rect class="new" x="333" y="88" width="25" height="24"/><text class="bit" x="346" y="105">0</text><rect class="new" x="358" y="88" width="25" height="24"/><text class="bit" x="370" y="105">0</text><rect class="new" x="383" y="88" width="25" height="24"/><text class="bit" x="396" y="105">0</text>
+  <path class="edge" d="M208 82V118"/>
+  <text class="middle" x="146" y="130">Bits 8 to 12</text><text class="middle" x="346" y="130">New zeros</text>
+</svg>
+
+</figure>
+
+<p><code>1U</code> has 32 bits, so the bits that move beyond bit 7 aren't lost here. They're
+all 0.</p>
+<p>The result is the same as <code>0b0010'0000</code>, but it's easier to read if the
+datasheet lists the position of a bit:</p>
+<div class="highlight"><pre><span></span><code><span class="n">leds</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="mi">1U</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">     </span><span class="c1">// Turns on LED 5</span>
+<span class="n">leds</span><span class="w"> </span><span class="o">&amp;=</span><span class="w"> </span><span class="o">~</span><span class="p">(</span><span class="mi">1U</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">  </span><span class="c1">// Turns off LED 5</span>
+</code></pre></div>
+<p><code>leds |= mask</code> is a shorter way to write <code>leds = leds | mask</code>. The same works
+for <code>&amp;=</code> and <code>^=</code>.</p>
+<h2 id="fields-several-bits-at-once">🧩 <strong>Fields:</strong> Several bits at once</h2>
+<p>A field that has several bits contains a number. For example, bits 5 and 4 of
+the LIS3DH's <code>CTRL_REG4</code> register select the range of its measurements. In the
+following examples, the register has the value <code>0b1010'1000</code>, so the field
+contains <code>0b10</code>, which is 2 and selects a range of ±8 g.</p>
+<h3 id="reading-a-field-removing-the-other-bits"><strong>Reading a Field:</strong> Removing the other bits</h3>
+<p>Reading a field takes two steps, and each one removes the bits on one side of
+it. First, shift the register to the right until the field starts at bit 0. The
+bits below the field are lost:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" role="img" aria-labelledby="bits-field-shift-title" class="bits-field-shift">
+  <title id="bits-field-shift-title">Shifting 10101000 to the right by 4. The field in bits 5 and 4 moves to bits 1 and 0. The four bits below the field, 1000, are lost, and four zeros fill the highest positions. The result is 00001010.</title>
+  <style>
+    .bits-field-shift { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-field-shift .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-field-shift .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-shift .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-field-shift .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-shift .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-field-shift .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-field-shift .middle { text-anchor: middle; }
+    .bits-field-shift .name { font-weight: bold; }
+    .bits-field-shift .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-field-shift .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-field-shift .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-field-shift .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-shift .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-field-shift .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-shift .tip { fill: #ef6c00; }
+    .bits-field-shift .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-field-shift .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-field-shift .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="144" y="12">7</text><text class="pos" x="166" y="12">6</text><text class="pos" x="190" y="12">5</text><text class="pos" x="212" y="12">4</text><text class="pos" x="236" y="12">3</text><text class="pos" x="258" y="12">2</text><text class="pos" x="282" y="12">1</text><text class="pos" x="304" y="12">0</text>
+  <text class="label" x="4" y="37">ctrl_reg4</text><text class="label" x="4" y="105">ctrl_reg4 &gt;&gt; 4</text>
+  <rect class="cell" x="132" y="20" width="23" height="24"/><text class="bit" x="144" y="37">1</text><path class="move" d="M143.5 47L229.0 82.3"/><path class="tip" d="M235.5 85L227.7 85.6L230.4 79.1Z"/><rect class="cell" x="224" y="88" width="23" height="24"/><text class="bit" x="236" y="105">1</text>
+  <rect class="cell" x="155" y="20" width="23" height="24"/><text class="bit" x="166" y="37">0</text><path class="move" d="M166.5 47L252.0 82.3"/><path class="tip" d="M258.5 85L250.7 85.6L253.4 79.1Z"/><rect class="cell" x="247" y="88" width="23" height="24"/><text class="bit" x="258" y="105">0</text>
+  <rect class="pick" x="178" y="20" width="23" height="24"/><text class="bit" x="190" y="37">1</text><path class="move" d="M189.5 47L275.0 82.3"/><path class="tip" d="M281.5 85L273.7 85.6L276.4 79.1Z"/><rect class="pick" x="270" y="88" width="23" height="24"/><text class="bit" x="282" y="105">1</text>
+  <rect class="pick" x="201" y="20" width="23" height="24"/><text class="bit" x="212" y="37">0</text><path class="move" d="M212.5 47L298.0 82.3"/><path class="tip" d="M304.5 85L296.7 85.6L299.4 79.1Z"/><rect class="pick" x="293" y="88" width="23" height="24"/><text class="bit" x="304" y="105">0</text>
+  <rect class="cell" x="224" y="20" width="23" height="24"/><text class="bit" x="236" y="37">1</text><path class="fade" d="M235.5 47L321.0 82.3"/><path class="fade-tip" d="M327.5 85L319.7 85.6L322.4 79.1Z"/><rect class="gone" x="316" y="88" width="23" height="24"/><text class="gone-bit" x="328" y="105">1</text><path class="cross" d="M335 91L320 109"/>
+  <rect class="cell" x="247" y="20" width="23" height="24"/><text class="bit" x="258" y="37">0</text><path class="fade" d="M258.5 47L344.0 82.3"/><path class="fade-tip" d="M350.5 85L342.7 85.6L345.4 79.1Z"/><rect class="gone" x="339" y="88" width="23" height="24"/><text class="gone-bit" x="350" y="105">0</text><path class="cross" d="M358 91L343 109"/>
+  <rect class="cell" x="270" y="20" width="23" height="24"/><text class="bit" x="282" y="37">0</text><path class="fade" d="M281.5 47L367.0 82.3"/><path class="fade-tip" d="M373.5 85L365.7 85.6L368.4 79.1Z"/><rect class="gone" x="362" y="88" width="23" height="24"/><text class="gone-bit" x="374" y="105">0</text><path class="cross" d="M381 91L366 109"/>
+  <rect class="cell" x="293" y="20" width="23" height="24"/><text class="bit" x="304" y="37">0</text><path class="fade" d="M304.5 47L390.0 82.3"/><path class="fade-tip" d="M396.5 85L388.7 85.6L391.4 79.1Z"/><rect class="gone" x="385" y="88" width="23" height="24"/><text class="gone-bit" x="396" y="105">0</text><path class="cross" d="M404 91L389 109"/>
+  <rect class="new" x="132" y="88" width="23" height="24"/><text class="bit" x="144" y="105">0</text><rect class="new" x="155" y="88" width="23" height="24"/><text class="bit" x="166" y="105">0</text><rect class="new" x="178" y="88" width="23" height="24"/><text class="bit" x="190" y="105">0</text><rect class="new" x="201" y="88" width="23" height="24"/><text class="bit" x="212" y="105">0</text>
+  <path class="edge" d="M316 82V118"/>
+  <text class="middle" x="362" y="130">Lost</text><text class="middle" x="178" y="130">New zeros</text>
+</svg>
+
+</figure>
+
+<p>Then use a mask to remove the bits above the field. The mask has a 1 for each
+bit of the field, so <code>0b11</code> keeps the lowest two bits and clears the others:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 122" role="img" aria-labelledby="bits-field-mask-title" class="bits-field-mask">
+  <title id="bits-field-mask-title">The AND of 00001010 and 00000011. The mask removes bits 7 to 2 and keeps bits 1 and 0. The result is 00000010, which is 2.</title>
+  <style>
+    .bits-field-mask { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-field-mask .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-field-mask .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-mask .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-field-mask .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-mask .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-field-mask .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-field-mask .middle { text-anchor: middle; }
+    .bits-field-mask .name { font-weight: bold; }
+    .bits-field-mask .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-field-mask .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-field-mask .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-field-mask .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-mask .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-field-mask .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-mask .tip { fill: #ef6c00; }
+    .bits-field-mask .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-field-mask .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-field-mask .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">ctrl_reg4 &gt;&gt; 4</text>
+  <rect class="gone" x="176" y="20" width="30" height="24"/><text class="gone-bit" x="191" y="37">0</text><path class="cross" d="M201 23L181 41"/><rect class="gone" x="206" y="20" width="30" height="24"/><text class="gone-bit" x="221" y="37">0</text><path class="cross" d="M231 23L211 41"/><rect class="gone" x="236" y="20" width="30" height="24"/><text class="gone-bit" x="251" y="37">0</text><path class="cross" d="M261 23L241 41"/><rect class="gone" x="266" y="20" width="30" height="24"/><text class="gone-bit" x="281" y="37">0</text><path class="cross" d="M291 23L271 41"/><rect class="gone" x="296" y="20" width="30" height="24"/><text class="gone-bit" x="311" y="37">1</text><path class="cross" d="M321 23L301 41"/><rect class="gone" x="326" y="20" width="30" height="24"/><text class="gone-bit" x="341" y="37">0</text><path class="cross" d="M351 23L331 41"/><rect class="pick" x="356" y="20" width="30" height="24"/><text class="bit" x="371" y="37">1</text><rect class="pick" x="386" y="20" width="30" height="24"/><text class="bit" x="401" y="37">0</text>
+  <text class="label" x="4" y="69">&amp; 0b11</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><text class="bit" x="191" y="69">0</text><rect class="cell" x="206" y="52" width="30" height="24"/><text class="bit" x="221" y="69">0</text><rect class="cell" x="236" y="52" width="30" height="24"/><text class="bit" x="251" y="69">0</text><rect class="cell" x="266" y="52" width="30" height="24"/><text class="bit" x="281" y="69">0</text><rect class="cell" x="296" y="52" width="30" height="24"/><text class="bit" x="311" y="69">0</text><rect class="cell" x="326" y="52" width="30" height="24"/><text class="bit" x="341" y="69">0</text><rect class="pick" x="356" y="52" width="30" height="24"/><text class="bit" x="371" y="69">1</text><rect class="pick" x="386" y="52" width="30" height="24"/><text class="bit" x="401" y="69">1</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="label" x="4" y="109">range: 2</text>
+  <rect class="new" x="176" y="92" width="30" height="24"/><text class="bit" x="191" y="109">0</text><rect class="new" x="206" y="92" width="30" height="24"/><text class="bit" x="221" y="109">0</text><rect class="new" x="236" y="92" width="30" height="24"/><text class="bit" x="251" y="109">0</text><rect class="new" x="266" y="92" width="30" height="24"/><text class="bit" x="281" y="109">0</text><rect class="new" x="296" y="92" width="30" height="24"/><text class="bit" x="311" y="109">0</text><rect class="new" x="326" y="92" width="30" height="24"/><text class="bit" x="341" y="109">0</text><rect class="pick" x="356" y="92" width="30" height="24"/><text class="bit" x="371" y="109">1</text><rect class="pick" x="386" y="92" width="30" height="24"/><text class="bit" x="401" y="109">0</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ctrl_reg4</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mb">0b11</span><span class="p">;</span><span class="w">  </span><span class="c1">// 2</span>
+</code></pre></div>
+<p>The variable <code>ctrl_reg4</code> still contains all of the bits, because the result is
+stored in a different variable.</p>
+<h3 id="changing-a-field-replacing-the-old-bits"><strong>Changing a Field:</strong> Replacing the old bits</h3>
+<p>To change a field, remove its old bits first, and then insert the new ones. This
+changes the range to <code>0b01</code>, which is ±4 g, and keeps the other settings:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 194" role="img" aria-labelledby="bits-field-change-title" class="bits-field-change">
+  <title id="bits-field-change-title">Changing bits 5 and 4 of 10101000 from 10 to 01. The AND with 11001111 removes the old bits, which gives 10001000. The OR with 00010000 inserts the new ones, which gives 10011000.</title>
+  <style>
+    .bits-field-change { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .bits-field-change .cell { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .bits-field-change .pick { fill: #ef6c00; fill-opacity: 0.25; stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-change .bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; text-anchor: middle; }
+    .bits-field-change .pos { font-size: 11px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-change .label { font-family: var(--md-code-font-family, monospace); font-size: 13px; }
+    .bits-field-change .line { stroke: var(--md-default-fg-color, #222); stroke-width: 1.5; }
+    .bits-field-change .middle { text-anchor: middle; }
+    .bits-field-change .name { font-weight: bold; }
+    .bits-field-change .new { fill: #0097a7; fill-opacity: 0.2; stroke: #0097a7; stroke-width: 1.5; }
+    .bits-field-change .sign { fill: #8e24aa; fill-opacity: 0.25; stroke: #ab47bc; stroke-width: 1.5; }
+    .bits-field-change .gone { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bits-field-change .gone-bit { font-family: var(--md-code-font-family, monospace); font-size: 15px; fill: var(--md-default-fg-color--light, #777); text-anchor: middle; }
+    .bits-field-change .cross { stroke: #e53935; stroke-width: 2; }
+    .bits-field-change .move { stroke: #ef6c00; stroke-width: 1.5; }
+    .bits-field-change .tip { fill: #ef6c00; }
+    .bits-field-change .fade { stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .bits-field-change .fade-tip { fill: var(--md-default-fg-color--light, #777); }
+    .bits-field-change .edge { stroke: var(--md-default-fg-color, #222); stroke-width: 2.5; }
+  </style>
+  <text class="name" x="4" y="12">Bit</text><text class="pos" x="191" y="12">7</text><text class="pos" x="221" y="12">6</text><text class="pos" x="251" y="12">5</text><text class="pos" x="281" y="12">4</text><text class="pos" x="311" y="12">3</text><text class="pos" x="341" y="12">2</text><text class="pos" x="371" y="12">1</text><text class="pos" x="401" y="12">0</text>
+  <text class="label" x="4" y="37">ctrl_reg4</text>
+  <rect class="cell" x="176" y="20" width="30" height="24"/><text class="bit" x="191" y="37">1</text><rect class="cell" x="206" y="20" width="30" height="24"/><text class="bit" x="221" y="37">0</text><rect class="gone" x="236" y="20" width="30" height="24"/><text class="gone-bit" x="251" y="37">1</text><path class="cross" d="M261 23L241 41"/><rect class="gone" x="266" y="20" width="30" height="24"/><text class="gone-bit" x="281" y="37">0</text><path class="cross" d="M291 23L271 41"/><rect class="cell" x="296" y="20" width="30" height="24"/><text class="bit" x="311" y="37">1</text><rect class="cell" x="326" y="20" width="30" height="24"/><text class="bit" x="341" y="37">0</text><rect class="cell" x="356" y="20" width="30" height="24"/><text class="bit" x="371" y="37">0</text><rect class="cell" x="386" y="20" width="30" height="24"/><text class="bit" x="401" y="37">0</text>
+  <text class="label" x="4" y="69">&amp; ~0b0011'0000</text>
+  <rect class="cell" x="176" y="52" width="30" height="24"/><text class="bit" x="191" y="69">1</text><rect class="cell" x="206" y="52" width="30" height="24"/><text class="bit" x="221" y="69">1</text><rect class="pick" x="236" y="52" width="30" height="24"/><text class="bit" x="251" y="69">0</text><rect class="pick" x="266" y="52" width="30" height="24"/><text class="bit" x="281" y="69">0</text><rect class="cell" x="296" y="52" width="30" height="24"/><text class="bit" x="311" y="69">1</text><rect class="cell" x="326" y="52" width="30" height="24"/><text class="bit" x="341" y="69">1</text><rect class="cell" x="356" y="52" width="30" height="24"/><text class="bit" x="371" y="69">1</text><rect class="cell" x="386" y="52" width="30" height="24"/><text class="bit" x="401" y="69">1</text>
+  <path class="line" d="M4 84H416"/>
+  <text class="name" x="4" y="109">Field cleared</text>
+  <rect class="cell" x="176" y="92" width="30" height="24"/><text class="bit" x="191" y="109">1</text><rect class="cell" x="206" y="92" width="30" height="24"/><text class="bit" x="221" y="109">0</text><rect class="new" x="236" y="92" width="30" height="24"/><text class="bit" x="251" y="109">0</text><rect class="new" x="266" y="92" width="30" height="24"/><text class="bit" x="281" y="109">0</text><rect class="cell" x="296" y="92" width="30" height="24"/><text class="bit" x="311" y="109">1</text><rect class="cell" x="326" y="92" width="30" height="24"/><text class="bit" x="341" y="109">0</text><rect class="cell" x="356" y="92" width="30" height="24"/><text class="bit" x="371" y="109">0</text><rect class="cell" x="386" y="92" width="30" height="24"/><text class="bit" x="401" y="109">0</text>
+  <text class="label" x="4" y="141">| (0b01 &lt;&lt; 4)</text>
+  <rect class="cell" x="176" y="124" width="30" height="24"/><text class="bit" x="191" y="141">0</text><rect class="cell" x="206" y="124" width="30" height="24"/><text class="bit" x="221" y="141">0</text><rect class="pick" x="236" y="124" width="30" height="24"/><text class="bit" x="251" y="141">0</text><rect class="pick" x="266" y="124" width="30" height="24"/><text class="bit" x="281" y="141">1</text><rect class="cell" x="296" y="124" width="30" height="24"/><text class="bit" x="311" y="141">0</text><rect class="cell" x="326" y="124" width="30" height="24"/><text class="bit" x="341" y="141">0</text><rect class="cell" x="356" y="124" width="30" height="24"/><text class="bit" x="371" y="141">0</text><rect class="cell" x="386" y="124" width="30" height="24"/><text class="bit" x="401" y="141">0</text>
+  <path class="line" d="M4 156H416"/>
+  <text class="name" x="4" y="181">Result</text>
+  <rect class="cell" x="176" y="164" width="30" height="24"/><text class="bit" x="191" y="181">1</text><rect class="cell" x="206" y="164" width="30" height="24"/><text class="bit" x="221" y="181">0</text><rect class="pick" x="236" y="164" width="30" height="24"/><text class="bit" x="251" y="181">0</text><rect class="pick" x="266" y="164" width="30" height="24"/><text class="bit" x="281" y="181">1</text><rect class="cell" x="296" y="164" width="30" height="24"/><text class="bit" x="311" y="181">1</text><rect class="cell" x="326" y="164" width="30" height="24"/><text class="bit" x="341" y="181">0</text><rect class="cell" x="356" y="164" width="30" height="24"/><text class="bit" x="371" y="181">0</text><rect class="cell" x="386" y="164" width="30" height="24"/><text class="bit" x="401" y="181">0</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">ctrl_reg4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ctrl_reg4</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="mb">0b0011'0000</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="mb">0b01</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</code></pre></div>
+<p>Without clearing the field first, any bits that were 1 before would still be 1.
+In this example, the field would contain <code>0b11</code>, which is ±16 g.</p>
+<h2 id="joining-bytes-numbers-larger-than-8-bits">🔗 <strong>Joining Bytes:</strong> Numbers larger than 8 bits</h2>
+<p>Sensors transmit a measurement as separate bytes if it has more than 8 bits. To
+join two bytes, shift the high byte to the left by 8 bits, and combine it with
+the low byte:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="p">((</span><span class="n">high</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">low</span><span class="p">);</span>
+</code></pre></div>
+<p>The datasheet states which byte is transmitted first.</p>
+<h3 id="negative-numbers-twos-complement"><strong>Negative Numbers:</strong> Two's complement</h3>
+<p>Most sensors store negative numbers in a format called <strong>two's complement</strong>, in
+which the highest bit is 1 if the number is negative. C++ uses the same format,
+so a 16-bit measurement only needs to be converted to a signed type:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">acceleration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+</code></pre></div>
+<p>Some measurements have fewer bits, such as 12. After joining the bytes, use
+<code>hal::sign_extend()</code> to convert the number, as explained in <a href="#sign-extension-converting-a-signed-field">Sign
+Extension</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// The high byte contains bits 11 to 4, and the low byte bits 3 to 0</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="o">&gt;</span><span class="p">((</span><span class="n">high</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">low</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">acceleration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">sign_extend</span><span class="o">&lt;</span><span class="mi">12</span><span class="o">&gt;</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="libhals-helpers-fields-with-names">🧰 <strong>libhal's Helpers:</strong> Fields with names</h2>
+<p>Shifts and masks are easy to get wrong, and hard to read. libhal-util includes
+functions that calculate them from the positions in the datasheet. First,
+describe each field with a <a href="https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4N3hal8bit_maskE"><code>hal::bit_mask</code></a>. For example, these are
+fields of <code>CTRL_REG1</code>, and <code>control</code> contains the value of this register:</p>
+<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">data_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">low_power</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z_enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_8bit_maskEN3hal11bit_extractEDaNSt17unsigned_integralE"><code>hal::bit_extract()</code></a> reads a field, and
+<a href="https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_8bit_maskEN3hal10bit_is_setEbNSt17unsigned_integralE"><code>hal::bit_is_set()</code></a> checks a single bit:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_extract</span><span class="o">&lt;</span><span class="n">data_rate</span><span class="o">&gt;</span><span class="p">(</span><span class="n">control</span><span class="p">);</span>
+<span class="kt">bool</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">is_low_power</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_is_set</span><span class="o">&lt;</span><span class="n">low_power</span><span class="o">&gt;</span><span class="p">(</span><span class="n">control</span><span class="p">);</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_NSt17unsigned_integralEEN3hal9bit_valueE"><code>hal::bit_value</code></a> changes several fields of a number. <code>insert()</code>
+trims a value to fit the mask, and places it at the location of the field within
+the number. For example, <code>data_rate</code> has 4 bits, so only the lowest 4 bits of
+the value are used:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_value</span><span class="p">(</span><span class="n">control</span><span class="p">)</span>
+<span class="w">                          </span><span class="p">.</span><span class="n">insert</span><span class="o">&lt;</span><span class="n">data_rate</span><span class="o">&gt;</span><span class="p">(</span><span class="mb">0b0101U</span><span class="p">)</span>
+<span class="w">                          </span><span class="p">.</span><span class="n">set</span><span class="o">&lt;</span><span class="n">low_power</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">                          </span><span class="p">.</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">z_enable</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">                          </span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+</code></pre></div>
+<p>The masks are template arguments, so the compiler knows them when it builds your
+program, and can choose the fastest instructions. For example, a Cortex-M3 reads
+or inserts a field with a single instruction. If every value is a constant, the
+compiler calculates the result, and your program only contains the final number.</p>
+<h3 id="sensor-registers-changing-a-field-over-i2c"><strong>Sensor Registers:</strong> Changing a field over I2C</h3>
+<p>Many sensors are connected over <a href="../../hardware/i2c/">I2C</a>, which transmits bytes
+between chips over two wires. The registers of a sensor are changed in three
+steps, which are called <strong>read-modify-write</strong>. Read the register, change the
+field, and write the register back:</p>
+<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x18</span><span class="p">;</span><span class="w">    </span><span class="c1">// The sensor's I2C address</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">ctrl_reg1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x20</span><span class="p">;</span><span class="w">  </span><span class="c1">// The register's address</span>
+
+<span class="c1">// Read</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="n">ctrl_reg1</span><span class="p">);</span>
+
+<span class="c1">// Modify: 0101 selects 100 measurements per second</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">u8</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_value</span><span class="p">(</span><span class="n">bytes</span><span class="p">[</span><span class="mi">0</span><span class="p">]).</span><span class="n">insert</span><span class="o">&lt;</span><span class="n">data_rate</span><span class="o">&gt;</span><span class="p">(</span><span class="mb">0b0101U</span><span class="p">).</span><span class="n">get</span><span class="p">();</span>
+
+<span class="c1">// Write</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">write</span><span class="p">(</span><span class="n">i2c</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ctrl_reg1</span><span class="p">,</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p>If you know the value of every field, you can write the whole register without
+reading it first.</p>
+<h3 id="peripheral-registers-changing-a-field-in-memory"><strong>Peripheral Registers:</strong> Changing a field in memory</h3>
+<p>The registers of a microcontroller's own peripherals have memory addresses, so
+your program accesses them like a variable. For example, this register controls
+the output pins of port C on an STM32F103:</p>
+<div class="highlight"><pre><span></span><code><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u32</span><span class="w"> </span><span class="k">volatile</span><span class="o">*&gt;</span><span class="p">(</span><span class="mh">0x4001'100C</span><span class="p">);</span>
+</code></pre></div>
+<p>An operation has a <strong>side effect</strong> if it does something besides producing or
+storing a value. For example, writing to this register also changes the voltage
+of a pin. The compiler doesn't know that. If your program writes to a normal
+variable twice in a row, the compiler can remove the first write, because the
+second one replaces its value.</p>
+<p><code>volatile</code> tells the compiler that every read and write of a variable has a side
+effect, so it can't remove or combine them. This isn't only for hardware. For
+example, a <a href="../../user_guide/interfaces/#interrupts">variable that a callback changes</a> during an interrupt is
+also <code>volatile</code>. Otherwise, a loop that waits for the change could read the
+variable once, and never notice it.</p>
+<p><a href="https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_NSt17unsigned_integralEEN3hal10bit_modifyE"><code>hal::bit_modify</code></a> is made for <code>volatile</code> variables. It applies all
+of your changes in a single read-modify-write, so the register only changes
+once:</p>
+<div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">13</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">buzzer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">bit_mask</span><span class="o">::</span><span class="n">from</span><span class="o">&lt;</span><span class="mi">14</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">bit_modify</span><span class="p">(</span><span class="n">output</span><span class="p">).</span><span class="n">set</span><span class="o">&lt;</span><span class="n">led</span><span class="o">&gt;</span><span class="p">().</span><span class="n">clear</span><span class="o">&lt;</span><span class="n">buzzer</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+<p>With separate <code>|=</code> and <code>&amp;=</code> statements, each one reads and writes the register.
+These two changes would then take two reads and two writes, and the pins would
+change one after the other.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>Changing one setting resets another one</summary>
+<p>The code probably writes the whole register instead of a single field.
+<code>control = 0b1000</code> sets bit 3 and clears every other bit, but
+<code>control |= 0b1000</code> only sets bit 3. For a sensor, read the register before
+you change it.</p>
+</details>
+<details class="failure">
+<summary>A field has the wrong value after changing it</summary>
+<p>The field probably wasn't cleared first. With <code>|=</code>, bits that were already 1
+stay 1. For example, changing a field from <code>0b0101</code> to <code>0b0010</code> this way
+results in <code>0b0111</code>. Use <code>insert()</code>, which clears the field.</p>
+</details>
+<details class="failure">
+<summary>A condition with a mask is always true or always false</summary>
+<p>Check the operators and the parentheses:</p>
+<ul>
+<li><code>leds &amp; mask != 0</code> is evaluated as <code>leds &amp; (mask != 0)</code>. Write
+  <code>(leds &amp; mask) != 0</code>.</li>
+<li><code>leds &amp;&amp; mask</code> is a logical AND, which is true if both numbers aren't 0.
+  A mask needs a single <code>&amp;</code>.</li>
+</ul>
+</details>
+<details class="failure">
+<summary>A bit changes back by itself</summary>
+<p>An interrupt or another thread probably changes the same register. A
+read-modify-write takes several steps. If an interrupt changes the register
+between the read and the write, your program then writes the old value back,
+and the change of the interrupt is lost.</p>
+<p>Many chips have separate registers that set or clear single bits in one
+write, such as the <code>BSRR</code> register for the pins of an STM32F103. If there
+isn't one, disable the interrupt during the change, or use a lock between
+threads.</p>
+</details>
+<details class="failure">
+<summary>Clearing one flag clears all of them</summary>
+<p>Many status registers clear a flag when your program writes a 1 to it, which
+a datasheet describes as <code>rc_w1</code> or "write 1 to clear". With <code>|=</code>, your
+program reads all of the flags that are 1 and writes them back, which clears
+them all. Write only the mask of the flag, with <code>=</code>.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../electrical_basics/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Electrical Basics">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Electrical Basics
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../hardware/gpio/" class="md-footer__link md-footer__link--next" aria-label="Next: GPIO">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                GPIO
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
