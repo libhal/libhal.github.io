@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 172" role="img" aria-labelledby="timer-encoder-title" class="timer-encoder">
+  <title id="timer-encoder-title">The two output signals of an encoder. When the shaft turns forward, signal A changes a quarter of a period before signal B, and the count goes up by one on each edge. When it turns backward, B changes first and the count goes down.</title>
+  <style>
+    .timer-encoder { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .timer-encoder .a { fill: none; stroke: #0097a7; stroke-width: 2.5; stroke-linejoin: round; }
+    .timer-encoder .b { fill: none; stroke: #ef6c00; stroke-width: 2.5; stroke-linejoin: round; }
+    .timer-encoder .edge { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; stroke-dasharray: 3 4; }
+    .timer-encoder .name { font-weight: bold; }
+    .timer-encoder .middle { text-anchor: middle; }
+    .timer-encoder .turn { font-size: 14px; font-weight: bold; text-anchor: middle; }
+  </style>
+  <text class="name" x="4" y="58">A</text><text class="name" x="4" y="108">B</text><text x="4" y="164">The numbers are the count after each edge</text>
+  <text class="turn" x="122" y="16">Forward: A is first</text>
+  <path class="edge" d="M56 34V126"/>
+  <text class="middle" x="56" y="142">1</text>
+  <path class="edge" d="M78 34V126"/>
+  <text class="middle" x="78" y="142">2</text>
+  <path class="edge" d="M100 34V126"/>
+  <text class="middle" x="100" y="142">3</text>
+  <path class="edge" d="M122 34V126"/>
+  <text class="middle" x="122" y="142">4</text>
+  <path class="edge" d="M144 34V126"/>
+  <text class="middle" x="144" y="142">5</text>
+  <path class="edge" d="M166 34V126"/>
+  <text class="middle" x="166" y="142">6</text>
+  <path class="edge" d="M188 34V126"/>
+  <text class="middle" x="188" y="142">7</text>
+  <path class="a" d="M34 66H56V40H100V66H144V40H188V66H210"/><path class="b" d="M34 116H78V90H122V116H166V90H210"/>
+  <text class="turn" x="338" y="16">Backward: B is first</text>
+  <path class="edge" d="M272 34V126"/>
+  <text class="middle" x="272" y="142">-1</text>
+  <path class="edge" d="M294 34V126"/>
+  <text class="middle" x="294" y="142">-2</text>
+  <path class="edge" d="M316 34V126"/>
+  <text class="middle" x="316" y="142">-3</text>
+  <path class="edge" d="M338 34V126"/>
+  <text class="middle" x="338" y="142">-4</text>
+  <path class="edge" d="M360 34V126"/>
+  <text class="middle" x="360" y="142">-5</text>
+  <path class="edge" d="M382 34V126"/>
+  <text class="middle" x="382" y="142">-6</text>
+  <path class="edge" d="M404 34V126"/>
+  <text class="middle" x="404" y="142">-7</text>
+  <path class="a" d="M250 66H294V40H338V66H382V40H426"/><path class="b" d="M250 116H272V90H316V116H360V90H404V116H426"/>
+</svg>
