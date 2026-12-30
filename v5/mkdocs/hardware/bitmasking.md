@@ -442,9 +442,17 @@ the output pins of port C on an STM32F103:
 auto& output = *reinterpret_cast<hal::u32 volatile*>(0x4001'100C);
 ```
 
-`volatile` tells the compiler that every read and write matters. Without it, the
-compiler can remove or combine them, because it doesn't know that the register
-controls hardware.
+An operation has a **side effect** if it does something besides producing or
+storing a value. For example, writing to this register also changes the voltage
+of a pin. The compiler doesn't know that. If your program writes to a normal
+variable twice in a row, the compiler can remove the first write, because the
+second one replaces its value.
+
+`volatile` tells the compiler that every read and write of a variable has a side
+effect, so it can't remove or combine them. This isn't only for hardware. For
+example, a [variable that a callback changes][interrupts] during an interrupt is
+also `volatile`. Otherwise, a loop that waits for the change could read the
+variable once, and never notice it.
 
 [`hal::bit_modify`][bit_modify] reads the register, applies all of the changes,
 and writes the result back once:
@@ -507,3 +515,4 @@ for you.
 [bit_mask]: https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4N3hal8bit_maskE
 [bit_modify]: https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_NSt17unsigned_integralEEN3hal10bit_modifyE
 [bit_value]: https://libhal.github.io/api/libhal-util/main/bit.html#_CPPv4I_NSt17unsigned_integralEEN3hal9bit_valueE
+[interrupts]: ../user_guide/interfaces.md#interrupts
