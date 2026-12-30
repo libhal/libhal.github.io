@@ -390,8 +390,9 @@ bool const is_low_power = hal::bit_is_set<low_power>(control);
 ```
 
 [`hal::bit_value`][bit_value] changes several fields of a number. `insert()`
-clears the field before it writes the new number, and removes any bits that
-don't fit:
+trims a value to fit the mask, and places it at the location of the field within
+the number. For example, `data_rate` has 4 bits, so only the lowest 4 bits of
+the value are used:
 
 ```cpp
 hal::u8 const updated = hal::bit_value(control)
