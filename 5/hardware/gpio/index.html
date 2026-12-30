@@ -2088,6 +2088,8 @@ You're not viewing the latest version.
 <p>A GPIO pin is a pin of a chip that your program can control directly. An
 <strong>output</strong> turns something on or off, such as an LED. An <strong>input</strong> reads whether
 something is on or off, such as a button.</p>
+<p>If terms such as voltage, current and ground are new to you, start with
+<a href="../../foundations/electrical_basics/">Electrical Basics</a>.</p>
 <h2 id="logic-levels-high-and-low">↕️ <strong>Logic Levels:</strong> High and low</h2>
 <p>A pin has two <strong>logic levels</strong>:</p>
 <ul>
@@ -2120,9 +2122,10 @@ example, here is how to blink an LED on pin PC13 of an STM32F103:</p>
 </code></pre></div>
 <p>On another platform, replace <code>hal::stm32f1::output_pin</code> with that platform's
 output pin driver.</p>
-<p>The following circuit shows how the pin controls the LED. An output has two
-transistors inside the chip, which act as switches, and only one of them is on
-at a time. Red represents a high voltage, and blue represents a low voltage:</p>
+<p>The following circuit shows how the pin controls the LED. An output has <a href="../../foundations/electrical_basics/#output-pins-two-transistors-inside-the-chip">two
+transistors</a>
+inside the chip, which act as switches, and only one of them is on at a time.
+Red represents a high voltage, and blue represents a low voltage:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" role="img" aria-labelledby="gpio-output-title" class="gpio-output">
   <title id="gpio-output-title">An output pin of a microcontroller, connected to ground through a 330 ohm resistor and an LED. Two transistors inside the chip work like switches. When the level is true, the upper one connects the pin to 3.3 volts, so current flows and the LED is on. When the level is false, the lower one connects the pin to ground, so no current flows and the LED is off.</title>
@@ -2294,13 +2297,17 @@ should stay well below the maximum.</p>
 <ul>
 <li><strong>An LED</strong> requires a resistor in series. An LED barely limits the current
   that flows through it, so without a resistor, the current exceeds the maximum
-  of the LED and the pin. A 330 Ω resistor is suitable for most LEDs. The LEDs
-  that are built into a board already have one.</li>
+  of the LED and the pin. A 330 Ω resistor is suitable for most LEDs, and <a href="../../foundations/electrical_basics/#led-resistor-calculating-the-current-of-an-led">LED
+  Resistor</a>
+  shows how to calculate the current. The LEDs that are built into a board
+  already have one.</li>
 <li><strong>A motor, relay or pump</strong> requires much more current than a pin can supply.
   Use a driver board, which is controlled by the pin, and has larger transistors
   that supply the current. When a motor or a relay turns off, its coil also
   generates a short spike of high voltage, which driver boards are designed to
-  handle.</li>
+  handle. <a href="../../foundations/electrical_basics/#switching-a-large-load-controlling-a-pump-with-a-pin">Switching a Large
+  Load</a>
+  explains the circuit.</li>
 </ul>
 <p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all" target="_blank">Open SparkFun's LED tutorial</a></p>
 <h2 id="input-pins-reading-a-button">🔘 <strong>Input Pins:</strong> Reading a button</h2>
@@ -2774,7 +2781,8 @@ them can activate. A normal output, like the one for the LED above, is called
 <strong>push-pull</strong>. One of its transistors connects the wire to the supply voltage,
 and the other connects it to ground.</p>
 <p>If one device pulls the wire high while another pulls it low, this creates a
-<strong>short circuit</strong>:</p>
+<a href="../../foundations/electrical_basics/#short-circuit-a-path-without-resistance"><strong>short
+circuit</strong></a>:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="gpio-short-circuit-title" class="gpio-short-circuit">
   <title id="gpio-short-circuit-title">Two devices that share a wire. Device A connects the wire to 3.3 volts, and device B connects it to ground. A large current flows from 3.3 volts through device A, the wire and device B to ground, and nothing limits it. The voltage falls along the way, from 3.3 volts to 0.</title>
@@ -3023,8 +3031,10 @@ PA6 and PA7 for <code>spi1</code>.</p>
 <details class="failure">
 <summary>The level of the output changes, but the device doesn't turn on</summary>
 <p>If the voltage of the pin changes between 0 V and 3.3 V when you measure it
-with a multimeter, your code works. The device may require more current or a
-higher voltage than a pin of a microcontroller can supply.</p>
+<a href="../../foundations/electrical_basics/#using-a-multimeter-finding-problems">with a
+multimeter</a>,
+your code works. The device may require more current or a higher voltage
+than a pin of a microcontroller can supply.</p>
 </details>
 
 

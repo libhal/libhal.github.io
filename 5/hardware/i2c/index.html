@@ -2861,8 +2861,10 @@ rate. A device driver only has information about its own device, but your
 application knows every device on the bus.</p>
 <h3 id="pull-up-size-choosing-the-resistors"><strong>Pull-up Size:</strong> Choosing the resistors</h3>
 <p>The wires of the bus and the pins of the chips store a small amount of charge,
-like a capacitor. When a wire is released, its pull-up resistor has to charge it
-before it's high. A smaller resistor charges it faster:</p>
+like a
+<a href="../../foundations/electrical_basics/#capacitors-storing-a-small-charge">capacitor</a>.
+When a wire is released, its pull-up resistor has to charge it before it's high.
+A smaller resistor charges it faster:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" role="img" aria-labelledby="i2c-rise-title" class="i2c-rise">
   <title id="i2c-rise-title">The voltage of a wire after it's released, on a bus with 100 picofarads. With 2.2 kiloohms it's high after about 265 nanoseconds, with 4.7 kiloohms after about 570, and with 10 kiloohms after about 1,200.</title>

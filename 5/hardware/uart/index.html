@@ -2102,7 +2102,8 @@ see your program's output on a computer, and to talk to devices such as GPS
 receivers and Bluetooth modules.</p>
 <h2 id="frames-and-baud-rate-how-a-uart-works">⚙️ <strong>Frames and Baud Rate:</strong> How a UART works</h2>
 <p>Each wire carries data in one direction. The TX line of each device connects to
-the RX line of the other, and both devices must share a common ground:</p>
+the RX line of the other, and both devices must share <a href="../../foundations/electrical_basics/#ground-the-point-that-voltages-are-measured-from">a common
+ground</a>:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 168" role="img" aria-labelledby="uart-wiring-title" class="uart-wiring">
   <title id="uart-wiring-title">Three wires between your platform and another device. The TX and RX wires cross: TX of your platform goes to RX of the other device, and TX of the other device goes to RX of your platform. The third wire connects the grounds.</title>

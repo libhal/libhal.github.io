@@ -2506,7 +2506,8 @@ until the other threads have released the bus:</p>
 </code></pre></div>
 <p><strong>The system must not select two devices at the same time.</strong> Both devices would
 drive the CIPO wire. If one transmits a 1 while the other transmits a 0, this
-creates a <strong>short circuit</strong>:</p>
+creates a <a href="../../foundations/electrical_basics/#short-circuit-a-path-without-resistance"><strong>short
+circuit</strong></a>:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 328" role="img" aria-labelledby="spi-short-circuit-title" class="spi-short-circuit">
   <title id="spi-short-circuit-title">The same SPI bus, with CS1 and CS2 both low, so both devices are selected. The flash memory transmits a 1, which connects the CIPO wire to 3.3 volts. The display transmits a 0, which connects it to ground. A large current flows from 3.3 volts through the flash memory, the CIPO wire and the display to ground.</title>

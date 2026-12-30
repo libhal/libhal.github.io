@@ -2139,9 +2139,11 @@ voltage, use an operational amplifier (op-amp) as a <strong>buffer amplifier</st
 outputs the same voltage with a larger current.</p>
 <h2 id="pwm-as-a-dac-using-a-resistor-and-a-capacitor">🌊 <strong>PWM as a DAC:</strong> Using a resistor and a capacitor</h2>
 <p>A <a href="../pwm/">PWM</a> pin alternates between low and high, and its average voltage
-depends on the duty cycle. A resistor and a capacitor can turn this signal into
-a nearly constant voltage. This circuit is called a <strong>low-pass filter</strong>, because
-it removes the fast changes and keeps the slow ones:</p>
+depends on the duty cycle. A resistor and a
+<a href="../../foundations/electrical_basics/#capacitors-storing-a-small-charge">capacitor</a>
+can turn this signal into a nearly constant voltage. This circuit is called a
+<strong>low-pass filter</strong>, because it removes the fast changes and keeps the slow
+ones:</p>
 <figure style="width: 100%; max-width: 560px">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 166" role="img" aria-labelledby="dac-pwm-filter-title" class="dac-pwm-filter">
   <title id="dac-pwm-filter-title">A low-pass filter. A 1 kiloohm resistor connects the PWM pin to the output, and a 10 microfarad capacitor connects the output to ground. The PWM signal alternates between high and low, and the output has a constant voltage of about 1.2 volts.</title>
