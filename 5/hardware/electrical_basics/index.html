@@ -1,0 +1,2740 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../../user_guide/policy/">
+      
+      
+        <link rel="next" href="../gpio/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Electrical Basics - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#electrical-basics" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Electrical Basics
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#voltage-and-current-what-flows-in-a-circuit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔋 Voltage and Current: What flows in a circuit
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔋 Voltage and Current: What flows in a circuit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ground-the-point-that-voltages-are-measured-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ground: The point that voltages are measured from
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resistance-limiting-the-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚧 Resistance: Limiting the current
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🚧 Resistance: Limiting the current">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#led-resistor-calculating-the-current-of-an-led" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LED Resistor: Calculating the current of an LED
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#short-circuit-a-path-without-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Short Circuit: A path without resistance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#power-why-parts-get-hot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power: Why parts get hot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voltage-divider-two-resistors-in-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Voltage Divider: Two resistors in series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#learn-more-about-ohms-law" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learn more about Ohm's law
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capacitors-storing-a-small-charge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🪫 Capacitors: Storing a small charge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transistors-switches-without-moving-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎚️ Transistors: Switches without moving parts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🎚️ Transistors: Switches without moving parts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#output-pins-two-transistors-inside-the-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output Pins: Two transistors inside the chip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switching-a-large-load-controlling-a-pump-with-a-pin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switching a Large Load: Controlling a pump with a pin
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-a-multimeter-finding-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔍 Using a Multimeter: Finding problems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="electrical-basics">Electrical Basics</h1>
+<p>This page explains the electrical terms that the other Hardware pages use, such
+as voltage, current, ground and resistance. It also shows how a pin can turn on
+a device that needs more current than the pin can supply.</p>
+<h2 id="voltage-and-current-what-flows-in-a-circuit">🔋 <strong>Voltage and Current:</strong> What flows in a circuit</h2>
+<p><strong>Current</strong> is the flow of electric charge through a wire, and is measured in
+<strong>amperes</strong> (A), or amps. An LED uses a few milliamperes (mA, thousandths of an
+ampere), and a small motor uses several hundred.</p>
+<p><strong>Voltage</strong> is what pushes the current through the circuit, and is measured in
+<strong>volts</strong> (V). It's always the difference between two points. For example, a 3 V
+battery has a difference of 3 V between its two terminals.</p>
+<p>Current only flows if there is a complete path from one terminal of the supply
+back to the other. This path is called a <strong>circuit</strong>. Red represents a high
+voltage, and blue represents a low voltage:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="electrical-circuit-title" class="electrical-circuit">
+  <title id="electrical-circuit-title">A battery, a switch, a resistor and an LED in a loop. When the switch is open, the loop is interrupted, so no current flows and the LED is off. When it is closed, current flows from the positive terminal of the battery through the switch, the resistor and the LED back to the negative terminal, and the LED is on.</title>
+  <style>
+    .electrical-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-circuit .middle { text-anchor: middle; }
+    .electrical-circuit .end { text-anchor: end; }
+    .electrical-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-circuit .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-circuit .arrow { fill: #e53935; }
+    .electrical-circuit .arrow-low { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-circuit-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="101" y="16">Switch open</text>
+  <path class="high" d="M30 100V48H72"/>
+  <path class="part" d="M16 100H44"/><path class="part" stroke-width="5" d="M23 109H37"/>
+  <text x="48" y="98">+</text><text x="48" y="118">−</text><text x="42" y="138">3 V</text>
+  <path class="low" d="M30 109V206H166V188"/>
+  <circle cx="74" cy="48" r="4" fill="#e53935"/><circle cx="108" cy="48" r="4" fill="#1e88e5"/>
+  <path class="off" d="M76 46L104 30"/><path class="low" d="M108 48H166V72M166 114V166"/>
+  <rect x="157" y="72" width="18" height="42" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="part" d="M154 166H178L166 187ZM154 188H178"/>
+  <text class="end" x="72" y="36">Switch</text>
+  <text class="end" x="150" y="97">Resistor</text><text class="end" x="146" y="181">LED</text>
+  <path class="low" d="M66 206V218M52 218H80M57 224H75M62 230H70"/><text x="86" y="230">Ground</text>
+  <text class="name" x="333" y="16">Switch closed</text>
+  <path class="high" d="M262 100V48H304"/>
+  <path class="part" d="M248 100H276"/><path class="part" stroke-width="5" d="M255 109H269"/>
+  <text x="280" y="98">+</text><text x="280" y="118">−</text><text x="274" y="138">3 V</text>
+  <path class="low" d="M262 109V206H398V188"/>
+  <path class="high" d="M304 48H398V72"/><circle cx="306" cy="48" r="4" fill="#e53935"/><circle cx="340" cy="48" r="4" fill="#e53935"/>
+  <rect x="389" y="72" width="18" height="42" fill="url(#electrical-circuit-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#957098" d="M398 114V166"/>
+  <path d="M386 166H410L398 187ZM386 188H410" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M416 170L424 162M420 178L428 170" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="arrow" d="M358 43V53L368 48Z"/><path class="arrow-low" d="M338 201V211L328 206Z"/>
+  <text class="middle" x="322" y="36">Switch</text>
+  <text class="end" x="382" y="97">Resistor</text><text class="end" x="378" y="181">LED</text>
+  <path class="low" d="M298 206V218M284 218H312M289 224H307M294 230H302"/><text x="318" y="230">Ground</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>When the switch is open,</strong> the path is interrupted, so no current flows, and
+  the LED is off.</li>
+<li><strong>When the switch is closed,</strong> current flows from the positive terminal
+  through the resistor and the LED, and back to the negative terminal. The same
+  current flows through every part of this circuit.</li>
+</ul>
+<h3 id="ground-the-point-that-voltages-are-measured-from"><strong>Ground:</strong> The point that voltages are measured from</h3>
+<p>One point of the circuit is called <strong>ground</strong>, and it's defined as 0 V. It's
+usually the negative terminal of the supply. When a datasheet states that a pin
+is at 3.3 V, it means that the voltage between the pin and ground is 3.3 V.</p>
+<p>Two boards that are connected to each other need a wire between their grounds,
+in addition to the signal wires. Without this wire, the boards have no common 0
+V, so one board can't reliably determine whether the other board's signal is
+high or low.</p>
+<h2 id="resistance-limiting-the-current">🚧 <strong>Resistance:</strong> Limiting the current</h2>
+<p><strong>Resistance</strong> describes how strongly a part opposes the current, and is
+measured in <strong>ohms</strong> (Ω). A resistor is a part with a known resistance.</p>
+<p><strong>Ohm's law</strong> describes how voltage, current and resistance are related:</p>
+<div>
+<math display="block"><mtext>current</mtext><mo>=</mo><mfrac><mtext>voltage</mtext><mtext>resistance</mtext></mfrac></math>
+</div>
+
+<p>A higher voltage increases the current, and a higher resistance reduces it. For
+example, if the voltage across a 330 Ω resistor is 3.3 V, a current of 10 mA
+flows through it.</p>
+<h3 id="led-resistor-calculating-the-current-of-an-led"><strong>LED Resistor:</strong> Calculating the current of an LED</h3>
+<p>The voltage decreases across each part that the current flows through. This is
+called a <strong>voltage drop</strong>. The voltage drops of all parts between the pin and
+ground add up to the voltage of the pin.</p>
+<p>The voltage drop of an LED stays almost the same, regardless of the current. For
+a red LED, it's about 2 V. The rest of the pin's voltage is across the resistor:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 242" role="img" aria-labelledby="electrical-led-drop-title" class="electrical-led-drop">
+  <title id="electrical-led-drop-title">A 3.3 volt pin connected to ground through a 330 ohm resistor and an LED. The voltage drops by 1.3 volts across the resistor, from 3.3 volts to 2 volts, and by 2 volts across the LED, from 2 volts to 0 volts. Together, this is 3.3 volts.</title>
+  <style>
+    .electrical-led-drop { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-led-drop .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-led-drop .middle { text-anchor: middle; }
+    .electrical-led-drop .end { text-anchor: end; }
+    .electrical-led-drop .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-led-drop .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-led-drop .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-led-drop .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-led-drop .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-led-drop .arrow { fill: #e53935; }
+    .electrical-led-drop .arrow-low { fill: #1e88e5; }
+    .electrical-led-drop .dim { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .electrical-led-drop .big { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-led-drop-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="20" width="84" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="48" y="39">Pin: 3.3 V</text>
+  <path class="high" d="M90 34H150V58"/>
+  <rect x="140" y="58" width="20" height="46" fill="url(#electrical-led-drop-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path style="stroke:#957098" class="mid" d="M150 104V158"/><circle cx="150" cy="131" r="5" fill="#957098"/>
+  <path d="M136 158H164L150 182ZM136 183H164" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M128 160L120 152M124 168L116 160" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="low" d="M150 184V222M134 222H166M140 228H160M146 234H154"/>
+  <text class="end" x="130" y="86">330 Ω</text><text class="end" x="108" y="176">LED</text>
+  <text class="end" x="136" y="136">2 V</text><text class="end" x="126" y="232">Ground: 0 V</text>
+  <path class="dim" d="M176 34H188M182 34V131M176 131H188M182 131V209M176 209H188"/>
+  <text class="big" x="196" y="80">1.3 V</text><text x="196" y="97">Resistor: the rest</text>
+  <text class="big" x="196" y="168">2 V</text><text x="196" y="185">LED: fixed</text>
+  <path class="dim" d="M334 34H346M340 34V209M334 209H346"/>
+  <text class="big" x="354" y="118">3.3 V</text><text x="354" y="135">In total</text>
+</svg>
+
+</figure>
+
+<p>With a 3.3 V pin, the voltage across the resistor is 3.3 V − 2 V = 1.3 V. Ohm's
+law then determines the current, which is the same in the resistor and the LED:</p>
+<div>
+<math display="block"><mfrac><mrow><mn>1.3</mn><mtext>&nbsp;V</mtext></mrow><mrow><mn>330</mn><mtext>&nbsp;Ω</mtext></mrow></mfrac><mo>≈</mo><mn>4</mn><mtext>&nbsp;mA</mtext></math>
+</div>
+
+<p>A current of 4 mA is enough for most LEDs to be clearly visible. The resistor can
+be on either side of the LED, because they're connected <strong>in series</strong>, which
+means one after the other.</p>
+<h3 id="short-circuit-a-path-without-resistance"><strong>Short Circuit:</strong> A path without resistance</h3>
+<p>A <strong>short circuit</strong> is a path between the supply voltage and ground that has
+almost no resistance. In this circuit, closing the switch creates one:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" role="img" aria-labelledby="electrical-short-circuit-title" class="electrical-short-circuit">
+  <title id="electrical-short-circuit-title">A 3 volt battery, a resistor and an LED, with a switch that connects the positive terminal of the battery directly to ground. While the switch is open, a small current flows through the resistor and the LED, and the LED is on. When the switch is closed, it creates a short circuit. A large current flows through the switch, because no resistor limits it, and the LED is off. Never do this, because it can damage the supply.</title>
+  <style>
+    .electrical-short-circuit { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-short-circuit .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-short-circuit .middle { text-anchor: middle; }
+    .electrical-short-circuit .end { text-anchor: end; }
+    .electrical-short-circuit .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-short-circuit .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-short-circuit .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-short-circuit .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-short-circuit .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-short-circuit .arrow { fill: #e53935; }
+    .electrical-short-circuit .arrow-low { fill: #1e88e5; }
+    .electrical-short-circuit .thick { fill: none; stroke: #e53935; stroke-width: 6; stroke-linejoin: round; }
+    .electrical-short-circuit .thick-low { fill: none; stroke: #1e88e5; stroke-width: 6; stroke-linejoin: round; }
+    .electrical-short-circuit .bold { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-short-circuit-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+    <linearGradient id="electrical-short-circuit-wire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="105" y="16">Switch open</text>
+  <path class="high" d="M28 100V48H182V72M90 48V90"/><path class="low" d="M28 109V206H182V188M90 126V206"/>
+  <circle cx="90" cy="90" r="4" fill="#e53935"/><circle cx="90" cy="126" r="4" fill="#1e88e5"/><path class="off" d="M91 124L108 95"/>
+  <rect x="173" y="72" width="18" height="42" fill="url(#electrical-short-circuit-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#957098" d="M182 114V166"/>
+  <path d="M170 166H194L182 187ZM170 188H194" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M198 170L206 162M202 178L210 170" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="arrow" d="M132 43V53L142 48Z"/><path class="arrow-low" d="M142 201V211L132 206Z"/>
+  <text class="middle" x="136" y="38">Small current</text><text x="98" y="140">Switch</text>
+  <text class="end" x="168" y="82">Resistor</text><text class="end" x="162" y="181">LED</text>
+  <path class="part" d="M14 100H42"/><path class="part" stroke-width="5" d="M21 109H35"/>
+  <text x="46" y="98">+</text><text x="46" y="118">−</text><text x="40" y="138">3 V</text>
+  <path class="low" d="M42 206V218M28 218H56M33 224H51M38 230H46"/><text x="62" y="230">Ground</text>
+  <text class="name" x="327" y="16">Switch closed: short circuit</text>
+  <path class="off" d="M312 48H404V72M404 114V166M404 188V206H312"/>
+  <rect class="off" x="395" y="72" width="18" height="42"/><path class="off" d="M392 166H416L404 187ZM392 188H416"/>
+  <text class="end" x="386" y="181">Off</text>
+  <path class="thick" d="M250 100V48H312V60"/><path class="thick-low" d="M250 109V206H312V194"/>
+  <rect x="309" y="48" width="6" height="158" fill="url(#electrical-short-circuit-wire)"/>
+  <circle cx="312" cy="90" r="6" fill="#bb4a5c"/><circle cx="312" cy="126" r="6" fill="#82618d"/>
+  <path class="arrow" d="M276 38V58L292 48Z"/><path d="M302 154H322L312 174Z" fill="#4a77bd"/><path class="arrow-low" d="M304 196V216L288 206Z"/>
+  <text class="bold" x="326" y="86">Large</text><text class="bold" x="326" y="103">current</text>
+  <text x="326" y="126">No resistor</text><text x="326" y="142">to limit it</text>
+  <path d="M244 244L260 272H228Z" fill="#fdd835" stroke="#222" stroke-width="2" stroke-linejoin="round"/><path d="M244 253V262M244 265.5V268" stroke="#222" stroke-width="2.5"/>
+  <text class="bold" x="268" y="256">Never do this!</text><text x="268" y="272">It can damage the supply.</text>
+  <path class="part" d="M236 100H264"/><path class="part" stroke-width="5" d="M243 109H257"/>
+  <text x="268" y="98">+</text><text x="268" y="118">−</text><text x="262" y="138">3 V</text>
+  <path class="low" d="M264 206V218M250 218H278M255 224H273M260 230H268"/><text x="284" y="230">Ground</text>
+</svg>
+
+</figure>
+
+<p>According to Ohm's law, a very low resistance results in a very large current.
+It's usually more than the supply can deliver, so the voltage collapses, and the
+LED turns off. The current heats up everything that it flows through. It can
+destroy the supply and other parts, melt the insulation of wires, and cause a
+battery to catch fire.</p>
+<p>Most short circuits are accidents, such as a loose wire or a piece of metal that
+touches both the supply voltage and ground.</p>
+<p>Disconnect the power before you change the wiring, and check the supply voltage
+and ground for a short circuit before you connect it again. <a href="#using-a-multimeter-finding-problems">Using a
+Multimeter</a> explains how.</p>
+<h3 id="power-why-parts-get-hot"><strong>Power:</strong> Why parts get hot</h3>
+<p><strong>Power</strong> is the energy that a part uses per second, and is measured in
+<strong>watts</strong> (W). In a resistor, all of it becomes heat:</p>
+<div>
+<math display="block"><mtext>power</mtext><mo>=</mo><mtext>voltage</mtext><mo>×</mo><mtext>current</mtext></math>
+</div>
+
+<p>Every part has a maximum power. For example, many small resistors are rated for
+0.25 W. The LED's resistor above uses 1.3 V × 4 mA ≈ 5 mW, which is far below
+this limit. A 10 Ω resistor that's connected directly to 5 V has a current of
+0.5 A and uses 2.5 W, so it overheats and burns.</p>
+<h3 id="voltage-divider-two-resistors-in-series"><strong>Voltage Divider:</strong> Two resistors in series</h3>
+<p>If two resistors are connected in series between a voltage and ground, the
+voltage at the point between them depends on their resistances. This circuit is
+called a <strong>voltage divider</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="electrical-voltage-divider-title" class="electrical-voltage-divider">
+  <title id="electrical-voltage-divider-title">A voltage divider. Two 10 kiloohm resistors are connected in series between a 3.3 volt supply and ground. The voltage drops by 1.65 volts across each resistor, so the point in the middle is at 1.65 volts.</title>
+  <style>
+    .electrical-voltage-divider { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-voltage-divider .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-voltage-divider .middle { text-anchor: middle; }
+    .electrical-voltage-divider .end { text-anchor: end; }
+    .electrical-voltage-divider .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-voltage-divider .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-voltage-divider .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-voltage-divider .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-voltage-divider .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-voltage-divider .arrow { fill: #e53935; }
+    .electrical-voltage-divider .arrow-low { fill: #1e88e5; }
+    .electrical-voltage-divider .dim { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .electrical-voltage-divider .big { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-voltage-divider-t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#82618d"/>
+    </linearGradient>
+    <linearGradient id="electrical-voltage-divider-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#82618d"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="100" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="56" y="25">Supply: 3.3 V</text>
+  <path class="high" d="M106 20H150V42"/>
+  <rect x="140" y="42" width="20" height="46" fill="url(#electrical-voltage-divider-t)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#82618d" d="M150 88V142M108 115H150"/><circle cx="150" cy="115" r="5" fill="#82618d"/>
+  <rect x="6" y="101" width="102" height="28" rx="4" fill="#82618d"/><text class="middle" style="fill:#fff" x="57" y="120">Middle: 1.65 V</text>
+  <rect x="140" y="142" width="20" height="46" fill="url(#electrical-voltage-divider-b)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="low" d="M150 188V212M134 212H166M140 218H160M146 224H154"/>
+  <text class="end" x="130" y="70">10 kΩ</text><text class="end" x="130" y="170">10 kΩ</text>
+  <text class="end" x="126" y="222">Ground: 0 V</text>
+  <path class="dim" d="M176 20H188M182 20V115M176 115H188M182 115V210M176 210H188"/>
+  <text class="big" x="196" y="64">1.65 V</text><text x="196" y="81">Upper resistor</text>
+  <text class="big" x="196" y="162">1.65 V</text><text x="196" y="179">Lower resistor</text>
+  <path class="dim" d="M334 20H346M340 20V210M334 210H346"/>
+  <text class="big" x="354" y="112">3.3 V</text><text x="354" y="129">In total</text>
+</svg>
+
+</figure>
+
+<p>The same current flows through both resistors, so according to Ohm's law, the
+voltage drop across each one is proportional to its resistance. In this circuit,
+both have the same resistance, so each one has half of the 3.3 V.</p>
+<p>With different resistors, the larger one has the larger voltage drop. In the
+following circuit, the lower resistor has 20 kΩ of the 30 kΩ in total. This is
+two thirds, so the voltage drop across it is two thirds of 3.3 V, which is 2.2
+V:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="electrical-voltage-divider-uneven-title" class="electrical-voltage-divider-uneven">
+  <title id="electrical-voltage-divider-uneven-title">A voltage divider with a 10 kiloohm upper resistor and a 20 kiloohm lower resistor between a 3.3 volt supply and ground. The voltage drops by 1.1 volts across the upper resistor and by 2.2 volts across the lower one, so the point in the middle is at 2.2 volts.</title>
+  <style>
+    .electrical-voltage-divider-uneven { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-voltage-divider-uneven .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-voltage-divider-uneven .middle { text-anchor: middle; }
+    .electrical-voltage-divider-uneven .end { text-anchor: end; }
+    .electrical-voltage-divider-uneven .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-voltage-divider-uneven .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-voltage-divider-uneven .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-voltage-divider-uneven .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-voltage-divider-uneven .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-voltage-divider-uneven .arrow { fill: #e53935; }
+    .electrical-voltage-divider-uneven .arrow-low { fill: #1e88e5; }
+    .electrical-voltage-divider-uneven .dim { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .electrical-voltage-divider-uneven .big { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-voltage-divider-uneven-t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#a35370"/>
+    </linearGradient>
+    <linearGradient id="electrical-voltage-divider-uneven-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#a35370"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="100" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="56" y="25">Supply: 3.3 V</text>
+  <path class="high" d="M106 20H150V42"/>
+  <rect x="140" y="42" width="20" height="46" fill="url(#electrical-voltage-divider-uneven-t)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="mid" style="stroke:#a35370" d="M150 88V142M108 115H150"/><circle cx="150" cy="115" r="5" fill="#a35370"/>
+  <rect x="6" y="101" width="102" height="28" rx="4" fill="#a35370"/><text class="middle" style="fill:#fff" x="57" y="120">Middle: 2.2 V</text>
+  <rect x="140" y="142" width="20" height="46" fill="url(#electrical-voltage-divider-uneven-b)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path class="low" d="M150 188V212M134 212H166M140 218H160M146 224H154"/>
+  <text class="end" x="130" y="70">10 kΩ</text><text class="end" x="130" y="170">20 kΩ</text>
+  <text class="end" x="126" y="222">Ground: 0 V</text>
+  <path class="dim" d="M176 20H188M182 20V115M176 115H188M182 115V210M176 210H188"/>
+  <text class="big" x="196" y="64">1.1 V</text><text x="196" y="81">Upper resistor</text>
+  <text class="big" x="196" y="162">2.2 V</text><text x="196" y="179">Lower resistor</text>
+  <path class="dim" d="M334 20H346M340 20V210M334 210H346"/>
+  <text class="big" x="354" y="112">3.3 V</text><text x="354" y="129">In total</text>
+</svg>
+
+</figure>
+
+<p>Voltage dividers are common in sensor circuits:</p>
+<ul>
+<li><strong>A battery</strong> with a voltage that's too high for an analog pin can be measured
+  through a voltage divider. See <a href="../adc/#voltage-divider-measuring-a-higher-voltage">Voltage
+  Divider</a> on the ADC page.</li>
+<li><strong>A light sensor</strong> can be a resistor whose resistance depends on the light.
+  Together with a second resistor, it produces a voltage that an ADC can
+  measure.</li>
+</ul>
+<p>A voltage divider isn't suitable as a power supply. A device that's connected to
+the middle draws current through the upper resistor, which reduces the voltage,
+and the voltage changes whenever the device needs more or less current. Use a
+<strong>voltage regulator</strong> instead, which keeps its output voltage constant.</p>
+<h3 id="learn-more-about-ohms-law">Learn more about Ohm's law</h3>
+<p><strong>🎥 Watch:</strong> this 6 minute video by SparkFun explains voltage, current and resistance.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/8jB6hDUqN0Y" title="Ohm's Law, a video by SparkFun Electronics" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
+<p><strong>📖 Read:</strong> SparkFun's tutorial explains the same terms with a water tank.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law/all" target="_blank">Open SparkFun's Ohm's law tutorial</a></p>
+<h2 id="capacitors-storing-a-small-charge">🪫 <strong>Capacitors:</strong> Storing a small charge</h2>
+<p>A <strong>capacitor</strong> stores electric charge, similar to a tiny battery that charges
+and discharges very quickly. Its size is called its <strong>capacitance</strong>, and is
+measured in <strong>farads</strong> (F). Most are much smaller than one farad, so they're
+labelled in microfarads (µF, millionths of a farad) or nanofarads (nF,
+billionths).</p>
+<p>The voltage of a capacitor can't change instantly, because it first has to
+charge or discharge. This is used to keep a voltage steady. When a chip switches
+many transistors at once, it needs a short burst of current. A capacitor next to
+the chip supplies this burst, so the supply voltage doesn't drop. It's called a
+<strong>decoupling capacitor</strong>, and most datasheets ask for one of 100 nF at each
+supply pin.</p>
+<p>Boards already have these capacitors. You only need to add them if you design
+your own board, or use a chip without a board.</p>
+<h2 id="transistors-switches-without-moving-parts">🎚️ <strong>Transistors:</strong> Switches without moving parts</h2>
+<p>A <strong>transistor</strong> is a switch that's controlled by a voltage instead of a finger.
+Chips contain up to billions of them, and a single one can turn a motor on and
+off.</p>
+<p>The most common type is the <strong>MOSFET</strong>. It has three terminals. The voltage at
+the <strong>gate</strong> determines whether current can flow between the <strong>drain</strong> and the
+<strong>source</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" role="img" aria-labelledby="electrical-mosfet-title" class="electrical-mosfet">
+  <title id="electrical-mosfet-title">An N-channel MOSFET as a symbol, and as a switch in series with a small resistor. With 0 volts on the gate, the switch between the drain and the source is open. With 3.3 volts on the gate, it is closed, and the resistor has 48 milliohms.</title>
+  <style>
+    .electrical-mosfet { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-mosfet .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-mosfet .middle { text-anchor: middle; }
+    .electrical-mosfet .end { text-anchor: end; }
+    .electrical-mosfet .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-mosfet .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-mosfet .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-mosfet .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-mosfet .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-mosfet .arrow { fill: #e53935; }
+    .electrical-mosfet .arrow-low { fill: #1e88e5; }
+  </style>
+  <text class="name" x="104" y="16">Gate at 0 V: off</text>
+  <text class="middle" x="44" y="38">Symbol</text>
+  <text class="middle" x="164" y="38">Acts like</text>
+  <path class="high" d="M64 60V88H48"/><path class="low" d="M64 152V124H48M48 106H64V124"/>
+  <path class="part" stroke-width="3" d="M48 81V95M48 99V113M48 117V131"/><path class="part" stroke-width="3" d="M41 84V128"/>
+  <path class="low" d="M40 106H18"/><path d="M49 106L58 101V111Z" fill="#1e88e5"/>
+  <text class="end" x="34" y="98">Gate</text><text class="middle" x="64" y="55">Drain</text><text class="middle" x="64" y="168">Source</text>
+  <path class="high" d="M164 60V76"/><circle cx="164" cy="78" r="4" fill="#e53935"/><circle cx="164" cy="98" r="4" fill="#1e88e5"/><path class="off" d="M163 96L151 78"/><path class="low" d="M164 98V106M164 128V152"/>
+  <rect x="155" y="104" width="18" height="28" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle" x="164" y="55">Drain</text><text class="middle" x="164" y="168">Source</text>
+  <text class="name" x="316" y="16">Gate at 3.3 V: on</text>
+  <text class="middle" x="256" y="38">Symbol</text>
+  <text class="middle" x="376" y="38">Acts like</text>
+  <path class="low" d="M276 60V88H260"/><path class="low" d="M276 152V124H260M260 106H276V124"/>
+  <path class="part" stroke-width="3" d="M260 81V95M260 99V113M260 117V131"/><path class="part" stroke-width="3" d="M253 84V128"/>
+  <path class="high" d="M252 106H230"/><path d="M261 106L270 101V111Z" fill="#1e88e5"/>
+  <text class="end" x="246" y="98">Gate</text><text class="middle" x="276" y="55">Drain</text><text class="middle" x="276" y="168">Source</text>
+  <path class="low" d="M376 60V78"/><path class="low" d="M376 78V96M376 128V152"/><circle cx="376" cy="78" r="4" fill="#1e88e5"/><circle cx="376" cy="98" r="4" fill="#1e88e5"/>
+  <text x="392" y="123">48 mΩ</text>
+  <rect x="367" y="104" width="18" height="28" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle" x="376" y="55">Drain</text><text class="middle" x="376" y="168">Source</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>When the gate is at the same voltage as the source,</strong> the MOSFET is off, and
+  acts like an open switch.</li>
+<li><strong>When the gate is a few volts higher than the source,</strong> the MOSFET is on, and
+  acts like a closed switch with a small resistance. This is called its
+  <strong>on-resistance</strong>. For example, the on-resistance of an AO3400A is at most 48
+  mΩ (0.048 Ω) with 2.5 V at its gate.</li>
+</ul>
+<p>Almost no current flows into the gate, so a pin can control a much larger
+current than it can supply.</p>
+<p>This type is called an <strong>N-channel</strong> MOSFET, and is usually placed between a
+device and ground. A <strong>P-channel</strong> MOSFET works the other way around. It turns
+on when its gate is a few volts <strong>lower</strong> than its source, and is usually placed
+between the supply voltage and a device.</p>
+<h3 id="output-pins-two-transistors-inside-the-chip"><strong>Output Pins:</strong> Two transistors inside the chip</h3>
+<p>An output pin has one of each, one above the other. This is called a
+<strong>push-pull</strong> output, or a <strong>totem pole</strong>. Both gates receive the same signal,
+so only one of the transistors is on at a time:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 258" role="img" aria-labelledby="electrical-push-pull-title" class="electrical-push-pull">
+  <title id="electrical-push-pull-title">The two transistors of an output pin inside a microcontroller, one above the other. The P-channel MOSFET is between 3.3 volts and the pin, and the N-channel MOSFET is between the pin and ground. Their gates are connected to each other. With the gates at 0 volts, the P-channel MOSFET is on, and connects the pin to 3.3 volts. With the gates at 3.3 volts, the N-channel MOSFET is on, and connects the pin to ground.</title>
+  <style>
+    .electrical-push-pull { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-push-pull .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-push-pull .middle { text-anchor: middle; }
+    .electrical-push-pull .end { text-anchor: end; }
+    .electrical-push-pull .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-push-pull .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-push-pull .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-push-pull .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-push-pull .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-push-pull .arrow { fill: #e53935; }
+    .electrical-push-pull .arrow-low { fill: #1e88e5; }
+    .electrical-push-pull .bold { font-size: 14px; font-weight: bold; }
+  </style>
+  <text class="name" x="77" y="16">Pin high</text>
+  <rect class="part" x="6" y="26" width="142" height="226" rx="6"/><text class="middle" x="77" y="44">Microcontroller</text>
+  <text class="end" x="92" y="76">3.3 V</text><path class="high" d="M98 72H122M110 72V90"/>
+  <path class="low" d="M110 196V222M96 222H124M101 228H119M106 234H114"/><text class="end" x="90" y="234">Ground</text>
+  <path class="part" stroke-width="3" d="M94 83V97M94 101V115M94 119V133M87 86V130"/>
+  <path class="high" d="M110 90H94M94 108H110V90"/><path class="high" d="M94 126H110"/>
+  <path class="high" style="stroke-width:5" d="M110 90H94V126H110"/>
+  <path d="M104 108L95 103V113Z" fill="#e53935"/>
+  <path class="low" d="M86 108H50"/><text class="bold" x="119" y="113">On</text>
+  <path class="part" stroke-width="3" d="M94 153V167M94 171V185M94 189V203M87 156V200"/>
+  <path class="low" d="M110 196H94M94 178H110V196"/><path class="high" d="M94 160H110"/>
+  <path d="M95 178L104 173V183Z" fill="#1e88e5"/>
+  <path class="low" d="M86 178H50"/><text class="" x="119" y="183">Off</text>
+  <path class="low" d="M16 143H50M50 106.5V179.5"/>
+  <text x="12" y="136">0 V</text><text x="12" y="160">Gates</text>
+  <text x="14" y="96">P-channel</text><text x="14" y="200">N-channel</text>
+  <path class="high" d="M110 126V160"/><path class="high" style="stroke-width:5" d="M110 126V143H174"/>
+  <path class="high" style="stroke-width:5" d="M110 72V90"/>
+  <rect x="140" y="135" width="16" height="16" rx="2" fill="#c62828"/><text x="154" y="130">Pin</text>
+  <text class="bold" x="180" y="148">3.3 V</text>
+  <text class="name" x="297" y="16">Pin low</text>
+  <rect class="part" x="226" y="26" width="142" height="226" rx="6"/><text class="middle" x="297" y="44">Microcontroller</text>
+  <text class="end" x="312" y="76">3.3 V</text><path class="high" d="M318 72H342M330 72V90"/>
+  <path class="low" d="M330 196V222M316 222H344M321 228H339M326 234H334"/><text class="end" x="310" y="234">Ground</text>
+  <path class="part" stroke-width="3" d="M314 83V97M314 101V115M314 119V133M307 86V130"/>
+  <path class="high" d="M330 90H314M314 108H330V90"/><path class="low" d="M314 126H330"/>
+  <path d="M324 108L315 103V113Z" fill="#e53935"/>
+  <path class="high" d="M306 108H270"/><text class="" x="339" y="113">Off</text>
+  <path class="part" stroke-width="3" d="M314 153V167M314 171V185M314 189V203M307 156V200"/>
+  <path class="low" d="M330 196H314M314 178H330V196"/><path class="low" d="M314 160H330"/>
+  <path class="low" style="stroke-width:5" d="M330 160H314V196H330"/>
+  <path d="M315 178L324 173V183Z" fill="#1e88e5"/>
+  <path class="high" d="M306 178H270"/><text class="bold" x="339" y="183">On</text>
+  <path class="high" d="M236 143H270M270 106.5V179.5"/>
+  <text x="232" y="136">3.3 V</text><text x="232" y="160">Gates</text>
+  <text x="234" y="96">P-channel</text><text x="234" y="200">N-channel</text>
+  <path class="low" d="M330 126V160"/><path class="low" style="stroke-width:5" d="M330 160V143H394"/>
+  <path class="low" style="stroke-width:5" d="M330 196V222"/>
+  <rect x="360" y="135" width="16" height="16" rx="2" fill="#1565c0"/><text x="374" y="130">Pin</text>
+  <text class="bold" x="400" y="148">0 V</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>When the gates are at 0 V,</strong> the P-channel MOSFET is on, and connects the pin
+  to the supply voltage, so the pin is high.</li>
+<li><strong>When the gates are at 3.3 V,</strong> the N-channel MOSFET is on, and connects the
+  pin to ground, so the pin is low.</li>
+</ul>
+<p>The pictures on the <a href="../gpio/">GPIO</a> page show these transistors as switches.</p>
+<p>These transistors are tiny, so their on-resistance is much higher than that of a
+separate MOSFET. For example, an output of an STM32F103 can be up to 0.4 V above
+ground at a current of 8 mA, which is a resistance of up to 50 Ω. At larger currents,
+this resistance causes two problems. The voltage of the pin is no longer close
+to 0 V or 3.3 V, and the transistor heats up. This is why each pin has a maximum
+current.</p>
+<h3 id="switching-a-large-load-controlling-a-pump-with-a-pin"><strong>Switching a Large Load:</strong> Controlling a pump with a pin</h3>
+<p>A small water pump needs about 300 mA at 5 V, which is much more than a pin can
+supply. In this circuit, the current of the pump flows through a MOSFET, and the
+pin only controls the gate:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 244" role="img" aria-labelledby="electrical-load-switch-title" class="electrical-load-switch">
+  <title id="electrical-load-switch-title">A pin controls a pump through an N-channel MOSFET. The pump is connected between 5 volts and the drain, and the source is connected to ground. A 100 kiloohm resistor connects the gate to ground, and a diode is connected in parallel to the pump. When the pin is low, no current flows. When it is high, current flows from 5 volts through the pump and the MOSFET to ground.</title>
+  <style>
+    .electrical-load-switch { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-load-switch .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-load-switch .middle { text-anchor: middle; }
+    .electrical-load-switch .end { text-anchor: end; }
+    .electrical-load-switch .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-load-switch .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-load-switch .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-load-switch .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-load-switch .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-load-switch .arrow { fill: #e53935; }
+    .electrical-load-switch .arrow-low { fill: #1e88e5; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-load-switch-m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+    <linearGradient id="electrical-load-switch-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <text class="name" x="110" y="16">pump.level(false)</text>
+  <text class="middle" x="140" y="40">5 V</text><path class="high" d="M128 47H152M140 47V62"/>
+  <rect x="114" y="62" width="52" height="34" rx="4" fill="#e53935" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle" style="fill:#fff" x="140" y="84">Pump</text>
+  <path class="high" d="M140 96V138H124"/>
+  <path class="high" d="M140 54H188V70"/><path class="high" d="M188 88V104H140"/><path class="part" d="M178 88H198L188 71ZM178 70H198"/><text class="middle" x="188" y="124">Diode</text>
+  <path class="low" d="M140 214V174H124M124 156H140V174"/>
+  <path class="part" stroke-width="3" d="M124 131V145M124 149V163M124 167V181"/><path class="part" stroke-width="3" d="M117 134V178"/><path d="M125 156L134 151V161Z" fill="#1e88e5"/>
+  <text x="150" y="161">MOSFET</text>
+  <path class="low" d="M56 156H116M82 156V166"/><rect x="4" y="142" width="54" height="28" rx="4" fill="#1565c0"/><text class="middle" style="fill:#fff" x="31" y="161">Pin</text>
+  <rect x="74" y="166" width="16" height="34" fill="#1e88e5" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path class="low" d="M82 200V214"/><text class="end" x="70" y="188">100 kΩ</text>
+  <path class="low" d="M82 214H140M111 214V222M97 222H125M102 228H120M107 234H115"/><text x="131" y="236">Ground</text>
+  <text class="name" x="334" y="16">pump.level(true)</text>
+  <text class="middle" x="364" y="40">5 V</text><path class="high" d="M352 47H376M364 47V62"/>
+  <rect x="338" y="62" width="52" height="34" rx="4" fill="url(#electrical-load-switch-m)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle" style="fill:#fff" x="364" y="84">Pump</text>
+  <path class="low" d="M364 96V138H348"/>
+  <path class="high" d="M364 54H412V70"/><path class="low" d="M412 88V104H364"/><path class="part" d="M402 88H422L412 71ZM402 70H422"/><text class="middle" x="412" y="124">Diode</text>
+  <path class="low" d="M364 214V174H348M348 156H364V174"/>
+  <path class="part" stroke-width="3" d="M348 131V145M348 149V163M348 167V181"/><path class="part" stroke-width="3" d="M341 134V178"/><path d="M349 156L358 151V161Z" fill="#1e88e5"/>
+  <text x="374" y="161">MOSFET</text>
+  <path class="arrow-low" d="M359 112H369L364 122Z"/><path class="arrow-low" d="M359 194H369L364 204Z"/>
+  <path class="high" d="M280 156H340M306 156V166"/><rect x="228" y="142" width="54" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="255" y="161">Pin</text>
+  <rect x="298" y="166" width="16" height="34" fill="url(#electrical-load-switch-g)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path class="low" d="M306 200V214"/><text class="end" x="294" y="188">100 kΩ</text>
+  <path class="low" d="M306 214H364M335 214V222M321 222H349M326 228H344M331 234H339"/><text x="355" y="236">Ground</text>
+</svg>
+
+</figure>
+
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">pump</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'B'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">});</span>
+
+<span class="n">pump</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span><span class="w">  </span><span class="c1">// Turns on the pump</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">3</span><span class="n">s</span><span class="p">);</span>
+<span class="n">pump</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+</code></pre></div>
+<p>Each part has a purpose:</p>
+<ul>
+<li><strong>The MOSFET</strong> connects the pump to ground when the pin is high. Use a
+  <strong>logic-level</strong> MOSFET, such as the AO3400A, which turns on completely at the
+  voltage of the pin. Many other MOSFETs need 10 V at the gate. With 3.3 V, they
+  only turn on partially, so their resistance is high and they overheat.</li>
+<li><strong>The 100 kΩ resistor</strong> is a pull-down. While the microcontroller starts, its
+  pins are inputs and the gate would float, so the pump could turn on by itself.</li>
+<li><strong>The diode</strong> protects the MOSFET. A motor contains a coil, and the current of
+  a coil can't stop instantly. When the MOSFET turns off, the coil generates a
+  spike of high voltage that can destroy the MOSFET. The diode gives the current
+  a path back to the 5 V supply until it stops. Its marked end is connected to 5
+  V. Relays and solenoids also contain a coil and need the diode, but LEDs and
+  heaters don't.</li>
+</ul>
+<p>The ground of the 5 V supply and the ground of the microcontroller have to be
+connected. The MOSFET responds to the voltage between its gate and its source, so
+the pin can only control it if both have the same ground.</p>
+<p>Motor driver boards contain all of these parts, and can also reverse the
+direction of a motor.</p>
+<p><a class="md-button md-button--primary" href="https://learn.sparkfun.com/tutorials/transistors/all" target="_blank">Open SparkFun's transistor tutorial</a></p>
+<h2 id="using-a-multimeter-finding-problems">🔍 <strong>Using a Multimeter:</strong> Finding problems</h2>
+<p>A <strong>multimeter</strong> measures voltage, resistance and current. It has a black probe
+and a red probe. For most problems, you only need two of its functions:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Power</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voltage (V⎓)</td>
+<td>On</td>
+<td>Hold the black probe on ground and the red probe on the point that you want to measure</td>
+</tr>
+<tr>
+<td>Continuity (🔊)</td>
+<td>Off</td>
+<td>Hold one probe on each end of a wire. The multimeter beeps if they're connected</td>
+</tr>
+</tbody>
+</table>
+<p>If a circuit doesn't work, check the following:</p>
+<ol>
+<li><strong>The supply voltage.</strong> Measure it at the pins of the chip or the sensor,
+   instead of at the supply, to include the wires between them.</li>
+<li><strong>The ground.</strong> With the power off, use the continuity function between the
+   grounds of all boards.</li>
+<li><strong>Short circuits.</strong> With the power off, use the continuity function between
+   the supply voltage and ground. If it keeps beeping, there is a short circuit.
+   A short beep is normal, because the capacitors on the board charge.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Never measure the current between the supply voltage and ground</p>
+<p>When a multimeter measures current, its probes are connected with almost no
+resistance. If you hold them on the supply voltage and ground, this is a
+short circuit, which blows the multimeter's fuse or damages the supply. To
+measure a current, disconnect a wire of the circuit and connect the
+multimeter in its place.</p>
+</div>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>Two boards don't understand each other's signals</summary>
+<p>Check whether their grounds are connected. A signal is a voltage relative to
+ground, so both boards need the same ground. If they are, check whether both
+boards use the same voltage. A 3.3 V chip can be destroyed by a 5 V signal.</p>
+</details>
+<details class="failure">
+<summary>A chip or a wire gets hot</summary>
+<p>Disconnect the power immediately. The most common cause is a short circuit,
+or a chip that's connected the wrong way around, with the supply voltage at
+its ground pin. Compare the wiring with the datasheet, and check it with the
+continuity function of a multimeter before you connect the power again.</p>
+</details>
+<details class="failure">
+<summary>The MOSFET gets hot when the motor runs</summary>
+<p>The MOSFET is probably only turned on partially, so its resistance is high.
+Check in its datasheet whether the on-resistance is listed for a gate
+voltage of 2.5 V or 3.3 V. If the lowest listed voltage is 4.5 V or 10 V,
+use a logic-level MOSFET instead.</p>
+</details>
+<details class="failure">
+<summary>The microcontroller resets when a motor starts</summary>
+<p>A motor needs several times its normal current when it starts. If the supply
+can't provide this current, its voltage drops, and the microcontroller
+resets. Use a separate supply for the motor, or one with a higher maximum
+current, and connect the grounds.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../user_guide/policy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ⚖️ Policies &amp; FAQ">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ⚖️ Policies & FAQ
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../gpio/" class="md-footer__link md-footer__link--next" aria-label="Next: GPIO">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                GPIO
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 242" role="img" aria-labelledby="electrical-led-drop-title" class="electrical-led-drop">
+  <title id="electrical-led-drop-title">A 3.3 volt pin connected to ground through a 330 ohm resistor and an LED. The voltage drops by 1.3 volts across the resistor, from 3.3 volts to 2 volts, and by 2 volts across the LED, from 2 volts to 0 volts. Together, this is 3.3 volts.</title>
+  <style>
+    .electrical-led-drop { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .electrical-led-drop .name { font-size: 14px; font-weight: bold; text-anchor: middle; }
+    .electrical-led-drop .middle { text-anchor: middle; }
+    .electrical-led-drop .end { text-anchor: end; }
+    .electrical-led-drop .high { fill: none; stroke: #e53935; stroke-width: 3; }
+    .electrical-led-drop .mid { fill: none; stroke: #82618d; stroke-width: 3; }
+    .electrical-led-drop .low { fill: none; stroke: #1e88e5; stroke-width: 3; }
+    .electrical-led-drop .off { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .electrical-led-drop .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; }
+    .electrical-led-drop .arrow { fill: #e53935; }
+    .electrical-led-drop .arrow-low { fill: #1e88e5; }
+    .electrical-led-drop .dim { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; }
+    .electrical-led-drop .big { font-size: 14px; font-weight: bold; }
+  </style>
+  <defs>
+    <linearGradient id="electrical-led-drop-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.1" stop-color="#e53935"/>
+      <stop offset="0.9" stop-color="#957098"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="20" width="84" height="28" rx="4" fill="#c62828"/><text class="middle" style="fill:#fff" x="48" y="39">Pin: 3.3 V</text>
+  <path class="high" d="M90 34H150V58"/>
+  <rect x="140" y="58" width="20" height="46" fill="url(#electrical-led-drop-r)" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path style="stroke:#957098" class="mid" d="M150 104V158"/><circle cx="150" cy="131" r="5" fill="#957098"/>
+  <path d="M136 158H164L150 182ZM136 183H164" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <path d="M128 160L120 152M124 168L116 160" stroke="#f9a825" stroke-width="2" fill="none"/>
+  <path class="low" d="M150 184V222M134 222H166M140 228H160M146 234H154"/>
+  <text class="end" x="130" y="86">330 Ω</text><text class="end" x="108" y="176">LED</text>
+  <text class="end" x="136" y="136">2 V</text><text class="end" x="126" y="232">Ground: 0 V</text>
+  <path class="dim" d="M176 34H188M182 34V131M176 131H188M182 131V209M176 209H188"/>
+  <text class="big" x="196" y="80">1.3 V</text><text x="196" y="97">Resistor: the rest</text>
+  <text class="big" x="196" y="168">2 V</text><text x="196" y="185">LED: fixed</text>
+  <path class="dim" d="M334 34H346M340 34V209M334 209H346"/>
+  <text class="big" x="354" y="118">3.3 V</text><text x="354" y="135">In total</text>
+</svg>
