@@ -2073,7 +2073,7 @@ larger bit depth through shifting and bitwise OR operations. Consider upscaling
 an 8-bit value to 16 bits:</p>
 <div class="highlight"><pre><span></span><code>8-bit value:          10110101 (decimal 181)
 Naive padding:        10110101 00000000 (decimal 46,336)
-Bit duplication:      10110101 10110101 (decimal 46,421)
+Bit duplication:      10110101 10110101 (decimal 46,517)
 </code></pre></div>
 <p>Zero-padding (left shifting) multiplies the value by 256, which distorts the
 proportional relationship. More importantly, zero-padding can never reach the
@@ -2081,14 +2081,15 @@ maximum 16-bit value (65,535) as the lower bits are always 0. Similarly,
 padding with 1s means you can never reach 0 in the larger bit depth.</p>
 <p>To demonstrate this distortion, let's look at the middle value of a <code>uint8_t</code>
 (127):</p>
-<div class="highlight"><pre><span></span><code>8-bit middle:         01111111 (decimal 127, 49.803% of 256)
+<div class="highlight"><pre><span></span><code>8-bit middle:         01111111 (decimal 127, 49.80% of 255)
 Naive padding:        01111111 00000000 (decimal 32,512)
-Bit duplication:      01111111 01111111 (decimal 32,767)
+Bit duplication:      01111111 01111111 (decimal 32,639)
 </code></pre></div>
 <p>With naive zero-padding, 32,512 is only 49.61% of the 16-bit maximum (65,535),
-creating a proportional error of 0.193%. In contrast, bit duplication yields
-32,767, which is exactly 50% of 65,535, maintaining the correct proportional
-relationship from the original 8-bit value.</p>
+creating a proportional error of 0.19%. In contrast, bit duplication yields
+32,639, which is 49.80% of 65,535. This is exactly the same proportion as the
+original 8-bit value, because both numbers are multiplied by 257: 127 × 257 is
+32,639, and 255 × 257 is 65,535.</p>
 <p>Bit duplication ensures that all values maintain their relative positions when
 scaled up - when the input is 0, the output is 0, and when the input is max
 (255), the output is max (65,535). This makes it ideal for ADC upscaling where
