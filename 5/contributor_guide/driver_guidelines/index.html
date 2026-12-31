@@ -2585,12 +2585,9 @@ interrupt when they finish their work. There are two sides to it:</p>
 <span class="w">  </span><span class="p">});</span>
 
 <span class="w">  </span><span class="n">start_transfer</span><span class="p">();</span>
-<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span><span class="w">  </span><span class="c1">// The 10 ms start here</span>
-<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_finished</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="c1">// Wait for notify(), but give up when the 10 ms are over</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
-<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// Wait until the transfer is finished, but give up after 10 ms</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">wait_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">is_finished</span><span class="p">();</span><span class="w"> </span><span class="p">}))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -2605,11 +2602,10 @@ up the function). When the object is destroyed, it calls the lambda to disarm
 the operation, which here means turning off the interrupt. That happens if the
 function returns and also if it throws an exception, so the interrupt is never
 left on by accident.</p>
-<p>The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up. The time limit covers
-the whole loop, however many times the function wakes up.
-<a href="../../user_guide/waiting/">How Waiting Works</a> explains each part of this
-example.</p>
+<p>A notification can arrive before the work is done. So <code>wait_for()</code> checks
+<code>is_finished()</code> after each one, and keeps waiting if it returns <code>false</code>. The
+time limit covers the whole wait, however many notifications arrive. <a href="../../user_guide/waiting/">How
+Waiting Works</a> explains each part of this example.</p>
 <p><strong>If the device can't tell you when it's done</strong>, check it in a loop, and call
 <code>hal::sleep_for()</code> between the checks. The next section has an example.</p>
 <h2 id="time-limits">⏳ Time limits</h2>
@@ -2669,20 +2665,19 @@ channel in its constructor and releases it in its destructor:</p>
 <span class="w">      </span><span class="c1">// Notified when the transfer is completed or has failed</span>
 <span class="w">      </span><span class="n">m_notifier</span><span class="p">);</span>
 
-<span class="w">    </span><span class="c1">// The time limit starts here. It's the expected duration at the current</span>
-<span class="w">    </span><span class="c1">// clock rate, with some margin.</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">transfer_time</span><span class="p">(</span><span class="n">part</span><span class="p">.</span><span class="n">size</span><span class="p">()));</span>
+<span class="w">    </span><span class="c1">// The expected duration at the current clock rate, with some margin</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">time_limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">transfer_time</span><span class="p">(</span><span class="n">part</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
 
-<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">m_dma</span><span class="p">.</span><span class="n">remaining</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_dma</span><span class="p">.</span><span class="n">failed</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">io_error</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
-<span class="w">      </span><span class="p">}</span>
-<span class="w">      </span><span class="c1">// Blocks until the notification, so this loop doesn't poll. The loop is</span>
-<span class="w">      </span><span class="c1">// needed because a notification can also be from an earlier operation.</span>
-<span class="w">      </span><span class="c1">// The time limit applies to the whole loop, not to each notification.</span>
-<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
-<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// Blocks until the transfer is completed or has failed. This checks after</span>
+<span class="w">    </span><span class="c1">// each notification, because one can also be from an earlier operation.</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">is_over</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">m_dma</span><span class="p">.</span><span class="n">remaining</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">m_dma</span><span class="p">.</span><span class="n">failed</span><span class="p">();</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">wait_for</span><span class="p">(</span><span class="n">time_limit</span><span class="p">,</span><span class="w"> </span><span class="n">is_over</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_dma</span><span class="p">.</span><span class="n">failed</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">io_error</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="n">p_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_data</span><span class="p">.</span><span class="n">subspan</span><span class="p">(</span><span class="n">part</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
@@ -2752,11 +2747,9 @@ are called <code>polled_spi</code> and <code>polled_i2c</code>.</p>
 
 <span class="w">    </span><span class="c1">// Blocks until the interrupt reports that the FIFO is empty</span>
 <span class="w">    </span><span class="n">enable_fifo_interrupt</span><span class="p">();</span>
-<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">start_timeout</span><span class="p">(</span><span class="n">m_fifo_time_limit</span><span class="p">);</span>
-<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">is_fifo_empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">block_until</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
-<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">operation</span><span class="p">.</span><span class="n">wait_for</span><span class="p">(</span><span class="n">m_fifo_time_limit</span><span class="p">,</span>
+<span class="w">                               </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">is_fifo_empty</span><span class="p">();</span><span class="w"> </span><span class="p">}))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">timed_out</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="w">  </span><span class="c1">// The peripheral is still transmitting the last value at this point</span>
