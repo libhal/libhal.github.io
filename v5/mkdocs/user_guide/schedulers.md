@@ -124,8 +124,9 @@ Each thread also has its own [stack](../foundations/architecture.md#stack-memory
 local variables stay in memory while other threads run.
 
 The scheduler is a library, not a separate program. It gets a chance to switch
-when a thread calls one of its functions, and in a timer interrupt, which is
-called the **tick**. In FreeRTOS, the tick usually happens every millisecond.
+when a thread calls one of its functions, or when a timer interrupt happens.
+This interrupt repeats at a fixed frequency, and each one is called a **tick**.
+In FreeRTOS, there's usually one tick every millisecond.
 
 ### **Thread States:** Which threads can run
 
