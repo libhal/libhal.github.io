@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" role="img" aria-labelledby="sensors-accuracy-title" class="sensors-accuracy">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 204" role="img" aria-labelledby="sensors-accuracy-title" class="sensors-accuracy">
   <title id="sensors-accuracy-title">Readings of three sensors over time, compared with the real value. The accurate sensor's readings are all close to the real value. The second sensor's readings are close together, but all too high by the same amount. The third sensor's readings are spread widely around the real value.</title>
   <style>
     .sensors-accuracy { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
@@ -63,5 +63,8 @@
   <circle cx="401" cy="67.8" r="3.5" fill="#0097a7"/>
   <circle cx="411" cy="109.4" r="3.5" fill="#0097a7"/>
   <circle cx="421" cy="80.8" r="3.5" fill="#0097a7"/>
-  <path d="M96 160H122" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><text x="130" y="165">Real value</text><circle cx="250" cy="160" r="4" fill="#0097a7"/><text x="262" y="165">Readings</text>
+  <path d="M8 150H132" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M140 150L131 145V155Z" fill="var(--md-default-fg-color--light, #777)"/><text class="middle" x="74" y="166">Time</text>
+  <path d="M154 150H278" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M286 150L277 145V155Z" fill="var(--md-default-fg-color--light, #777)"/><text class="middle" x="220" y="166">Time</text>
+  <path d="M300 150H424" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M432 150L423 145V155Z" fill="var(--md-default-fg-color--light, #777)"/><text class="middle" x="366" y="166">Time</text>
+  <path d="M96 188H122" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><text x="130" y="193">Real value</text><circle cx="250" cy="188" r="4" fill="#0097a7"/><text x="262" y="193">Readings</text>
 </svg>

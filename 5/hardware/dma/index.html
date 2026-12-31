@@ -2215,7 +2215,7 @@ You're not viewing the latest version.
 only store one or two bytes at a time, so each byte has to be written to it as
 soon as there is space. Without DMA, the processor has to do this:</p>
 <figure style="width: 100%; max-width: 560px">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" role="img" aria-labelledby="dma-title" class="dma-timeline">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" role="img" aria-labelledby="dma-title" class="dma-timeline">
   <title id="dma-title">Sending 8 bytes. Without DMA, the processor copies each byte and waits for it to be sent. With DMA, the processor starts the transfer, then sleeps or does other work while the DMA controller moves all 8 bytes, and an interrupt tells it that the transfer is done.</title>
   <style>
     .dma-timeline { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
@@ -2237,7 +2237,8 @@ soon as there is space. Without DMA, the processor has to do this:</p>
   <text x="4" y="164">DMA</text>
   <g class="dma"><rect x="130" y="142" width="29" height="34"/><rect x="162" y="142" width="29" height="34"/><rect x="194" y="142" width="29" height="34"/><rect x="226" y="142" width="29" height="34"/><rect x="258" y="142" width="29" height="34"/><rect x="290" y="142" width="29" height="34"/><rect x="322" y="142" width="29" height="34"/><rect x="354" y="142" width="29" height="34"/></g>
   <g class="on"><text x="144" y="164">1</text><text x="176" y="164">2</text><text x="208" y="164">3</text><text x="240" y="164">4</text><text x="272" y="164">5</text><text x="304" y="164">6</text><text x="336" y="164">7</text><text x="368" y="164">8</text></g>
-  <text class="middle" x="220" y="212">Sending 8 bytes. Each number is one byte.</text>
+  <path d="M84 190H425" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M433 190L424 185V195Z" fill="var(--md-default-fg-color--light, #777)"/><text class="middle" x="258.5" y="208">Time</text>
+  <text class="middle" x="220" y="236">Sending 8 bytes. Each number is one byte.</text>
 </svg>
 
 </figure>

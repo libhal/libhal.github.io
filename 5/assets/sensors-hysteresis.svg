@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="sensors-hysteresis-title" class="sensors-hysteresis">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" role="img" aria-labelledby="sensors-hysteresis-title" class="sensors-hysteresis">
   <title id="sensors-hysteresis-title">A temperature that rises and falls over time, with small variations. The fan turns on when the temperature reaches 40 °C and stays on until it falls to 38 °C.</title>
   <style>
     .sensors-hysteresis { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
@@ -28,4 +28,5 @@
   <text x="66" y="26">Temperature</text>
   <path d="M64 226H130V206H272V226H430" fill="none" stroke="#0097a7" stroke-width="3"/><text class="end" x="58" y="221">Fan</text>
   <text class="middle" x="201.0" y="200">On</text>
+  <path d="M64 244H422" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M430 244L421 239V249Z" fill="var(--md-default-fg-color--light, #777)"/><text class="middle" x="247" y="262">Time</text>
 </svg>
