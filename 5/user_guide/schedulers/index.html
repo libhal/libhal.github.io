@@ -2853,7 +2853,7 @@ function, <code>xTaskCreateStatic()</code>. Add them to your program:</p>
 Started</a>, which is for an STM32F103C8.</p>
 <p><strong>1.</strong> In <code>conanfile.py</code>, add both libraries to <code>requirements()</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"freertos/11.3.3"</span><span class="p">)</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-freertos/[&gt;=2.0.0-alpha.1 &lt;3, include_prerelease]"</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-freertos/[&gt;=2.0.0-alpha.7 &lt;3, include_prerelease]"</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>2.</strong> In <code>CMakeLists.txt</code>, find them, and add them to the libraries that your
 application links:</p>
@@ -3087,7 +3087,7 @@ this object to your drivers in place of the bus:</p>
 <p>One task can now use <code>thermometer</code> while another one uses <code>imu</code>. If two tasks
 use the same driver, they need a mutex around the driver too.</p>
 <p>For your own variables, lock the mutex with <code>std::lock_guard</code>, which unlocks it
-at the end of the scope:</p>
+at the end of the scope. It requires <code>#include &lt;mutex&gt;</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">position</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">i64</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
