@@ -283,6 +283,58 @@ for (int tries = 0; not is_ready(); tries++) {
 A `hal::i2c` already has a time limit for each transaction, so an I2C driver
 only needs its own when it waits for the device between them.
 
+### I2C devices that stretch the clock
+
+Some I2C devices hold the clock signal low until they're ready, which is called
+[clock stretching](../hardware/i2c.md#clock-stretching-devices-that-need-more-time).
+Until then, no other device can use the bus. If it takes too long, the
+transaction also exceeds its time limit, and throws `hal::timed_out`.
+
+- **Use a mode without clock stretching**, if the device has one. For example,
+  start a measurement, call `hal::sleep_for()`, and then read the result.
+- **Otherwise, declare how long the device can stretch the clock.** Add this
+  constant to your driver:
+
+```cpp
+class my_sensor final : public hal::temperature_sensor
+{
+public:
+  // From the datasheet: a measurement takes up to 85 ms
+  static constexpr hal::time_duration max_clock_stretch = 85ms;
+  // ...
+};
+```
+
+Only the application knows every device on the bus, so it sets the time limit.
+[`hal::i2c_bus_slack()`][i2c_bus_slack] calculates it from the constants of the
+drivers:
+
+```cpp
+hal::stm32f1::polled_i2c i2c(
+  hal::stm32f1::peripheral::i2c1,
+  clock,
+  { .slack = hal::i2c_bus_slack<my_sensor, my_display>() });
+```
+
+This only compiles if each driver in the list has the constant. If a device
+never stretches the clock, set it to `0ms`.
+
+### Implementing hal::i2c
+
+An implementation of `hal::i2c` has to enforce the time limit:
+
+- **Take a `hal::i2c_settings` in the constructor.** It contains the clock rate
+  and the **slack**, which is the additional time for clock stretching.
+- **Allow twice the time that the bytes take at the clock rate, plus the
+  slack.** A long transaction then never fails only because of its length.
+  [`hal::i2c_transaction_clocks()`][i2c_transaction_clocks] returns the number
+  of clock cycles.
+- **Never give up too early.** If your timer can't measure the exact time, round
+  up.
+- **Throw `hal::timed_out` when the time is over.** Its `progress` is the number
+  of bytes that were definitely transferred. Count the written bytes first, and
+  then the ones that were read.
+
 ## 🚚 Drivers that use DMA
 
 **Claim the DMA channels in the constructor, and keep them until the driver is
@@ -647,4 +699,6 @@ There are a few more rules for names:
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [timed_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10timed_lockE
 [divide]: https://libhal.github.io/api/libhal-util/main/math.html#_CPPv4I_8rounding_Da_NSt8integralEEN3hal6divideE1T1T
+[i2c_bus_slack]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_Dp21i2c_stretching_deviceEN3hal13i2c_bus_slackEN3hal13time_durationEN3hal13time_durationE
+[i2c_transaction_clocks]: https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt17unsigned_integralEEN3hal22i2c_transaction_clocksE5CountN3hal5usizeEN3hal5usizeE
 [sleep_for]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration
