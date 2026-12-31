@@ -1873,6 +1873,34 @@ You're not viewing the latest version.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="⏳ Time limits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#i2c-devices-that-stretch-the-clock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I2C devices that stretch the clock
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementing-hali2c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementing hal::i2c
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2628,6 +2656,50 @@ parts that could have dealt with the problem safely.</p>
 </code></pre></div>
 <p>A <code>hal::i2c</code> already has a time limit for each transaction, so an I2C driver
 only needs its own when it waits for the device between them.</p>
+<h3 id="i2c-devices-that-stretch-the-clock">I2C devices that stretch the clock</h3>
+<p>Some I2C devices hold the clock signal low until they're ready, which is called
+<a href="../../hardware/i2c/#clock-stretching-devices-that-need-more-time">clock stretching</a>.
+Until then, no other device can use the bus. If it takes too long, the
+transaction also exceeds its time limit, and throws <code>hal::timed_out</code>.</p>
+<ul>
+<li><strong>Use a mode without clock stretching</strong>, if the device has one. For example,
+  start a measurement, call <code>hal::sleep_for()</code>, and then read the result.</li>
+<li><strong>Otherwise, declare how long the device can stretch the clock.</strong> Add this
+  constant to your driver:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">my_sensor</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="c1">// From the datasheet: a measurement takes up to 85 ms</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">time_duration</span><span class="w"> </span><span class="n">max_clock_stretch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">85</span><span class="n">ms</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Only the application knows every device on the bus, so it sets the time limit.
+<a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_Dp21i2c_stretching_deviceEN3hal13i2c_bus_slackEN3hal13time_durationEN3hal13time_durationE"><code>hal::i2c_bus_slack()</code></a> calculates it from the constants of the
+drivers:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span>
+<span class="w">  </span><span class="n">clock</span><span class="p">,</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">slack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c_bus_slack</span><span class="o">&lt;</span><span class="n">my_sensor</span><span class="p">,</span><span class="w"> </span><span class="n">my_display</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p>This only compiles if each driver in the list has the constant. If a device
+never stretches the clock, set it to <code>0ms</code>.</p>
+<h3 id="implementing-hali2c">Implementing hal::i2c</h3>
+<p>An implementation of <code>hal::i2c</code> has to enforce the time limit:</p>
+<ul>
+<li><strong>Take a <code>hal::i2c_settings</code> in the constructor.</strong> It contains the clock rate
+  and the <strong>slack</strong>, which is the additional time for clock stretching.</li>
+<li><strong>Allow twice the time that the bytes take at the clock rate, plus the
+  slack.</strong> A long transaction then never fails only because of its length.
+  <a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4I_NSt17unsigned_integralEEN3hal22i2c_transaction_clocksE5CountN3hal5usizeEN3hal5usizeE"><code>hal::i2c_transaction_clocks()</code></a> returns the number
+  of clock cycles.</li>
+<li><strong>Never give up too early.</strong> If your timer can't measure the exact time, round
+  up.</li>
+<li><strong>Throw <code>hal::timed_out</code> when the time is over.</strong> Its <code>progress</code> is the number
+  of bytes that were definitely transferred. Count the written bytes first, and
+  then the ones that were read.</li>
+</ul>
 <h2 id="drivers-that-use-dma">🚚 Drivers that use DMA</h2>
 <p><strong>Claim the DMA channels in the constructor, and keep them until the driver is
 destroyed.</strong></p>
