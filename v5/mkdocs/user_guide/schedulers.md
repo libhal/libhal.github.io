@@ -11,8 +11,8 @@ This loop controls a motor, and then saves data to an SD card:
 
 ```cpp
 while (true) {
-  control_motor();  // Takes 8 ms
-  save_data();      // Takes 92 ms
+  control_motor();  // 🟦 Takes 8 ms
+  save_data();      // 🟪 Takes 92 ms
 }
 ```
 
@@ -34,35 +34,46 @@ Without a scheduler, you could split `save_data()` into parts, and call
 
 ```cpp
 while (true) {
-  control_motor();
-  save_data_part1();  // Each part takes up to 12 ms
-  control_motor();
-  save_data_part2();
-  control_motor();
-  save_data_part3();
+  control_motor();    // 🟦
+  save_data_part1();  // 🟪 Each part takes up to 12 ms
+  control_motor();    // 🟦
+  save_data_part2();  // 🟪
+  control_motor();    // 🟦
+  save_data_part3();  // 🟪
   // ... and so on, up to save_data_part8()
 }
 ```
 
-This works for two jobs. Now the robot also has to check its radio every 50 ms,
-which takes 2 ms. The parts are too long now, so you have to split `save_data()`
-again, into ten parts:
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/schedulers-split-two-jobs.svg"
+</figure>
+
+This works for two jobs, because the motor is always controlled just before its
+deadline. Now the robot also has to check its radio every 50 ms, which takes 2
+ms. The parts are too long now, so you have to split `save_data()` again, into
+ten parts:
 
 ```cpp
 while (true) {
-  control_motor();
-  save_data_part1();  // Each part takes up to 10 ms now
-  check_radio();
-  control_motor();
-  save_data_part2();
-  control_motor();
-  save_data_part3();
-  check_radio();
-  control_motor();
-  save_data_part4();
+  control_motor();    // 🟦
+  save_data_part1();  // 🟪 Each part takes up to 10 ms now
+  check_radio();      // 🟧 Takes 2 ms
+  control_motor();    // 🟦
+  save_data_part2();  // 🟪
+  control_motor();    // 🟦
+  save_data_part3();  // 🟪
+  check_radio();      // 🟧
+  control_motor();    // 🟦
+  save_data_part4();  // 🟪
   // ... and so on, up to save_data_part10()
 }
 ```
+
+With the radio, the motor is too late with eight parts, and in time with ten:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/schedulers-split-three-jobs.svg"
+</figure>
 
 Every new job makes this worse:
 
