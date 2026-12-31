@@ -1,8 +1,3 @@
----
-search:
-  exclude: true
----
-
 # 🛹 Creating a Board Library
 
 !!! warning "This page is still changing"
