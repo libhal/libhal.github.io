@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 206" role="img" aria-labelledby="embedded-firmware-title" class="embedded-firmware">
+  <title id="embedded-firmware-title">A computer builds C++ code into a program. The program is copied through a USB cable into the ROM of the microcontroller, which then runs it.</title>
+  <style>
+    .embedded-firmware { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .embedded-firmware .name { font-size: 14px; font-weight: bold; }
+    .embedded-firmware .middle { text-anchor: middle; }
+    .embedded-firmware .end { text-anchor: end; }
+    .embedded-firmware .on { fill: #fff; text-anchor: middle; }
+    .embedded-firmware .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .embedded-firmware .dim { fill: var(--md-default-fg-color--light, #777); }
+    .embedded-firmware .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .embedded-firmware .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .embedded-firmware .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .embedded-firmware .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .embedded-firmware .cpu { fill: #1565c0; }
+    .embedded-firmware .flash { fill: #2e7d32; }
+    .embedded-firmware .ram { fill: #7b1fa2; }
+    .embedded-firmware .peri { fill: #c2410c; }
+    .embedded-firmware .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="92" y="18">Your computer</text><text class="name middle" x="342" y="18">Board</text>
+  <rect class="part" x="22" y="34" width="140" height="92" rx="6"/><path class="part" d="M22 126L8 144H176L162 126"/>
+  <text class="middle" x="92" y="58">C++ code</text>
+  <path d="M92 65V83" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><path d="M92 91L86 82H98Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="92" y="111">Program</text><text class="dim" x="100" y="82">Build</text>
+  <rect class="part" x="264" y="34" width="156" height="110" rx="6"/>
+  <rect class="cpu" x="284" y="52" width="116" height="74" rx="3"/>
+  <text class="on" x="342" y="70">Microcontroller</text>
+  <rect class="flash" x="294" y="82" width="96" height="34" rx="3"/>
+  <text class="on" x="342.0" y="104.0">ROM</text>
+  <path d="M178 98H274" fill="none" stroke="#2e7d32" stroke-width="4"/><path d="M282 98L273 92V104Z" fill="#2e7d32"/>
+  <text class="middle" x="220" y="86">USB cable</text>
+  <text class="middle" x="92" y="168">1. Build the program</text><text class="middle" x="220" y="196">2. Copy it to the ROM</text><text class="middle" x="342" y="168">3. Run it</text>
+</svg>

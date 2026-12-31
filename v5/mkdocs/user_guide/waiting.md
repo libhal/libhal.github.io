@@ -23,8 +23,8 @@ These are three ways to wait for a TMP102 to finish its measurement:
   This works everywhere, but it uses full power, and nothing else gets done.
 - **Sleep:** the processor stops until an interrupt wakes it up. This saves
   power, which matters for anything that runs on a battery.
-- **Run another thread:** an operating system, such as FreeRTOS, lets another
-  part of your program use the time.
+- **Run another thread:** a scheduler, such as FreeRTOS, lets another part of
+  your program use the time.
 
 The TMP102 driver can't know which one is best for you. A sensor on a battery
 should sleep, but a robot has other work to do. So a driver only says **what**
@@ -42,7 +42,7 @@ one that your application has chosen.
 
 Install a waiter at the start of your program, before anything has to wait.
 
-=== "Without an operating system"
+=== "Without a scheduler"
 
     [`hal::cortex_m::wfi_waiter`][wfi_waiter] puts the processor to sleep. It
     needs a timer to wake it up again, and it installs itself when you create
@@ -104,8 +104,7 @@ of your program:
     That's C++'s name for a function that's running, together with everything
     that called it, back to where it all started.
 
-    - **With an operating system,** that's one thread or task, and the others
-      continue.
+    - **With a scheduler,** that's one thread or task, and the others continue.
     - **Without one,** your program only has a single thread of execution, which
       starts in `main()`. So everything sleeps except for interrupts.
 
@@ -162,7 +161,7 @@ if (wait_for_press(button, 10s)) {
 ```
 
 The processor sleeps until the button is pressed, or other threads run if you
-use an operating system. The code is the same either way.
+use a scheduler. The code is the same either way.
 
 ### Why it's written this way
 
@@ -274,7 +273,7 @@ has the rules for drivers, including how to choose a time limit.
 
 ## 🧩 Write your own waiter
 
-If your platform or operating system has no waiter yet, write a class that
+If your platform or scheduler has no waiter yet, write a class that
 implements [`hal::blocking_waiter`][blocking_waiter]. It has six functions:
 sleep for a time, wait for a notification, start a time limit, wait for a
 notification until that limit, notify, and clear a leftover notification.

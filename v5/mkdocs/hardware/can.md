@@ -194,8 +194,7 @@ hal::stm32f1::can::transceiver transceiver(can, receive_buffer);
 ```
 
 On another platform, replace `hal::stm32f1::can` with that platform's CAN
-driver. To find
-the pins that it supports, see [Finding Your Pins](pins.md).
+driver. To find the pins that it supports, see [Finding Your Pins](pins.md).
 
 The features of a CAN peripheral are divided into several interfaces. You only
 create the ones that your program needs, which keeps the program small:
@@ -243,9 +242,12 @@ If you use the same `hal::can_message` variable for several messages, `payload`
 still contains the bytes of the previous message, so a `length` that is too
 large transmits those instead of zeros.
 
-`send()` can return before the message has been transmitted. If the driver can't
-accept another message yet, because it's still transmitting earlier ones,
-`send()` waits until it can.
+`send()` can return before the message has been transmitted. If the driver has
+no space for another message, because earlier ones are still waiting, `send()`
+waits a short time for one of them to be transmitted. If there is still no space
+after that, it throws `hal::timed_out`, and your message isn't transmitted.
+[Troubleshooting](#troubleshooting-when-something-goes-wrong) lists the most
+common causes.
 
 ## 📥 **Filters:** Receiving messages
 

@@ -106,7 +106,7 @@ The first build downloads the compiler and libraries, which take about 3 GB of
 disk space. Later builds only take a few seconds.
 
 The build ends with the size of the program, in bytes. `text` is roughly how
-much flash memory it uses:
+much ROM it uses, which is the memory that stores the program:
 
 ```text
    text    data     bss     dec     hex filename
