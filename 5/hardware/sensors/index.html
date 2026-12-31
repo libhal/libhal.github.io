@@ -1,0 +1,2963 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../dma/">
+      
+      
+        <link rel="next" href="../../contributor_guide/writing_a_driver/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Sensors - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#basics-of-sensors" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sensors
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensors
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#kinds-of-sensors-how-a-measurement-reaches-your-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📡 Kinds of Sensors: How a measurement reaches your program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensor-interfaces-reading-a-measurement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📏 Sensor Interfaces: Reading a measurement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📏 Sensor Interfaces: Reading a measurement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#units-converting-a-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Units: Converting a reading
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accuracy-how-good-a-reading-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 Accuracy: How good a reading is
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🎯 Accuracy: How good a reading is">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#calibration-correcting-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibration: Correcting errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#full-scale-choosing-a-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Full Scale: Choosing a range
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relative-and-absolute-where-zero-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧭 Relative and Absolute: Where zero is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sample-rate-how-often-to-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⏱️ Sample Rate: How often to read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-a-sensor-writing-a-class-that-needs-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Using a Sensor: Writing a class that needs one
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🛠️ Using a Sensor: Writing a class that needs one">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hysteresis-why-there-are-two-temperatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hysteresis: Why there are two temperatures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="basics-of-sensors">Basics of Sensors</h1>
+<p>A sensor measures something in the real world, such as a temperature, a distance
+or a rotation, and turns it into a signal that your program can read. Sensors
+let a robot detect a wall, a phone rotate its screen, and an oven stay at the
+right temperature.</p>
+<h2 id="kinds-of-sensors-how-a-measurement-reaches-your-program">📡 <strong>Kinds of Sensors:</strong> How a measurement reaches your program</h2>
+<p>Every sensor has a <strong>sensing element</strong>, which is a part whose electrical
+properties change with the thing that it measures. For example, a <strong>thermistor</strong>
+is a resistor whose resistance changes with its temperature. Sensors differ in
+how much of the remaining work they do themselves:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 276" role="img" aria-labelledby="sensors-kinds-title" class="sensors-kinds">
+  <title id="sensors-kinds-title">Three kinds of sensors. An on/off sensor, such as a button, sends a high or low level to a pin. An analog sensor, such as a thermistor, sends a voltage to the microcontroller's ADC. A digital sensor contains its own ADC and sends a number over I2C or SPI.</title>
+  <style>
+    .sensors-kinds { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-kinds .name { font-size: 14px; font-weight: bold; }
+    .sensors-kinds .middle { text-anchor: middle; }
+    .sensors-kinds .end { text-anchor: end; }
+    .sensors-kinds .on { fill: #fff; text-anchor: middle; }
+    .sensors-kinds .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-kinds .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-kinds .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-kinds .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-kinds .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-kinds .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-kinds .cpu { fill: #1565c0; }
+    .sensors-kinds .flash { fill: #2e7d32; }
+    .sensors-kinds .ram { fill: #7b1fa2; }
+    .sensors-kinds .peri { fill: #c2410c; }
+    .sensors-kinds .vars { fill: #00838f; }
+    .sensors-kinds .in { fill: #0097a7; }
+    .sensors-kinds .out { fill: #ef6c00; }
+    .sensors-kinds .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="86" y="18">Sensor</text><text class="name middle" x="222" y="18">Signal</text><text class="name middle" x="362" y="18">Microcontroller</text>
+  <rect class="in" x="12" y="30" width="148" height="58" rx="3"/>
+  <text class="on" x="86.0" y="56.0">On/off</text>
+  <text class="on" x="86.0" y="72.0">Button</text>
+  <path d="M164 59.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 59.0L279 53.0V65.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="30" width="140" height="58" rx="3"/>
+  <text class="on" x="362.0" y="64.0">Pin</text>
+  <rect class="in" x="12" y="100" width="148" height="58" rx="3"/>
+  <text class="on" x="86.0" y="126.0">Analog</text>
+  <text class="on" x="86.0" y="142.0">Thermistor</text>
+  <path d="M164 129.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 129.0L279 123.0V135.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="100" width="140" height="58" rx="3"/>
+  <text class="on" x="362.0" y="134.0">ADC</text>
+  <rect class="in" x="12" y="170" width="148" height="96" rx="3"/><text class="on" x="86" y="190">Digital</text>
+  <rect class="peri" x="22" y="202" width="58" height="50" rx="3"/>
+  <text class="on" x="51.0" y="224.0">Sensing</text>
+  <text class="on" x="51.0" y="240.0">element</text>
+  <rect class="peri" x="98" y="202" width="52" height="50" rx="3"/>
+  <text class="on" x="124.0" y="232.0">ADC</text>
+  <path d="M80 227H89" fill="none" stroke="#fff" stroke-width="2"/><path d="M97 227L88 221V233Z" fill="#fff"/>
+  <path d="M164 218.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 218.0L279 212.0V224.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="170" width="140" height="96" rx="3"/>
+  <text class="on" x="362.0" y="223.0">I2C or SPI</text>
+  <path d="M176 48V38H196V48H216V38H246V48H266" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle small" x="224" y="80">High or low</text>
+  <path d="M176 118C190 106 200 106 212 114S238 122 266 106" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle small" x="224" y="150">Voltage</text>
+  <text class="middle" x="222" y="206" style="font-family:var(--md-code-font-family, monospace)">0x1900</text><text class="middle small" x="224" y="240">Number</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>On/off sensors</strong> only have two states, such as a button, or a limit switch
+  that detects the end of a rail. Read them with an <a href="../gpio/">input pin</a>.</li>
+<li><strong>Analog sensors</strong> output a voltage that depends on the measurement. The
+  microcontroller converts it to a number with its <a href="../adc/">ADC</a>, and your
+  program calculates the measurement from that number.</li>
+<li><strong>Digital sensors</strong> usually contain an ADC, and some have a small processor.
+  They store the measurement as a number in a register, which the
+  microcontroller reads over a bus such as <a href="../i2c/">I2C</a> or <a href="../spi/">SPI</a>.</li>
+</ul>
+<p>A digital sensor needs a <strong>driver</strong>, which is a class that knows its registers.
+<a href="https://github.com/libhal/libhal-sensor">libhal-sensor</a> has drivers for several
+of them.</p>
+<h2 id="sensor-interfaces-reading-a-measurement">📏 <strong>Sensor Interfaces:</strong> Reading a measurement</h2>
+<p>This code reads the temperature from a TMP102, a digital sensor that's connected
+over I2C:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">thermometer</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+</code></pre></div>
+<p><code>read()</code> starts a measurement and returns when it's done. If the sensor doesn't
+answer, it throws an <a href="../../user_guide/error_handling/">exception</a>, so your
+program never continues with an invalid temperature.</p>
+<p>libhal has an interface for each kind of measurement. The TMP102's driver
+implements <code>hal::temperature_sensor</code>, so a function that takes a
+<code>hal::temperature_sensor</code> works with every temperature sensor that has a driver:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">check_temperature</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_sensor</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p_sensor</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"Too hot!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>These are the interfaces, and the unit of their readings:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Measures</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE"><code>hal::temperature_sensor</code></a></td>
+<td>Temperature</td>
+<td>Nanokelvin (nK)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15distance_sensorE"><code>hal::distance_sensor</code></a></td>
+<td>Distance to an object</td>
+<td>Micrometers (µm)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15rotation_sensorE"><code>hal::rotation_sensor</code></a></td>
+<td>How far something has turned</td>
+<td>Counts. See <a href="#relative-and-absolute-where-zero-is">Relative and Absolute</a>.</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal23angular_velocity_sensorE"><code>hal::angular_velocity_sensor</code></a></td>
+<td>How fast something turns</td>
+<td>Microdegrees per second (µ°/s)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE"><code>hal::accelerometer</code></a></td>
+<td>Acceleration, including gravity, on three axes</td>
+<td>Micro-g (µg). 1 g is the gravity on Earth.</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal9gyroscopeE"><code>hal::gyroscope</code></a></td>
+<td>Speed of rotation around three axes</td>
+<td>Microdegrees per second (µ°/s)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal12magnetometerE"><code>hal::magnetometer</code></a></td>
+<td>Magnetic field on three axes</td>
+<td>Nanoteslas (nT)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal15pressure_sensorE"><code>hal::pressure_sensor</code></a></td>
+<td>Pressure of a gas or a liquid</td>
+<td>Micropascals (µPa)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal14current_sensorE"><code>hal::current_sensor</code></a></td>
+<td>Electric current</td>
+<td>Microamperes (µA)</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal11volt_sensorE"><code>hal::volt_sensor</code></a></td>
+<td>Voltage</td>
+<td>Microvolts (µV)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="units-converting-a-reading"><strong>Units:</strong> Converting a reading</h3>
+<p>The units are very small, so a reading can be stored as a whole number without
+losing precision. Most microcontrollers calculate much faster with whole numbers
+than with floating-point numbers (numbers with a fraction).</p>
+<p>To print a reading, convert it to a larger unit. <code>hal::to_celsius()</code> rounds to
+whole degrees, and <code>&lt;hal::i32&gt;</code> makes the result a 32-bit number, which is large
+enough for any temperature here:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">i32</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">celsius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_celsius</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">())</span>
+<span class="w">                           </span><span class="p">.</span><span class="n">quantity_from_zero</span><span class="p">()</span>
+<span class="w">                           </span><span class="p">.</span><span class="n">numerical_value_in</span><span class="p">(</span><span class="n">deg_C</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"%"</span><span class="w"> </span><span class="n">PRId32</span><span class="w"> </span><span class="s">" °C</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">celsius</span><span class="p">);</span>
+</code></pre></div>
+<p>There is a function for each unit, such as <code>hal::to_millimeters()</code>,
+<code>hal::to_milli_gravity()</code> and <code>hal::to_degrees_per_second()</code>. You only need them
+for people, because your program can compare and calculate with the readings
+directly. The compiler checks that the units match, as <code>check_temperature()</code>
+above does.</p>
+<h2 id="accuracy-how-good-a-reading-is">🎯 <strong>Accuracy:</strong> How good a reading is</h2>
+<p>A reading is rarely exactly the real value. The datasheet of a sensor describes
+the difference with several terms:</p>
+<ul>
+<li><strong>Range:</strong> the smallest and the largest value that the sensor can measure.</li>
+<li><strong>Resolution:</strong> the smallest change that it can detect, which is the size of
+  one step of its ADC.</li>
+<li><strong>Accuracy:</strong> how far a reading can be from the real value.</li>
+<li><strong>Noise:</strong> how much the readings vary while the real value stays the same.</li>
+</ul>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" role="img" aria-labelledby="sensors-accuracy-title" class="sensors-accuracy">
+  <title id="sensors-accuracy-title">Readings of three sensors over time, compared with the real value. The accurate sensor's readings are all close to the real value. The second sensor's readings are close together, but all too high by the same amount. The third sensor's readings are spread widely around the real value.</title>
+  <style>
+    .sensors-accuracy { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-accuracy .name { font-size: 14px; font-weight: bold; }
+    .sensors-accuracy .middle { text-anchor: middle; }
+    .sensors-accuracy .end { text-anchor: end; }
+    .sensors-accuracy .on { fill: #fff; text-anchor: middle; }
+    .sensors-accuracy .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-accuracy .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-accuracy .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-accuracy .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-accuracy .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-accuracy .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-accuracy .cpu { fill: #1565c0; }
+    .sensors-accuracy .flash { fill: #2e7d32; }
+    .sensors-accuracy .ram { fill: #7b1fa2; }
+    .sensors-accuracy .peri { fill: #c2410c; }
+    .sensors-accuracy .vars { fill: #00838f; }
+    .sensors-accuracy .in { fill: #0097a7; }
+    .sensors-accuracy .out { fill: #ef6c00; }
+    .sensors-accuracy .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="74" y="18">Accurate</text><rect x="8" y="28" width="132" height="110" rx="3" fill="none" stroke="var(--md-default-fg-color--light, #777)"/>
+  <path d="M8 86H140" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="19" cy="87.0" r="3.5" fill="#0097a7"/>
+  <circle cx="29" cy="82.5" r="3.5" fill="#0097a7"/>
+  <circle cx="39" cy="90.5" r="3.5" fill="#0097a7"/>
+  <circle cx="49" cy="85.0" r="3.5" fill="#0097a7"/>
+  <circle cx="59" cy="88.5" r="3.5" fill="#0097a7"/>
+  <circle cx="69" cy="81.0" r="3.5" fill="#0097a7"/>
+  <circle cx="79" cy="86.5" r="3.5" fill="#0097a7"/>
+  <circle cx="89" cy="90.0" r="3.5" fill="#0097a7"/>
+  <circle cx="99" cy="83.5" r="3.5" fill="#0097a7"/>
+  <circle cx="109" cy="91.0" r="3.5" fill="#0097a7"/>
+  <circle cx="119" cy="81.5" r="3.5" fill="#0097a7"/>
+  <circle cx="129" cy="86.0" r="3.5" fill="#0097a7"/>
+  <text class="name middle" x="220" y="18">Offset</text><rect x="154" y="28" width="132" height="110" rx="3" fill="none" stroke="var(--md-default-fg-color--light, #777)"/>
+  <path d="M154 86H286" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="165" cy="60.5" r="3.5" fill="#0097a7"/>
+  <circle cx="175" cy="55.0" r="3.5" fill="#0097a7"/>
+  <circle cx="185" cy="58.5" r="3.5" fill="#0097a7"/>
+  <circle cx="195" cy="51.0" r="3.5" fill="#0097a7"/>
+  <circle cx="205" cy="56.5" r="3.5" fill="#0097a7"/>
+  <circle cx="215" cy="60.0" r="3.5" fill="#0097a7"/>
+  <circle cx="225" cy="53.5" r="3.5" fill="#0097a7"/>
+  <circle cx="235" cy="61.0" r="3.5" fill="#0097a7"/>
+  <circle cx="245" cy="51.5" r="3.5" fill="#0097a7"/>
+  <circle cx="255" cy="56.0" r="3.5" fill="#0097a7"/>
+  <circle cx="265" cy="57.0" r="3.5" fill="#0097a7"/>
+  <circle cx="275" cy="52.5" r="3.5" fill="#0097a7"/>
+  <text class="name middle" x="366" y="18">Noise</text><rect x="300" y="28" width="132" height="110" rx="3" fill="none" stroke="var(--md-default-fg-color--light, #777)"/>
+  <path d="M300 86H432" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="311" cy="99.0" r="3.5" fill="#0097a7"/>
+  <circle cx="321" cy="60.0" r="3.5" fill="#0097a7"/>
+  <circle cx="331" cy="88.6" r="3.5" fill="#0097a7"/>
+  <circle cx="341" cy="106.8" r="3.5" fill="#0097a7"/>
+  <circle cx="351" cy="73.0" r="3.5" fill="#0097a7"/>
+  <circle cx="361" cy="112.0" r="3.5" fill="#0097a7"/>
+  <circle cx="371" cy="62.6" r="3.5" fill="#0097a7"/>
+  <circle cx="381" cy="86.0" r="3.5" fill="#0097a7"/>
+  <circle cx="391" cy="91.2" r="3.5" fill="#0097a7"/>
+  <circle cx="401" cy="67.8" r="3.5" fill="#0097a7"/>
+  <circle cx="411" cy="109.4" r="3.5" fill="#0097a7"/>
+  <circle cx="421" cy="80.8" r="3.5" fill="#0097a7"/>
+  <path d="M96 160H122" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><text x="130" y="165">Real value</text><circle cx="250" cy="160" r="4" fill="#0097a7"/><text x="262" y="165">Readings</text>
+</svg>
+
+</figure>
+
+<p>A high resolution doesn't mean that a sensor is accurate. For example, a TMP102
+has a resolution of 0.0625 °C, but its readings can be up to 2 °C away from the
+real temperature. It can detect that a room gets slightly warmer, but it can't
+tell whether the room is at 20 °C or 21 °C.</p>
+<p>The errors in the picture have different solutions:</p>
+<ul>
+<li><strong>An offset</strong> shifts every reading by the same amount, so you can measure it
+  and subtract it. This is one form of
+  <a href="#calibration-correcting-errors">calibration</a>.</li>
+<li><strong>Noise</strong> is random, so the average of several readings is closer to the real
+  value. The <a href="../adc/#averaging-reducing-noise">ADC page</a> shows how to calculate
+  it.</li>
+</ul>
+<h3 id="calibration-correcting-errors"><strong>Calibration:</strong> Correcting errors</h3>
+<p><strong>Calibration</strong> means measuring the errors of a sensor, so that your program can
+correct them or allow for them. There are several forms, and a sensor may need
+more than one:</p>
+<ul>
+<li><strong>Offset:</strong> measure a value that you know, such as 0, and subtract the
+  difference from every reading.</li>
+<li><strong>Scale:</strong> measure two values that you know, such as an empty scale and a 1 kg
+  weight. This also corrects readings that are too large or too small by a
+  percentage.</li>
+<li><strong>Noise:</strong> measure how much the readings vary while nothing changes. Your
+  program can then ignore changes that are smaller than that.</li>
+</ul>
+<p>For example, the offset of a gyroscope is easy to measure. A gyroscope measures
+how fast something rotates. When it isn't moving, it should read 0, but most
+gyroscopes read a small rotation instead. This class measures the offset while
+the gyroscope is still, and subtracts it from every later reading:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">turn_sensor</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">turn_sensor</span><span class="p">(</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">gyroscope</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_gyroscope</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_gyroscope</span><span class="p">(</span><span class="n">p_gyroscope</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Measures the offset. The gyroscope must not move for one second.</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">calibrate</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">i64</span><span class="w"> </span><span class="n">samples</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">microdegrees_per_second</span><span class="w"> </span><span class="n">sum</span><span class="p">{};</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i64</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">samples</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">m_gyroscope</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">().</span><span class="n">z</span><span class="p">;</span>
+<span class="w">      </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">m_offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">samples</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="p">[[</span><span class="na">nodiscard</span><span class="p">]]</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">microdegrees_per_second</span><span class="w"> </span><span class="n">read</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">m_gyroscope</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">().</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m_offset</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">gyroscope</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_gyroscope</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">microdegrees_per_second</span><span class="w"> </span><span class="n">m_offset</span><span class="p">{};</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>The offset of some sensors can change, for example with their temperature. For
+those, measure it each time that your program starts. If the offset stays the
+same, you can measure it once and store it.</p>
+<h3 id="full-scale-choosing-a-range"><strong>Full Scale:</strong> Choosing a range</h3>
+<p>Some sensors have several ranges to choose from. The largest value of a range is
+called its <strong>full scale</strong>. The number of steps usually stays the same, so a
+larger range has larger steps.</p>
+<p>For example, this sensor measures the speed of a motor and sends it as a 4-bit
+number, which has 16 values from 0 to 15. The motor turns at 70 rpm (revolutions
+per minute) in both pictures, but the range is different:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 238" role="img" aria-labelledby="sensors-full-scale-title" class="sensors-full-scale">
+  <title id="sensors-full-scale-title">Two gauges that show the same speed of 70 rpm. Both are divided into 16 steps with the numbers 0 to 15. The first has a range of 0 to 100 rpm, so one step is 6.25 rpm, and the number is 11, which means 68.75 to 75 rpm. The second has a range of 0 to 200 rpm, so one step is 12.5 rpm, and the number is 5, which means 62.5 to 75 rpm.</title>
+  <style>
+    .sensors-full-scale { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-full-scale .name { font-size: 14px; font-weight: bold; }
+    .sensors-full-scale .middle { text-anchor: middle; }
+    .sensors-full-scale .end { text-anchor: end; }
+    .sensors-full-scale .on { fill: #fff; text-anchor: middle; }
+    .sensors-full-scale .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-full-scale .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-full-scale .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-full-scale .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-full-scale .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-full-scale .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-full-scale .cpu { fill: #1565c0; }
+    .sensors-full-scale .flash { fill: #2e7d32; }
+    .sensors-full-scale .ram { fill: #7b1fa2; }
+    .sensors-full-scale .peri { fill: #c2410c; }
+    .sensors-full-scale .vars { fill: #00838f; }
+    .sensors-full-scale .in { fill: #0097a7; }
+    .sensors-full-scale .out { fill: #ef6c00; }
+    .sensors-full-scale .small { font-size: 12px; }
+    .sensors-full-scale .num { font-size: 11px; text-anchor: middle; }
+  </style>
+  <text class="name middle" x="114" y="18">Range: 0 to 100 rpm</text>
+  <path d="M26.0 146.0A88 88 0 0 1 27.7 128.8L55.2 134.3A60 60 0 0 0 54.0 146.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="39.9" y="142.7">0</text>
+  <path d="M27.7 128.8A88 88 0 0 1 32.7 112.3L58.6 123.0A60 60 0 0 0 55.2 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="42.7" y="128.4">1</text>
+  <path d="M32.7 112.3A88 88 0 0 1 40.8 97.1L64.1 112.7A60 60 0 0 0 58.6 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="48.3" y="114.9">2</text>
+  <path d="M40.8 97.1A88 88 0 0 1 51.8 83.8L71.6 103.6A60 60 0 0 0 64.1 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="56.4" y="102.7">3</text>
+  <path d="M51.8 83.8A88 88 0 0 1 65.1 72.8L80.7 96.1A60 60 0 0 0 71.6 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="66.7" y="92.4">4</text>
+  <path d="M65.1 72.8A88 88 0 0 1 80.3 64.7L91.0 90.6A60 60 0 0 0 80.7 96.1Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="78.9" y="84.3">5</text>
+  <path d="M80.3 64.7A88 88 0 0 1 96.8 59.7L102.3 87.2A60 60 0 0 0 91.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="92.4" y="78.7">6</text>
+  <path d="M96.8 59.7A88 88 0 0 1 114.0 58.0L114.0 86.0A60 60 0 0 0 102.3 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="106.7" y="75.9">7</text>
+  <path d="M114.0 58.0A88 88 0 0 1 131.2 59.7L125.7 87.2A60 60 0 0 0 114.0 86.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="121.3" y="75.9">8</text>
+  <path d="M131.2 59.7A88 88 0 0 1 147.7 64.7L137.0 90.6A60 60 0 0 0 125.7 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="135.6" y="78.7">9</text>
+  <path d="M147.7 64.7A88 88 0 0 1 162.9 72.8L147.3 96.1A60 60 0 0 0 137.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="149.1" y="84.3">10</text>
+  <path d="M162.9 72.8A88 88 0 0 1 176.2 83.8L156.4 103.6A60 60 0 0 0 147.3 96.1Z" fill="#0097a7" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num on" x="161.3" y="92.4">11</text>
+  <path d="M176.2 83.8A88 88 0 0 1 187.2 97.1L163.9 112.7A60 60 0 0 0 156.4 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="171.6" y="102.7">12</text>
+  <path d="M187.2 97.1A88 88 0 0 1 195.3 112.3L169.4 123.0A60 60 0 0 0 163.9 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="179.7" y="114.9">13</text>
+  <path d="M195.3 112.3A88 88 0 0 1 200.3 128.8L172.8 134.3A60 60 0 0 0 169.4 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="185.3" y="128.4">14</text>
+  <path d="M200.3 128.8A88 88 0 0 1 202.0 146.0L174.0 146.0A60 60 0 0 0 172.8 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="188.1" y="142.7">15</text>
+  <path d="M26.0 146.0L21.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="40.0" y="162.0">0</text>
+  <path d="M51.8 83.8L48.2 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="36.0" y="78.0">25</text>
+  <path d="M114.0 58.0L114.0 53.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="114.0" y="48.0">50</text>
+  <path d="M176.2 83.8L179.8 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="192.0" y="78.0">75</text>
+  <path d="M202.0 146.0L207.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="188.0" y="162.0">100</text>
+  <path d="M114 146L146.9 100.7" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/><circle cx="114" cy="146" r="6" fill="#ef6c00"/>
+  <text class="middle" x="114" y="188">Number: 11</text><text class="middle" x="114" y="208">68.75 to 75 rpm</text><text class="middle" x="114" y="228">One step: 6.25 rpm</text>
+  <text class="name middle" x="332" y="18">Range: 0 to 200 rpm</text>
+  <path d="M244.0 146.0A88 88 0 0 1 245.7 128.8L273.2 134.3A60 60 0 0 0 272.0 146.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="257.9" y="142.7">0</text>
+  <path d="M245.7 128.8A88 88 0 0 1 250.7 112.3L276.6 123.0A60 60 0 0 0 273.2 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="260.7" y="128.4">1</text>
+  <path d="M250.7 112.3A88 88 0 0 1 258.8 97.1L282.1 112.7A60 60 0 0 0 276.6 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="266.3" y="114.9">2</text>
+  <path d="M258.8 97.1A88 88 0 0 1 269.8 83.8L289.6 103.6A60 60 0 0 0 282.1 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="274.4" y="102.7">3</text>
+  <path d="M269.8 83.8A88 88 0 0 1 283.1 72.8L298.7 96.1A60 60 0 0 0 289.6 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="284.7" y="92.4">4</text>
+  <path d="M283.1 72.8A88 88 0 0 1 298.3 64.7L309.0 90.6A60 60 0 0 0 298.7 96.1Z" fill="#0097a7" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num on" x="296.9" y="84.3">5</text>
+  <path d="M298.3 64.7A88 88 0 0 1 314.8 59.7L320.3 87.2A60 60 0 0 0 309.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="310.4" y="78.7">6</text>
+  <path d="M314.8 59.7A88 88 0 0 1 332.0 58.0L332.0 86.0A60 60 0 0 0 320.3 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="324.7" y="75.9">7</text>
+  <path d="M332.0 58.0A88 88 0 0 1 349.2 59.7L343.7 87.2A60 60 0 0 0 332.0 86.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="339.3" y="75.9">8</text>
+  <path d="M349.2 59.7A88 88 0 0 1 365.7 64.7L355.0 90.6A60 60 0 0 0 343.7 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="353.6" y="78.7">9</text>
+  <path d="M365.7 64.7A88 88 0 0 1 380.9 72.8L365.3 96.1A60 60 0 0 0 355.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="367.1" y="84.3">10</text>
+  <path d="M380.9 72.8A88 88 0 0 1 394.2 83.8L374.4 103.6A60 60 0 0 0 365.3 96.1Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="379.3" y="92.4">11</text>
+  <path d="M394.2 83.8A88 88 0 0 1 405.2 97.1L381.9 112.7A60 60 0 0 0 374.4 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="389.6" y="102.7">12</text>
+  <path d="M405.2 97.1A88 88 0 0 1 413.3 112.3L387.4 123.0A60 60 0 0 0 381.9 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="397.7" y="114.9">13</text>
+  <path d="M413.3 112.3A88 88 0 0 1 418.3 128.8L390.8 134.3A60 60 0 0 0 387.4 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="403.3" y="128.4">14</text>
+  <path d="M418.3 128.8A88 88 0 0 1 420.0 146.0L392.0 146.0A60 60 0 0 0 390.8 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="406.1" y="142.7">15</text>
+  <path d="M244.0 146.0L239.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="258.0" y="162.0">0</text>
+  <path d="M269.8 83.8L266.2 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="254.0" y="78.0">50</text>
+  <path d="M332.0 58.0L332.0 53.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="332.0" y="48.0">100</text>
+  <path d="M394.2 83.8L397.8 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="410.0" y="78.0">150</text>
+  <path d="M420.0 146.0L425.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="406.0" y="162.0">200</text>
+  <path d="M332 146L306.6 96.1" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/><circle cx="332" cy="146" r="6" fill="#ef6c00"/>
+  <text class="middle" x="332" y="188">Number: 5</text><text class="middle" x="332" y="208">62.5 to 75 rpm</text><text class="middle" x="332" y="228">One step: 12.5 rpm</text>
+</svg>
+
+</figure>
+
+<p>With twice the range, each step is twice as large. The number 11 on the left
+means that the speed is between 68.75 and 75 rpm. The number 5 on the right only
+tells you that it's between 62.5 and 75 rpm.</p>
+<p>Datasheets often call the size of a step the value of an <strong>LSB</strong>, the least
+significant bit. That's the lowest bit of the number, so the number changes by 1
+when only this bit changes.</p>
+<p>Real sensors have many more steps. The accelerometer of an ICM-20948 sends
+16-bit numbers, so it has 65,536 steps:</p>
+<table>
+<thead>
+<tr>
+<th>Full scale</th>
+<th>One step</th>
+<th>Suitable for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>±2 g</td>
+<td>61 µg</td>
+<td>Measuring which way is down</td>
+</tr>
+<tr>
+<td>±4 g</td>
+<td>122 µg</td>
+<td>A robot that drives</td>
+</tr>
+<tr>
+<td>±8 g</td>
+<td>244 µg</td>
+<td>A person who runs</td>
+</tr>
+<tr>
+<td>±16 g</td>
+<td>488 µg</td>
+<td>Collisions</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">icm20948</span><span class="w"> </span><span class="nf">imu</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+
+<span class="n">imu</span><span class="p">.</span><span class="n">accelerometer_full_scale</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">icm20948</span><span class="o">::</span><span class="n">max_acceleration</span><span class="o">::</span><span class="n">g8</span><span class="p">);</span>
+</code></pre></div>
+<p>Choose the smallest range that contains every value you expect. If the
+acceleration is higher than the full scale, the sensor returns the largest value
+that it can. This is called <strong>saturation</strong>. A saturated reading only tells you
+that the real value is at least that high.</p>
+<h2 id="relative-and-absolute-where-zero-is">🧭 <strong>Relative and Absolute:</strong> Where zero is</h2>
+<p>Rotation sensors differ in what they know when your program starts:</p>
+<ul>
+<li><strong>An absolute sensor</strong> knows its position immediately. For example, the AS5600
+  detects the direction of a magnet on the end of a shaft, so it returns the
+  same angle before and after a restart.</li>
+<li><strong>A relative sensor</strong> only measures how far it has moved since your program
+  started. For example, a <a href="../timers_and_counters/#encoders-counting-rotation">quadrature
+  encoder</a> always starts at</li>
+<li>To find out its real position, a machine with a relative sensor first moves
+  to a known one, such as a limit switch. This is called <strong>homing</strong>.</li>
+</ul>
+<p>A <code>hal::rotation_sensor</code> returns its position in <strong>counts</strong>, which are the steps
+of the sensor. <code>scale()</code> returns how many counts are in a turn, and
+<code>hal::to_microdegrees()</code> converts them to an angle:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">as5600</span><span class="w"> </span><span class="nf">encoder</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">microdegrees</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">to_microdegrees</span><span class="p">(</span><span class="n">encoder</span><span class="p">.</span><span class="n">read</span><span class="p">(),</span><span class="w"> </span><span class="n">encoder</span><span class="p">.</span><span class="n">scale</span><span class="p">());</span>
+</code></pre></div>
+<p>An absolute sensor may only measure within one turn. The AS5600 returns 0 to
+4,095, and starts again at 0 after a full turn.</p>
+<h2 id="sample-rate-how-often-to-read">⏱️ <strong>Sample Rate:</strong> How often to read</h2>
+<p>Each sensor needs some time for a measurement, which is stated in its datasheet:</p>
+<ul>
+<li>Some drivers start a measurement in <code>read()</code> and
+  <a href="../../user_guide/waiting/">wait</a> until it's done. For a TMP102, this takes
+  about 15 ms.</li>
+<li>Some sensors measure continuously, and <code>read()</code> returns the latest
+  measurement. The magnetometer of an ICM-20948 measures 100 times per second,
+  so reading it more often returns the same measurement again.</li>
+</ul>
+<p>Choose the rate by how fast the real value changes. The temperature of a room
+changes slowly, so one reading per second is more than enough. A robot that
+balances on two wheels falls over within a fraction of a second, so it needs
+hundreds of readings per second.</p>
+<h2 id="using-a-sensor-writing-a-class-that-needs-one">🛠️ <strong>Using a Sensor:</strong> Writing a class that needs one</h2>
+<p>This class turns on a fan when a device gets too hot:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">fan_controller</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">fan_controller</span><span class="p">(</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_sensor</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_fan</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_sensor</span><span class="p">(</span><span class="n">p_sensor</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_fan</span><span class="p">(</span><span class="n">p_fan</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Turns the fan on or off. Call this about once per second.</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">update</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">turn_on</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">40</span><span class="p">);</span>
+<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">turn_off</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">38</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_sensor</span><span class="o">-&gt;</span><span class="n">read</span><span class="p">();</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">turn_on</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">m_fan</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">turn_off</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">m_fan</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="c1">// The temperature is unknown, so cool the device to be safe</span>
+<span class="w">      </span><span class="n">m_fan</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_sensor</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_fan</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>It works with any temperature sensor, and any pin:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">thermometer</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="n">fan_controller</span><span class="w"> </span><span class="nf">fan</span><span class="p">(</span><span class="n">thermometer</span><span class="p">,</span><span class="w"> </span><span class="n">fan_pin</span><span class="p">);</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">fan</span><span class="p">.</span><span class="n">update</span><span class="p">();</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">1</span><span class="n">s</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the sensor without owning it, so the sensor must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if it doesn't.</p>
+<h3 id="hysteresis-why-there-are-two-temperatures"><strong>Hysteresis:</strong> Why there are two temperatures</h3>
+<p>This code only has one limit. Whenever the temperature is close to 40 °C, the
+noise of the sensor switches the fan on and off repeatedly:</p>
+<div class="highlight"><pre><span></span><code><span class="n">fan_pin</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">40</span><span class="p">));</span>
+</code></pre></div>
+<p>With two limits, the temperature has to fall by 2 °C before the fan turns off.
+Between the limits, neither condition is true, so the fan stays as it is:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">40</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">fan_pin</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">38</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">fan_pin</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="sensors-hysteresis-title" class="sensors-hysteresis">
+  <title id="sensors-hysteresis-title">A temperature that rises and falls over time, with small variations. The fan turns on when the temperature reaches 40 °C and stays on until it falls to 38 °C.</title>
+  <style>
+    .sensors-hysteresis { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-hysteresis .name { font-size: 14px; font-weight: bold; }
+    .sensors-hysteresis .middle { text-anchor: middle; }
+    .sensors-hysteresis .end { text-anchor: end; }
+    .sensors-hysteresis .on { fill: #fff; text-anchor: middle; }
+    .sensors-hysteresis .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-hysteresis .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-hysteresis .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-hysteresis .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-hysteresis .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-hysteresis .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-hysteresis .cpu { fill: #1565c0; }
+    .sensors-hysteresis .flash { fill: #2e7d32; }
+    .sensors-hysteresis .ram { fill: #7b1fa2; }
+    .sensors-hysteresis .peri { fill: #c2410c; }
+    .sensors-hysteresis .vars { fill: #00838f; }
+    .sensors-hysteresis .in { fill: #0097a7; }
+    .sensors-hysteresis .out { fill: #ef6c00; }
+    .sensors-hysteresis .small { font-size: 12px; }
+  </style>
+  <rect x="130" y="34" width="142" height="196" fill="#0097a7" opacity="0.13"/>
+  <path d="M64 80H430" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><path d="M64 122H430" stroke="#1e88e5" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="end" x="58" y="85">40 °C</text><text class="end" x="58" y="127">38 °C</text>
+  <path d="M64 151.2L66 147.9L68 143.6L70 139.1L72 135.6L74 133.5L76 132.9L78 133.2L80 133.5L82 132.8L84 130.5L86 126.7L88 122.1L90 117.6L92 114.3L94 112.6L96 112.3L98 112.7L100 112.8L102 111.7L104 109.0L106 105.0L108 100.5L110 96.4L112 93.6L114 92.5L116 92.7L118 93.3L120 93.5L122 92.3L124 89.5L126 85.6L128 81.4L130 78.0L132 76.0L134 75.7L136 76.5L138 77.6L140 77.9L142 76.8L144 74.2L146 70.7L148 67.1L150 64.6L152 63.7L154 64.3L156 65.9L158 67.5L160 68.1L162 67.3L164 65.0L166 62.0L168 59.3L170 57.9L172 58.1L174 59.8L176 62.2L178 64.3L180 65.3L182 64.7L184 62.9L186 60.6L188 58.9L190 58.6L192 60.0L194 62.6L196 65.8L198 68.4L200 69.7L202 69.5L204 68.1L206 66.6L208 65.9L210 66.7L212 69.1L214 72.7L216 76.4L218 79.4L220 80.9L222 80.9L224 80.0L226 79.2L228 79.4L230 81.2L232 84.5L234 88.7L236 92.8L238 95.9L240 97.5L242 97.6L244 97.0L246 96.8L248 97.7L250 100.3L252 104.2L254 108.8L256 113.0L258 116.0L260 117.4L262 117.4L264 117.0L266 117.1L268 118.6L270 121.7L272 126.0L274 130.6L276 134.6L278 137.2L280 138.1L282 137.9L284 137.5L286 137.8L288 139.6L290 142.9L292 147.2L294 151.6L296 155.0L298 156.9L300 157.2L302 156.5L304 155.9L306 156.2L308 158.0L310 161.3L312 165.3L314 169.1L316 171.7L318 172.7L320 172.2L322 170.9L324 169.9L326 170.0L328 171.7L330 174.7L332 178.2L334 181.1L336 182.7L338 182.6L340 181.2L342 179.3L344 177.8L346 177.7L348 179.0L350 181.5L352 184.3L354 186.2L356 186.7L358 185.5L360 183.1L362 180.5L364 178.6L366 178.1L368 179.1L370 181.1L372 183.0L374 183.9L376 183.1L378 180.9L380 177.6L382 174.4L384 172.1L386 171.4L388 172.0L390 173.4L392 174.4L394 174.3L396 172.5L398 169.2L400 165.3L402 161.6L404 159.2L406 158.2L408 158.6L410 159.4L412 159.8L414 158.7L416 156.0L418 152.0L420 147.6L422 143.8L424 141.3L426 140.4L428 140.6L430 141.1" fill="none" stroke="#ef6c00" stroke-width="2.5"/>
+  <text x="66" y="26">Temperature</text>
+  <path d="M64 226H130V206H272V226H430" fill="none" stroke="#0097a7" stroke-width="3"/><text class="end" x="58" y="221">Fan</text>
+  <text class="middle" x="201.0" y="200">On</text>
+</svg>
+
+</figure>
+
+<p>This is called <strong>hysteresis</strong>. Use it whenever a reading turns something on or
+off.</p>
+<p>To contribute a driver for a sensor to libhal, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The driver throws hal::no_such_device</summary>
+<p>No device answered at that address. Check the wires, and whether the address
+in your code matches the address pins of the sensor. <a href="https://libhal.github.io/api/libhal-util/main/i2c.html#_CPPv4N3hal5probeERN3hal3i2cEN3hal4byteE"><code>hal::probe()</code></a>
+checks whether a device responds at an address.</p>
+</details>
+<details class="failure">
+<summary>The temperature is always a few degrees too high</summary>
+<p>The sensor measures its own temperature, and nearby parts can heat it, such
+as the microcontroller or a voltage regulator. Move the sensor away from
+them. Some sensors also heat themselves while they measure, so try reading
+them less often.</p>
+</details>
+<details class="failure">
+<summary>The accelerometer reads 1 g, but nothing is moving</summary>
+<p>This is correct. An accelerometer can't distinguish gravity from other
+accelerations, so it reads 1 g in the direction that points up. You can use
+this to calculate how far a device is tilted.</p>
+</details>
+<details class="failure">
+<summary>The angle from the gyroscope slowly drifts away</summary>
+<p>A gyroscope measures the speed of a rotation, so your program has to add up
+the readings to get an angle. A small error in each reading adds up too.
+<a href="#calibration-correcting-errors">Calibrate</a> the offset to slow this down.
+To stop it, combine the gyroscope with a sensor that measures the angle
+directly, such as an accelerometer. This is called <strong>sensor fusion</strong>.</p>
+</details>
+<details class="failure">
+<summary>The compass direction is wrong</summary>
+<p>Motors, magnets, batteries and wires with a large current have a magnetic
+field that's often stronger than the one of the Earth. Move the magnetometer
+away from them.</p>
+</details>
+<details class="failure">
+<summary>The readings jump when a motor turns on</summary>
+<p>A motor draws a large current when it starts, which can lower the supply
+voltage for a short time. Power the motor and the sensor from separate
+supplies, and connect their grounds. Keep the wires of the sensor away from
+the wires of the motor.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../dma/" class="md-footer__link md-footer__link--prev" aria-label="Previous: DMA">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                DMA
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../contributor_guide/writing_a_driver/" class="md-footer__link md-footer__link--next" aria-label="Next: ✍️ Writing a Driver">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                ✍️ Writing a Driver
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
