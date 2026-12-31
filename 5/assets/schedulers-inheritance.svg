@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 368" role="img" aria-labelledby="schedulers-inheritance-title" class="schedulers-inheritance">
+  <title id="schedulers-inheritance-title">Two timelines of three threads with a high, a medium and a low priority. The low thread has a mutex that the high thread needs. Without priority inheritance, the medium thread runs before the low thread can unlock the mutex, so the high thread waits for both. With priority inheritance, the low thread runs first and unlocks the mutex, then the high thread runs, and the medium thread runs last.</title>
+  <style>
+    .schedulers-inheritance { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-inheritance .name { font-size: 14px; font-weight: bold; }
+    .schedulers-inheritance .middle { text-anchor: middle; }
+    .schedulers-inheritance .end { text-anchor: end; }
+    .schedulers-inheritance .on { fill: #fff; text-anchor: middle; }
+    .schedulers-inheritance .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-inheritance .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-inheritance .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-inheritance .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-inheritance .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-inheritance .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-inheritance .cpu { fill: #1565c0; }
+    .schedulers-inheritance .flash { fill: #2e7d32; }
+    .schedulers-inheritance .ram { fill: #7b1fa2; }
+    .schedulers-inheritance .peri { fill: #c2410c; }
+    .schedulers-inheritance .vars { fill: #00838f; }
+    .schedulers-inheritance .in { fill: #0097a7; }
+    .schedulers-inheritance .out { fill: #ef6c00; }
+    .schedulers-inheritance .small { font-size: 12px; }
+    .schedulers-inheritance .a { fill: #1565c0; }
+    .schedulers-inheritance .b { fill: #7b1fa2; }
+    .schedulers-inheritance .c { fill: #ef6c00; }
+  </style>
+  <text class="name" x="8" y="16">Without priority inheritance</text>
+  <text x="8" y="46">High</text>
+  <text x="8" y="82">Medium</text>
+  <text x="8" y="118">Low</text>
+  <rect class="a" x="130" y="27" width="13.0" height="28" rx="3"/>
+  <rect class="a" x="325.0" y="27" width="52.0" height="28" rx="3"/>
+  <rect class="c" x="156" y="63" width="130" height="28" rx="3"/>
+  <rect class="b" x="78" y="99" width="52" height="28" rx="3"/>
+  <rect class="b" x="143.0" y="99" width="13.0" height="28" rx="3"/>
+  <rect class="b" x="286" y="99" width="39.0" height="28" rx="3"/>
+  <rect class="free" x="143.0" y="27" width="182.0" height="28" rx="3"/>
+  <text class="middle" x="234.0" y="46.0">Waits</text>
+  <path d="M104 134H325.0M104 130V138M325.0 130V138" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><text class="middle small" x="214.5" y="152">Low has the mutex</text>
+  <text class="name" x="8" y="188">With priority inheritance</text>
+  <text x="8" y="218">High</text>
+  <text x="8" y="254">Medium</text>
+  <text x="8" y="290">Low</text>
+  <rect class="a" x="130" y="199" width="13.0" height="28" rx="3"/>
+  <rect class="a" x="195.0" y="199" width="52.0" height="28" rx="3"/>
+  <rect class="c" x="247.0" y="235" width="130.0" height="28" rx="3"/>
+  <rect class="b" x="78" y="271" width="52" height="28" rx="3"/>
+  <rect class="b" x="143.0" y="271" width="52.0" height="28" rx="3"/>
+  <rect class="free" x="143.0" y="199" width="52.0" height="28" rx="3"/>
+  <text class="middle" x="169.0" y="218.0">Waits</text>
+  <path d="M104 306H195.0M104 302V310M195.0 302V310" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><text class="middle small" x="149.5" y="324">Low has the mutex</text>
+  <path d="M78 344H375.0" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M383.0 344L374.0 338V350Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="227.5" y="362">Time</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 240" role="img" aria-labelledby="schedulers-one-loop-title" class="schedulers-one-loop">
+  <title id="schedulers-one-loop-title">Two timelines of 200 ms. With one loop, the motor is controlled once, then the program saves data for 92 ms, so the motor is only controlled every 100 ms. A dashed red line marks the motor's deadline at 20 ms, and an arrow shows that the loop is 80 ms late. With two threads, the motor is controlled every 20 ms, right at its deadline, and the data is saved in the time between.</title>
+  <style>
+    .schedulers-one-loop { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-one-loop .name { font-size: 14px; font-weight: bold; }
+    .schedulers-one-loop .middle { text-anchor: middle; }
+    .schedulers-one-loop .end { text-anchor: end; }
+    .schedulers-one-loop .on { fill: #fff; text-anchor: middle; }
+    .schedulers-one-loop .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-one-loop .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-one-loop .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-one-loop .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-one-loop .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-one-loop .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-one-loop .cpu { fill: #1565c0; }
+    .schedulers-one-loop .flash { fill: #2e7d32; }
+    .schedulers-one-loop .ram { fill: #7b1fa2; }
+    .schedulers-one-loop .peri { fill: #c2410c; }
+    .schedulers-one-loop .vars { fill: #00838f; }
+    .schedulers-one-loop .in { fill: #0097a7; }
+    .schedulers-one-loop .out { fill: #ef6c00; }
+    .schedulers-one-loop .small { font-size: 12px; }
+    .schedulers-one-loop .a { fill: #1565c0; }
+    .schedulers-one-loop .b { fill: #7b1fa2; }
+  </style>
+  <text class="name" x="10" y="18">One loop</text>
+  <text class="end" x="70" y="49">Loop</text>
+  <rect class="a" x="78.0" y="30" width="13.76" height="28" rx="3"/>
+  <rect class="b" x="91.76" y="30" width="158.24" height="28" rx="3"/>
+  <text class="on" x="170.88" y="49.0">Save data</text>
+  <rect class="a" x="250.0" y="30" width="13.76" height="28" rx="3"/>
+  <rect class="b" x="263.76" y="30" width="158.24" height="28" rx="3"/>
+  <text class="on" x="342.88" y="49.0">Save data</text>
+  <text class="name" x="10" y="100">Two threads</text>
+  <text class="end" x="70" y="131">Motor</text><text class="end" x="70" y="165">Logger</text>
+  <rect class="a" x="78.0" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="112.4" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="146.8" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="181.2" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="215.6" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="250.0" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="284.4" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="318.79999999999995" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="353.2" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="a" x="387.6" y="112" width="13.76" height="28" rx="3"/>
+  <rect class="b" x="91.76" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="126.16" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="160.56" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="194.95999999999998" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="229.35999999999999" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="263.76" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="298.15999999999997" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="332.56" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="366.96" y="146" width="20.64" height="28" rx="3"/>
+  <rect class="b" x="401.36" y="146" width="20.64" height="28" rx="3"/>
+  <path class="lead" d="M78 184H422.0"/>
+  <path class="lead" d="M78.0 184V190"/><text class="middle small" x="78.0" y="204">0</text>
+  <path class="lead" d="M164.0 184V190"/><text class="middle small" x="164.0" y="204">50</text>
+  <path class="lead" d="M250.0 184V190"/><text class="middle small" x="250.0" y="204">100</text>
+  <path class="lead" d="M336.0 184V190"/><text class="middle small" x="336.0" y="204">150</text>
+  <path class="lead" d="M422.0 184V190"/><text class="middle small" x="422.0" y="204">200</text>
+  <text class="end small" x="70" y="204">ms</text><rect class="a" x="120" y="220" width="12" height="12" rx="2"/><text x="138" y="231">Control motor</text><rect class="b" x="250" y="220" width="12" height="12" rx="2"/><text x="268" y="231">Save data</text>
+  <path d="M112.4 30V58" stroke="#fff" stroke-width="5"/>
+  <path d="M112.4 24V146" stroke="#e53935" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="112.4" y="17">Motor deadline: 20 ms</text>
+  <path d="M112.4 72H242.0" fill="none" stroke="#e53935" stroke-width="2.5"/><path d="M250.0 72L241.0 66V78Z" fill="#e53935"/>
+  <text class="middle" x="181.2" y="90">80 ms late</text>
+</svg>

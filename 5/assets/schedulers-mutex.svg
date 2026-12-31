@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 320" role="img" aria-labelledby="schedulers-mutex-title" class="schedulers-mutex">
+  <title id="schedulers-mutex-title">Two threads that write to the same serial port. Without a mutex, the motor thread interrupts the sensor thread in the middle of its line, so the output is: Temp, Speed 60, 25 degrees Celsius. With a mutex, the motor thread waits until the sensor thread's line is complete.</title>
+  <style>
+    .schedulers-mutex { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-mutex .name { font-size: 14px; font-weight: bold; }
+    .schedulers-mutex .middle { text-anchor: middle; }
+    .schedulers-mutex .end { text-anchor: end; }
+    .schedulers-mutex .on { fill: #fff; text-anchor: middle; }
+    .schedulers-mutex .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-mutex .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-mutex .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-mutex .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-mutex .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-mutex .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-mutex .cpu { fill: #1565c0; }
+    .schedulers-mutex .flash { fill: #2e7d32; }
+    .schedulers-mutex .ram { fill: #7b1fa2; }
+    .schedulers-mutex .peri { fill: #c2410c; }
+    .schedulers-mutex .vars { fill: #00838f; }
+    .schedulers-mutex .in { fill: #0097a7; }
+    .schedulers-mutex .out { fill: #ef6c00; }
+    .schedulers-mutex .small { font-size: 12px; }
+    .schedulers-mutex .a { fill: #1565c0; }
+    .schedulers-mutex .b { fill: #7b1fa2; }
+  </style>
+  <text class="name" x="8" y="18">Without a mutex</text><text x="8" y="49">Motor</text><text x="8" y="85">Sensor</text><text x="8" y="121">Output</text>
+  <rect class="b" x="70" y="66" width="80" height="28" rx="3"/>
+  <rect class="a" x="150" y="30" width="110" height="28" rx="3"/>
+  <rect class="b" x="260" y="66" width="80" height="28" rx="3"/>
+  <rect class="b" x="70" y="102" width="80" height="28" rx="3"/>
+  <text class="on" x="110.0" y="121.0">Temp:</text>
+  <rect class="a" x="150" y="102" width="110" height="28" rx="3"/>
+  <text class="on" x="205.0" y="121.0">Speed: 60</text>
+  <rect class="b" x="260" y="102" width="80" height="28" rx="3"/>
+  <text class="on" x="300.0" y="121.0">25 °C</text>
+  <text class="name" x="8" y="168">With a mutex</text><text x="8" y="199">Motor</text><text x="8" y="235">Sensor</text><text x="8" y="271">Output</text>
+  <rect class="b" x="70" y="216" width="160" height="28" rx="3"/>
+  <rect class="a" x="230" y="180" width="110" height="28" rx="3"/>
+  <rect class="free" x="150" y="180" width="80" height="28" rx="3"/>
+  <text class="middle" x="190.0" y="199.0">Waits</text>
+  <rect class="b" x="70" y="252" width="160" height="28" rx="3"/>
+  <text class="on" x="150.0" y="271.0">Temp: 25 °C</text>
+  <rect class="a" x="230" y="252" width="110" height="28" rx="3"/>
+  <text class="on" x="285.0" y="271.0">Speed: 60</text>
+  <path d="M70 296H332" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M340 296L331 290V302Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="205" y="314">Time</text>
+</svg>

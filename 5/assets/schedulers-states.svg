@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" role="img" aria-labelledby="schedulers-states-title" class="schedulers-states">
+  <title id="schedulers-states-title">The three states of a thread. A ready thread becomes the running thread when it has the highest priority. A running thread becomes ready again when another thread runs, or it starts to wait when it sleeps or waits for an event. When the time is up or the event happens, the waiting thread becomes ready.</title>
+  <style>
+    .schedulers-states { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-states .name { font-size: 14px; font-weight: bold; }
+    .schedulers-states .middle { text-anchor: middle; }
+    .schedulers-states .end { text-anchor: end; }
+    .schedulers-states .on { fill: #fff; text-anchor: middle; }
+    .schedulers-states .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-states .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-states .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-states .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-states .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-states .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-states .cpu { fill: #1565c0; }
+    .schedulers-states .flash { fill: #2e7d32; }
+    .schedulers-states .ram { fill: #7b1fa2; }
+    .schedulers-states .peri { fill: #c2410c; }
+    .schedulers-states .vars { fill: #00838f; }
+    .schedulers-states .in { fill: #0097a7; }
+    .schedulers-states .out { fill: #ef6c00; }
+    .schedulers-states .small { font-size: 12px; }
+    .schedulers-states .a { fill: #1565c0; }
+    .schedulers-states .b { fill: #7b1fa2; }
+  </style>
+  <rect class="cpu" x="30" y="60" width="110" height="50" rx="3"/>
+  <text class="big" x="85.0" y="90.0">Running</text>
+  <rect class="flash" x="290" y="60" width="110" height="50" rx="3"/>
+  <text class="big" x="345.0" y="90.0">Ready</text>
+  <rect class="peri" x="160" y="190" width="110" height="50" rx="3"/>
+  <text class="big" x="215.0" y="220.0">Waiting</text>
+  <path d="M286 74H152" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M144 74L153 68V80Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="215" y="52">Has the highest priority</text>
+  <path d="M144 98H278" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M286 98L277 92V104Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="215" y="118">Another thread runs</text>
+  <path d="M85 114L151.1 199.7" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M156 206L145.8 202.5L155.3 195.2Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M274 206L340.1 120.3" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M345 114L344.3 124.8L334.8 117.5Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="end" x="106" y="168">Sleeps, or waits</text><text class="end" x="112" y="184">for an event</text><text x="318" y="168">Time is up, or</text><text x="312" y="184">the event happened</text>
+</svg>

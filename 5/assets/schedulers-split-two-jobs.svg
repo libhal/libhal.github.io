@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 152" role="img" aria-labelledby="schedulers-split-two-jobs-title" class="schedulers-split-two-jobs">
+  <title id="schedulers-split-two-jobs-title">A timeline of the first 78 ms of the loop. Controlling the motor alternates with one part of saving the data. The motor is controlled 0.5, 1 and 1.5 ms before its deadlines at 20, 40 and 60 ms.</title>
+  <style>
+    .schedulers-split-two-jobs { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-split-two-jobs .name { font-size: 14px; font-weight: bold; }
+    .schedulers-split-two-jobs .middle { text-anchor: middle; }
+    .schedulers-split-two-jobs .end { text-anchor: end; }
+    .schedulers-split-two-jobs .on { fill: #fff; text-anchor: middle; }
+    .schedulers-split-two-jobs .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-split-two-jobs .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-split-two-jobs .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-split-two-jobs .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-split-two-jobs .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-split-two-jobs .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-split-two-jobs .cpu { fill: #1565c0; }
+    .schedulers-split-two-jobs .flash { fill: #2e7d32; }
+    .schedulers-split-two-jobs .ram { fill: #7b1fa2; }
+    .schedulers-split-two-jobs .peri { fill: #c2410c; }
+    .schedulers-split-two-jobs .vars { fill: #00838f; }
+    .schedulers-split-two-jobs .in { fill: #0097a7; }
+    .schedulers-split-two-jobs .out { fill: #ef6c00; }
+    .schedulers-split-two-jobs .small { font-size: 12px; }
+    .schedulers-split-two-jobs .a { fill: #1565c0; }
+    .schedulers-split-two-jobs .b { fill: #7b1fa2; }
+    .schedulers-split-two-jobs .c { fill: #ef6c00; }
+  </style>
+  <text x="66" y="15">Motor deadlines: every 20 ms</text>
+  <text class="end" x="56" y="60">Loop</text>
+  <rect class="a" x="66.0" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="103.2" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="129.95" y="60.0">1</text>
+  <rect class="a" x="156.7" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="193.9" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="220.65" y="60.0">2</text>
+  <rect class="a" x="247.4" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="284.6" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="311.35" y="60.0">3</text>
+  <rect class="a" x="338.0" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="375.2" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="401.95" y="60.0">4</text>
+  <path d="M159.0 26V39M159.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="165.0" y="88">0.5 ms early</text>
+  <path d="M252.0 26V39M252.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="258.0" y="88">1 ms early</text>
+  <path d="M345.0 26V39M345.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="351.0" y="88">1.5 ms early</text>
+  <path class="lead" d="M66 100H428.7"/>
+  <path class="lead" d="M66.0 100V106"/><text class="middle small" x="66.0" y="120">0</text>
+  <path class="lead" d="M159.0 100V106"/><text class="middle small" x="159.0" y="120">20</text>
+  <path class="lead" d="M252.0 100V106"/><text class="middle small" x="252.0" y="120">40</text>
+  <path class="lead" d="M345.0 100V106"/><text class="middle small" x="345.0" y="120">60</text>
+  <text class="end small" x="54" y="120">ms</text>
+  <rect class="a" x="90" y="134" width="12" height="12" rx="2"/><text x="108" y="145">Control motor</text>
+  <rect class="b" x="220" y="134" width="12" height="12" rx="2"/><text x="238" y="145">Save data, parts 1 to 8</text>
+</svg>

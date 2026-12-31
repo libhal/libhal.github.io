@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 228" role="img" aria-labelledby="schedulers-split-three-jobs-title" class="schedulers-split-three-jobs">
+  <title id="schedulers-split-three-jobs-title">Two timelines of the first 78 ms of the loop, with the radio as a third job. With eight parts, the motor is controlled 1.5, 1 and 2.5 ms after its deadlines at 20, 40 and 60 ms. With ten shorter parts, it's controlled 0.8, 3.6 and 4.4 ms before them.</title>
+  <style>
+    .schedulers-split-three-jobs { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-split-three-jobs .name { font-size: 14px; font-weight: bold; }
+    .schedulers-split-three-jobs .middle { text-anchor: middle; }
+    .schedulers-split-three-jobs .end { text-anchor: end; }
+    .schedulers-split-three-jobs .on { fill: #fff; text-anchor: middle; }
+    .schedulers-split-three-jobs .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-split-three-jobs .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-split-three-jobs .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-split-three-jobs .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-split-three-jobs .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-split-three-jobs .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-split-three-jobs .cpu { fill: #1565c0; }
+    .schedulers-split-three-jobs .flash { fill: #2e7d32; }
+    .schedulers-split-three-jobs .ram { fill: #7b1fa2; }
+    .schedulers-split-three-jobs .peri { fill: #c2410c; }
+    .schedulers-split-three-jobs .vars { fill: #00838f; }
+    .schedulers-split-three-jobs .in { fill: #0097a7; }
+    .schedulers-split-three-jobs .out { fill: #ef6c00; }
+    .schedulers-split-three-jobs .small { font-size: 12px; }
+    .schedulers-split-three-jobs .a { fill: #1565c0; }
+    .schedulers-split-three-jobs .b { fill: #7b1fa2; }
+    .schedulers-split-three-jobs .c { fill: #ef6c00; }
+  </style>
+  <text x="66" y="15">Motor deadlines: every 20 ms</text>
+  <text class="end" x="56" y="52">Eight</text><text class="end" x="56" y="68">parts</text><text class="end" x="56" y="128">Ten</text><text class="end" x="56" y="144">parts</text>
+  <rect class="a" x="66.0" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="103.2" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="129.95" y="60.0">1</text>
+  <rect class="c" x="156.7" y="40" width="9.3" height="30" rx="3"/>
+  <rect class="a" x="166.0" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="203.2" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="229.95" y="60.0">2</text>
+  <rect class="a" x="256.6" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="293.9" y="40" width="53.5" height="30" rx="3"/>
+  <text class="on" x="320.65" y="60.0">3</text>
+  <rect class="c" x="347.3" y="40" width="9.3" height="30" rx="3"/>
+  <rect class="a" x="356.6" y="40" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="393.8" y="40" width="34.9" height="30" rx="3"/>
+  <rect class="a" x="66.0" y="116" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="103.2" y="116" width="42.8" height="30" rx="3"/>
+  <text class="on" x="124.6" y="136.0">1</text>
+  <rect class="c" x="146.0" y="116" width="9.3" height="30" rx="3"/>
+  <rect class="a" x="155.3" y="116" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="192.5" y="116" width="42.8" height="30" rx="3"/>
+  <text class="on" x="213.9" y="136.0">2</text>
+  <rect class="a" x="235.3" y="116" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="272.5" y="116" width="42.8" height="30" rx="3"/>
+  <text class="on" x="293.9" y="136.0">3</text>
+  <rect class="c" x="315.2" y="116" width="9.3" height="30" rx="3"/>
+  <rect class="a" x="324.5" y="116" width="37.2" height="30" rx="3"/>
+  <rect class="b" x="361.7" y="116" width="42.8" height="30" rx="3"/>
+  <text class="on" x="383.09999999999997" y="136.0">4</text>
+  <rect class="a" x="404.5" y="116" width="24.2" height="30" rx="3"/>
+  <path d="M159.0 26V39M159.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="165.0" y="88">1.5 ms late</text>
+  <path d="M252.0 26V39M252.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="258.0" y="88">1 ms late</text>
+  <path d="M345.0 26V39M345.0 71V92" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="351.0" y="88">2.5 ms late</text>
+  <path d="M159.0 102V115M159.0 147V168" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="165.0" y="164">0.8 ms early</text>
+  <path d="M252.0 102V115M252.0 147V168" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="258.0" y="164">3.6 ms early</text>
+  <path d="M345.0 102V115M345.0 147V168" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/><text class="small" x="351.0" y="164">4.4 ms early</text>
+  <path class="lead" d="M66 176H428.7"/>
+  <path class="lead" d="M66.0 176V182"/><text class="middle small" x="66.0" y="196">0</text>
+  <path class="lead" d="M159.0 176V182"/><text class="middle small" x="159.0" y="196">20</text>
+  <path class="lead" d="M252.0 176V182"/><text class="middle small" x="252.0" y="196">40</text>
+  <path class="lead" d="M345.0 176V182"/><text class="middle small" x="345.0" y="196">60</text>
+  <text class="end small" x="54" y="196">ms</text>
+  <rect class="a" x="40" y="210" width="12" height="12" rx="2"/><text x="58" y="221">Control motor</text>
+  <rect class="b" x="170" y="210" width="12" height="12" rx="2"/><text x="188" y="221">Save data</text>
+  <rect class="c" x="276" y="210" width="12" height="12" rx="2"/><text x="294" y="221">Check radio</text>
+</svg>
