@@ -26,9 +26,12 @@
   - [SPI](hardware/spi.md)
   - [CAN Bus](hardware/can.md)
   - [DMA](hardware/dma.md)
+  - [Sensors](hardware/sensors.md)
+  - [Actuators](hardware/actuators.md)
 - 📚 Contributing
   - Start Here
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
+    - [📦 Creating a Device Library](contributor_guide/device_library.md)
     - [🗃️ Ecosystem Organization](contributor_guide/ecosystem.md)
   - Rules
     - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="sensors-hysteresis-title" class="sensors-hysteresis">
+  <title id="sensors-hysteresis-title">A temperature that rises and falls over time, with small variations. The fan turns on when the temperature reaches 40 °C and stays on until it falls to 38 °C.</title>
+  <style>
+    .sensors-hysteresis { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-hysteresis .name { font-size: 14px; font-weight: bold; }
+    .sensors-hysteresis .middle { text-anchor: middle; }
+    .sensors-hysteresis .end { text-anchor: end; }
+    .sensors-hysteresis .on { fill: #fff; text-anchor: middle; }
+    .sensors-hysteresis .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-hysteresis .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-hysteresis .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-hysteresis .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-hysteresis .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-hysteresis .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-hysteresis .cpu { fill: #1565c0; }
+    .sensors-hysteresis .flash { fill: #2e7d32; }
+    .sensors-hysteresis .ram { fill: #7b1fa2; }
+    .sensors-hysteresis .peri { fill: #c2410c; }
+    .sensors-hysteresis .vars { fill: #00838f; }
+    .sensors-hysteresis .in { fill: #0097a7; }
+    .sensors-hysteresis .out { fill: #ef6c00; }
+    .sensors-hysteresis .small { font-size: 12px; }
+  </style>
+  <rect x="130" y="34" width="142" height="196" fill="#0097a7" opacity="0.13"/>
+  <path d="M64 80H430" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><path d="M64 122H430" stroke="#1e88e5" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="end" x="58" y="85">40 °C</text><text class="end" x="58" y="127">38 °C</text>
+  <path d="M64 151.2L66 147.9L68 143.6L70 139.1L72 135.6L74 133.5L76 132.9L78 133.2L80 133.5L82 132.8L84 130.5L86 126.7L88 122.1L90 117.6L92 114.3L94 112.6L96 112.3L98 112.7L100 112.8L102 111.7L104 109.0L106 105.0L108 100.5L110 96.4L112 93.6L114 92.5L116 92.7L118 93.3L120 93.5L122 92.3L124 89.5L126 85.6L128 81.4L130 78.0L132 76.0L134 75.7L136 76.5L138 77.6L140 77.9L142 76.8L144 74.2L146 70.7L148 67.1L150 64.6L152 63.7L154 64.3L156 65.9L158 67.5L160 68.1L162 67.3L164 65.0L166 62.0L168 59.3L170 57.9L172 58.1L174 59.8L176 62.2L178 64.3L180 65.3L182 64.7L184 62.9L186 60.6L188 58.9L190 58.6L192 60.0L194 62.6L196 65.8L198 68.4L200 69.7L202 69.5L204 68.1L206 66.6L208 65.9L210 66.7L212 69.1L214 72.7L216 76.4L218 79.4L220 80.9L222 80.9L224 80.0L226 79.2L228 79.4L230 81.2L232 84.5L234 88.7L236 92.8L238 95.9L240 97.5L242 97.6L244 97.0L246 96.8L248 97.7L250 100.3L252 104.2L254 108.8L256 113.0L258 116.0L260 117.4L262 117.4L264 117.0L266 117.1L268 118.6L270 121.7L272 126.0L274 130.6L276 134.6L278 137.2L280 138.1L282 137.9L284 137.5L286 137.8L288 139.6L290 142.9L292 147.2L294 151.6L296 155.0L298 156.9L300 157.2L302 156.5L304 155.9L306 156.2L308 158.0L310 161.3L312 165.3L314 169.1L316 171.7L318 172.7L320 172.2L322 170.9L324 169.9L326 170.0L328 171.7L330 174.7L332 178.2L334 181.1L336 182.7L338 182.6L340 181.2L342 179.3L344 177.8L346 177.7L348 179.0L350 181.5L352 184.3L354 186.2L356 186.7L358 185.5L360 183.1L362 180.5L364 178.6L366 178.1L368 179.1L370 181.1L372 183.0L374 183.9L376 183.1L378 180.9L380 177.6L382 174.4L384 172.1L386 171.4L388 172.0L390 173.4L392 174.4L394 174.3L396 172.5L398 169.2L400 165.3L402 161.6L404 159.2L406 158.2L408 158.6L410 159.4L412 159.8L414 158.7L416 156.0L418 152.0L420 147.6L422 143.8L424 141.3L426 140.4L428 140.6L430 141.1" fill="none" stroke="#ef6c00" stroke-width="2.5"/>
+  <text x="66" y="26">Temperature</text>
+  <path d="M64 226H130V206H272V226H430" fill="none" stroke="#0097a7" stroke-width="3"/><text class="end" x="58" y="221">Fan</text>
+  <text class="middle" x="201.0" y="200">On</text>
+</svg>
