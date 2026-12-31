@@ -25,6 +25,7 @@
   - [SPI](hardware/spi.md)
   - [CAN Bus](hardware/can.md)
   - [DMA](hardware/dma.md)
+  - [Sensors](hardware/sensors.md)
   - [Actuators](hardware/actuators.md)
 - 📚 Contributing
   - Start Here

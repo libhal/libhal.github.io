@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 238" role="img" aria-labelledby="sensors-full-scale-title" class="sensors-full-scale">
+  <title id="sensors-full-scale-title">Two gauges that show the same speed of 70 rpm. Both are divided into 16 steps with the numbers 0 to 15. The first has a range of 0 to 100 rpm, so one step is 6.25 rpm, and the number is 11, which means 68.75 to 75 rpm. The second has a range of 0 to 200 rpm, so one step is 12.5 rpm, and the number is 5, which means 62.5 to 75 rpm.</title>
+  <style>
+    .sensors-full-scale { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-full-scale .name { font-size: 14px; font-weight: bold; }
+    .sensors-full-scale .middle { text-anchor: middle; }
+    .sensors-full-scale .end { text-anchor: end; }
+    .sensors-full-scale .on { fill: #fff; text-anchor: middle; }
+    .sensors-full-scale .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-full-scale .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-full-scale .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-full-scale .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-full-scale .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-full-scale .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-full-scale .cpu { fill: #1565c0; }
+    .sensors-full-scale .flash { fill: #2e7d32; }
+    .sensors-full-scale .ram { fill: #7b1fa2; }
+    .sensors-full-scale .peri { fill: #c2410c; }
+    .sensors-full-scale .vars { fill: #00838f; }
+    .sensors-full-scale .in { fill: #0097a7; }
+    .sensors-full-scale .out { fill: #ef6c00; }
+    .sensors-full-scale .small { font-size: 12px; }
+    .sensors-full-scale .num { font-size: 11px; text-anchor: middle; }
+  </style>
+  <text class="name middle" x="114" y="18">Range: 0 to 100 rpm</text>
+  <path d="M26.0 146.0A88 88 0 0 1 27.7 128.8L55.2 134.3A60 60 0 0 0 54.0 146.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="39.9" y="142.7">0</text>
+  <path d="M27.7 128.8A88 88 0 0 1 32.7 112.3L58.6 123.0A60 60 0 0 0 55.2 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="42.7" y="128.4">1</text>
+  <path d="M32.7 112.3A88 88 0 0 1 40.8 97.1L64.1 112.7A60 60 0 0 0 58.6 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="48.3" y="114.9">2</text>
+  <path d="M40.8 97.1A88 88 0 0 1 51.8 83.8L71.6 103.6A60 60 0 0 0 64.1 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="56.4" y="102.7">3</text>
+  <path d="M51.8 83.8A88 88 0 0 1 65.1 72.8L80.7 96.1A60 60 0 0 0 71.6 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="66.7" y="92.4">4</text>
+  <path d="M65.1 72.8A88 88 0 0 1 80.3 64.7L91.0 90.6A60 60 0 0 0 80.7 96.1Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="78.9" y="84.3">5</text>
+  <path d="M80.3 64.7A88 88 0 0 1 96.8 59.7L102.3 87.2A60 60 0 0 0 91.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="92.4" y="78.7">6</text>
+  <path d="M96.8 59.7A88 88 0 0 1 114.0 58.0L114.0 86.0A60 60 0 0 0 102.3 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="106.7" y="75.9">7</text>
+  <path d="M114.0 58.0A88 88 0 0 1 131.2 59.7L125.7 87.2A60 60 0 0 0 114.0 86.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="121.3" y="75.9">8</text>
+  <path d="M131.2 59.7A88 88 0 0 1 147.7 64.7L137.0 90.6A60 60 0 0 0 125.7 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="135.6" y="78.7">9</text>
+  <path d="M147.7 64.7A88 88 0 0 1 162.9 72.8L147.3 96.1A60 60 0 0 0 137.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="149.1" y="84.3">10</text>
+  <path d="M162.9 72.8A88 88 0 0 1 176.2 83.8L156.4 103.6A60 60 0 0 0 147.3 96.1Z" fill="#0097a7" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num on" x="161.3" y="92.4">11</text>
+  <path d="M176.2 83.8A88 88 0 0 1 187.2 97.1L163.9 112.7A60 60 0 0 0 156.4 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="171.6" y="102.7">12</text>
+  <path d="M187.2 97.1A88 88 0 0 1 195.3 112.3L169.4 123.0A60 60 0 0 0 163.9 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="179.7" y="114.9">13</text>
+  <path d="M195.3 112.3A88 88 0 0 1 200.3 128.8L172.8 134.3A60 60 0 0 0 169.4 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="185.3" y="128.4">14</text>
+  <path d="M200.3 128.8A88 88 0 0 1 202.0 146.0L174.0 146.0A60 60 0 0 0 172.8 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="188.1" y="142.7">15</text>
+  <path d="M26.0 146.0L21.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="40.0" y="162.0">0</text>
+  <path d="M51.8 83.8L48.2 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="36.0" y="78.0">25</text>
+  <path d="M114.0 58.0L114.0 53.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="114.0" y="48.0">50</text>
+  <path d="M176.2 83.8L179.8 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="192.0" y="78.0">75</text>
+  <path d="M202.0 146.0L207.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="188.0" y="162.0">100</text>
+  <path d="M114 146L146.9 100.7" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/><circle cx="114" cy="146" r="6" fill="#ef6c00"/>
+  <text class="middle" x="114" y="188">Number: 11</text><text class="middle" x="114" y="208">68.75 to 75 rpm</text><text class="middle" x="114" y="228">One step: 6.25 rpm</text>
+  <text class="name middle" x="332" y="18">Range: 0 to 200 rpm</text>
+  <path d="M244.0 146.0A88 88 0 0 1 245.7 128.8L273.2 134.3A60 60 0 0 0 272.0 146.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="257.9" y="142.7">0</text>
+  <path d="M245.7 128.8A88 88 0 0 1 250.7 112.3L276.6 123.0A60 60 0 0 0 273.2 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="260.7" y="128.4">1</text>
+  <path d="M250.7 112.3A88 88 0 0 1 258.8 97.1L282.1 112.7A60 60 0 0 0 276.6 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="266.3" y="114.9">2</text>
+  <path d="M258.8 97.1A88 88 0 0 1 269.8 83.8L289.6 103.6A60 60 0 0 0 282.1 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="274.4" y="102.7">3</text>
+  <path d="M269.8 83.8A88 88 0 0 1 283.1 72.8L298.7 96.1A60 60 0 0 0 289.6 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="284.7" y="92.4">4</text>
+  <path d="M283.1 72.8A88 88 0 0 1 298.3 64.7L309.0 90.6A60 60 0 0 0 298.7 96.1Z" fill="#0097a7" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num on" x="296.9" y="84.3">5</text>
+  <path d="M298.3 64.7A88 88 0 0 1 314.8 59.7L320.3 87.2A60 60 0 0 0 309.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="310.4" y="78.7">6</text>
+  <path d="M314.8 59.7A88 88 0 0 1 332.0 58.0L332.0 86.0A60 60 0 0 0 320.3 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="324.7" y="75.9">7</text>
+  <path d="M332.0 58.0A88 88 0 0 1 349.2 59.7L343.7 87.2A60 60 0 0 0 332.0 86.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="339.3" y="75.9">8</text>
+  <path d="M349.2 59.7A88 88 0 0 1 365.7 64.7L355.0 90.6A60 60 0 0 0 343.7 87.2Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="353.6" y="78.7">9</text>
+  <path d="M365.7 64.7A88 88 0 0 1 380.9 72.8L365.3 96.1A60 60 0 0 0 355.0 90.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="367.1" y="84.3">10</text>
+  <path d="M380.9 72.8A88 88 0 0 1 394.2 83.8L374.4 103.6A60 60 0 0 0 365.3 96.1Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="379.3" y="92.4">11</text>
+  <path d="M394.2 83.8A88 88 0 0 1 405.2 97.1L381.9 112.7A60 60 0 0 0 374.4 103.6Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="389.6" y="102.7">12</text>
+  <path d="M405.2 97.1A88 88 0 0 1 413.3 112.3L387.4 123.0A60 60 0 0 0 381.9 112.7Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="397.7" y="114.9">13</text>
+  <path d="M413.3 112.3A88 88 0 0 1 418.3 128.8L390.8 134.3A60 60 0 0 0 387.4 123.0Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="403.3" y="128.4">14</text>
+  <path d="M418.3 128.8A88 88 0 0 1 420.0 146.0L392.0 146.0A60 60 0 0 0 390.8 134.3Z" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1"/>
+  <text class="num" x="406.1" y="142.7">15</text>
+  <path d="M244.0 146.0L239.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="258.0" y="162.0">0</text>
+  <path d="M269.8 83.8L266.2 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="254.0" y="78.0">50</text>
+  <path d="M332.0 58.0L332.0 53.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="332.0" y="48.0">100</text>
+  <path d="M394.2 83.8L397.8 80.2" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="410.0" y="78.0">150</text>
+  <path d="M420.0 146.0L425.0 146.0" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/>
+  <text class="middle small" x="406.0" y="162.0">200</text>
+  <path d="M332 146L306.6 96.1" stroke="#ef6c00" stroke-width="4" stroke-linecap="round"/><circle cx="332" cy="146" r="6" fill="#ef6c00"/>
+  <text class="middle" x="332" y="188">Number: 5</text><text class="middle" x="332" y="208">62.5 to 75 rpm</text><text class="middle" x="332" y="228">One step: 12.5 rpm</text>
+</svg>

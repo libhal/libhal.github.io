@@ -67,7 +67,7 @@ There are two ways to deal with this:
 
 - **Open loop:** the controller applies a fixed power, and doesn't know how fast
   the motor turns. This is simple and cheap, and works well for a fan.
-- **Closed loop:** a sensor measures the speed. If the motor is too slow, the
+- **Closed loop:** a [sensor](sensors.md) measures the speed. If the motor is too slow, the
   controller increases the power, and if it's too fast, the controller reduces
   it. This is also called **feedback control**.
 
