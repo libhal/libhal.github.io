@@ -326,10 +326,25 @@ the sensor without owning it, so the sensor must outlive the class.
 
 ### **Hysteresis:** Why there are two temperatures
 
-If the fan turned on and off at the same temperature, the noise of the sensor
-would switch it on and off repeatedly whenever the temperature is close to the
-limit. With two limits, the temperature has to fall by 5 °C before the fan turns
-off:
+This code only has one limit. Whenever the temperature is close to 40 °C, the
+noise of the sensor switches the fan on and off repeatedly:
+
+```cpp
+fan_pin.level(thermometer.read() >= hal::celsius(40));
+```
+
+With two limits, the temperature has to fall by 5 °C before the fan turns off.
+Between the limits, neither condition is true, so the fan stays as it is:
+
+```cpp
+hal::nanokelvin const temperature = thermometer.read();
+
+if (temperature >= hal::celsius(40)) {
+  fan_pin.level(true);
+} else if (temperature <= hal::celsius(35)) {
+  fan_pin.level(false);
+}
+```
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/sensors-hysteresis.svg"
