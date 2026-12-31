@@ -55,6 +55,9 @@ existing code has to wait for version 7.
 The old version stays in its own folder, so it can still get fixes while the new
 one is in alpha. New drivers and features go in the new version.
 
+**libhal 4 gets fixes until about the middle of 2027.** After that, only
+libhal 5 gets them.
+
 ## 🚀 Starting a new major version
 
 These steps are for maintainers. They use version 6 of `libhal` as an example.
