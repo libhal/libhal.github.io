@@ -28,6 +28,7 @@
 - 📚 Contributing
   - Start Here
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
+    - [📦 Creating a Library](contributor_guide/cpp_library.md)
     - [🗃️ Ecosystem Organization](contributor_guide/ecosystem.md)
   - Rules
     - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)
