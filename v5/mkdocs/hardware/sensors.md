@@ -8,9 +8,9 @@ right temperature.
 ## 📡 **Kinds of Sensors:** How a measurement reaches your program
 
 Every sensor has a **sensing element**, which is a part whose electrical
-properties change with the thing that it measures. For example, the resistance
-of a photoresistor falls when more light shines on it. Sensors differ in how
-much of the remaining work they do themselves:
+properties change with the thing that it measures. For example, a **thermistor**
+is a resistor whose resistance changes with its temperature. Sensors differ in
+how much of the remaining work they do themselves:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/sensors-kinds.svg"

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 276" role="img" aria-labelledby="sensors-kinds-title" class="sensors-kinds">
-  <title id="sensors-kinds-title">Three kinds of sensors. An on/off sensor, such as a button, sends a high or low level to a pin. An analog sensor, such as a light sensor, sends a voltage to the microcontroller's ADC. A digital sensor contains its own ADC and sends a number over I2C or SPI.</title>
+  <title id="sensors-kinds-title">Three kinds of sensors. An on/off sensor, such as a button, sends a high or low level to a pin. An analog sensor, such as a thermistor, sends a voltage to the microcontroller's ADC. A digital sensor contains its own ADC and sends a number over I2C or SPI.</title>
   <style>
     .sensors-kinds { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .sensors-kinds .name { font-size: 14px; font-weight: bold; }
@@ -30,7 +30,7 @@
   <text class="on" x="362.0" y="64.0">Pin</text>
   <rect class="in" x="12" y="100" width="148" height="58" rx="3"/>
   <text class="on" x="86.0" y="126.0">Analog</text>
-  <text class="on" x="86.0" y="142.0">Light sensor</text>
+  <text class="on" x="86.0" y="142.0">Thermistor</text>
   <path d="M164 129.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 129.0L279 123.0V135.0Z" fill="#0097a7"/>
   <rect class="cpu" x="292" y="100" width="140" height="58" rx="3"/>
   <text class="on" x="362.0" y="134.0">ADC</text>
