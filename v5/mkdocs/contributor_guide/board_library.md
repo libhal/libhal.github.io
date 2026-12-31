@@ -1,4 +1,21 @@
+---
+search:
+  exclude: true
+---
+
 # 🛹 Creating a Board Library
+
+!!! warning "This page is still changing"
+
+    The information below is mostly correct, but some parts will change. These
+    questions don't have a final answer yet:
+
+    - How can one library support boards with different platforms, such as Arm
+      and RISC-V, and only depend on the platform library that a board needs?
+    - How does the library check that the platform in the Conan profile fits the
+      board?
+
+    For now, this page only covers boards that all have the same platform.
 
 A board library contains the drivers of one circuit board. It knows which pin
 the LED is connected to, how fast the crystal is, and which I2C peripheral goes
