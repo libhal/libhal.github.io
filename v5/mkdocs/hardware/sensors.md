@@ -225,7 +225,8 @@ imu.accelerometer_full_scale(hal::sensor::icm20948::max_acceleration::g8);
 
 Choose the smallest range that contains every value you expect. If the
 acceleration is higher than the full scale, the sensor returns the largest value
-that it can.
+that it can. This is called **saturation**. A saturated reading only tells you
+that the real value is at least that high.
 
 ## 🧭 **Relative and Absolute:** Where zero is
 
