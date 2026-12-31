@@ -88,7 +88,7 @@ enough for any temperature here:
 
 ```cpp
 hal::i32 const celsius = hal::to_celsius<hal::i32>(thermometer.read())
-                           .quantity_from(mp_units::si::ice_point)
+                           .quantity_from_zero()
                            .numerical_value_in(deg_C);
 std::printf("%" PRId32 " °C\n", celsius);
 ```
