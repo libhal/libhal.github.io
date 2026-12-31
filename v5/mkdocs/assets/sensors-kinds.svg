@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 276" role="img" aria-labelledby="sensors-kinds-title" class="sensors-kinds">
+  <title id="sensors-kinds-title">Three kinds of sensors. An on/off sensor, such as a button, sends a high or low level to a pin. An analog sensor, such as a light sensor, sends a voltage to the microcontroller's ADC. A digital sensor contains its own ADC and sends a number over I2C or SPI.</title>
+  <style>
+    .sensors-kinds { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .sensors-kinds .name { font-size: 14px; font-weight: bold; }
+    .sensors-kinds .middle { text-anchor: middle; }
+    .sensors-kinds .end { text-anchor: end; }
+    .sensors-kinds .on { fill: #fff; text-anchor: middle; }
+    .sensors-kinds .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .sensors-kinds .dim { fill: var(--md-default-fg-color--light, #777); }
+    .sensors-kinds .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .sensors-kinds .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .sensors-kinds .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .sensors-kinds .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .sensors-kinds .cpu { fill: #1565c0; }
+    .sensors-kinds .flash { fill: #2e7d32; }
+    .sensors-kinds .ram { fill: #7b1fa2; }
+    .sensors-kinds .peri { fill: #c2410c; }
+    .sensors-kinds .vars { fill: #00838f; }
+    .sensors-kinds .in { fill: #0097a7; }
+    .sensors-kinds .out { fill: #ef6c00; }
+    .sensors-kinds .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="86" y="18">Sensor</text><text class="name middle" x="222" y="18">Signal</text><text class="name middle" x="362" y="18">Microcontroller</text>
+  <rect class="in" x="12" y="30" width="148" height="58" rx="3"/>
+  <text class="on" x="86.0" y="56.0">On/off</text>
+  <text class="on" x="86.0" y="72.0">Button</text>
+  <path d="M164 59.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 59.0L279 53.0V65.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="30" width="140" height="58" rx="3"/>
+  <text class="on" x="362.0" y="64.0">Pin</text>
+  <rect class="in" x="12" y="100" width="148" height="58" rx="3"/>
+  <text class="on" x="86.0" y="126.0">Analog</text>
+  <text class="on" x="86.0" y="142.0">Light sensor</text>
+  <path d="M164 129.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 129.0L279 123.0V135.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="100" width="140" height="58" rx="3"/>
+  <text class="on" x="362.0" y="134.0">ADC</text>
+  <rect class="in" x="12" y="170" width="148" height="96" rx="3"/><text class="on" x="86" y="190">Digital</text>
+  <rect class="peri" x="22" y="202" width="58" height="50" rx="3"/>
+  <text class="on" x="51.0" y="224.0">Sensing</text>
+  <text class="on" x="51.0" y="240.0">element</text>
+  <rect class="peri" x="98" y="202" width="52" height="50" rx="3"/>
+  <text class="on" x="124.0" y="232.0">ADC</text>
+  <path d="M80 227H89" fill="none" stroke="#fff" stroke-width="2"/><path d="M97 227L88 221V233Z" fill="#fff"/>
+  <path d="M164 218.0H280" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M288 218.0L279 212.0V224.0Z" fill="#0097a7"/>
+  <rect class="cpu" x="292" y="170" width="140" height="96" rx="3"/>
+  <text class="on" x="362.0" y="223.0">I2C or SPI</text>
+  <path d="M176 48V38H196V48H216V38H246V48H266" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle small" x="224" y="80">High or low</text>
+  <path d="M176 118C190 106 200 106 212 114S238 122 266 106" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><text class="middle small" x="224" y="150">Voltage</text>
+  <text class="middle" x="222" y="206" style="font-family:var(--md-code-font-family, monospace)">0x1900</text><text class="middle small" x="224" y="240">Number</text>
+</svg>
