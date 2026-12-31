@@ -81,7 +81,7 @@ an 8-bit value to 16 bits:
 ```plaintext
 8-bit value:          10110101 (decimal 181)
 Naive padding:        10110101 00000000 (decimal 46,336)
-Bit duplication:      10110101 10110101 (decimal 46,421)
+Bit duplication:      10110101 10110101 (decimal 46,517)
 ```
 
 Zero-padding (left shifting) multiplies the value by 256, which distorts the
@@ -93,15 +93,16 @@ To demonstrate this distortion, let's look at the middle value of a `uint8_t`
 (127):
 
 ```plaintext
-8-bit middle:         01111111 (decimal 127, 49.803% of 256)
+8-bit middle:         01111111 (decimal 127, 49.80% of 255)
 Naive padding:        01111111 00000000 (decimal 32,512)
-Bit duplication:      01111111 01111111 (decimal 32,767)
+Bit duplication:      01111111 01111111 (decimal 32,639)
 ```
 
 With naive zero-padding, 32,512 is only 49.61% of the 16-bit maximum (65,535),
-creating a proportional error of 0.193%. In contrast, bit duplication yields
-32,767, which is exactly 50% of 65,535, maintaining the correct proportional
-relationship from the original 8-bit value.
+creating a proportional error of 0.19%. In contrast, bit duplication yields
+32,639, which is 49.80% of 65,535. This is exactly the same proportion as the
+original 8-bit value, because both numbers are multiplied by 257: 127 × 257 is
+32,639, and 255 × 257 is 65,535.
 
 Bit duplication ensures that all values maintain their relative positions when
 scaled up - when the input is 0, the output is 0, and when the input is max
