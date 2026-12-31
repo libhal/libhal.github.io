@@ -10,11 +10,13 @@
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🎓 Foundations
+  - [Overview](foundations/index.md)
   - [What are Embedded Systems?](foundations/embedded_systems.md)
   - [Microcontroller Architecture](foundations/architecture.md)
   - [Electrical Basics](foundations/electrical_basics.md)
   - [Bit Masking](foundations/bitmasking.md)
 - 🔌 Hardware
+  - [Overview](hardware/index.md)
   - [GPIO](hardware/gpio.md)
   - [Finding Your Pins](hardware/pins.md)
   - [PWM](hardware/pwm.md)

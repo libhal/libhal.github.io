@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 146" role="img" aria-labelledby="foundations-overview-title" class="foundations-overview">
+  <title id="foundations-overview-title">Four pictures that zoom in on an electric kettle. The first one shows the kettle, with a chip and a light in its base. The second one shows their circuit: the chip, a resistor and an LED. The third one shows the inside of the chip: the CPU, the ROM, the RAM and GPIO. The last one shows eight bits that control GPIO. One of them is 1, which turns the light on.</title>
+  <style>
+    .foundations-overview { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .foundations-overview .name { font-size: 14px; font-weight: bold; }
+    .foundations-overview .middle { text-anchor: middle; }
+    .foundations-overview .end { text-anchor: end; }
+    .foundations-overview .on { fill: #fff; text-anchor: middle; }
+    .foundations-overview .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .foundations-overview .dim { fill: var(--md-default-fg-color--light, #777); }
+    .foundations-overview .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .foundations-overview .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .foundations-overview .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .foundations-overview .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .foundations-overview .cpu { fill: #1565c0; }
+    .foundations-overview .flash { fill: #2e7d32; }
+    .foundations-overview .ram { fill: #7b1fa2; }
+    .foundations-overview .peri { fill: #c2410c; }
+    .foundations-overview .vars { fill: #00838f; }
+    .foundations-overview .in { fill: #0097a7; }
+    .foundations-overview .out { fill: #ef6c00; }
+    .foundations-overview .small { font-size: 12px; }
+    .foundations-overview .zoom { fill: none; stroke: #1e88e5; stroke-width: 2; }
+    .foundations-overview .rays { fill: none; stroke: #1e88e5; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .foundations-overview .tiny { font-size: 11px; font-weight: bold; }
+    .foundations-overview .bit { font-size: 15px; font-family: var(--md-code-font-family, monospace); text-anchor: middle; }
+  </style>
+  <rect x="1" y="6" width="96" height="112" rx="8" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/>
+  <rect x="115" y="6" width="96" height="112" rx="8" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/>
+  <rect x="229" y="6" width="96" height="112" rx="8" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/>
+  <rect x="343" y="6" width="96" height="112" rx="8" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/>
+  <path d="M29 44H70L73 74H26Z" fill="#1e88e5" opacity="0.3"/><path class="part" d="M30 30H68L74 76H24ZM44 30V24H54V30M70 36C90 34 90 66 73 64M29 40L19 34L28 48"/><rect class="part" x="20" y="80" width="58" height="26" rx="4"/>
+  <rect class="cpu" x="28" y="87" width="16" height="12" rx="3"/>
+  <path d="M45 93H58" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><circle cx="63" cy="93" r="5" fill="#fdd835" stroke="#ef6c00" stroke-width="1.5"/>
+  <rect class="cpu" x="124" y="30" width="32" height="60" rx="3"/>
+  <text class="on" x="140.0" y="65.0">Chip</text>
+  <path class="part" d="M156 40H162l3 -6l6 12l6 -12l6 12l3 -6H194V56"/>
+  <path d="M185 56H203L194 71Z" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="2" stroke-linejoin="round"/><path class="part" d="M185 72H203M194 72V94M186 94H202M189 98.500H199M192 103H196"/>
+  <rect class="part" x="242" y="22" width="70" height="80" rx="5"/><path class="part" d="M236 32H241M313 32H318"/><path class="part" d="M236 47H241M313 47H318"/><path class="part" d="M236 62H241M313 62H318"/><path class="part" d="M236 77H241M313 77H318"/><path class="part" d="M236 92H241M313 92H318"/>
+  <rect class="cpu" x="248" y="28" width="58" height="20" rx="3"/>
+  <text class="on" x="277.0" y="43.0">CPU</text>
+  <rect class="flash" x="248" y="52" width="27" height="20" rx="3"/>
+  <rect class="ram" x="279" y="52" width="27" height="20" rx="3"/>
+  <rect class="peri" x="248" y="76" width="58" height="20" rx="3"/>
+  <text class="on" x="277.0" y="91.0">GPIO</text>
+  <text x="261.5" y="66" fill="#fff" text-anchor="middle" style="font-size:10px">ROM</text><text x="292.5" y="66" fill="#fff" text-anchor="middle" style="font-size:10px">RAM</text>
+  <rect x="355" y="40" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="364" y="56">0</text>
+  <rect x="373" y="40" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="382" y="56">0</text>
+  <rect x="391" y="40" width="18" height="22" fill="#fdd835" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="400" y="56" style="fill:#222;font-weight:bold">1</text>
+  <rect x="409" y="40" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="418" y="56">0</text>
+  <rect x="355" y="66" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="364" y="82">0</text>
+  <rect x="373" y="66" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="382" y="82">0</text>
+  <rect x="391" y="66" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="400" y="82">0</text>
+  <rect x="409" y="66" width="18" height="22" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="bit" x="418" y="82">0</text>
+  <rect class="zoom" x="25" y="84" width="45" height="18" rx="3"/><path class="rays" d="M70 84L115 12M70 102L115 112"/>
+  <rect class="zoom" x="120" y="26" width="40" height="68" rx="3"/><path class="rays" d="M160 26L229 12M160 94L229 112"/>
+  <rect class="zoom" x="245" y="73" width="64" height="26" rx="3"/><path class="rays" d="M309 73L343 12M309 99L343 112"/>
+  <text class="name middle" x="49.0" y="138">The device</text>
+  <text class="name middle" x="163.0" y="138">Its circuit</text>
+  <text class="name middle" x="277.0" y="138">Its chip</text>
+  <text class="name middle" x="391.0" y="138">The bits</text>
+</svg>
