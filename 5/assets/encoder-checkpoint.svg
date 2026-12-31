@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="encoder-checkpoint-title" class="encoder-checkpoint">
+  <title id="encoder-checkpoint-title">The range of an encoder's counter in two steps. In the first step, there is a compare value 16,384 counts below the checkpoint, and another one 16,384 counts above it. The counter moves from the checkpoint to the upper one, which generates an interrupt. In the second step, the handler has moved the checkpoint to this position, and the compare values are again 16,384 counts below and above it.</title>
+  <style>
+    .encoder-checkpoint { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .encoder-checkpoint .name { font-size: 14px; font-weight: bold; }
+    .encoder-checkpoint .middle { text-anchor: middle; }
+    .encoder-checkpoint .end { text-anchor: end; }
+    .encoder-checkpoint .on { fill: #fff; text-anchor: middle; }
+    .encoder-checkpoint .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .encoder-checkpoint .dim { fill: var(--md-default-fg-color--light, #777); }
+    .encoder-checkpoint .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .encoder-checkpoint .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .encoder-checkpoint .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .encoder-checkpoint .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .encoder-checkpoint .cpu { fill: #1565c0; }
+    .encoder-checkpoint .flash { fill: #2e7d32; }
+    .encoder-checkpoint .ram { fill: #7b1fa2; }
+    .encoder-checkpoint .peri { fill: #c2410c; }
+    .encoder-checkpoint .vars { fill: #00838f; }
+    .encoder-checkpoint .in { fill: #0097a7; }
+    .encoder-checkpoint .out { fill: #ef6c00; }
+    .encoder-checkpoint .small { font-size: 12px; }
+  </style>
+  <text class="name" x="4" y="20">1. The counter reaches a compare value</text>
+  <path d="M20 66H432" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M115 52V80" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="115" y="96">−16,384</text>
+  <path d="M305 52V80" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="305" y="96">+16,384</text>
+  <circle cx="210" cy="66" r="7" fill="#0097a7"/><text class="middle" x="210" y="96">Checkpoint</text>
+  <path d="M210 44H294" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M302 44L293 38V50Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle" x="257.5" y="38">Counter</text>
+  <text x="315" y="48">Interrupt</text>
+  <text class="name" x="4" y="130">2. The handler moves the checkpoint</text>
+  <path d="M20 176H432" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M210 162V190" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="210" y="206">−16,384</text>
+  <path d="M400 162V190" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="400" y="206">+16,384</text>
+  <circle cx="305" cy="176" r="7" fill="#0097a7"/><text class="middle" x="305" y="206">Checkpoint</text>
+  <path class="free" d="M305 102V164"/>
+  <path d="M20 230v-14" stroke="#ef6c00" stroke-width="3"/><text x="30" y="228">Compare value, which generates an interrupt</text>
+</svg>

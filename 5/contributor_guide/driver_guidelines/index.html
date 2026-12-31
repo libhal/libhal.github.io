@@ -1982,6 +1982,17 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
+  <a href="#drivers-for-encoders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛞 Drivers for encoders
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#short-interrupt-handlers" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2902,6 +2913,109 @@ are called <code>polled_spi</code> and <code>polled_i2c</code>.</p>
   transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
   the transfer itself. Measure both on your chip.</li>
 </ul>
+<h2 id="drivers-for-encoders">🛞 Drivers for encoders</h2>
+<p><strong>Let a timer count the edges, and never write to its counter. Use two of its
+compare channels to extend the count to 64 bits.</strong></p>
+<p>Many timers can <a href="../../hardware/timers_and_counters/#encoders-counting-rotation">count the edges of an
+encoder</a> by
+themselves. A 16-bit counter overflows after 65,536 counts, but a
+<code>hal::rotation_sensor</code> returns a 64-bit count, so the driver has to keep track
+of the overflows.</p>
+<p>To do this, the driver stores a <strong>checkpoint</strong>, which is the value that the
+counter had at the last interrupt. The two compare channels generate the next
+interrupt when the counter is 16,384 counts above or below the checkpoint, which
+is a quarter of its range:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-labelledby="encoder-checkpoint-title" class="encoder-checkpoint">
+  <title id="encoder-checkpoint-title">The range of an encoder's counter in two steps. In the first step, there is a compare value 16,384 counts below the checkpoint, and another one 16,384 counts above it. The counter moves from the checkpoint to the upper one, which generates an interrupt. In the second step, the handler has moved the checkpoint to this position, and the compare values are again 16,384 counts below and above it.</title>
+  <style>
+    .encoder-checkpoint { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .encoder-checkpoint .name { font-size: 14px; font-weight: bold; }
+    .encoder-checkpoint .middle { text-anchor: middle; }
+    .encoder-checkpoint .end { text-anchor: end; }
+    .encoder-checkpoint .on { fill: #fff; text-anchor: middle; }
+    .encoder-checkpoint .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .encoder-checkpoint .dim { fill: var(--md-default-fg-color--light, #777); }
+    .encoder-checkpoint .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .encoder-checkpoint .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .encoder-checkpoint .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .encoder-checkpoint .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .encoder-checkpoint .cpu { fill: #1565c0; }
+    .encoder-checkpoint .flash { fill: #2e7d32; }
+    .encoder-checkpoint .ram { fill: #7b1fa2; }
+    .encoder-checkpoint .peri { fill: #c2410c; }
+    .encoder-checkpoint .vars { fill: #00838f; }
+    .encoder-checkpoint .in { fill: #0097a7; }
+    .encoder-checkpoint .out { fill: #ef6c00; }
+    .encoder-checkpoint .small { font-size: 12px; }
+  </style>
+  <text class="name" x="4" y="20">1. The counter reaches a compare value</text>
+  <path d="M20 66H432" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M115 52V80" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="115" y="96">−16,384</text>
+  <path d="M305 52V80" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="305" y="96">+16,384</text>
+  <circle cx="210" cy="66" r="7" fill="#0097a7"/><text class="middle" x="210" y="96">Checkpoint</text>
+  <path d="M210 44H294" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M302 44L293 38V50Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle" x="257.5" y="38">Counter</text>
+  <text x="315" y="48">Interrupt</text>
+  <text class="name" x="4" y="130">2. The handler moves the checkpoint</text>
+  <path d="M20 176H432" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M210 162V190" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="210" y="206">−16,384</text>
+  <path d="M400 162V190" stroke="#ef6c00" stroke-width="3"/><text class="middle" x="400" y="206">+16,384</text>
+  <circle cx="305" cy="176" r="7" fill="#0097a7"/><text class="middle" x="305" y="206">Checkpoint</text>
+  <path class="free" d="M305 102V164"/>
+  <path d="M20 230v-14" stroke="#ef6c00" stroke-width="3"/><text x="30" y="228">Compare value, which generates an interrupt</text>
+</svg>
+
+</figure>
+
+<p>The interrupt handler adds the counts since the checkpoint to a 64-bit position,
+and then moves the checkpoint:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">my_encoder::interrupt_handler</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// A more important interrupt must not read the position in the middle of this</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">interrupt_mask_guard</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_registers</span><span class="o">-&gt;</span><span class="n">counter</span><span class="p">;</span>
+<span class="w">  </span><span class="n">m_position</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">counts_since_checkpoint</span><span class="p">(</span><span class="n">counter</span><span class="p">);</span>
+<span class="w">  </span><span class="n">m_checkpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter</span><span class="p">;</span>
+<span class="w">  </span><span class="n">set_compare_channels</span><span class="p">(</span><span class="n">counter</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">16'384</span><span class="p">,</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">16'384</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// Last, because the old compare values can set the flags again until here</span>
+<span class="w">  </span><span class="n">clear_compare_flags</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">i64</span><span class="w"> </span><span class="nf">my_encoder::driver_read</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// The interrupt must not change the position in the middle of this</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">cortex_m</span><span class="o">::</span><span class="n">interrupt_mask_guard</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">mask</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_position</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">counts_since_checkpoint</span><span class="p">(</span><span class="n">m_registers</span><span class="o">-&gt;</span><span class="n">counter</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">i64</span><span class="w"> </span><span class="nf">my_encoder::counts_since_checkpoint</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="w"> </span><span class="n">p_counter</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// As a signed number, the difference is also correct after an overflow</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_counter</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m_checkpoint</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>This has several advantages over an interrupt at each overflow:</p>
+<ul>
+<li><strong>It doesn't lose counts.</strong> If a driver writes to the counter while the shaft
+  turns, it loses the edges between reading and writing.</li>
+<li><strong>It needs few interrupts.</strong> After each one, the shaft has to move 16,384
+  counts until the next one. With an interrupt at each overflow, a shaft that
+  vibrates at that point generates one interrupt after another.</li>
+<li><strong>It can't mistake the direction.</strong> If the shaft crosses the overflow and
+  moves back before the handler runs, there's only one flag for both, and the
+  position would be wrong by 65,536.</li>
+</ul>
+<p><strong>The handler has to run before the shaft moves another 16,384 counts.</strong> At 1
+million counts per second, that's about 16 ms. State this limit in your driver's
+docs, because an application must not turn off the interrupts for longer.</p>
+<p>The <a href="https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32_generic/quadrature_encoder.cppm">driver for STM32 timers</a> works this way.</p>
+<details class="question">
+<summary>What if the timer doesn't have two free compare channels?</summary>
+<p>We don't have a recommended solution for this yet. Your driver can count
+differently, but its docs have to describe the limits. A platform library
+can also leave out encoders for these timers.</p>
+</details>
 <h2 id="short-interrupt-handlers">🏃 Short interrupt handlers</h2>
 <p><strong>An interrupt handler clears the interrupt's flag, then notifies the code
 that's waiting or calls a callback. Do everything else outside of the handler.</strong></p>
