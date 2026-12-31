@@ -80,11 +80,9 @@ void run_kettle(hal::input_pin& p_button,
                 hal::output_pin& p_light)
 {
   using namespace std::chrono_literals;
-  using namespace mp_units::si::unit_symbols;
 
-  // 80 °C, for green tea
-  constexpr hal::nanokelvin target =
-    hal::zero_celsius + mp_units::delta<deg_C>(80);
+  // For green tea
+  constexpr hal::nanokelvin target = hal::celsius(80);
 
   bool heating = false;
 

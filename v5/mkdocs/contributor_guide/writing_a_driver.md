@@ -213,11 +213,8 @@ hal::nanokelvin tmp102::driver_read()
     static_cast<hal::u16>((hal::u32{ data[0] } << 8U) | hal::u32{ data[1] });
   hal::i64 const steps = static_cast<hal::i16>(word & 0xFFF0U) / 16;
 
-  constexpr auto sixteenth_celsius =
-    mp_units::mag_ratio<1, 16> * mp_units::si::degree_Celsius;
-  auto const celsius =
-    mp_units::si::ice_point + mp_units::delta<sixteenth_celsius>(steps);
-  return celsius.quantity_from(mp_units::si::absolute_zero);
+  constexpr hal::nanokelvin step = hal::celsius_difference(0.0625);
+  return hal::zero_celsius + (steps * step);
 }
 }  // namespace hal::sensor::inline v2
 ```
