@@ -111,6 +111,15 @@ the others:
 
 `flash.clock_rate()` returns the actual clock rate of the channel.
 
+To change the settings later, call `configure()`. The constructor and
+`configure()` both throw `hal::operation_not_supported` if the bus can't run as
+slowly as the requested `clock_rate`, because a device may not work at a higher
+rate than its maximum. A `clock_rate` that's too high for the bus isn't an
+error. The bus then runs at its own maximum, which is safe for the device.
+
+If the bus doesn't support the mode, the same exception is thrown when the
+channel selects its device, before CS goes low.
+
 ### **SPI Modes:** When each bit is read
 
 The mode of an SPI device is a combination of two settings, which are usually
@@ -349,7 +358,7 @@ many drivers read the ID of the device first, in order to verify the connection.
     device interprets the second command as data of the first one. Put each
     command in its [own scope](#scopes-choosing-when-cs-goes-high).
 
-??? failure "The constructor throws hal::operation_not_supported"
+??? failure "The constructor or configure() throws hal::operation_not_supported"
 
     The bus can't generate a clock rate as low as the requested one. The minimum
     depends on your chip and its clocks. For example, `spi1` of an STM32F103
