@@ -538,7 +538,8 @@ To see a whole driver of each kind, look at these:
 2. Add the driver to `v2/docs/tmp102.md` and `v2/docs/index.rst`, so that it's
    in the API docs.
 3. Open a pull request with only this driver in it. Say what you tested, and if
-   you tested it on hardware.
+   you tested it on hardware. If you used an AI tool, follow the [AI
+   Policy](ai_policy.md).
 
 If your work has several parts, such as two drivers, or a driver and a change
 that it depends on, submit it as a [stack of pull requests][stacks], with one
