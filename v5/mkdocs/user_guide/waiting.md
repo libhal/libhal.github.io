@@ -293,11 +293,40 @@ has the rules for drivers, including how to choose a time limit.
 
 ## 🧩 Write your own waiter
 
-If your platform or scheduler has no waiter yet, write a class that
-implements [`hal::waiter`][waiter]. It has six functions to implement: sleep for
-a time, wait for a notification, get the current time, wait for a notification
-until a deadline, notify, and clear a leftover notification. Install it with
-[`hal::set_waiter_provider()`][set_waiter_provider].
+If your platform or scheduler has no waiter yet, write a class that inherits
+from [`hal::waiter`][waiter], and implement these private functions:
+
+- **`void driver_wait()`**: wait for a notification, with no time limit, and
+  discard it. If one was kept, return immediately.
+- **`bool driver_wait_until(time_point p_deadline)`**: wait for a notification,
+  but not longer than until the deadline. Return `true` for a notification, and
+  `false` if the time is up. If a notification was kept, discard it and return
+  `true`, even if the deadline has passed.
+- **`void driver_sleep_for(time_duration p_duration)`**: wait for the whole
+  duration. A notification doesn't end the sleep. Keep it for the next wait.
+- **`time_point driver_now()`**: return the current time of the waiter's clock,
+  which must never go backwards.
+- **`void driver_notify() noexcept`**: end the wait. If nothing is waiting, keep
+  one notification for the next wait. Interrupts can call this at any time, even
+  just before a wait starts, and the wait must still end.
+- **`void driver_clear() noexcept`**: discard the notification that was kept, if
+  there is one.
+
+Always round durations up, so that a wait never ends too early.
+
+Then install your waiter with
+[`hal::set_waiter_provider()`][set_waiter_provider]. It takes a function that
+returns the waiter of the thread that calls it:
+
+```cpp
+hal::set_waiter_provider([]() -> hal::waiter& {
+  static my_waiter waiter;
+  return waiter;
+});
+```
+
+This example only has one waiter, so it's for a program without a scheduler.
+With a scheduler, return a different waiter for each thread.
 
 The source code of [`hal::cortex_m::wfi_waiter`][wfi_source] and the
 [FreeRTOS waiter][freertos_source] are good examples. Both are short.
