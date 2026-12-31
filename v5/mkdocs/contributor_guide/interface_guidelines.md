@@ -428,7 +428,7 @@ have the new function at all, so calling it is undefined behavior. Drivers have
 to be released again before anything uses it.
 
 If you need a change that isn't allowed, make a new interface, or save it for
-the next major version of libhal.
+the next [major version](major_versions.md) of libhal.
 
 !!! note "libhal 5 is still in alpha"
 
