@@ -29,8 +29,10 @@
   <path d="M166 124V206" stroke="#1e88e5" stroke-width="3"/><circle cx="166" cy="144" r="4" fill="#1e88e5"/><circle cx="166" cy="186" r="4" fill="#1e88e5"/>
   <path d="M34 123H76" stroke="#e53935" stroke-width="3"/><path d="M124 123H166" stroke="#1e88e5" stroke-width="3"/>
   <circle cx="100" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="100" y="128">M</text>
-  <path d="M72 88H120" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path d="M128 88L119 82V94Z" fill="var(--md-default-fg-color, #222)"/>
-  <text class="middle small" x="100" y="78">Current</text>
+  <path d="M70 86L119.6 86.0" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M130 86L119.6 94.0L119.6 78.0Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="100" y="72">Current</text>
+  <path d="M52 50L52.0 101.0" stroke="#e53935" stroke-width="7"/><path d="M52 114L42.0 101.0L62.0 101.0Z" fill="#e53935"/>
+  <path d="M148 132L148.0 183.0" stroke="#1e88e5" stroke-width="7"/><path d="M148 196L138.0 183.0L158.0 183.0Z" fill="#1e88e5"/>
   <text class="name middle" x="320" y="18">Backwards</text>
   <path d="M240 40H400" stroke="#e53935" stroke-width="3"/><path d="M240 206H400" stroke="#1e88e5" stroke-width="3"/>
   <path d="M254 40V60" stroke="#e53935" stroke-width="3"/><path d="M254 102V122" stroke="#1e88e5" stroke-width="3"/><circle cx="254" cy="60" r="4" fill="#e53935"/><circle cx="254" cy="102" r="4" fill="#1e88e5"/><path d="M254 102L238 64" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
@@ -39,8 +41,10 @@
   <path d="M386 124V144" stroke="#e53935" stroke-width="3"/><path d="M386 186V206" stroke="#1e88e5" stroke-width="3"/><circle cx="386" cy="144" r="4" fill="#e53935"/><circle cx="386" cy="186" r="4" fill="#1e88e5"/><path d="M386 186L370 148" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
   <path d="M254 123H296" stroke="#1e88e5" stroke-width="3"/><path d="M344 123H386" stroke="#e53935" stroke-width="3"/>
   <circle cx="320" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="320" y="128">M</text>
-  <path d="M348 88H300" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path d="M292 88L301 82V94Z" fill="var(--md-default-fg-color, #222)"/>
-  <text class="middle small" x="320" y="78">Current</text>
+  <path d="M350 86L300.4 86.0" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M290 86L300.4 78.0L300.4 94.0Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="320" y="72">Current</text>
+  <path d="M368 50L368.0 101.0" stroke="#e53935" stroke-width="7"/><path d="M368 114L358.0 101.0L378.0 101.0Z" fill="#e53935"/>
+  <path d="M272 132L272.0 183.0" stroke="#1e88e5" stroke-width="7"/><path d="M272 196L262.0 183.0L282.0 183.0Z" fill="#1e88e5"/>
   <text x="26" y="228">Ground</text><text x="246" y="228">Ground</text>
   <text class="small end" x="196" y="34">Supply</text><text class="small end" x="416" y="34">Supply</text>
 </svg>

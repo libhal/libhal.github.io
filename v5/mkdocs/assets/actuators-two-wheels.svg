@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 216" role="img" aria-labelledby="actuators-two-wheels-title" class="actuators-two-wheels">
+  <title id="actuators-two-wheels-title">Two views of a robot from above, with a wheel on each side. To drive forwards, both wheels move forwards. The left motor gets plus 60 rpm and the right motor gets minus 60 rpm. To turn right in place, the left wheel moves forwards and the right wheel moves backwards. Both motors get plus 30 rpm.</title>
+  <style>
+    .actuators-two-wheels { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-two-wheels .name { font-size: 14px; font-weight: bold; }
+    .actuators-two-wheels .middle { text-anchor: middle; }
+    .actuators-two-wheels .end { text-anchor: end; }
+    .actuators-two-wheels .on { fill: #fff; text-anchor: middle; }
+    .actuators-two-wheels .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-two-wheels .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-two-wheels .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-two-wheels .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-two-wheels .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-two-wheels .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-two-wheels .cpu { fill: #1565c0; }
+    .actuators-two-wheels .flash { fill: #2e7d32; }
+    .actuators-two-wheels .ram { fill: #7b1fa2; }
+    .actuators-two-wheels .peri { fill: #c2410c; }
+    .actuators-two-wheels .vars { fill: #00838f; }
+    .actuators-two-wheels .in { fill: #0097a7; }
+    .actuators-two-wheels .out { fill: #ef6c00; }
+    .actuators-two-wheels .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="106" y="18">drive(60 rpm)</text><text class="middle small" x="106" y="36">Forwards</text>
+  <rect x="72" y="88" width="68" height="92" rx="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/>
+  <rect x="53" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M38 164L38.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M38 104L48.0 117.0L28.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="44" y="206">+60 rpm</text>
+  <rect x="143" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M174 164L174.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M174 104L184.0 117.0L164.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="168" y="206">−60 rpm</text>
+  <text class="middle small" x="106" y="106">Front</text>
+  <path d="M106 80L106.0 58.4" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M106 48L114.0 58.4L98.0 58.4Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="name middle" x="326" y="18">turn(30 rpm)</text><text class="middle small" x="326" y="36">To the right, in place</text>
+  <rect x="292" y="88" width="68" height="92" rx="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/>
+  <rect x="273" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M258 164L258.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M258 104L268.0 117.0L248.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="264" y="206">+30 rpm</text>
+  <rect x="363" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M394 104L394.0 151.0" stroke="#ef6c00" stroke-width="7"/><path d="M394 164L384.0 151.0L404.0 151.0Z" fill="#ef6c00"/>
+  <text class="middle" x="388" y="206">+30 rpm</text>
+  <text class="middle small" x="326" y="106">Front</text>
+  <path d="M304 142A22 22 0 1 1 326 164" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="3"/><path d="M316 164L328 157V171Z" fill="var(--md-default-fg-color, #222)"/>
+</svg>

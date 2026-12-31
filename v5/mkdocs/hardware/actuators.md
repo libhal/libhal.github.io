@@ -17,7 +17,7 @@ controls a circuit that switches the large current:
 
 This circuit is called a **motor driver**. In this name, "driver" means a piece
 of hardware, not a class in your program. For an actuator that only turns on and
-off, a single transistor is enough. [Electrical
+off, a transistor and a diode are enough. [Electrical
 Basics](../foundations/electrical_basics.md#switching-a-large-load-controlling-a-pump-with-a-pin)
 shows that circuit.
 
@@ -55,6 +55,13 @@ building an H-bridge yourself.
 A 3D printer uses several of them. Stepper motors move the print head, a heater
 melts the plastic, and a DC motor turns the fan that cools it.
 
+## 💪 **Torque:** How hard a motor turns
+
+**Torque** is the turning force of a motor. It's proportional to the current that
+the motor draws. A motor that turns freely needs little torque, so it draws
+little current. When a robot drives uphill, its motors need more torque, so they
+draw more current at the same voltage, and use more power.
+
 ## 🔁 **Closed Loop:** Reaching a target
 
 The speed of a motor depends on more than the power that you apply. With the
@@ -66,14 +73,20 @@ There are two ways to deal with this:
 </figure>
 
 - **Open loop:** the controller applies a fixed power, and doesn't know how fast
-  the motor turns. This is simple and cheap, and works well for a fan.
+  the motor turns. This is simple and cheap, and works well for a fan or a basic
+  robot, but the speed is less accurate.
 - **Closed loop:** a [sensor](sensors.md) measures the speed. If the motor is too
   slow, the controller increases the power, and if it's too fast, the controller
   reduces it. This is also called **feedback control**.
 
-The controller can be a function in your program, which reads an
-[encoder](timers_and_counters.md#encoders-counting-rotation). In servos and
-smart motors, it's inside the actuator, so your program only sends the target.
+A closed loop can be in one of two places:
+
+- **Inside the device:** a smart servo or a smart motor contains the sensor and
+  the controller. Your program only sends commands, and has no extra work.
+- **In your code:** your code reads a sensor, such as an
+  [encoder](timers_and_counters.md#encoders-counting-rotation), and corrects the
+  power of the motor. This code can be part of a driver, a thread or your
+  application.
 
 ## 🧱 **Motor and Servo Interfaces:** Controlling an actuator
 
@@ -89,9 +102,6 @@ position:
 | [`hal::velocity_servo`][velocity_servo] | The position, and how fast to move there | Closed |
 | [`hal::torque_servo`][torque_servo] | The position, and the torque to use | Closed |
 | [`hal::veltor_servo`][veltor_servo] | The position, the speed and the torque | Closed |
-
-**Torque** is the strength of a rotation. A motor with more torque can lift a
-heavier weight.
 
 [libhal-actuator](https://github.com/libhal/libhal-actuator) has the drivers for
 these. It supports RC servos, Dynamixel servos, and RMD motors.
@@ -127,8 +137,8 @@ Both functions return immediately, and the motor keeps turning until you give it
 another command. The motor needs some time to speed up, so the measured speed is
 lower than the target at first.
 
-If the target is faster than the motor can turn, it turns at its highest speed,
-which `velocity_range()` returns.
+A target that's faster than the motor can turn is clamped to the motor's highest
+speed, which `velocity_range()` returns.
 
 ### **Servos:** Moving to a position
 
@@ -141,20 +151,12 @@ hal::actuator::rc_servo servo(pwm.channels()[0]);
 servo.position(45 * deg);
 ```
 
-`position()` also returns immediately, before the servo has reached the
-position. An RC servo can't tell your program where it is, so wait long enough
-for the movement. A `hal::feedback_servo` can, with `position()` without a
-parameter and `is_moving()`:
+`position()` only changes the width of the pulses, and returns immediately. The
+servo then moves with its own speed and torque, which you can't set. It has a
+closed loop inside, but it doesn't report its position, so for your program it's
+an open loop. Wait long enough for the movement before you continue.
 
-```cpp
-arm.position(90 * deg);
-while (arm.is_moving()) {
-  hal::sleep_for(10ms);
-}
-```
-
-A servo moves as fast as it can, which can throw an object out of a gripper. To
-move an RC servo more slowly, move it in small steps:
+To move an RC servo more slowly, move it in small steps:
 
 ```cpp
 // 90 degrees in about 1.8 seconds
@@ -164,41 +166,68 @@ for (int angle = 0; angle <= 90; angle++) {
 }
 ```
 
-A `hal::velocity_servo` does this by itself. Set the speed with `configure()`.
+A `hal::feedback_servo` does report its position, with `position()` without a
+parameter. `is_moving()` returns whether it's still on its way:
+
+```cpp
+arm.position(90 * deg);
+while (arm.is_moving()) {
+  hal::sleep_for(10ms);
+}
+```
+
+A `hal::velocity_servo` moves at the speed that you set with `configure()`.
 
 ## 🛑 **Stopping Safely:** When your program fails
 
 An actuator continues to do what it was told last. If your program stops because
 of an error, the PWM hardware still generates its signal, so the motor keeps
 turning and the heater stays on. Plan for this before you connect anything that
-can hurt someone:
+can hurt someone.
 
-- **Handle errors.** If a sensor of a closed loop stops working, turn off the
-  motor. Without a measurement, the controller can increase the power up to
-  100%.
-- **Turn everything off in the terminate handler.** This function runs when an
-  exception isn't caught. The application from [Getting
-  Started](../getting_started.md) already has one, in `runtime.cpp`.
-- **Use a watchdog.** This is a timer that resets the microcontroller if your
-  program doesn't restart the timer regularly, such as when it's stuck in a
-  loop. Most motor drivers turn off the motor while the pins of the
-  microcontroller are reset.
-- **Add an emergency stop.** This is a switch that disconnects the power of the
-  motors. It works even if the program doesn't.
+These are four ways to stop, from the most important to the least. The first one
+stops everything, and the last one only stops what failed:
 
-`enable(false)` turns off the power of a motor or a servo. The motor then turns
-freely, so an arm that holds a weight falls down.
+1. **Emergency stop:** a switch that disconnects the power of all actuators. It
+   works even if the program doesn't.
+2. **Watchdog:** a timer that resets the microcontroller if your program doesn't
+   restart the timer regularly, such as when it's stuck in a loop. A smart motor
+   can keep running after this reset. When your program starts, it should
+   therefore first turn off the power of all actuators, with an output pin that
+   controls a relay or the enable signal of their power supply. Then turn the
+   power on again, read the state of each device, and move to a known state.
+3. **Terminate handler:** a function that runs when an exception isn't caught.
+   The application from [Getting Started](../getting_started.md) already has
+   one, in `runtime.cpp`, which only blinks an LED. Add code that turns off the
+   power with the same output pin. Don't use the functions of the motors, such as
+   `enable(false)`, or anything else that can throw, such as a CAN bus. You don't
+   know why the program terminated, so they may not work anymore. For the same
+   reason, use a pin of the microcontroller itself, not one of an I/O expander.
+4. **Error handling:** code that catches an exception and only stops what the
+   error affects. For example, if the sensor of a closed loop stops working,
+   turn off its motor with `enable(false)`. Without a measurement, the controller
+   can increase the power up to 100%.
+
+A motor without power usually turns freely, so an arm that holds a weight falls
+down.
 
 ## 🔋 **Stall Current:** Choosing a power supply
 
-A motor draws the most current when it's powered but can't turn, which is called
-a **stall**. This also happens for a moment each time the motor starts. The
-**stall current** can be ten times higher than the current of a motor that turns
-freely.
+When a DC motor needs more torque, it turns more slowly and draws more current.
+It draws the most current when it's powered but can't turn, which is called a
+**stall**:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/actuators-stall.svg"
+</figure>
+
+This also happens for a moment each time the motor starts. The **stall current**
+can be ten times higher than the current of a motor that turns freely.
 
 Choose a motor driver and a power supply that can supply the stall current,
-which is stated in the datasheet of the motor. For several motors that start at
-the same time, add their stall currents.
+which is stated in the datasheet of the motor. Add up the stall currents of all
+motors that can start or stall at the same time, such as the drive motors of a
+heavy robot that drives uphill.
 
 Don't power a motor from the 3.3 V pin of your board. Its regulator is only made
 for the microcontroller and a few sensors.
@@ -206,6 +235,13 @@ for the microcontroller and a few sensors.
 ## 🛠️ **Using a Motor:** Writing a class that needs one
 
 A robot with one wheel on each side turns when its wheels have different speeds.
+The right motor faces the other way, so it needs the opposite sign to drive
+forwards:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/actuators-two-wheels.svg"
+</figure>
+
 This class controls both wheels:
 
 ```cpp
@@ -283,12 +319,15 @@ Driver](../contributor_guide/writing_a_driver.md).
 
     Swap the two wires of a DC motor, or use the opposite sign in your code.
 
-??? failure "The servo hums or gets hot"
+??? failure "The RC servo hums or gets hot"
 
     The servo is trying to reach a position that it can't reach, because
-    something blocks it or the position is past the end of its range. It draws
-    its stall current the whole time, which can destroy it. Move the servo away
-    from the end, and check the pulse widths in its datasheet.
+    something blocks it or the pulse is outside its range. It draws its stall
+    current the whole time, which can destroy it. `hal::actuator::rc_servo`
+    clamps each position to the range in its settings, so check that the settings
+    match the pulse widths in the servo's datasheet.
+
+    Smart servos usually protect themselves from this.
 
 ??? failure "The servo jitters"
 
