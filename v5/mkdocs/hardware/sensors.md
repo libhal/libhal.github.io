@@ -287,7 +287,7 @@ public:
   void update()
   {
     constexpr hal::nanokelvin turn_on = hal::celsius(40);
-    constexpr hal::nanokelvin turn_off = hal::celsius(35);
+    constexpr hal::nanokelvin turn_off = hal::celsius(38);
 
     try {
       hal::nanokelvin const temperature = m_sensor->read();
@@ -333,7 +333,7 @@ noise of the sensor switches the fan on and off repeatedly:
 fan_pin.level(thermometer.read() >= hal::celsius(40));
 ```
 
-With two limits, the temperature has to fall by 5 °C before the fan turns off.
+With two limits, the temperature has to fall by 2 °C before the fan turns off.
 Between the limits, neither condition is true, so the fan stays as it is:
 
 ```cpp
@@ -341,7 +341,7 @@ hal::nanokelvin const temperature = thermometer.read();
 
 if (temperature >= hal::celsius(40)) {
   fan_pin.level(true);
-} else if (temperature <= hal::celsius(35)) {
+} else if (temperature <= hal::celsius(38)) {
   fan_pin.level(false);
 }
 ```
