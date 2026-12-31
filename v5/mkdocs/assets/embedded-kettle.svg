@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 298" role="img" aria-labelledby="embedded-kettle-title" class="embedded-kettle">
+  <title id="embedded-kettle-title">An electric kettle with a microcontroller in its base. A temperature sensor in the water and a button are connected to it as inputs. A heater and a light are connected to it as outputs.</title>
+  <style>
+    .embedded-kettle { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .embedded-kettle .name { font-size: 14px; font-weight: bold; }
+    .embedded-kettle .middle { text-anchor: middle; }
+    .embedded-kettle .end { text-anchor: end; }
+    .embedded-kettle .on { fill: #fff; text-anchor: middle; }
+    .embedded-kettle .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .embedded-kettle .dim { fill: var(--md-default-fg-color--light, #777); }
+    .embedded-kettle .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .embedded-kettle .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .embedded-kettle .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .embedded-kettle .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .embedded-kettle .cpu { fill: #1565c0; }
+    .embedded-kettle .flash { fill: #2e7d32; }
+    .embedded-kettle .ram { fill: #7b1fa2; }
+    .embedded-kettle .peri { fill: #c2410c; }
+    .embedded-kettle .vars { fill: #00838f; }
+  </style>
+  <path d="M147 96H293L304 186H136Z" fill="#1e88e5" opacity="0.3"/>
+  <path class="part" d="M144 62H296L306 190H134ZM138 62H302M208 62V52H232V62"/>
+  <path class="part" d="M299 78C356 70 356 170 305 164"/><path class="part" d="M142 84L112 70L141 104"/>
+  <path d="M196 178l8 -9l10 9l10 -9l10 9l10 -9l10 9l10 -9l8 9" fill="none" stroke="#ef6c00" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M166 124V178" stroke="#0097a7" stroke-width="3"/><circle cx="166" cy="124" r="6" fill="#0097a7"/>
+  <rect class="part" x="110" y="196" width="220" height="62" rx="8"/>
+  <rect class="cpu" x="166" y="214" width="108" height="28" rx="3"/>
+  <text class="on" x="220.0" y="233.0">Microcontroller</text>
+  <path d="M166 178V204H190V213" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M232 212V180" fill="none" stroke="#ef6c00" stroke-width="2.5"/>
+  <path d="M297 228H276" stroke="#0097a7" stroke-width="2.5"/><circle cx="305" cy="228" r="9" fill="#0097a7"/>
+  <path d="M164 228H143" stroke="#ef6c00" stroke-width="2.5"/><circle cx="135" cy="228" r="8" fill="#fdd835" stroke="#ef6c00" stroke-width="2"/>
+  <path class="lead" d="M96 124H158M344 184H264V176M344 228H316M96 228H124"/>
+  <text class="end" x="92" y="121">Temperature</text><text class="end" x="92" y="137">sensor</text>
+  <text x="348" y="188">Heater</text><text x="348" y="232">Button</text><text class="end" x="92" y="232">Light</text>
+  <circle cx="126" cy="282" r="6" fill="#0097a7"/><text x="138" y="287">Input</text><circle cx="238" cy="282" r="6" fill="#ef6c00"/><text x="250" y="287">Output</text>
+</svg>

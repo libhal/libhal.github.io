@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 222" role="img" aria-labelledby="arch-interrupt-title" class="arch-interrupt">
+  <title id="arch-interrupt-title">An interrupt over time. The code in main is running. A button press generates an interrupt, so the processor pauses main and jumps to the interrupt handler, which calls your callback. When the handler returns, the processor jumps back, and main continues where it was paused.</title>
+  <style>
+    .arch-interrupt { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-interrupt .name { font-size: 14px; font-weight: bold; }
+    .arch-interrupt .middle { text-anchor: middle; }
+    .arch-interrupt .end { text-anchor: end; }
+    .arch-interrupt .on { fill: #fff; text-anchor: middle; }
+    .arch-interrupt .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-interrupt .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-interrupt .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-interrupt .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-interrupt .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-interrupt .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-interrupt .cpu { fill: #1565c0; }
+    .arch-interrupt .flash { fill: #2e7d32; }
+    .arch-interrupt .ram { fill: #7b1fa2; }
+    .arch-interrupt .peri { fill: #c2410c; }
+    .arch-interrupt .vars { fill: #00838f; }
+  </style>
+  <text class="name" x="4" y="87">main()</text><text class="name" x="4" y="157">Handler</text>
+  <rect class="cpu" x="76" y="64" width="122" height="36" rx="3"/>
+  <text class="on" x="137.0" y="87.0">Running</text>
+  <rect class="free" x="200" y="64" width="106" height="36" rx="3"/>
+  <text class="middle" x="253.0" y="87.0">Paused</text>
+  <rect class="cpu" x="308" y="64" width="122" height="36" rx="3"/>
+  <text class="on" x="369.0" y="87.0">Running</text>
+  <rect class="peri" x="190" y="134" width="126" height="36" rx="3"/>
+  <text class="on" x="253.0" y="157.0">Your callback</text>
+  <path class="part" d="M199 38V62"/><text class="middle" x="199" y="16">The button is pressed,</text><text class="middle" x="199" y="32">which generates an interrupt</text>
+  <path d="M199 101V124" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M199 132L193 123H205Z" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M307 133V110" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M307 102L301 111H313Z" fill="var(--md-default-fg-color, #222)"/>
+  <path class="lead" d="M76 194H424"/><path d="M432 194L423 189V199Z" fill="var(--md-default-fg-color--light, #777)"/><text class="end" x="432" y="214">Time</text>
+</svg>

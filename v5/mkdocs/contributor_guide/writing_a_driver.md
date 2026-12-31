@@ -287,7 +287,7 @@ It causes three problems:
   but with different return types, so this doesn't compile.
 - **You only get one of each.** A device with three temperature sensors can't
   inherit from `hal::temperature_sensor` three times.
-- **It wastes flash memory.** Every interface's virtual functions end up in the
+- **It wastes ROM.** Every interface's virtual functions end up in the
   program, even if nothing calls them.
 
 Instead, the main class doesn't implement any interface. Each one gets its own

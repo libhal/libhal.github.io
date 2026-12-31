@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 184" role="img" aria-labelledby="arch-instructions-title" class="arch-instructions">
+  <title id="arch-instructions-title">Adding one to a variable in three steps. First, the processor loads the value 5 from the RAM into a register. Second, it adds 1 to the register, which is now 6, while the RAM still contains 5. Third, it stores the 6 in the RAM.</title>
+  <style>
+    .arch-instructions { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-instructions .name { font-size: 14px; font-weight: bold; }
+    .arch-instructions .middle { text-anchor: middle; }
+    .arch-instructions .end { text-anchor: end; }
+    .arch-instructions .on { fill: #fff; text-anchor: middle; }
+    .arch-instructions .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-instructions .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-instructions .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-instructions .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-instructions .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-instructions .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-instructions .cpu { fill: #1565c0; }
+    .arch-instructions .flash { fill: #2e7d32; }
+    .arch-instructions .ram { fill: #7b1fa2; }
+    .arch-instructions .peri { fill: #c2410c; }
+    .arch-instructions .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="225" y="18">Processor register</text><text class="name middle" x="385" y="18">count in RAM</text>
+  <text class="name" x="6" y="56">1. Load</text>
+  <rect class="cpu" x="170" y="32" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="56.0">5</text>
+  <rect class="ram" x="350" y="32" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="56.0">5</text>
+  <path d="M347 51H292" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M284 51L293 45V57Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="name" x="6" y="110">2. Add</text>
+  <rect class="cpu" x="170" y="86" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="110.0">5 + 1 = 6</text>
+  <rect class="ram" x="350" y="86" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="110.0">5</text>
+  <text class="name" x="6" y="164">3. Store</text>
+  <rect class="cpu" x="170" y="140" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="164.0">6</text>
+  <rect class="ram" x="350" y="140" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="164.0">6</text>
+  <path d="M283 159H338" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M346 159L337 153V165Z" fill="var(--md-default-fg-color--light, #777)"/>
+</svg>

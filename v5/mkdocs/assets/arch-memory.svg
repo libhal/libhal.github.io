@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 296" role="img" aria-labelledby="arch-memory-title" class="arch-memory">
+  <title id="arch-memory-title">How a program uses the memory. The ROM contains the instructions, the constants and the initial values of variables, and the rest is unused. The RAM contains the global and static variables at one end and the stack at the other end. The stack grows towards the variables. The heap, if it is used, grows from the variables towards the stack. The initial values are copied from the ROM to the variables at startup.</title>
+  <style>
+    .arch-memory { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-memory .name { font-size: 14px; font-weight: bold; }
+    .arch-memory .middle { text-anchor: middle; }
+    .arch-memory .end { text-anchor: end; }
+    .arch-memory .on { fill: #fff; text-anchor: middle; }
+    .arch-memory .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-memory .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-memory .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-memory .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-memory .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-memory .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-memory .cpu { fill: #1565c0; }
+    .arch-memory .flash { fill: #2e7d32; }
+    .arch-memory .ram { fill: #7b1fa2; }
+    .arch-memory .peri { fill: #c2410c; }
+    .arch-memory .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="112" y="18">ROM</text><text class="name middle" x="328" y="18">RAM</text>
+  <rect class="free" x="38" y="30" width="148" height="82" rx="3"/>
+  <text class="middle" x="112.0" y="76.0">Unused</text>
+  <rect class="flash" x="38" y="116" width="148" height="30" rx="3"/>
+  <text class="on" x="112.0" y="136.0">Initial values</text>
+  <rect class="flash" x="38" y="150" width="148" height="38" rx="3"/>
+  <text class="on" x="112.0" y="174.0">Constants</text>
+  <rect class="flash" x="38" y="192" width="148" height="72" rx="3"/>
+  <text class="on" x="112.0" y="233.0">Instructions</text>
+  <rect class="ram" x="254" y="30" width="148" height="44" rx="3"/>
+  <text class="on" x="328.0" y="57.0">Stack</text>
+  <rect class="free" x="254" y="78" width="148" height="108" rx="3"/>
+  <rect class="vars" x="254" y="190" width="148" height="74" rx="3"/>
+  <text class="on" x="328.0" y="224.0">Global and static</text>
+  <text class="on" x="328.0" y="240.0">variables</text>
+  <path d="M328 80V98" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M328 106L322 97H334Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="328" y="124">Unused</text>
+  <text class="middle" x="328" y="162">Heap, if it's used</text>
+  <path d="M328 184V176" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M328 168L322 177H334Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M188 131H220V227H244" fill="none" stroke="#2e7d32" stroke-width="2.5"/><path d="M252 227L243 221V233Z" fill="#2e7d32"/>
+  <text class="middle" x="220" y="286">The initial values are copied to the RAM at startup</text>
+</svg>

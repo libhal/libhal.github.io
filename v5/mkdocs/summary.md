@@ -9,6 +9,8 @@
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
 - 🎓 Foundations
+  - [What are Embedded Systems?](foundations/embedded_systems.md)
+  - [Microcontroller Architecture](foundations/architecture.md)
   - [Electrical Basics](foundations/electrical_basics.md)
   - [Bit Masking](foundations/bitmasking.md)
 - 🔌 Hardware

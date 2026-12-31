@@ -502,9 +502,9 @@ hal::stm32f1::polled_i2c i2c(
   hal::stm32f1::peripheral::i2c1, clock, { .slack = 86ms });
 ```
 
-With an operating system, a transaction can also be interrupted by another task.
-In this case, the slack should be longer than the maximum time that the other
-tasks can run.
+If your program uses a scheduler, such as FreeRTOS, another thread can also
+interrupt a transaction. In this case, the slack should be longer than the
+maximum time that the other threads can run.
 
 ## 🧵 **Locks:** Sharing a bus between threads
 
@@ -532,7 +532,7 @@ The bus is created inside of the `hal::thread_safe_i2c`, so no thread can access
 the bus directly without the lock.
 
 `mutex` is a [`hal::basic_lock`][basic_lock], which only allows one thread at a
-time to use the bus. The library for your operating system provides one. For
+time to use the bus. The library for your scheduler provides one. For
 FreeRTOS, use [`hal::freertos::mutex`][freertos_mutex] from `libhal-freertos`:
 
 ```cpp

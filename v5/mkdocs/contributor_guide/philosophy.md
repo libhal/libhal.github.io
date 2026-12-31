@@ -147,7 +147,7 @@ The compiler can find many of these mistakes when parameters are marked with
 **An application should only pay for what it uses.**
 
 Microcontrollers don't have much memory or speed. An STM32F103C8 has 64 KB of
-flash memory for the whole program and 20 KB of RAM. Every byte that a driver
+ROM for the whole program and 20 KB of RAM. Every byte that a driver
 takes is one that the application can't use.
 
 So let the hardware do as much of the work as it can, and make sure that a

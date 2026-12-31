@@ -168,7 +168,7 @@ hal::hertz driver_frequency() override
 
 Store a value only if the hardware can't give it back, or if working it out
 again costs too much. For example, the STM32F1 PWM driver stores its duty
-cycles. That takes 20 bytes of RAM, but it saves 120 bytes of flash memory and
+cycles. That takes 20 bytes of RAM, but it saves 120 bytes of ROM and
 keeps them exact when the frequency changes.
 
 ## ⚡ Let the hardware work
