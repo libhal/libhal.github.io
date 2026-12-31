@@ -122,7 +122,8 @@ tell whether the room is at 20 °C or 21 °C.
 The errors in the picture have different solutions:
 
 - **An offset** shifts every reading by the same amount, so you can measure it
-  and subtract it. This is one form of [calibration](#calibration-correcting-errors).
+  and subtract it. This is one form of
+  [calibration](#calibration-correcting-errors).
 - **Noise** is random, so the average of several readings is closer to the real
   value. The [ADC page](adc.md#averaging-reducing-noise) shows how to calculate
   it.
@@ -188,8 +189,26 @@ same, you can measure it once and store it.
 
 Some sensors have several ranges to choose from. The largest value of a range is
 called its **full scale**. The number of steps usually stays the same, so a
-larger range has larger steps. For example, the accelerometer of an ICM-20948
-has 65,536 steps:
+larger range has larger steps.
+
+For example, this sensor measures the speed of a motor and sends it as a 4-bit
+number, which has 16 values from 0 to 15. The motor turns at 70 rpm (revolutions
+per minute) in both pictures, but the range is different:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/sensors-full-scale.svg"
+</figure>
+
+With twice the range, each step is twice as large. The number 11 on the left
+means that the speed is between 68.75 and 75 rpm. The number 5 on the right only
+tells you that it's between 62.5 and 75 rpm.
+
+Datasheets often call the size of a step the value of an **LSB**, the least
+significant bit. That's the lowest bit of the number, so the number changes by 1
+when only this bit changes.
+
+Real sensors have many more steps. The accelerometer of an ICM-20948 sends
+16-bit numbers, so it has 65,536 steps:
 
 | Full scale | One step | Suitable for |
 | --- | --- | --- |
