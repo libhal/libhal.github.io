@@ -2050,6 +2050,17 @@ You're not viewing the latest version.
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#s38-print-fixed-width-integers-with-cinttypes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S.3.8 Print fixed-width integers with &lt;cinttypes&gt;
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3232,6 +3243,48 @@ the loop stays.</p>
 </code></pre></div>
 <p>Google's C++ style guide allows either <code>{}</code> or <code>continue</code> for an empty loop
 body. For a loop with a constant condition, only <code>{}</code> is safe.</p>
+<h3 id="s38-print-fixed-width-integers-with-cinttypes">S.3.8 Print fixed-width integers with <code>&lt;cinttypes&gt;</code></h3>
+<p>Demos and applications print fixed-width integers, such as <code>hal::u8</code> and
+<code>hal::i64</code>, with the macros from <code>&lt;cinttypes&gt;</code>. Do not cast a value to
+<code>unsigned</code> or <code>long long</code> to match <code>%u</code> or <code>%lld</code>. The casts make each call
+longer and harder to read.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Casts to match the format</span>
+<span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"servo %u at %lld degrees</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">            </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="o">&gt;</span><span class="p">(</span><span class="n">id</span><span class="p">),</span>
+<span class="w">            </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">degrees</span><span class="p">));</span>
+
+<span class="c1">// ✅ The macro for each type</span>
+<span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"servo %"</span><span class="w"> </span><span class="n">PRIu8</span><span class="w"> </span><span class="s">" at %"</span><span class="w"> </span><span class="n">PRId64</span><span class="w"> </span><span class="s">" degrees</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">degrees</span><span class="p">);</span>
+</code></pre></div>
+<p>Use the macro for the exact type of the value:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Macro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hal::u8</code></td>
+<td><code>PRIu8</code></td>
+</tr>
+<tr>
+<td><code>hal::i64</code></td>
+<td><code>PRId64</code></td>
+</tr>
+<tr>
+<td><code>hal::byte</code>, as a hexadecimal number</td>
+<td><code>PRIX8</code></td>
+</tr>
+<tr>
+<td>An enum with the underlying type <code>hal::u8</code></td>
+<td><code>PRIu8</code>, with <code>hal::value(my_enum)</code> as the value</td>
+</tr>
+</tbody>
+</table>
+<p>Modules don't export macros, so include <code>&lt;cinttypes&gt;</code> in the <a href="#s44-global-module-fragment">global module
+fragment</a>, even if the file uses <code>import std</code>.</p>
 <h2 id="s4-modules">S.4 Modules</h2>
 <p>libhal v5 and all libraries in the ecosystem use C++20 modules as the primary
 compilation model. All new library code must be written as module files. Headers
@@ -3657,6 +3710,9 @@ variables, <code>constexpr</code> functions, or templates.</p>
 <span class="p">}</span>
 </code></pre></div>
 <p>Only use preprocessor <code>#if</code> when <code>if constexpr</code> cannot achieve the same result.</p>
+<p>This rule is about defining macros. You can use the macros of the standard
+library, such as the ones for
+<a href="#s38-print-fixed-width-integers-with-cinttypes">printing integers</a>.</p>
 <h3 id="s72-never-include-iostream">S.7.2 Never include <code>&lt;iostream&gt;</code></h3>
 <p>Including any <code>&lt;iostream&gt;</code> header incurs an automatic 150 kB binary size
 penalty. This happens even if the code never calls <code>std::cout</code> or any related
