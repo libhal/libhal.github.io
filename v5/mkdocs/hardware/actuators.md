@@ -50,7 +50,7 @@ building an H-bridge yourself.
 | Stepper motor | Turns in small, equal steps, such as 200 per turn | One pulse for each step, through a stepper driver |
 | Solenoid | Pulls a metal rod in while it's on, such as in a door lock | An [output pin](gpio.md), through a transistor and a diode |
 | Relay | Switches another circuit on or off, such as a lamp | An [output pin](gpio.md), through a transistor and a diode |
-| Heater | Turns electricity into heat | An [output pin](gpio.md) or PWM, through a transistor and a diode |
+| Heater | Turns electricity into heat | An [output pin](gpio.md) or PWM, through a transistor |
 
 A 3D printer uses several of them. Stepper motors move the print head, a heater
 melts the plastic, and a DC motor turns the fan that cools it.
