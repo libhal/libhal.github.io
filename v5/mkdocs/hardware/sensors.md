@@ -51,11 +51,7 @@ implements `hal::temperature_sensor`, so a function that takes a
 ```cpp
 void check_temperature(hal::temperature_sensor& p_sensor)
 {
-  // 30 °C
-  constexpr hal::nanokelvin limit =
-    hal::zero_celsius + mp_units::delta<deg_C>(30);
-
-  if (p_sensor.read() > limit) {
+  if (p_sensor.read() > hal::celsius(30)) {
     std::printf("Too hot!\n");
   }
 }
@@ -290,11 +286,8 @@ public:
   /// Turns the fan on or off. Call this about once per second.
   void update()
   {
-    // 40 °C and 35 °C
-    constexpr hal::nanokelvin turn_on =
-      hal::zero_celsius + mp_units::delta<deg_C>(40);
-    constexpr hal::nanokelvin turn_off =
-      hal::zero_celsius + mp_units::delta<deg_C>(35);
+    constexpr hal::nanokelvin turn_on = hal::celsius(40);
+    constexpr hal::nanokelvin turn_off = hal::celsius(35);
 
     try {
       hal::nanokelvin const temperature = m_sensor->read();
