@@ -67,8 +67,8 @@ These are the interfaces, and the unit of their readings:
 | --- | --- | --- |
 | [`hal::temperature_sensor`][temperature_sensor] | Temperature | Nanokelvin (nK) |
 | [`hal::distance_sensor`][distance_sensor] | Distance to an object | Micrometers (µm) |
-| [`hal::rotation_sensor`][rotation_sensor] | Angle of a shaft | Counts. See [Relative and Absolute](#relative-and-absolute-where-zero-is). |
-| [`hal::angular_velocity_sensor`][angular_velocity_sensor] | Speed of a shaft | Microdegrees per second (µ°/s) |
+| [`hal::rotation_sensor`][rotation_sensor] | How far something has turned | Counts. See [Relative and Absolute](#relative-and-absolute-where-zero-is). |
+| [`hal::angular_velocity_sensor`][angular_velocity_sensor] | How fast something turns | Microdegrees per second (µ°/s) |
 | [`hal::accelerometer`][accelerometer] | Acceleration, including gravity, on three axes | Micro-g (µg). 1 g is the gravity on Earth. |
 | [`hal::gyroscope`][gyroscope] | Speed of rotation around three axes | Microdegrees per second (µ°/s) |
 | [`hal::magnetometer`][magnetometer] | Magnetic field on three axes | Nanoteslas (nT) |
@@ -204,8 +204,8 @@ Rotation sensors differ in what they know when your program starts:
 - **A relative sensor** only measures how far it has moved since your program
   started. For example, a [quadrature
   encoder](timers_and_counters.md#encoders-counting-rotation) always starts at
-  0. To find out where the shaft is, a machine with a relative sensor moves to a
-  known position first, such as a limit switch. This is called **homing**.
+  0. To find out its real position, a machine with a relative sensor first moves
+  to a known one, such as a limit switch. This is called **homing**.
 
 A `hal::rotation_sensor` returns its position in **counts**, which are the steps
 of the sensor. `scale()` returns how many counts are in a turn, and
