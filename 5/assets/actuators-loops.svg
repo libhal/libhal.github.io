@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 260" role="img" aria-labelledby="actuators-loops-title" class="actuators-loops">
+  <title id="actuators-loops-title">In an open loop, the controller gets a target and applies power to the motor. In a closed loop, a sensor also measures the speed of the motor and sends it back to the controller, which adjusts the power.</title>
+  <style>
+    .actuators-loops { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-loops .name { font-size: 14px; font-weight: bold; }
+    .actuators-loops .middle { text-anchor: middle; }
+    .actuators-loops .end { text-anchor: end; }
+    .actuators-loops .on { fill: #fff; text-anchor: middle; }
+    .actuators-loops .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-loops .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-loops .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-loops .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-loops .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-loops .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-loops .cpu { fill: #1565c0; }
+    .actuators-loops .flash { fill: #2e7d32; }
+    .actuators-loops .ram { fill: #7b1fa2; }
+    .actuators-loops .peri { fill: #c2410c; }
+    .actuators-loops .vars { fill: #00838f; }
+    .actuators-loops .in { fill: #0097a7; }
+    .actuators-loops .out { fill: #ef6c00; }
+    .actuators-loops .small { font-size: 12px; }
+  </style>
+  <text class="name" x="10" y="18">Open loop</text>
+  <rect class="cpu" x="88" y="32" width="92" height="44" rx="3"/>
+  <text class="on" x="134.0" y="59.0">Controller</text>
+  <rect class="out" x="240" y="32" width="92" height="44" rx="3"/>
+  <text class="on" x="286.0" y="59.0">Motor</text>
+  <text x="10" y="59">Target</text>
+  <path d="M56 54H78" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M86 54L77 48V60Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M182 54H230" fill="none" stroke="#ef6c00" stroke-width="2.5"/><path d="M238 54L229 48V60Z" fill="#ef6c00"/>
+  <text class="middle small" x="210" y="44">Power</text>
+  <path d="M334 54H360" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M368 54L359 48V60Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text x="374" y="59">Speed</text>
+  <text class="name" x="10" y="122">Closed loop</text>
+  <rect class="cpu" x="88" y="136" width="92" height="44" rx="3"/>
+  <text class="on" x="134.0" y="163.0">Controller</text>
+  <rect class="out" x="240" y="136" width="92" height="44" rx="3"/>
+  <text class="on" x="286.0" y="163.0">Motor</text>
+  <rect class="in" x="164" y="212" width="92" height="40" rx="3"/>
+  <text class="on" x="210.0" y="237.0">Sensor</text>
+  <text x="10" y="163">Target</text>
+  <path d="M56 158H78" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M86 158L77 152V164Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M182 158H230" fill="none" stroke="#ef6c00" stroke-width="2.5"/><path d="M238 158L229 152V164Z" fill="#ef6c00"/>
+  <text class="middle small" x="210" y="148">Power</text>
+  <path d="M334 158H360" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M350 158H360" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M368 158L359 152V164Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text x="374" y="163">Speed</text>
+  <path d="M350 158V232H266" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M257 232L267 226V238Z" fill="#0097a7"/>
+  <path d="M164 232H134V190" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M134 200V190" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M134 182L128 191H140Z" fill="#0097a7"/>
+  <text class="end small" x="126" y="216">Measured</text><text class="end small" x="126" y="231">speed</text>
+</svg>

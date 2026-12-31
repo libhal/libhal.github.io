@@ -1,0 +1,2941 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../sensors/">
+      
+      
+        <link rel="next" href="../../contributor_guide/writing_a_driver/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Actuators - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#basics-of-actuators" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Actuators
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actuators
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actuators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#motor-drivers-why-an-mcu-pin-isnt-enough" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚡ Motor Drivers: Why an MCU pin isn't enough
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⚡ Motor Drivers: Why an MCU pin isn&#39;t enough">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#h-bridge-turning-in-both-directions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        H-Bridge: Turning in both directions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kinds-of-actuators-choosing-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧰 Kinds of Actuators: Choosing one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#torque-how-hard-a-motor-turns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💪 Torque: How hard a motor turns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#closed-loop-reaching-a-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔁 Closed Loop: Reaching a target
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motor-and-servo-interfaces-controlling-an-actuator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧱 Motor and Servo Interfaces: Controlling an actuator
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧱 Motor and Servo Interfaces: Controlling an actuator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#motors-turning-at-a-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motors: Turning at a speed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#servos-moving-to-a-position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Servos: Moving to a position
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stopping-safely-when-your-program-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛑 Stopping Safely: When your program fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stall-current-choosing-a-power-supply" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔋 Stall Current: Choosing a power supply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-a-motor-writing-a-class-that-needs-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Using a Motor: Writing a class that needs one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="basics-of-actuators">Basics of Actuators</h1>
+<p>An actuator turns electricity into something physical, such as movement or heat.
+Motors, servos and heaters are actuators. They let your program change the real
+world.</p>
+<h2 id="motor-drivers-why-an-mcu-pin-isnt-enough">⚡ <strong>Motor Drivers:</strong> Why an MCU pin isn't enough</h2>
+<p>Most actuators need much more power than a pin of a microcontroller (MCU) can
+supply. A small motor needs hundreds of milliamperes, and an MCU pin can often
+supply only about 20 mA. The pin is therefore only used as a signal, which
+controls a circuit that switches the large current:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 242" role="img" aria-labelledby="actuators-driver-title" class="actuators-driver">
+  <title id="actuators-driver-title">A microcontroller sends a signal to a motor driver. The motor driver is connected to a battery, and a large current flows from the battery through the motor driver and the motor. The microcontroller, the motor driver and the battery share a ground.</title>
+  <style>
+    .actuators-driver { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-driver .name { font-size: 14px; font-weight: bold; }
+    .actuators-driver .middle { text-anchor: middle; }
+    .actuators-driver .end { text-anchor: end; }
+    .actuators-driver .on { fill: #fff; text-anchor: middle; }
+    .actuators-driver .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-driver .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-driver .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-driver .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-driver .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-driver .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-driver .cpu { fill: #1565c0; }
+    .actuators-driver .flash { fill: #2e7d32; }
+    .actuators-driver .ram { fill: #7b1fa2; }
+    .actuators-driver .peri { fill: #c2410c; }
+    .actuators-driver .vars { fill: #00838f; }
+    .actuators-driver .in { fill: #0097a7; }
+    .actuators-driver .out { fill: #ef6c00; }
+    .actuators-driver .small { font-size: 12px; }
+  </style>
+  <rect class="cpu" x="12" y="118" width="116" height="60" rx="3"/>
+  <text class="on" x="70.0" y="153.0">Microcontroller</text>
+  <rect class="peri" x="188" y="118" width="92" height="60" rx="3"/>
+  <text class="on" x="234.0" y="145.0">Motor</text>
+  <text class="on" x="234.0" y="161.0">driver</text>
+  <circle cx="378" cy="148" r="34" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="378" y="153" style="font-size:20px">M</text>
+  <path d="M130 148H178" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M186 148L177 142V154Z" fill="#0097a7"/>
+  <text class="middle small" x="158" y="136">Signal</text>
+  <path d="M308 36V10H234V84" fill="none" stroke="#e53935" stroke-width="6"/><path d="M234 80L234.0 104.3" stroke="#e53935" stroke-width="6"/><path d="M234 116L225.0 104.3L243.0 104.3Z" fill="#e53935"/>
+  <path d="M286 38H330M286 58H330" stroke="var(--md-default-fg-color, #222)" stroke-width="3"/><path d="M297 48H319M297 68H319" stroke="var(--md-default-fg-color, #222)" stroke-width="6"/>
+  <text class="name middle" x="341" y="36">+</text><text class="name middle" x="341" y="76">−</text><text x="352" y="57">Battery</text>
+  <path d="M308 71V88M294 88H322M299 94H317M304 100H312" fill="none" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M282 136H346" stroke="#e53935" stroke-width="6"/><path d="M346 160H282" stroke="#1e88e5" stroke-width="6"/>
+  <text class="middle small" x="312" y="126">Large</text><text class="middle small" x="312" y="180">current</text>
+  <path d="M70 178V210H234V178M152 210V222M138 222H166M143 228H161M148 234H156" fill="none" stroke="#1e88e5" stroke-width="3"/><text x="174" y="232">Shared ground</text>
+</svg>
+
+</figure>
+
+<p>This circuit is called a <strong>motor driver</strong>. In this name, "driver" means a piece
+of hardware, not a class in your program. For an actuator that only turns on and
+off, a transistor and a diode are enough. <a href="../../foundations/electrical_basics/#switching-a-large-load-controlling-a-pump-with-a-pin">Electrical
+Basics</a>
+shows that circuit.</p>
+<p>The motor driver and the microcontroller must share a ground. The voltage of a
+signal is measured against ground, so without a shared one, the motor driver
+can't read the signal.</p>
+<h3 id="h-bridge-turning-in-both-directions"><strong>H-Bridge:</strong> Turning in both directions</h3>
+<p>The direction of a DC motor depends on the direction of the current. A motor
+driver reverses it with four switches, which are transistors. This circuit is
+called an <strong>H-bridge</strong>, because the switches and the motor form the letter H:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" role="img" aria-labelledby="actuators-h-bridge-title" class="actuators-h-bridge">
+  <title id="actuators-h-bridge-title">An H-bridge has four switches, two on each side of the motor. To turn forwards, the top left and bottom right switches are closed, and current flows through the motor from left to right. To turn backwards, the top right and bottom left switches are closed, and current flows from right to left.</title>
+  <style>
+    .actuators-h-bridge { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-h-bridge .name { font-size: 14px; font-weight: bold; }
+    .actuators-h-bridge .middle { text-anchor: middle; }
+    .actuators-h-bridge .end { text-anchor: end; }
+    .actuators-h-bridge .on { fill: #fff; text-anchor: middle; }
+    .actuators-h-bridge .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-h-bridge .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-h-bridge .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-h-bridge .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-h-bridge .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-h-bridge .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-h-bridge .cpu { fill: #1565c0; }
+    .actuators-h-bridge .flash { fill: #2e7d32; }
+    .actuators-h-bridge .ram { fill: #7b1fa2; }
+    .actuators-h-bridge .peri { fill: #c2410c; }
+    .actuators-h-bridge .vars { fill: #00838f; }
+    .actuators-h-bridge .in { fill: #0097a7; }
+    .actuators-h-bridge .out { fill: #ef6c00; }
+    .actuators-h-bridge .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="100" y="18">Forwards</text>
+  <path d="M20 40H180" stroke="#e53935" stroke-width="3"/><path d="M20 206H180" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M34 40V122" stroke="#e53935" stroke-width="3"/><circle cx="34" cy="60" r="4" fill="#e53935"/><circle cx="34" cy="102" r="4" fill="#e53935"/>
+  <path d="M34 124V144" stroke="#e53935" stroke-width="3"/><path d="M34 186V206" stroke="#1e88e5" stroke-width="3"/><circle cx="34" cy="144" r="4" fill="#e53935"/><circle cx="34" cy="186" r="4" fill="#1e88e5"/><path d="M34 186L18 148" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M166 40V60" stroke="#e53935" stroke-width="3"/><path d="M166 102V122" stroke="#1e88e5" stroke-width="3"/><circle cx="166" cy="60" r="4" fill="#e53935"/><circle cx="166" cy="102" r="4" fill="#1e88e5"/><path d="M166 102L150 64" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M166 124V206" stroke="#1e88e5" stroke-width="3"/><circle cx="166" cy="144" r="4" fill="#1e88e5"/><circle cx="166" cy="186" r="4" fill="#1e88e5"/>
+  <path d="M34 123H76" stroke="#e53935" stroke-width="3"/><path d="M124 123H166" stroke="#1e88e5" stroke-width="3"/>
+  <circle cx="100" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="100" y="128">M</text>
+  <path d="M70 86L119.6 86.0" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M130 86L119.6 94.0L119.6 78.0Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="100" y="72">Current</text>
+  <path d="M52 50L52.0 101.0" stroke="#e53935" stroke-width="7"/><path d="M52 114L42.0 101.0L62.0 101.0Z" fill="#e53935"/>
+  <path d="M148 132L148.0 183.0" stroke="#1e88e5" stroke-width="7"/><path d="M148 196L138.0 183.0L158.0 183.0Z" fill="#1e88e5"/>
+  <text class="name middle" x="320" y="18">Backwards</text>
+  <path d="M240 40H400" stroke="#e53935" stroke-width="3"/><path d="M240 206H400" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M254 40V60" stroke="#e53935" stroke-width="3"/><path d="M254 102V122" stroke="#1e88e5" stroke-width="3"/><circle cx="254" cy="60" r="4" fill="#e53935"/><circle cx="254" cy="102" r="4" fill="#1e88e5"/><path d="M254 102L238 64" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M254 124V206" stroke="#1e88e5" stroke-width="3"/><circle cx="254" cy="144" r="4" fill="#1e88e5"/><circle cx="254" cy="186" r="4" fill="#1e88e5"/>
+  <path d="M386 40V122" stroke="#e53935" stroke-width="3"/><circle cx="386" cy="60" r="4" fill="#e53935"/><circle cx="386" cy="102" r="4" fill="#e53935"/>
+  <path d="M386 124V144" stroke="#e53935" stroke-width="3"/><path d="M386 186V206" stroke="#1e88e5" stroke-width="3"/><circle cx="386" cy="144" r="4" fill="#e53935"/><circle cx="386" cy="186" r="4" fill="#1e88e5"/><path d="M386 186L370 148" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M254 123H296" stroke="#1e88e5" stroke-width="3"/><path d="M344 123H386" stroke="#e53935" stroke-width="3"/>
+  <circle cx="320" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="320" y="128">M</text>
+  <path d="M350 86L300.4 86.0" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M290 86L300.4 78.0L300.4 94.0Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="320" y="72">Current</text>
+  <path d="M368 50L368.0 101.0" stroke="#e53935" stroke-width="7"/><path d="M368 114L358.0 101.0L378.0 101.0Z" fill="#e53935"/>
+  <path d="M272 132L272.0 183.0" stroke="#1e88e5" stroke-width="7"/><path d="M272 196L262.0 183.0L282.0 183.0Z" fill="#1e88e5"/>
+  <text x="26" y="228">Ground</text><text x="246" y="228">Ground</text>
+  <text class="small end" x="196" y="34">Supply</text><text class="small end" x="416" y="34">Supply</text>
+</svg>
+
+</figure>
+
+<p>If both switches on the same side were closed, they would connect the supply
+directly to ground. This is a short circuit, whose large current destroys the
+transistors. Most motor driver chips prevent this, so use one instead of
+building an H-bridge yourself.</p>
+<h2 id="kinds-of-actuators-choosing-one">🧰 <strong>Kinds of Actuators:</strong> Choosing one</h2>
+<table>
+<thead>
+<tr>
+<th>Actuator</th>
+<th>What it does</th>
+<th>How it's controlled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC motor</td>
+<td>Turns continuously. Its speed depends on the voltage and the load.</td>
+<td><a href="../pwm/">PWM</a>, through a motor driver</td>
+</tr>
+<tr>
+<td>RC servo</td>
+<td>Moves to an angle and holds it, usually within 180°</td>
+<td><a href="../pwm/#rc-servo-moving-to-an-angle">PWM</a>, with pulses of 1 to 2 ms</td>
+</tr>
+<tr>
+<td>Smart servo or smart motor</td>
+<td>Contains a motor, a sensor and a processor, which controls the speed or the position</td>
+<td>Commands over <a href="../uart/">UART</a> or <a href="../can/">CAN</a></td>
+</tr>
+<tr>
+<td>Stepper motor</td>
+<td>Turns in small, equal steps, such as 200 per turn</td>
+<td>One pulse for each step, through a stepper driver</td>
+</tr>
+<tr>
+<td>Solenoid</td>
+<td>Pulls a metal rod in while it's on, such as in a door lock</td>
+<td>An <a href="../gpio/">output pin</a>, through a transistor and a diode</td>
+</tr>
+<tr>
+<td>Relay</td>
+<td>Switches another circuit on or off, such as a lamp</td>
+<td>An <a href="../gpio/">output pin</a>, through a transistor and a diode</td>
+</tr>
+<tr>
+<td>Heater</td>
+<td>Turns electricity into heat</td>
+<td>An <a href="../gpio/">output pin</a> or PWM, through a transistor</td>
+</tr>
+</tbody>
+</table>
+<p>A 3D printer uses several of them. Stepper motors move the print head, a heater
+melts the plastic, and a DC motor turns the fan that cools it.</p>
+<h2 id="torque-how-hard-a-motor-turns">💪 <strong>Torque:</strong> How hard a motor turns</h2>
+<p><strong>Torque</strong> is the turning force of a motor. It's proportional to the current that
+the motor draws. This graph shows a DC motor at a constant voltage:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 254" role="img" aria-labelledby="actuators-torque-title" class="actuators-torque">
+  <title id="actuators-torque-title">A graph of a DC motor. As the torque rises, the speed falls in a straight line from 100% when the motor turns freely to 0% when it's stalled. The current rises in a straight line from about 10% to 100%. Two marks show that a robot that drives uphill needs more torque than on flat ground, so its motors turn more slowly and draw more current.</title>
+  <style>
+    .actuators-torque { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-torque .name { font-size: 14px; font-weight: bold; }
+    .actuators-torque .middle { text-anchor: middle; }
+    .actuators-torque .end { text-anchor: end; }
+    .actuators-torque .on { fill: #fff; text-anchor: middle; }
+    .actuators-torque .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-torque .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-torque .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-torque .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-torque .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-torque .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-torque .cpu { fill: #1565c0; }
+    .actuators-torque .flash { fill: #2e7d32; }
+    .actuators-torque .ram { fill: #7b1fa2; }
+    .actuators-torque .peri { fill: #c2410c; }
+    .actuators-torque .vars { fill: #00838f; }
+    .actuators-torque .in { fill: #0097a7; }
+    .actuators-torque .out { fill: #ef6c00; }
+    .actuators-torque .small { font-size: 12px; }
+  </style>
+  <text class="small" x="10" y="16">Percent of the highest value</text>
+  <path d="M58 202.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><text class="end small" x="50" y="206.0">0%</text>
+  <path d="M58 126.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="130.0">50%</text>
+  <path d="M58 50.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="54.0">100%</text>
+  <path d="M126.0 46V202" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="middle small" x="126.0" y="40">Flat ground</text>
+  <path d="M226.64 46V202" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="middle small" x="226.64" y="40">Uphill</text>
+  <path d="M58 50.0L330 202.0" stroke="#0097a7" stroke-width="3"/><path d="M58 186.8L330 50.0" stroke="#ef6c00" stroke-width="3"/>
+  <circle cx="126.0" cy="88.0" r="5" fill="#0097a7"/><circle cx="126.0" cy="152.6" r="5" fill="#ef6c00"/>
+  <circle cx="226.64" cy="144.2" r="5" fill="#0097a7"/><circle cx="226.64" cy="102.0" r="5" fill="#ef6c00"/>
+  <text class="name" x="342" y="55.0">Current</text><text class="name" x="342" y="200.0">Speed</text>
+  <text class="small" x="58" y="222">Turns freely</text><text class="small end" x="330" y="222">Stalled</text><text class="middle" x="194.0" y="244">Torque</text><path d="M224.0 239H262.0" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M270.0 239L261.0 233V245Z" fill="var(--md-default-fg-color--light, #777)"/>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>Turns freely:</strong> the motor needs little torque. It turns at its highest speed
+  and draws little current.</li>
+<li><strong>Uphill:</strong> a robot that drives uphill needs more torque than on flat ground.
+  Its motors turn more slowly and draw more current. The voltage is the same, so
+  they also use more power.</li>
+<li><strong>Stalled:</strong> the motor needs more torque than it can produce, so it stops
+  turning. This is where it draws the most current.</li>
+</ul>
+<h2 id="closed-loop-reaching-a-target">🔁 <strong>Closed Loop:</strong> Reaching a target</h2>
+<p>The speed of a motor depends on more than the power that you apply. With the
+same power, a robot drives slower uphill, or when its battery is almost empty.
+There are two ways to deal with this:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 260" role="img" aria-labelledby="actuators-loops-title" class="actuators-loops">
+  <title id="actuators-loops-title">In an open loop, the controller gets a target and applies power to the motor. In a closed loop, a sensor also measures the speed of the motor and sends it back to the controller, which adjusts the power.</title>
+  <style>
+    .actuators-loops { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-loops .name { font-size: 14px; font-weight: bold; }
+    .actuators-loops .middle { text-anchor: middle; }
+    .actuators-loops .end { text-anchor: end; }
+    .actuators-loops .on { fill: #fff; text-anchor: middle; }
+    .actuators-loops .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-loops .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-loops .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-loops .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-loops .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-loops .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-loops .cpu { fill: #1565c0; }
+    .actuators-loops .flash { fill: #2e7d32; }
+    .actuators-loops .ram { fill: #7b1fa2; }
+    .actuators-loops .peri { fill: #c2410c; }
+    .actuators-loops .vars { fill: #00838f; }
+    .actuators-loops .in { fill: #0097a7; }
+    .actuators-loops .out { fill: #ef6c00; }
+    .actuators-loops .small { font-size: 12px; }
+  </style>
+  <text class="name" x="10" y="18">Open loop</text>
+  <rect class="cpu" x="88" y="32" width="92" height="44" rx="3"/>
+  <text class="on" x="134.0" y="59.0">Controller</text>
+  <rect class="out" x="240" y="32" width="92" height="44" rx="3"/>
+  <text class="on" x="286.0" y="59.0">Motor</text>
+  <text x="10" y="59">Target</text>
+  <path d="M56 54H78" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M86 54L77 48V60Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M182 54H230" fill="none" stroke="#ef6c00" stroke-width="2.5"/><path d="M238 54L229 48V60Z" fill="#ef6c00"/>
+  <text class="middle small" x="210" y="44">Power</text>
+  <path d="M334 54H360" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M368 54L359 48V60Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text x="374" y="59">Speed</text>
+  <text class="name" x="10" y="122">Closed loop</text>
+  <rect class="cpu" x="88" y="136" width="92" height="44" rx="3"/>
+  <text class="on" x="134.0" y="163.0">Controller</text>
+  <rect class="out" x="240" y="136" width="92" height="44" rx="3"/>
+  <text class="on" x="286.0" y="163.0">Motor</text>
+  <rect class="in" x="164" y="212" width="92" height="40" rx="3"/>
+  <text class="on" x="210.0" y="237.0">Sensor</text>
+  <text x="10" y="163">Target</text>
+  <path d="M56 158H78" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M86 158L77 152V164Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M182 158H230" fill="none" stroke="#ef6c00" stroke-width="2.5"/><path d="M238 158L229 152V164Z" fill="#ef6c00"/>
+  <text class="middle small" x="210" y="148">Power</text>
+  <path d="M334 158H360" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M350 158H360" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M368 158L359 152V164Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text x="374" y="163">Speed</text>
+  <path d="M350 158V232H266" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M257 232L267 226V238Z" fill="#0097a7"/>
+  <path d="M164 232H134V190" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M134 200V190" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M134 182L128 191H140Z" fill="#0097a7"/>
+  <text class="end small" x="126" y="216">Measured</text><text class="end small" x="126" y="231">speed</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>Open loop:</strong> the controller applies a fixed power, and doesn't know how fast
+  the motor turns. This is simple and cheap, and works well for a fan or a basic
+  robot, but the speed is less accurate.</li>
+<li><strong>Closed loop:</strong> a <a href="../sensors/">sensor</a> measures the speed. If the motor is too
+  slow, the controller increases the power, and if it's too fast, the controller
+  reduces it. This is also called <strong>feedback control</strong>.</li>
+</ul>
+<p>A closed loop can be in one of two places:</p>
+<ul>
+<li><strong>Inside the device:</strong> a smart servo or a smart motor contains the sensor and
+  the controller. Your program only sends commands, and has no extra work.</li>
+<li><strong>In your code:</strong> your code reads a sensor, such as an
+  <a href="../timers_and_counters/#encoders-counting-rotation">encoder</a>, and corrects the
+  power of the motor. This code can be part of a driver, a thread or your
+  application.</li>
+</ul>
+<h2 id="motor-and-servo-interfaces-controlling-an-actuator">🧱 <strong>Motor and Servo Interfaces:</strong> Controlling an actuator</h2>
+<p>libhal separates motors, which turn continuously, from servos, which move to a
+position:</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>You set</th>
+<th>Loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal5motorE"><code>hal::motor</code></a></td>
+<td>The power, from -100% to 100%</td>
+<td>Open</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/motor.html#_CPPv4N3hal14velocity_motorE"><code>hal::velocity_motor</code></a></td>
+<td>The speed</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE"><code>hal::basic_servo</code></a></td>
+<td>The position</td>
+<td>Closed, inside the servo</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14feedback_servoE"><code>hal::feedback_servo</code></a></td>
+<td>The position. It also returns the measured position.</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal14velocity_servoE"><code>hal::velocity_servo</code></a></td>
+<td>The position, and how fast to move there</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12torque_servoE"><code>hal::torque_servo</code></a></td>
+<td>The position, and the torque to use</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal12veltor_servoE"><code>hal::veltor_servo</code></a></td>
+<td>The position, the speed and the torque</td>
+<td>Closed</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/libhal/libhal-actuator">libhal-actuator</a> has the drivers for
+these. It supports RC servos, Dynamixel servos, and RMD motors.</p>
+<div class="admonition warning">
+<p class="admonition-title">Not tested on hardware yet</p>
+<p>The libhal 5 drivers for <a href="https://github.com/libhal/libhal-actuator/issues/87">Dynamixel servos</a>, <a href="https://github.com/libhal/libhal-actuator/issues/88">RMD DRC
+motors</a> and <a href="https://github.com/libhal/libhal-actuator/issues/89">RMD MC-X motors</a> haven't been tested on
+hardware yet.</p>
+</div>
+<!-- TODO(libhal/libhal-actuator#87, #88, #89): remove this box once they are -->
+
+<h3 id="motors-turning-at-a-speed"><strong>Motors:</strong> Turning at a speed</h3>
+<p><code>hal::motor</code> takes a percentage of the available power. A negative value turns
+the motor in the other direction:</p>
+<div class="highlight"><pre><span></span><code><span class="n">motor</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="mf">0.5f</span><span class="p">);</span><span class="w">   </span><span class="c1">// 50% forwards</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="mf">-0.5f</span><span class="p">);</span><span class="w">  </span><span class="c1">// 50% backwards</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">power</span><span class="p">(</span><span class="mf">0.0f</span><span class="p">);</span><span class="w">   </span><span class="c1">// Off</span>
+</code></pre></div>
+<p><code>hal::velocity_motor</code> takes a speed, and measures it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">wheel</span><span class="p">.</span><span class="n">velocity</span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">min</span><span class="p">);</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">to_rpm</span><span class="p">(</span><span class="n">wheel</span><span class="p">.</span><span class="n">status</span><span class="p">().</span><span class="n">velocity</span><span class="p">);</span>
+</code></pre></div>
+<p>Both functions return immediately, and the motor keeps turning until you give it
+another command. The motor needs some time to speed up, so the measured speed is
+lower than the target at first.</p>
+<p>A target that's faster than the motor can turn is clamped to the motor's highest
+speed, which <code>velocity_range()</code> returns.</p>
+<h3 id="servos-moving-to-a-position"><strong>Servos:</strong> Moving to a position</h3>
+<p>This code moves an RC servo to the middle of its range:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">pwm</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">timer3</span><span class="o">::</span><span class="n">pb4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">pwm</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Hz</span><span class="w"> </span><span class="p">});</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">actuator</span><span class="o">::</span><span class="n">rc_servo</span><span class="w"> </span><span class="nf">servo</span><span class="p">(</span><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">()[</span><span class="mi">0</span><span class="p">]);</span>
+
+<span class="n">servo</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="mi">45</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span>
+</code></pre></div>
+<p><code>position()</code> only changes the width of the pulses, and returns immediately. The
+servo then moves with its own speed and torque, which you can't set. It has a
+closed loop inside, but it doesn't report its position, so for your program it's
+an open loop. Wait long enough for the movement before you continue.</p>
+<p>To move an RC servo more slowly, move it in small steps:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 90 degrees in about 1.8 seconds</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">angle</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">90</span><span class="p">;</span><span class="w"> </span><span class="n">angle</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">servo</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="n">angle</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">20</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A <code>hal::feedback_servo</code> does report its position, with <code>position()</code> without a
+parameter. <code>is_moving()</code> returns whether it's still on its way:</p>
+<div class="highlight"><pre><span></span><code><span class="n">arm</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="mi">90</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">deg</span><span class="p">);</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">arm</span><span class="p">.</span><span class="n">is_moving</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A <code>hal::velocity_servo</code> moves at the speed that you set with <code>configure()</code>.</p>
+<h2 id="stopping-safely-when-your-program-fails">🛑 <strong>Stopping Safely:</strong> When your program fails</h2>
+<p>An actuator continues to do what it was told last. If your program stops because
+of an error, the PWM hardware still generates its signal, so the motor keeps
+turning and the heater stays on. Plan for this before you connect anything that
+can hurt someone.</p>
+<p>There are four ways to stop, and a safe machine needs all of them. They go from
+the broadest, which stops everything, to the narrowest, which only stops what
+failed:</p>
+<ol>
+<li><strong>Emergency stop:</strong> a switch that disconnects the power of all actuators. It
+   works even if the program doesn't.</li>
+<li><strong>Watchdog:</strong> a timer that resets the microcontroller if your program doesn't
+   restart the timer regularly, such as when it's stuck in a loop. A smart motor
+   can keep running after this reset. When your program starts, it should
+   therefore first turn off the power of all actuators, with an output pin that
+   controls a relay or the enable signal of their power supply. Then turn the
+   power on again, read the state of each device, and move to a known state.</li>
+<li><strong>Terminate handler:</strong> a function that runs when an exception isn't caught.
+   The application from <a href="../../getting_started/">Getting Started</a> already has
+   one, in <code>runtime.cpp</code>, which only blinks an LED. Add code that turns off the
+   power with the same output pin. Don't use the functions of the motors, such as
+   <code>enable(false)</code>, or anything else that can throw, such as a CAN bus. You don't
+   know why the program terminated, so they may not work anymore. For the same
+   reason, use a pin of the microcontroller itself, not one of an I/O expander.</li>
+<li><strong>Error handling:</strong> code that catches an exception and only stops what the
+   error affects. For example, if the sensor of a closed loop stops working,
+   turn off its motor with <code>enable(false)</code>. Without a measurement, the controller
+   can increase the power up to 100%.</li>
+</ol>
+<p>A motor without power usually turns freely, so an arm that holds a weight falls
+down.</p>
+<h2 id="stall-current-choosing-a-power-supply">🔋 <strong>Stall Current:</strong> Choosing a power supply</h2>
+<p>A motor <strong>stalls</strong> when it's powered but can't turn. The graph from
+<a href="#torque-how-hard-a-motor-turns">Torque</a> shows that this is when it draws the
+most current, which is called the <strong>stall current</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 254" role="img" aria-labelledby="actuators-stall-title" class="actuators-stall">
+  <title id="actuators-stall-title">A graph of a DC motor. As the torque rises, the speed falls in a straight line from 100% when the motor turns freely to 0% when it's stalled. The current rises in a straight line from about 10% to 100%. A ring marks the highest current, at the stall, which is the stall current.</title>
+  <style>
+    .actuators-stall { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-stall .name { font-size: 14px; font-weight: bold; }
+    .actuators-stall .middle { text-anchor: middle; }
+    .actuators-stall .end { text-anchor: end; }
+    .actuators-stall .on { fill: #fff; text-anchor: middle; }
+    .actuators-stall .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-stall .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-stall .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-stall .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-stall .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-stall .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-stall .cpu { fill: #1565c0; }
+    .actuators-stall .flash { fill: #2e7d32; }
+    .actuators-stall .ram { fill: #7b1fa2; }
+    .actuators-stall .peri { fill: #c2410c; }
+    .actuators-stall .vars { fill: #00838f; }
+    .actuators-stall .in { fill: #0097a7; }
+    .actuators-stall .out { fill: #ef6c00; }
+    .actuators-stall .small { font-size: 12px; }
+  </style>
+  <text class="small" x="10" y="16">Percent of the highest value</text>
+  <path d="M58 202.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><text class="end small" x="50" y="206.0">0%</text>
+  <path d="M58 126.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="130.0">50%</text>
+  <path d="M58 50.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="54.0">100%</text>
+  <path d="M58 50.0L330 202.0" stroke="#0097a7" stroke-width="3"/><path d="M58 186.8L330 50.0" stroke="#ef6c00" stroke-width="3"/>
+  <circle cx="330" cy="50.0" r="6" fill="#ef6c00"/><circle cx="330" cy="50.0" r="12" fill="none" stroke="#ef6c00" stroke-width="2.5"/>
+  <text class="name" x="350" y="48.0">Stall</text><text class="name" x="350" y="65.0">current</text><text class="name" x="342" y="200.0">Speed</text>
+  <text class="small" x="58" y="222">Turns freely</text><text class="small end" x="330" y="222">Stalled</text><text class="middle" x="194.0" y="244">Torque</text><path d="M224.0 239H262.0" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M270.0 239L261.0 233V245Z" fill="var(--md-default-fg-color--light, #777)"/>
+</svg>
+
+</figure>
+
+<p>This also happens for a moment each time the motor starts. The stall current can
+be ten times higher than the current of a motor that turns freely.</p>
+<p>Choose a motor driver and a power supply that can supply the stall current,
+which is stated in the datasheet of the motor. Add up the stall currents of all
+motors that can start or stall at the same time, such as the drive motors of a
+heavy robot that drives uphill.</p>
+<p>Don't power a motor from the 3.3 V pin of your board. Its regulator is only made
+for the microcontroller and a few sensors.</p>
+<h2 id="using-a-motor-writing-a-class-that-needs-one">🛠️ <strong>Using a Motor:</strong> Writing a class that needs one</h2>
+<p>A robot with one wheel on each side turns when its wheels have different speeds.
+The right motor faces the other way, so it needs the opposite sign to drive
+forwards:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 216" role="img" aria-labelledby="actuators-two-wheels-title" class="actuators-two-wheels">
+  <title id="actuators-two-wheels-title">Two views of a robot from above, with a wheel on each side. To drive forwards, both wheels move forwards. The left motor gets plus 60 rpm and the right motor gets minus 60 rpm. To turn right in place, the left wheel moves forwards and the right wheel moves backwards. Both motors get plus 30 rpm.</title>
+  <style>
+    .actuators-two-wheels { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-two-wheels .name { font-size: 14px; font-weight: bold; }
+    .actuators-two-wheels .middle { text-anchor: middle; }
+    .actuators-two-wheels .end { text-anchor: end; }
+    .actuators-two-wheels .on { fill: #fff; text-anchor: middle; }
+    .actuators-two-wheels .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-two-wheels .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-two-wheels .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-two-wheels .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-two-wheels .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-two-wheels .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-two-wheels .cpu { fill: #1565c0; }
+    .actuators-two-wheels .flash { fill: #2e7d32; }
+    .actuators-two-wheels .ram { fill: #7b1fa2; }
+    .actuators-two-wheels .peri { fill: #c2410c; }
+    .actuators-two-wheels .vars { fill: #00838f; }
+    .actuators-two-wheels .in { fill: #0097a7; }
+    .actuators-two-wheels .out { fill: #ef6c00; }
+    .actuators-two-wheels .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="106" y="18">drive(60 rpm)</text><text class="middle small" x="106" y="36">Forwards</text>
+  <rect x="72" y="88" width="68" height="92" rx="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/>
+  <rect x="53" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M38 164L38.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M38 104L48.0 117.0L28.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="44" y="206">+60 rpm</text>
+  <rect x="143" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M174 164L174.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M174 104L184.0 117.0L164.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="168" y="206">−60 rpm</text>
+  <text class="middle small" x="106" y="106">Front</text>
+  <path d="M106 80L106.0 58.4" stroke="var(--md-default-fg-color, #222)" stroke-width="5"/><path d="M106 48L114.0 58.4L98.0 58.4Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="name middle" x="326" y="18">turn(30 rpm)</text><text class="middle small" x="326" y="36">To the right, in place</text>
+  <rect x="292" y="88" width="68" height="92" rx="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/>
+  <rect x="273" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M258 164L258.0 117.0" stroke="#0097a7" stroke-width="7"/><path d="M258 104L268.0 117.0L248.0 117.0Z" fill="#0097a7"/>
+  <text class="middle" x="264" y="206">+30 rpm</text>
+  <rect x="363" y="112" width="16" height="44" rx="4" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M394 104L394.0 151.0" stroke="#ef6c00" stroke-width="7"/><path d="M394 164L384.0 151.0L404.0 151.0Z" fill="#ef6c00"/>
+  <text class="middle" x="388" y="206">+30 rpm</text>
+  <text class="middle small" x="326" y="106">Front</text>
+  <path d="M304 142A22 22 0 1 1 326 164" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="3"/><path d="M316 164L328 157V171Z" fill="var(--md-default-fg-color, #222)"/>
+</svg>
+
+</figure>
+
+<p>This class controls both wheels:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">two_wheel_drive</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">two_wheel_drive</span><span class="p">(</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">velocity_motor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_left</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]],</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">velocity_motor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_right</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_left</span><span class="p">(</span><span class="n">p_left</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_right</span><span class="p">(</span><span class="n">p_right</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Drives forwards, or backwards if the velocity is negative</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">drive</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">microdegrees_per_second</span><span class="w"> </span><span class="n">p_velocity</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_left</span><span class="o">-&gt;</span><span class="n">velocity</span><span class="p">(</span><span class="n">p_velocity</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// This motor faces the other way, so it has to turn the other way</span>
+<span class="w">    </span><span class="n">m_right</span><span class="o">-&gt;</span><span class="n">velocity</span><span class="p">(</span><span class="o">-</span><span class="n">p_velocity</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">/// Turns in place, to the right if the velocity is positive</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">turn</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">microdegrees_per_second</span><span class="w"> </span><span class="n">p_velocity</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">m_left</span><span class="o">-&gt;</span><span class="n">velocity</span><span class="p">(</span><span class="n">p_velocity</span><span class="p">);</span>
+<span class="w">    </span><span class="n">m_right</span><span class="o">-&gt;</span><span class="n">velocity</span><span class="p">(</span><span class="n">p_velocity</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">velocity_motor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_left</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">velocity_motor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_right</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><a href="https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal3refE"><code>hal::ref</code></a> is a reference that can be stored in a class. The class uses
+the motors without owning them, so the motors must outlive the class.
+<code>[[clang::lifetimebound]]</code> allows the compiler to warn you if they don't.</p>
+<p>The class works with any two motors that have a <code>hal::velocity_motor</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">two_wheel_drive</span><span class="w"> </span><span class="nf">robot</span><span class="p">(</span><span class="n">left_wheel</span><span class="p">,</span><span class="w"> </span><span class="n">right_wheel</span><span class="p">);</span>
+
+<span class="n">robot</span><span class="p">.</span><span class="n">drive</span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">min</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">2</span><span class="n">s</span><span class="p">);</span>
+<span class="n">robot</span><span class="p">.</span><span class="n">turn</span><span class="p">(</span><span class="mi">30</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">min</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">1</span><span class="n">s</span><span class="p">);</span>
+<span class="n">robot</span><span class="p">.</span><span class="n">drive</span><span class="p">(</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">min</span><span class="p">);</span>
+</code></pre></div>
+<p>To contribute a driver for an actuator to libhal, see <a href="../../contributor_guide/writing_a_driver/">Writing a
+Driver</a>.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The microcontroller restarts when the motor starts</summary>
+<p>The motor's current lowers the supply voltage for a moment, and the
+microcontroller resets when its voltage is too low. Use a separate supply or
+a separate regulator for the microcontroller, and connect the grounds. A
+large capacitor, such as 470 µF, across the motor's supply also helps.</p>
+</details>
+<details class="failure">
+<summary>The motor doesn't react at all</summary>
+<p>Check these with a
+<a href="../../foundations/electrical_basics/#using-a-multimeter-finding-problems">multimeter</a>:</p>
+<ul>
+<li>The motor driver and the microcontroller share a ground.</li>
+<li>The motor's supply has the right voltage.</li>
+<li>The motor driver's enable or standby pin has the level that turns the
+  driver on. The motor driver's datasheet states which level that is.</li>
+</ul>
+</details>
+<details class="failure">
+<summary>The motor turns in the wrong direction</summary>
+<p>Swap the two wires of a DC motor, or use the opposite sign in your code.</p>
+</details>
+<details class="failure">
+<summary>The RC servo hums or gets hot</summary>
+<p>The servo is trying to reach a position that it can't reach, because
+something blocks it or the pulse is outside its range. It draws its stall
+current the whole time, which can destroy it. <code>hal::actuator::rc_servo</code>
+clamps each position to the range in its settings, so check that the settings
+match the pulse widths in the servo's datasheet.</p>
+<p>Smart servos usually protect themselves from this.</p>
+</details>
+<details class="failure">
+<summary>The servo jitters</summary>
+<p>The supply is probably too weak, so the voltage changes each time the servo
+moves. Power it from a supply of its own, and connect the grounds.</p>
+</details>
+<details class="failure">
+<summary>A sensor returns wrong readings while a motor runs</summary>
+<p>The current of the motor causes noise in nearby wires, and changes the
+supply voltage. Keep the wires of the motor short and away from the wires of
+the sensor, and use separate supplies.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../sensors/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Sensors">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Sensors
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../contributor_guide/writing_a_driver/" class="md-footer__link md-footer__link--next" aria-label="Next: ✍️ Writing a Driver">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                ✍️ Writing a Driver
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
