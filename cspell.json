@@ -48,6 +48,8 @@
     "nothrow",
     "RAII",
     "malloc",
+    "errno",
+    "SYSCALL",
     "realloc",
     "alignof",
     "chrono",
