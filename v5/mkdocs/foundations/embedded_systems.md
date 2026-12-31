@@ -26,7 +26,7 @@ Most embedded systems repeat the same three steps for as long as they run:
    the temperature that it should have.
 3. **Set the outputs.** The kettle has a heater and a light. A part that changes
    something in the physical world, such as a heater or a motor, is called an
-   **actuator**.
+   [**actuator**](../hardware/actuators.md).
 
 ## 🔬 **Microcontroller:** A computer on a single chip
 
@@ -158,7 +158,8 @@ scheduler for microcontrollers.
 
 A scheduler is a library. You build it into your program, like any other
 library, and your program starts it. Many small programs, such as the kettle's,
-don't need one.
+don't need one. [Schedulers](../user_guide/schedulers.md) explains when you need
+one, and how to use FreeRTOS with libhal.
 
 ??? question "Is FreeRTOS an operating system like Windows or Linux?"
 

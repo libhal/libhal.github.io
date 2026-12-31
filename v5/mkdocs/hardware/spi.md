@@ -217,8 +217,10 @@ until the data is stored.
 
 `hal::no_op_lock` doesn't lock anything, so it's only suitable if a single
 thread uses the bus. If several threads share the bus, pass a real lock to the
-manager, such as a FreeRTOS mutex. A thread that selects a device then waits
-until the other threads have released the bus:
+manager, such as a [FreeRTOS
+mutex](../user_guide/schedulers.md#mutex-sharing-something-between-threads). A
+thread that selects a device then waits until the other threads have released
+the bus:
 
 ```cpp
 hal::freertos::mutex lock;

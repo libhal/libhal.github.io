@@ -214,6 +214,9 @@ which is the driver's default for `max_position`, and others require shorter or
 longer pulses. Look up these values in your servo's datasheet, and pass them as
 [settings][rc_servo].
 
+[Actuators](actuators.md#servos-moving-to-a-position) shows how to move a servo
+slowly, and compares it to the other kinds of servos.
+
 ## 🛠️ **Using a Channel:** Writing a class that needs one
 
 The human eye is more sensitive to changes at a low brightness, so an LED with a
@@ -267,7 +270,8 @@ adapters](../contributor_guide/writing_a_driver.md#peripherals-and-adapters).
 ??? failure "Motor doesn't turn when connected directly to an MCU pin"
 
     **Disconnect the pin from the terminals of the motor.** Never connect a
-    motor directly to a pin. Use a motor driver instead.
+    motor directly to a pin. Use a [motor
+    driver](actuators.md#motor-drivers-why-an-mcu-pin-isnt-enough) instead.
 
     A pin can only supply a very small current, which is enough for an LED, but
     not for a motor. The current of the motor flows through the small

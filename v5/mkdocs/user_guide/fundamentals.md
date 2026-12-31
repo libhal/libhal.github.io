@@ -225,8 +225,8 @@ hal::sleep_for(1s);
 
 What happens during the wait is up to the platform. In the application from
 Getting Started, the processor sleeps to save power. If your program uses a
-scheduler, such as FreeRTOS, its other threads can run. Your code is the same
-either way.
+[scheduler](schedulers.md), such as FreeRTOS, its other threads can run. Your
+code is the same either way.
 
 When you need to react right away instead of checking in a loop, use an
 interrupt interface, such as

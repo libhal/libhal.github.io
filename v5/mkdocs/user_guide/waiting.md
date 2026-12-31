@@ -23,8 +23,8 @@ These are three ways to wait for a TMP102 to finish its measurement:
   This works everywhere, but it uses full power, and nothing else gets done.
 - **Sleep:** the processor stops until an interrupt wakes it up. This saves
   power, which matters for anything that runs on a battery.
-- **Run another thread:** a scheduler, such as FreeRTOS, lets another part of
-  your program use the time.
+- **Run another thread:** a [scheduler](schedulers.md), such as FreeRTOS, lets
+  another part of your program use the time.
 
 The TMP102 driver can't know which one is best for you. A sensor on a battery
 should sleep, but a robot has other work to do. So a driver only says **what**
@@ -69,6 +69,8 @@ Install a waiter at the start of your program, before anything has to wait.
 
     Each task gets a waiter of its own, so when one task waits, the others
     continue.
+    [Schedulers](schedulers.md#setup-adding-freertos-to-your-application) shows
+    the complete setup.
 
 After this, use `hal::sleep_for()` to wait for an amount of time:
 

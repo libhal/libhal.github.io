@@ -79,7 +79,8 @@ auto knob = hal::micromod::a0();
 ```
 
 All of the libraries are listed in [Ecosystem
-Organization](../contributor_guide/ecosystem.md).
+Organization](../contributor_guide/ecosystem.md). If there isn't one for your
+board, you can [create one](../contributor_guide/board_library.md).
 
 ## 🚦 **Claimed Pins:** When two drivers use the same pin
 

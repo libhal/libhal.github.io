@@ -97,10 +97,11 @@ should stay well below the maximum.
   shows how to calculate the current. The LEDs that are built into a board
   already have one.
 - **A motor, relay or pump** requires much more current than a pin can supply.
-  Use a driver board, which is controlled by the pin, and has larger transistors
-  that supply the current. When a motor or a relay turns off, its coil also
-  generates a short spike of high voltage, which driver boards are designed to
-  handle. [Switching a Large
+  Use a [driver board](actuators.md#motor-drivers-why-an-mcu-pin-isnt-enough),
+  which is controlled by the pin, and has larger transistors that supply the
+  current. When a motor or a relay turns off, its coil also generates a short
+  spike of high voltage, which driver boards are designed to handle. [Switching
+  a Large
   Load](../foundations/electrical_basics.md#switching-a-large-load-controlling-a-pump-with-a-pin)
   explains the circuit.
 
