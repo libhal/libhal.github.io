@@ -172,6 +172,27 @@ Don't call these functions for the first time in an interrupt, because the
 constructor of a driver can take a long time. Call them once in `main()`, and
 keep what they return.
 
+??? question "Can I allocate the drivers instead?"
+
+    Yes, but we recommend `hal::static_ref`. It works without a heap, and the
+    linker reports how much memory the drivers need.
+
+    To allocate a driver, take a `hal::allocator`, which is libhal's name for
+    `std::pmr::polymorphic_allocator<>`. Then return a [`hal::owner`][owner]:
+
+    ```cpp
+    hal::owner<hal::i2c> sensor_bus(hal::allocator p_allocator)
+    {
+      return hal::make_owner<hal::stm32f1::polled_i2c>(
+        p_allocator, hal::stm32f1::peripheral::i2c1, clock());
+    }
+    ```
+
+    The application determines where the memory comes from. It has to keep the
+    owner for as long as it uses the driver, because the owner destroys the
+    driver and frees its memory at the end of its lifetime. Each call constructs
+    a new driver, so call the function only once.
+
 ## 🚀 **Initialization:** Setting up the chip
 
 `initialize_platform()` prepares everything that the drivers depend on:
@@ -420,8 +441,8 @@ int main()
 
         def test(self):
             if can_run(self):
-                self.run(str(Path(self.cpp.build.bindir) / "test_package"),
-                         env="conanrun")
+                program = Path(self.cpp.build.bindir) / "test_package"
+                self.run(str(program.absolute()), env="conanrun")
     ```
 
     `test_package/CMakeLists.txt`:
@@ -558,5 +579,6 @@ instead of a failure on the board.
     The board that you selected doesn't have this part, or the source file with
     the function is missing from `CMakeLists.txt`.
 
+[owner]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal5ownerE
 [static_ref]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal10static_refE
 [static_span]: https://libhal.github.io/api/libhal/main/lifetime.html#_CPPv4I0EN3hal11static_spanE
