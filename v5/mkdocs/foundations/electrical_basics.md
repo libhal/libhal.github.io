@@ -273,8 +273,9 @@ The ground of the 5 V supply and the ground of the microcontroller have to be
 connected. The MOSFET responds to the voltage between its gate and its source, so
 the pin can only control it if both have the same ground.
 
-Motor driver boards contain all of these parts, and can also reverse the
-direction of a motor.
+[Motor driver
+boards](../hardware/actuators.md#motor-drivers-why-an-mcu-pin-isnt-enough)
+contain all of these parts, and can also reverse the direction of a motor.
 
 [Open SparkFun's transistor tutorial](https://learn.sparkfun.com/tutorials/transistors/all){ .md-button .md-button--primary target=_blank }
 
@@ -333,4 +334,6 @@ If a circuit doesn't work, check the following:
     A motor needs several times its normal current when it starts. If the supply
     can't provide this current, its voltage drops, and the microcontroller
     resets. Use a separate supply for the motor, or one with a higher maximum
-    current, and connect the grounds.
+    current, and connect the grounds. [Stall
+    Current](../hardware/actuators.md#stall-current-choosing-a-power-supply)
+    explains how to choose one.

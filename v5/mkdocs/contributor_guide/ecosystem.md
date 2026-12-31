@@ -75,6 +75,10 @@ with the others. The Raspberry Pi Pico has an Arm Cortex-M processor, but its
 drivers use Raspberry Pi's own library, the Pico SDK. So they're in
 `libhal-picosdk`, not in `libhal-arm-mcu`.
 
+`libhal-micromod` is a **board library**: it contains ready-made drivers for a
+whole board. [Creating a Board Library](board_library.md) shows how to make one
+for your own board.
+
 ## 🎛️ Device libraries
 
 Device libraries are sorted by what the device does:
@@ -93,6 +97,9 @@ Device libraries are sorted by what the device does:
 [API docs](https://libhal.github.io/api/) list the drivers that each library
 has.
 
+You can also [create your own device library](device_library.md), such as for
+private drivers.
+
 ## 🔌 USB library
 
 [libhal-usb](https://github.com/libhal/libhal-usb) has drivers that make your
@@ -110,7 +117,9 @@ as an RTOS, so that other threads can run while a driver blocks:
 | --- | --- | --- |
 | [libhal-freertos](https://github.com/libhal/libhal-freertos) | FreeRTOS | Yes |
 
-Libraries for other RTOSes, or for other kinds of threads, belong here too.
+[Schedulers](../user_guide/schedulers.md) shows how to use FreeRTOS in your
+application. Libraries for other RTOSes, or for other kinds of threads, belong
+here too.
 
 ## 📬 Where a new driver goes
 

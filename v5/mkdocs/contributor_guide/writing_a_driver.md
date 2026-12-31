@@ -33,6 +33,9 @@ If no interface fits, or you aren't sure which library to use, open an issue in
 [libhal](https://github.com/libhal/libhal/issues) and ask.
 [Interface Guidelines](interface_guidelines.md) explains how we add new ones.
 
+If your driver is private, put it in a library of your own. [Creating a Device
+Library](device_library.md) shows how to create one from a template.
+
 ## 🏷️ Name it
 
 A driver's full name, which is its namespace and class name, says where it

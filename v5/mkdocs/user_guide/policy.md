@@ -131,9 +131,10 @@ driver.
 
 ## 📄 Can I distribute my own private drivers?
 
-**Yes, and we encourage it.** Anyone can make a library with drivers that use
-libhal's interfaces, and share it or sell it. You don't have to publish the
-source code, so a company can also distribute its drivers as a compiled library.
+**Yes, and we encourage it.** Anyone can [create a
+library](../contributor_guide/device_library.md) with drivers that use libhal's
+interfaces, and share it or sell it. You don't have to publish the source code,
+so a company can also distribute its drivers as a compiled library.
 
 The libhal organization doesn't manage these libraries, so contact their authors
 if you need help with one. **The organization only publishes drivers for devices

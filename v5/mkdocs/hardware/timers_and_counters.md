@@ -235,7 +235,9 @@ while (true) {
 ```
 
 The motors also stop if the program gets stuck somewhere else in the loop,
-because the timer doesn't depend on it.
+because the timer doesn't depend on it. [Stopping
+Safely](actuators.md#stopping-safely-when-your-program-fails) explains what else
+a machine needs to be safe.
 
 ## 🛞 **Encoders:** Counting rotation
 

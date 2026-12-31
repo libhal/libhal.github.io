@@ -532,8 +532,9 @@ The bus is created inside of the `hal::thread_safe_i2c`, so no thread can access
 the bus directly without the lock.
 
 `mutex` is a [`hal::basic_lock`][basic_lock], which only allows one thread at a
-time to use the bus. The library for your scheduler provides one. For
-FreeRTOS, use [`hal::freertos::mutex`][freertos_mutex] from `libhal-freertos`:
+time to use the bus. The library for your
+[scheduler](../user_guide/schedulers.md) provides one. For FreeRTOS, use
+[`hal::freertos::mutex`][freertos_mutex] from `libhal-freertos`:
 
 ```cpp
 hal::freertos::mutex mutex;

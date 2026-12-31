@@ -292,6 +292,9 @@ that does the job, so that it works with the most hardware.
 The two motor interfaces are separate, so a `hal::velocity_motor` can't be used
 as a `hal::motor`.
 
+[Actuators](../hardware/actuators.md) explains how to choose a motor or a servo,
+and how to use these interfaces.
+
 ## 🧰 System
 
 Most applications only pass these to drivers:
