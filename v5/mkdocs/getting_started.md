@@ -351,6 +351,8 @@ Each build type gets its own folder, such as
    application works. It's the best page to read next.
 2. Look up the [interface](user_guide/interfaces.md) for your hardware, such as
    a motor, a sensor or a display.
+3. See what your chip can do in [Hardware](hardware/index.md). If you're new to
+   electronics, start with [Foundations](foundations/index.md).
 
 These help while you write your own code:
 
