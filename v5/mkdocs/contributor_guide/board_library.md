@@ -258,8 +258,8 @@ void initialize_platform()
    after the clocks. The waiter gets a clock object of its own, because an
    application can use `clock()` in an interrupt.
 
-Don't construct the other drivers here. An application that doesn't use them
-would pay for them anyway.
+Don't construct the other drivers here, because this would result in the
+application having to pay for drivers it may never use.
 
 ## 🧾 **Recipe:** Packaging the library
 
