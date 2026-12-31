@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 214" role="img" aria-labelledby="schedulers-switching-title" class="schedulers-switching">
+  <title id="schedulers-switching-title">A timeline of three threads. The motor thread has the highest priority, then the logger thread, then the idle thread. Only one of them runs at any time. The moments when the scheduler switches are numbered from 1 to 5.</title>
+  <style>
+    .schedulers-switching { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .schedulers-switching .name { font-size: 14px; font-weight: bold; }
+    .schedulers-switching .middle { text-anchor: middle; }
+    .schedulers-switching .end { text-anchor: end; }
+    .schedulers-switching .on { fill: #fff; text-anchor: middle; }
+    .schedulers-switching .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .schedulers-switching .dim { fill: var(--md-default-fg-color--light, #777); }
+    .schedulers-switching .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .schedulers-switching .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .schedulers-switching .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .schedulers-switching .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .schedulers-switching .cpu { fill: #1565c0; }
+    .schedulers-switching .flash { fill: #2e7d32; }
+    .schedulers-switching .ram { fill: #7b1fa2; }
+    .schedulers-switching .peri { fill: #c2410c; }
+    .schedulers-switching .vars { fill: #00838f; }
+    .schedulers-switching .in { fill: #0097a7; }
+    .schedulers-switching .out { fill: #ef6c00; }
+    .schedulers-switching .small { font-size: 12px; }
+    .schedulers-switching .a { fill: #1565c0; }
+    .schedulers-switching .b { fill: #7b1fa2; }
+  </style>
+  <text x="8" y="53">Motor</text><text class="dim small" x="8" y="68">Priority 2</text><path class="lead" d="M78 56H428"/>
+  <text x="8" y="101">Logger</text><text class="dim small" x="8" y="116">Priority 1</text><path class="lead" d="M78 104H428"/>
+  <text x="8" y="149">Idle</text><text class="dim small" x="8" y="164">Priority 0</text><path class="lead" d="M78 152H428"/>
+  <rect class="a" x="78" y="40" width="50" height="32" rx="3"/>
+  <rect class="b" x="128" y="88" width="80" height="32" rx="3"/>
+  <rect class="a" x="208" y="40" width="50" height="32" rx="3"/>
+  <rect class="b" x="258" y="88" width="50" height="32" rx="3"/>
+  <rect x="308" y="136" width="70" height="32" rx="3" fill="var(--md-default-fg-color--light, #777)"/>
+  <rect class="a" x="378" y="40" width="50" height="32" rx="3"/>
+  <path d="M128 30V172" stroke="var(--md-default-fg-color, #222)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="128" cy="19" r="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="middle" x="128" y="24">1</text>
+  <path d="M208 30V172" stroke="var(--md-default-fg-color, #222)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="208" cy="19" r="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="middle" x="208" y="24">2</text>
+  <path d="M258 30V172" stroke="var(--md-default-fg-color, #222)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="258" cy="19" r="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="middle" x="258" y="24">3</text>
+  <path d="M308 30V172" stroke="var(--md-default-fg-color, #222)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="308" cy="19" r="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="middle" x="308" y="24">4</text>
+  <path d="M378 30V172" stroke="var(--md-default-fg-color, #222)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="378" cy="19" r="10" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="1.5"/><text class="middle" x="378" y="24">5</text>
+  <path d="M78 190H420" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M428 190L419 184V196Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="253" y="208">Time</text>
+</svg>

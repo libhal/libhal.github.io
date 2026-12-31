@@ -5,6 +5,7 @@
   - [🔗 Interfaces of libhal](user_guide/interfaces.md)
   - [🪤 Error Handling](user_guide/error_handling.md)
   - [⏳ How Waiting Works](user_guide/waiting.md)
+  - [🧵 Schedulers](user_guide/schedulers.md)
   - [🧑🏿‍💻 Setting up VS Code](user_guide/setup_vscode.md)
   - [🎯 Debugging Firmware](user_guide/debugging.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
