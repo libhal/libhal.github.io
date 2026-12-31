@@ -317,7 +317,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -828,6 +828,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2433,7 +2489,7 @@ inheritance:</p>
   but with different return types, so this doesn't compile.</li>
 <li><strong>You only get one of each.</strong> A device with three temperature sensors can't
   inherit from <code>hal::temperature_sensor</code> three times.</li>
-<li><strong>It wastes flash memory.</strong> Every interface's virtual functions end up in the
+<li><strong>It wastes ROM.</strong> Every interface's virtual functions end up in the
   program, even if nothing calls them.</li>
 </ul>
 <p>Instead, the main class doesn't implement any interface. Each one gets its own

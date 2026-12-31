@@ -1,0 +1,2489 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../../user_guide/policy/">
+      
+      
+        <link rel="next" href="../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>What are Embedded Systems? - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#what-are-embedded-systems" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              What are Embedded Systems?
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#embedded-system-a-computer-inside-a-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🫖 Embedded System: A computer inside a device
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#microcontroller-a-computer-on-a-single-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔬 Microcontroller: A computer on a single chip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#main-loop-a-program-that-never-ends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔁 Main Loop: A program that never ends
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraints-whats-different-from-other-programs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚖️ Constraints: What's different from other programs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⚖️ Constraints: What&#39;s different from other programs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#real-time-when-a-response-cant-be-late" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Real Time: When a response can't be late
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduler-doing-several-things-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduler: Doing several things at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#firmware-getting-your-program-onto-the-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💾 Firmware: Getting your program onto the chip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps-what-to-learn-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧭 Next Steps: What to learn next
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="what-are-embedded-systems">What are Embedded Systems?</h1>
+<p>An embedded system is a computer that's built into another device and controls
+it. This page explains how these computers differ from a laptop or a phone, and
+how your program gets onto one.</p>
+<h2 id="embedded-system-a-computer-inside-a-device">🫖 <strong>Embedded System:</strong> A computer inside a device</h2>
+<p>Most computers don't look like one. A microwave, a game controller, an electric
+toothbrush and a drone each contain at least one, and a modern car contains
+dozens. Each of them runs a program that was made for this device.</p>
+<p>For example, this electric kettle contains a small computer that heats the water
+to a certain temperature:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 298" role="img" aria-labelledby="embedded-kettle-title" class="embedded-kettle">
+  <title id="embedded-kettle-title">An electric kettle with a microcontroller in its base. A temperature sensor in the water and a button are connected to it as inputs. A heater and a light are connected to it as outputs.</title>
+  <style>
+    .embedded-kettle { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .embedded-kettle .name { font-size: 14px; font-weight: bold; }
+    .embedded-kettle .middle { text-anchor: middle; }
+    .embedded-kettle .end { text-anchor: end; }
+    .embedded-kettle .on { fill: #fff; text-anchor: middle; }
+    .embedded-kettle .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .embedded-kettle .dim { fill: var(--md-default-fg-color--light, #777); }
+    .embedded-kettle .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .embedded-kettle .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .embedded-kettle .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .embedded-kettle .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .embedded-kettle .cpu { fill: #1565c0; }
+    .embedded-kettle .flash { fill: #2e7d32; }
+    .embedded-kettle .ram { fill: #7b1fa2; }
+    .embedded-kettle .peri { fill: #c2410c; }
+    .embedded-kettle .vars { fill: #00838f; }
+  </style>
+  <path d="M147 96H293L304 186H136Z" fill="#1e88e5" opacity="0.3"/>
+  <path class="part" d="M144 62H296L306 190H134ZM138 62H302M208 62V52H232V62"/>
+  <path class="part" d="M299 78C356 70 356 170 305 164"/><path class="part" d="M142 84L112 70L141 104"/>
+  <path d="M196 178l8 -9l10 9l10 -9l10 9l10 -9l10 9l10 -9l8 9" fill="none" stroke="#ef6c00" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M166 124V178" stroke="#0097a7" stroke-width="3"/><circle cx="166" cy="124" r="6" fill="#0097a7"/>
+  <rect class="part" x="110" y="196" width="220" height="62" rx="8"/>
+  <rect class="cpu" x="166" y="214" width="108" height="28" rx="3"/>
+  <text class="on" x="220.0" y="233.0">Microcontroller</text>
+  <path d="M166 178V204H190V213" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M232 212V180" fill="none" stroke="#ef6c00" stroke-width="2.5"/>
+  <path d="M297 228H276" stroke="#0097a7" stroke-width="2.5"/><circle cx="305" cy="228" r="9" fill="#0097a7"/>
+  <path d="M164 228H143" stroke="#ef6c00" stroke-width="2.5"/><circle cx="135" cy="228" r="8" fill="#fdd835" stroke="#ef6c00" stroke-width="2"/>
+  <path class="lead" d="M96 124H158M344 184H264V176M344 228H316M96 228H124"/>
+  <text class="end" x="92" y="121">Temperature</text><text class="end" x="92" y="137">sensor</text>
+  <text x="348" y="188">Heater</text><text x="348" y="232">Button</text><text class="end" x="92" y="232">Light</text>
+  <circle cx="126" cy="282" r="6" fill="#0097a7"/><text x="138" y="287">Input</text><circle cx="238" cy="282" r="6" fill="#ef6c00"/><text x="250" y="287">Output</text>
+</svg>
+
+</figure>
+
+<p>Most embedded systems repeat the same three steps for as long as they run:</p>
+<ol>
+<li><strong>Read the inputs.</strong> The kettle has a button and a temperature sensor. A
+   <strong>sensor</strong> converts something physical, such as a temperature, to a signal
+   that the computer can read.</li>
+<li><strong>Decide what to do.</strong> The program compares the temperature of the water with
+   the temperature that it should have.</li>
+<li><strong>Set the outputs.</strong> The kettle has a heater and a light. A part that changes
+   something in the physical world, such as a heater or a motor, is called an
+   <strong>actuator</strong>.</li>
+</ol>
+<h2 id="microcontroller-a-computer-on-a-single-chip">🔬 <strong>Microcontroller:</strong> A computer on a single chip</h2>
+<p>The computer in an embedded system is usually a <strong>microcontroller</strong>, which is
+abbreviated as MCU. It's a single chip that contains a processor, memory, and
+circuits that control other parts, which are called <strong>peripherals</strong>.
+<a href="../architecture/">Microcontroller Architecture</a> explains what each of them does.</p>
+<p>A microcontroller is much slower than a laptop, and has much less memory. For
+example, this is how an STM32F103C8 compares to a typical laptop:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>STM32F103C8</th>
+<th>Laptop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed of the processor</td>
+<td>72 MHz</td>
+<td>About 4,000 MHz</td>
+</tr>
+<tr>
+<td>Memory for variables (RAM)</td>
+<td>20 KB</td>
+<td>16 GB, about 800,000 times as much</td>
+</tr>
+<tr>
+<td>Storage for programs (ROM)</td>
+<td>64 KB</td>
+<td>512 GB, about 8 million times as much</td>
+</tr>
+</tbody>
+</table>
+<p>This is enough for most devices, because their programs are small. The
+application from <a href="../../getting_started/">Getting Started</a> uses about 19 KB of
+ROM and less than 3 KB of RAM. ROM stands for <strong>read-only memory</strong>, because a
+program usually only reads it.</p>
+<p>A microcontroller needs a few other parts to work, such as a power supply and
+capacitors. A <strong>development board</strong> contains the microcontroller together with
+these parts, and has connectors for its pins, so you can use it without
+soldering a chip.</p>
+<details class="question">
+<summary>Is a Raspberry Pi a microcontroller?</summary>
+<p>Most models aren't. For example, a Raspberry Pi 5 is a <strong>single-board
+computer</strong>. It runs an operating system, such as Linux, and has gigabytes of
+RAM. The Raspberry Pi Pico is a development board with a microcontroller.</p>
+<p>Single-board computers are also used in embedded systems, usually for work
+that a microcontroller is too slow for, such as recognizing objects in the
+images of a camera.</p>
+</details>
+<h2 id="main-loop-a-program-that-never-ends">🔁 <strong>Main Loop:</strong> A program that never ends</h2>
+<p>An application on a laptop ends when you close it. The program of an embedded
+system starts when the device gets power, and runs until the power is
+disconnected. This is why it contains a loop that never ends.</p>
+<p>This is the program for the kettle. Each pass of the loop performs the three
+steps from above:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">run_kettle</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">input_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_button</span><span class="p">,</span>
+<span class="w">                </span><span class="n">hal</span><span class="o">::</span><span class="n">temperature_sensor</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_water</span><span class="p">,</span>
+<span class="w">                </span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_heater</span><span class="p">,</span>
+<span class="w">                </span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_light</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">mp_units</span><span class="o">::</span><span class="nn">si</span><span class="o">::</span><span class="nn">unit_symbols</span><span class="p">;</span>
+
+<span class="w">  </span><span class="c1">// 80 °C, for green tea</span>
+<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">zero_celsius</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">delta</span><span class="o">&lt;</span><span class="n">deg_C</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">80</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">heating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 1. Read the inputs</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_button</span><span class="p">.</span><span class="n">level</span><span class="p">();</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">temperature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p_water</span><span class="p">.</span><span class="n">read</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// 2. Decide what to do</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">temperature</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">target</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">heating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pressed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">heating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// 3. Set the outputs</span>
+<span class="w">    </span><span class="n">p_heater</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">heating</span><span class="p">);</span>
+<span class="w">    </span><span class="n">p_light</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">heating</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The program doesn't mention which microcontroller or which temperature sensor
+the kettle has. <a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal9input_pinE"><code>hal::input_pin</code></a>,
+<a href="https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal18temperature_sensorE"><code>hal::temperature_sensor</code></a> and
+<a href="https://libhal.github.io/api/libhal/main/gpio.html#_CPPv4N3hal10output_pinE"><code>hal::output_pin</code></a> are <strong>interfaces</strong>, which only describe what the
+hardware can do. <a href="../../user_guide/fundamentals/">Fundamentals of libhal</a>
+explains how to connect them to real hardware.</p>
+<h2 id="constraints-whats-different-from-other-programs">⚖️ <strong>Constraints:</strong> What's different from other programs</h2>
+<ul>
+<li><strong>There is usually no operating system.</strong> On a laptop, the operating system
+  starts your program, shares the processor between all programs, and stops a
+  program that crashes. On a microcontroller, your program is the only one, and
+  it starts as soon as the chip has power.</li>
+<li><strong>Memory is limited.</strong> A list of 10,000 numbers with 2 bytes each fills all of
+  the 20 KB of RAM in the table above. You have to know how much memory your
+  program needs, and <a href="../architecture/#memory-rom-and-ram">Memory</a> explains
+  where it goes.</li>
+<li><strong>The program has to handle failures by itself.</strong> Nobody is there to read an
+  error message and restart it. If the wire of the kettle's temperature sensor
+  breaks, the program has to turn off the heater. The code above doesn't do this
+  yet. <a href="../../user_guide/fundamentals/#errors">Errors</a> shows how, using an oven.</li>
+<li><strong>Many devices run on a battery.</strong> A processor uses much less power while it
+  sleeps, so a program should let it sleep whenever there is nothing to do. In
+  the kettle's program, this happens in <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration"><code>hal::sleep_for()</code></a>. <a href="../../user_guide/waiting/">How
+  Waiting Works</a> explains the options.</li>
+</ul>
+<h3 id="real-time-when-a-response-cant-be-late"><strong>Real Time:</strong> When a response can't be late</h3>
+<p>Some devices have to respond to an event within a certain time, which is called
+a <strong>deadline</strong>. For example, an airbag that inflates one second after the crash
+doesn't protect anyone, even though the program made the right decision. A
+system that has to meet its deadlines is called a <strong>real-time</strong> system.</p>
+<p>Real-time doesn't mean that a program is fast. It means that the longest time
+that it can take is known, and is shorter than the deadline.</p>
+<p>A laptop is fast, but its operating system can pause your program at any time to
+run another one. This is why many robots contain both. A computer processes the
+images of the camera, and a microcontroller controls the motors, because they
+need a new command at a constant rate.</p>
+<h3 id="scheduler-doing-several-things-at-once"><strong>Scheduler:</strong> Doing several things at once</h3>
+<p>A program can be split into several <strong>threads</strong>, which are parts that run
+independently of each other. For example, one thread controls the motors of a
+robot while another one reads its sensors. The processor can only run one thread
+at a time, so a <strong>scheduler</strong> switches between them. FreeRTOS is a common
+scheduler for microcontrollers.</p>
+<p>A scheduler is a library. You build it into your program, like any other
+library, and your program starts it. Many small programs, such as the kettle's,
+don't need one.</p>
+<details class="question">
+<summary>Is FreeRTOS an operating system like Windows or Linux?</summary>
+<p>No, even though RTOS stands for <strong>real-time operating system</strong>. FreeRTOS
+switches between the threads of your program, and has tools that let them
+work together, such as locks and queues. It has no desktop or apps, and it
+doesn't install or start other programs. Your program and FreeRTOS are a
+single piece of firmware.</p>
+<p>Some RTOSes, such as Zephyr, also contain drivers and a file system. They're
+still built into the same firmware as your program.</p>
+</details>
+<h2 id="firmware-getting-your-program-onto-the-chip">💾 <strong>Firmware:</strong> Getting your program onto the chip</h2>
+<p>The program of an embedded system is called <strong>firmware</strong>. A microcontroller is
+too small to run a compiler, so you write and build the program on your
+computer:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 206" role="img" aria-labelledby="embedded-firmware-title" class="embedded-firmware">
+  <title id="embedded-firmware-title">A computer builds C++ code into a program. The program is copied through a USB cable into the ROM of the microcontroller, which then runs it.</title>
+  <style>
+    .embedded-firmware { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .embedded-firmware .name { font-size: 14px; font-weight: bold; }
+    .embedded-firmware .middle { text-anchor: middle; }
+    .embedded-firmware .end { text-anchor: end; }
+    .embedded-firmware .on { fill: #fff; text-anchor: middle; }
+    .embedded-firmware .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .embedded-firmware .dim { fill: var(--md-default-fg-color--light, #777); }
+    .embedded-firmware .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .embedded-firmware .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .embedded-firmware .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .embedded-firmware .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .embedded-firmware .cpu { fill: #1565c0; }
+    .embedded-firmware .flash { fill: #2e7d32; }
+    .embedded-firmware .ram { fill: #7b1fa2; }
+    .embedded-firmware .peri { fill: #c2410c; }
+    .embedded-firmware .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="92" y="18">Your computer</text><text class="name middle" x="342" y="18">Board</text>
+  <rect class="part" x="22" y="34" width="140" height="92" rx="6"/><path class="part" d="M22 126L8 144H176L162 126"/>
+  <text class="middle" x="92" y="58">C++ code</text>
+  <path d="M92 65V83" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><path d="M92 91L86 82H98Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="92" y="111">Program</text><text class="dim" x="100" y="82">Build</text>
+  <rect class="part" x="264" y="34" width="156" height="110" rx="6"/>
+  <rect class="cpu" x="284" y="52" width="116" height="74" rx="3"/>
+  <text class="on" x="342" y="70">Microcontroller</text>
+  <rect class="flash" x="294" y="82" width="96" height="34" rx="3"/>
+  <text class="on" x="342.0" y="104.0">ROM</text>
+  <path d="M178 98H274" fill="none" stroke="#2e7d32" stroke-width="4"/><path d="M282 98L273 92V104Z" fill="#2e7d32"/>
+  <text class="middle" x="220" y="86">USB cable</text>
+  <text class="middle" x="92" y="168">1. Build the program</text><text class="middle" x="220" y="196">2. Copy it to the ROM</text><text class="middle" x="342" y="168">3. Run it</text>
+</svg>
+
+</figure>
+
+<ol>
+<li><strong>Build the program.</strong> The compiler translates your C++ code to instructions
+   for the microcontroller. This is called <strong>cross-compiling</strong>, because the
+   program can't run on the computer that compiled it.</li>
+<li><strong>Copy it to the ROM.</strong> This is called <strong>flashing</strong>, because the ROM of most
+   microcontrollers is <strong>flash memory</strong>. It keeps its contents without power,
+   like the storage of a laptop. The cable is connected to the board directly,
+   or to a debugger.</li>
+<li><strong>Run it.</strong> The microcontroller starts the program when it gets power, and
+   when you press the reset button of the board. It doesn't need your computer
+   anymore.</li>
+</ol>
+<p>A microcontroller usually has no screen. To find out what your program does, it
+can send text to your computer over <a href="../../hardware/uart/">UART</a>. You can also
+use a <a href="../../user_guide/debugging/">debugger</a>, which pauses the program and shows
+its variables.</p>
+<p><a class="md-button md-button--primary" href="../../getting_started/">Build and flash your first program</a></p>
+<h2 id="next-steps-what-to-learn-next">🧭 <strong>Next Steps:</strong> What to learn next</h2>
+<p>These pages explain the basics that the rest of the documentation uses:</p>
+<ol>
+<li><a href="../architecture/">Microcontroller Architecture</a> explains what's inside the
+   chip and how it runs your program.</li>
+<li><a href="../electrical_basics/">Electrical Basics</a> explains voltage and current, and
+   how to connect parts to a microcontroller without damaging them.</li>
+<li><a href="../../hardware/gpio/">GPIO</a> shows how to read a button and turn on an LED.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../user_guide/policy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ⚖️ Policies &amp; FAQ">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ⚖️ Policies & FAQ
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Microcontroller Architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Microcontroller Architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>

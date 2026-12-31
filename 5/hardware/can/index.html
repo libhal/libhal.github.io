@@ -317,7 +317,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -826,6 +826,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2785,8 +2841,7 @@ resistance between CANH and CANL:</p>
 <span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">can</span><span class="o">::</span><span class="n">transceiver</span><span class="w"> </span><span class="nf">transceiver</span><span class="p">(</span><span class="n">can</span><span class="p">,</span><span class="w"> </span><span class="n">receive_buffer</span><span class="p">);</span>
 </code></pre></div>
 <p>On another platform, replace <code>hal::stm32f1::can</code> with that platform's CAN
-driver. To find
-the pins that it supports, see <a href="../pins/">Finding Your Pins</a>.</p>
+driver. To find the pins that it supports, see <a href="../pins/">Finding Your Pins</a>.</p>
 <p>The features of a CAN peripheral are divided into several interfaces. You only
 create the ones that your program needs, which keeps the program small:</p>
 <table>
@@ -2876,9 +2931,12 @@ ignore the message, or use an incorrect value.</p>
 <p>If you use the same <code>hal::can_message</code> variable for several messages, <code>payload</code>
 still contains the bytes of the previous message, so a <code>length</code> that is too
 large transmits those instead of zeros.</p>
-<p><code>send()</code> can return before the message has been transmitted. If the driver can't
-accept another message yet, because it's still transmitting earlier ones,
-<code>send()</code> waits until it can.</p>
+<p><code>send()</code> can return before the message has been transmitted. If the driver has
+no space for another message, because earlier ones are still waiting, <code>send()</code>
+waits a short time for one of them to be transmitted. If there is still no space
+after that, it throws <code>hal::timed_out</code>, and your message isn't transmitted.
+<a href="#troubleshooting-when-something-goes-wrong">Troubleshooting</a> lists the most
+common causes.</p>
 <h2 id="filters-receiving-messages">📥 <strong>Filters:</strong> Receiving messages</h2>
 <p>A <strong>filter</strong> selects the messages to receive by their ID. Messages that no
 filter allows are ignored:</p>

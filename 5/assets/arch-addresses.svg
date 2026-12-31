@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 224" role="img" aria-labelledby="arch-addresses-title" class="arch-addresses">
+  <title id="arch-addresses-title">The address space of an STM32F103. The ROM starts at address 0x08000000, the RAM at 0x20000000 and the peripherals at 0x40000000. The ROM contains the instructions and constants, the RAM contains the variables and the stack, and the peripherals area contains their registers.</title>
+  <style>
+    .arch-addresses { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-addresses .name { font-size: 14px; font-weight: bold; }
+    .arch-addresses .middle { text-anchor: middle; }
+    .arch-addresses .end { text-anchor: end; }
+    .arch-addresses .on { fill: #fff; text-anchor: middle; }
+    .arch-addresses .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-addresses .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-addresses .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-addresses .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-addresses .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-addresses .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-addresses .cpu { fill: #1565c0; }
+    .arch-addresses .flash { fill: #2e7d32; }
+    .arch-addresses .ram { fill: #7b1fa2; }
+    .arch-addresses .peri { fill: #c2410c; }
+    .arch-addresses .vars { fill: #00838f; }
+  </style>
+  <text class="name" x="6" y="18">Address</text><text class="name middle" x="172" y="18">What's there</text><text class="name" x="250" y="18">What it contains</text>
+  <rect class="peri" x="110" y="30" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="58.0">Peripherals</text>
+  <text x="6" y="74" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x4000'0000</text><text x="250" y="58">Registers of the peripherals</text>
+  <path class="free" d="M112 78V98M232 78V98"/>
+  <rect class="ram" x="110" y="100" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="128.0">RAM</text>
+  <text x="6" y="144" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x2000'0000</text><text x="250" y="128">Variables and the stack</text>
+  <path class="free" d="M112 148V168M232 148V168"/>
+  <rect class="flash" x="110" y="170" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="198.0">ROM</text>
+  <text x="6" y="214" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x0800'0000</text><text x="250" y="198">Instructions and constants</text>
+</svg>

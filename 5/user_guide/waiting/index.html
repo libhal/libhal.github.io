@@ -319,7 +319,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -961,6 +961,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2104,8 +2160,8 @@ decides, once</strong>, and every driver follows that choice. This page explains
   This works everywhere, but it uses full power, and nothing else gets done.</li>
 <li><strong>Sleep:</strong> the processor stops until an interrupt wakes it up. This saves
   power, which matters for anything that runs on a battery.</li>
-<li><strong>Run another thread:</strong> an operating system, such as FreeRTOS, lets another
-  part of your program use the time.</li>
+<li><strong>Run another thread:</strong> a scheduler, such as FreeRTOS, lets another part of
+  your program use the time.</li>
 </ul>
 <p>The TMP102 driver can't know which one is best for you. A sensor on a battery
 should sleep, but a robot has other work to do. So a driver only says <strong>what</strong>
@@ -2132,7 +2188,7 @@ it's waiting for, and your application decides <strong>how</strong>:</p>
 one that your application has chosen.</p>
 <h2 id="choose-how-your-application-waits">⚙️ Choose how your application waits</h2>
 <p>Install a waiter at the start of your program, before anything has to wait.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Without an operating system</label><label for="__tabbed_1_2">With FreeRTOS</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Without a scheduler</label><label for="__tabbed_1_2">With FreeRTOS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p><a href="https://libhal.github.io/api/libhal-arm-mcu/main/cortex_m/waiter.html#_CPPv4N3hal8cortex_m10wfi_waiterE"><code>hal::cortex_m::wfi_waiter</code></a> puts the processor to sleep. It
@@ -2184,8 +2240,7 @@ of your program:</p>
 That's C++'s name for a function that's running, together with everything
 that called it, back to where it all started.</p>
 <ul>
-<li><strong>With an operating system,</strong> that's one thread or task, and the others
-  continue.</li>
+<li><strong>With a scheduler,</strong> that's one thread or task, and the others continue.</li>
 <li><strong>Without one,</strong> your program only has a single thread of execution, which
   starts in <code>main()</code>. So everything sleeps except for interrupts.</li>
 </ul>
@@ -2234,7 +2289,7 @@ button in time:</p>
 <span class="p">}</span>
 </code></pre></div>
 <p>The processor sleeps until the button is pressed, or other threads run if you
-use an operating system. The code is the same either way.</p>
+use a scheduler. The code is the same either way.</p>
 <h3 id="why-its-written-this-way">Why it's written this way</h3>
 <ul>
 <li><strong>The <code>scope</code> comes before the interrupt is turned on.</strong> The
@@ -2332,7 +2387,7 @@ has the rules for drivers, including how to choose a time limit.</p>
   <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal30busy_wait_without_yielding_forER12steady_clock13time_duration"><code>hal::busy_wait_without_yielding_for()</code></a> for that.</li>
 </ul>
 <h2 id="write-your-own-waiter">🧩 Write your own waiter</h2>
-<p>If your platform or operating system has no waiter yet, write a class that
+<p>If your platform or scheduler has no waiter yet, write a class that
 implements <a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE"><code>hal::blocking_waiter</code></a>. It has six functions:
 sleep for a time, wait for a notification, start a time limit, wait for a
 notification until that limit, notify, and clear a leftover notification.

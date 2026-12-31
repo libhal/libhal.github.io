@@ -319,7 +319,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -977,6 +977,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2250,8 +2306,9 @@ measurement, waits for the TMP102 to finish it, and returns the temperature.</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">1</span><span class="n">s</span><span class="p">);</span>
 </code></pre></div>
 <p>What happens during the wait is up to the platform. In the application from
-Getting Started, the processor sleeps to save power. With an operating system
-such as FreeRTOS, other tasks can run. Your code is the same either way.</p>
+Getting Started, the processor sleeps to save power. If your program uses a
+scheduler, such as FreeRTOS, its other threads can run. Your code is the same
+either way.</p>
 <p>When you need to react right away instead of checking in a loop, use an
 interrupt interface, such as
 <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> for a pin or

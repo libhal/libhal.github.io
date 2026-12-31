@@ -317,7 +317,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -826,6 +826,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -3435,9 +3491,9 @@ the clock for 85 ms during a measurement, so its bus requires a slack of 86 ms:<
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">polled_i2c</span><span class="w"> </span><span class="nf">i2c</span><span class="p">(</span>
 <span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">i2c1</span><span class="p">,</span><span class="w"> </span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">slack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">86</span><span class="n">ms</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
-<p>With an operating system, a transaction can also be interrupted by another task.
-In this case, the slack should be longer than the maximum time that the other
-tasks can run.</p>
+<p>If your program uses a scheduler, such as FreeRTOS, another thread can also
+interrupt a transaction. In this case, the slack should be longer than the
+maximum time that the other threads can run.</p>
 <h2 id="locks-sharing-a-bus-between-threads">🧵 <strong>Locks:</strong> Sharing a bus between threads</h2>
 <p>If a single thread uses the bus, its drivers can share the bus directly. If two
 threads use the bus, one thread can start a transaction while the other thread's
@@ -3458,7 +3514,7 @@ constructor takes a function that creates the bus, and a lock:</p>
 <p>The bus is created inside of the <code>hal::thread_safe_i2c</code>, so no thread can access
 the bus directly without the lock.</p>
 <p><code>mutex</code> is a <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE"><code>hal::basic_lock</code></a>, which only allows one thread at a
-time to use the bus. The library for your operating system provides one. For
+time to use the bus. The library for your scheduler provides one. For
 FreeRTOS, use <a href="https://github.com/libhal/libhal-freertos/blob/main/v2/modules/mutex.cppm"><code>hal::freertos::mutex</code></a> from <code>libhal-freertos</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">mutex</span><span class="p">;</span>
 </code></pre></div>

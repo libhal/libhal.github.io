@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 160" role="img" aria-labelledby="arch-stack-title" class="arch-stack">
+  <title id="arch-stack-title">The stack in four steps. First, it contains the variables of main. Second, main calls run_kettle, so its variables are added below. Third, run_kettle calls read, so its variables are added below those. Fourth, read has returned, so its variables are gone.</title>
+  <style>
+    .arch-stack { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-stack .name { font-size: 14px; font-weight: bold; }
+    .arch-stack .middle { text-anchor: middle; }
+    .arch-stack .end { text-anchor: end; }
+    .arch-stack .on { fill: #fff; text-anchor: middle; }
+    .arch-stack .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-stack .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-stack .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-stack .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-stack .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-stack .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-stack .cpu { fill: #1565c0; }
+    .arch-stack .flash { fill: #2e7d32; }
+    .arch-stack .ram { fill: #7b1fa2; }
+    .arch-stack .peri { fill: #c2410c; }
+    .arch-stack .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="56" y="16">1</text>
+  <rect class="free" x="6" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="10" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="56.0" y="51.0">main()</text>
+  <text class="name middle" x="165" y="16">2</text>
+  <rect class="free" x="115" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="119" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="165.0" y="51.0">main()</text>
+  <rect class="ram" x="119" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="165.0" y="87.0">run_kettle()</text>
+  <text class="name middle" x="274" y="16">3</text>
+  <rect class="free" x="224" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="228" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="51.0">main()</text>
+  <rect class="ram" x="228" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="87.0">run_kettle()</text>
+  <rect class="ram" x="228" y="102" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="123.0">read()</text>
+  <text class="name middle" x="383" y="16">4</text>
+  <rect class="free" x="333" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="337" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="383.0" y="51.0">main()</text>
+  <rect class="ram" x="337" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="383.0" y="87.0">run_kettle()</text>
+</svg>

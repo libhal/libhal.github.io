@@ -317,7 +317,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../foundations/electrical_basics/" class="md-tabs__link">
+        <a href="../../foundations/embedded_systems/" class="md-tabs__link">
           
   
   
@@ -828,6 +828,62 @@ You're not viewing the latest version.
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2340,7 +2396,7 @@ reset, a short loss of power, or another chip on the same bus.</p>
 </code></pre></div>
 <p>Store a value only if the hardware can't give it back, or if working it out
 again costs too much. For example, the STM32F1 PWM driver stores its duty
-cycles. That takes 20 bytes of RAM, but it saves 120 bytes of flash memory and
+cycles. That takes 20 bytes of RAM, but it saves 120 bytes of ROM and
 keeps them exact when the frequency changes.</p>
 <h2 id="let-the-hardware-work">⚡ Let the hardware work</h2>
 <p><strong>Use what the hardware can do by itself, such as DMA and FIFOs, and don't copy

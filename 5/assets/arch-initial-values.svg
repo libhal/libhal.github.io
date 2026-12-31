@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 172" role="img" aria-labelledby="arch-initial-values-title" class="arch-initial-values">
+  <title id="arch-initial-values-title">Where the initial values of two variables come from. When the chip gets power, both variables in the RAM contain unpredictable values, which are drawn as static. For volume, the startup code copies the 5 from the ROM to the RAM. For presses, nothing is stored in the ROM, because the startup code sets it to 0. When main starts, volume is 5 and presses is 0.</title>
+  <style>
+    .arch-initial-values { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-initial-values .name { font-size: 14px; font-weight: bold; }
+    .arch-initial-values .middle { text-anchor: middle; }
+    .arch-initial-values .end { text-anchor: end; }
+    .arch-initial-values .on { fill: #fff; text-anchor: middle; }
+    .arch-initial-values .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-initial-values .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-initial-values .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-initial-values .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-initial-values .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-initial-values .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-initial-values .cpu { fill: #1565c0; }
+    .arch-initial-values .flash { fill: #2e7d32; }
+    .arch-initial-values .ram { fill: #7b1fa2; }
+    .arch-initial-values .peri { fill: #c2410c; }
+    .arch-initial-values .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="126" y="16">RAM at</text><text class="name middle" x="126" y="33">power-on</text>
+  <text class="name middle" x="242" y="33">ROM</text><text class="name middle" x="394" y="16">RAM when</text><text class="name middle" x="394" y="33">main() starts</text>
+  <text class="name" x="4" y="71">volume</text>
+  <rect x="86" y="46" width="80" height="40" fill="#00838f"/>
+  <path fill="#616161" d="M98 46h4v4h-4zM102 46h4v4h-4zM110 46h4v4h-4zM114 46h4v4h-4zM138 46h4v4h-4zM142 46h4v4h-4zM154 46h4v4h-4zM162 46h4v4h-4zM86 50h4v4h-4zM94 50h4v4h-4zM110 50h4v4h-4zM114 50h4v4h-4zM118 50h4v4h-4zM142 50h4v4h-4zM146 50h4v4h-4zM158 50h4v4h-4zM162 50h4v4h-4zM90 54h4v4h-4zM94 54h4v4h-4zM98 54h4v4h-4zM102 54h4v4h-4zM114 54h4v4h-4zM118 54h4v4h-4zM126 54h4v4h-4zM130 54h4v4h-4zM138 54h4v4h-4zM142 54h4v4h-4zM86 58h4v4h-4zM90 58h4v4h-4zM98 58h4v4h-4zM110 58h4v4h-4zM114 58h4v4h-4zM122 58h4v4h-4zM134 58h4v4h-4zM142 58h4v4h-4zM150 58h4v4h-4zM90 62h4v4h-4zM94 62h4v4h-4zM102 62h4v4h-4zM118 62h4v4h-4zM126 62h4v4h-4zM130 62h4v4h-4zM146 62h4v4h-4zM150 62h4v4h-4zM86 66h4v4h-4zM98 66h4v4h-4zM102 66h4v4h-4zM110 66h4v4h-4zM126 66h4v4h-4zM134 66h4v4h-4zM150 66h4v4h-4zM158 66h4v4h-4zM162 66h4v4h-4zM86 70h4v4h-4zM90 70h4v4h-4zM94 70h4v4h-4zM102 70h4v4h-4zM114 70h4v4h-4zM118 70h4v4h-4zM122 70h4v4h-4zM130 70h4v4h-4zM138 70h4v4h-4zM142 70h4v4h-4zM86 74h4v4h-4zM90 74h4v4h-4zM110 74h4v4h-4zM114 74h4v4h-4zM118 74h4v4h-4zM126 74h4v4h-4zM138 74h4v4h-4zM142 74h4v4h-4zM150 74h4v4h-4zM158 74h4v4h-4zM90 78h4v4h-4zM98 78h4v4h-4zM106 78h4v4h-4zM110 78h4v4h-4zM118 78h4v4h-4zM126 78h4v4h-4zM142 78h4v4h-4zM150 78h4v4h-4zM154 78h4v4h-4zM158 78h4v4h-4zM94 82h4v4h-4zM98 82h4v4h-4zM102 82h4v4h-4zM126 82h4v4h-4zM138 82h4v4h-4zM142 82h4v4h-4zM150 82h4v4h-4zM158 82h4v4h-4z"/>
+  <path fill="#e0e0e0" d="M86 46h4v4h-4zM106 46h4v4h-4zM134 46h4v4h-4zM86 54h4v4h-4zM94 58h4v4h-4zM102 58h4v4h-4zM106 58h4v4h-4zM126 58h4v4h-4zM138 58h4v4h-4zM122 62h4v4h-4zM118 66h4v4h-4zM138 66h4v4h-4zM114 78h4v4h-4zM134 78h4v4h-4zM86 82h4v4h-4zM114 82h4v4h-4zM118 82h4v4h-4zM162 82h4v4h-4z"/>
+  <path fill="#b2ebf2" d="M90 46h4v4h-4zM126 46h4v4h-4zM150 46h4v4h-4zM106 50h4v4h-4zM122 54h4v4h-4zM154 54h4v4h-4zM118 58h4v4h-4zM154 58h4v4h-4zM158 58h4v4h-4zM110 70h4v4h-4zM106 74h4v4h-4zM130 74h4v4h-4zM162 74h4v4h-4zM130 82h4v4h-4z"/>
+  <rect class="flash" x="206" y="46" width="72" height="40" rx="3"/>
+  <text class="big" x="242.0" y="71.0">5</text>
+  <text class="middle" x="317" y="59">Copy</text>
+  <path d="M283 68H342" fill="none" stroke="#2e7d32" stroke-width="2.5"/><path d="M350 68L341 62V74Z" fill="#2e7d32"/>
+  <rect class="vars" x="356" y="46" width="76" height="40" rx="3"/>
+  <text class="big" x="394.0" y="71.0">5</text>
+  <text class="name" x="4" y="129">presses</text>
+  <rect x="86" y="104" width="80" height="40" fill="#00838f"/>
+  <path fill="#616161" d="M86 104h4v4h-4zM90 104h4v4h-4zM94 104h4v4h-4zM106 104h4v4h-4zM110 104h4v4h-4zM114 104h4v4h-4zM118 104h4v4h-4zM122 104h4v4h-4zM130 104h4v4h-4zM134 104h4v4h-4zM138 104h4v4h-4zM142 104h4v4h-4zM146 104h4v4h-4zM162 104h4v4h-4zM94 108h4v4h-4zM98 108h4v4h-4zM102 108h4v4h-4zM122 108h4v4h-4zM130 108h4v4h-4zM134 108h4v4h-4zM138 108h4v4h-4zM142 108h4v4h-4zM150 108h4v4h-4zM158 108h4v4h-4zM90 112h4v4h-4zM94 112h4v4h-4zM98 112h4v4h-4zM110 112h4v4h-4zM114 112h4v4h-4zM130 112h4v4h-4zM158 112h4v4h-4zM94 116h4v4h-4zM102 116h4v4h-4zM110 116h4v4h-4zM114 116h4v4h-4zM130 116h4v4h-4zM134 116h4v4h-4zM146 116h4v4h-4zM154 116h4v4h-4zM86 120h4v4h-4zM94 120h4v4h-4zM114 120h4v4h-4zM122 120h4v4h-4zM138 120h4v4h-4zM142 120h4v4h-4zM150 120h4v4h-4zM154 120h4v4h-4zM158 120h4v4h-4zM162 120h4v4h-4zM90 124h4v4h-4zM94 124h4v4h-4zM118 124h4v4h-4zM130 124h4v4h-4zM138 124h4v4h-4zM146 124h4v4h-4zM94 128h4v4h-4zM98 128h4v4h-4zM110 128h4v4h-4zM114 128h4v4h-4zM122 128h4v4h-4zM126 128h4v4h-4zM142 128h4v4h-4zM158 128h4v4h-4zM162 128h4v4h-4zM110 132h4v4h-4zM118 132h4v4h-4zM138 132h4v4h-4zM154 132h4v4h-4zM158 132h4v4h-4zM90 136h4v4h-4zM94 136h4v4h-4zM98 136h4v4h-4zM122 136h4v4h-4zM126 136h4v4h-4zM130 136h4v4h-4zM142 136h4v4h-4zM150 136h4v4h-4zM154 136h4v4h-4zM114 140h4v4h-4zM118 140h4v4h-4zM122 140h4v4h-4zM130 140h4v4h-4zM134 140h4v4h-4zM158 140h4v4h-4z"/>
+  <path fill="#e0e0e0" d="M126 104h4v4h-4zM154 104h4v4h-4zM114 108h4v4h-4zM162 108h4v4h-4zM106 112h4v4h-4zM126 112h4v4h-4zM162 112h4v4h-4zM90 116h4v4h-4zM98 116h4v4h-4zM118 116h4v4h-4zM154 124h4v4h-4zM130 128h4v4h-4zM122 132h4v4h-4zM150 132h4v4h-4zM150 140h4v4h-4z"/>
+  <path fill="#b2ebf2" d="M122 112h4v4h-4zM138 112h4v4h-4zM146 112h4v4h-4zM126 116h4v4h-4zM134 124h4v4h-4zM102 128h4v4h-4zM118 128h4v4h-4zM86 132h4v4h-4zM146 132h4v4h-4zM162 132h4v4h-4zM86 136h4v4h-4zM102 136h4v4h-4zM106 136h4v4h-4zM138 136h4v4h-4z"/>
+  <rect class="free" x="206" y="104" width="72" height="40" rx="3"/>
+  <text class="middle" x="242.0" y="129.0">Nothing</text>
+  <text class="middle" x="317" y="117">Set to 0</text>
+  <path d="M283 126H342" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M350 126L341 120V132Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <rect class="vars" x="356" y="104" width="76" height="40" rx="3"/>
+  <text class="big" x="394.0" y="129.0">0</text>
+  <text class="middle" x="126" y="164">Unpredictable</text>
+</svg>

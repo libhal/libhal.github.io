@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 264" role="img" aria-labelledby="arch-overview-title" class="arch-overview">
+  <title id="arch-overview-title">The inside of a microcontroller. The processor, the ROM, the RAM and the peripherals are connected by a bus. The peripherals are GPIO, timers, ADC, UART, I2C and SPI, and they are connected to the pins of the chip.</title>
+  <style>
+    .arch-overview { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-overview .name { font-size: 14px; font-weight: bold; }
+    .arch-overview .middle { text-anchor: middle; }
+    .arch-overview .end { text-anchor: end; }
+    .arch-overview .on { fill: #fff; text-anchor: middle; }
+    .arch-overview .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-overview .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-overview .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-overview .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-overview .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-overview .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-overview .cpu { fill: #1565c0; }
+    .arch-overview .flash { fill: #2e7d32; }
+    .arch-overview .ram { fill: #7b1fa2; }
+    .arch-overview .peri { fill: #c2410c; }
+    .arch-overview .vars { fill: #00838f; }
+  </style>
+  <rect class="part" x="14" y="10" width="412" height="214" rx="10"/><text class="name" x="26" y="32">Microcontroller</text>
+  <rect class="cpu" x="30" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="89.0" y="74.0">Processor</text>
+  <rect class="flash" x="161" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="220.0" y="74.0">ROM</text>
+  <rect class="ram" x="292" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="351.0" y="74.0">RAM</text>
+  <path d="M89 94V116M220 94V116M351 94V116" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect x="30" y="114" width="380" height="20" rx="3" fill="var(--md-default-fg-color--light, #777)"/><text x="220" y="129" text-anchor="middle" fill="var(--md-default-bg-color, #fff)">Bus</text>
+  <path d="M58.0 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="30.0" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="58.0" y="174.0">GPIO</text>
+  <path class="part" d="M42.0 218V240"/>
+  <path class="part" d="M58.0 218V240"/>
+  <path class="part" d="M74.0 218V240"/>
+  <path d="M122.8 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="94.8" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="122.8" y="174.0">Timers</text>
+  <path class="part" d="M106.8 218V240"/>
+  <path class="part" d="M122.8 218V240"/>
+  <path class="part" d="M138.8 218V240"/>
+  <path d="M187.6 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="159.6" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="187.6" y="174.0">ADC</text>
+  <path class="part" d="M171.6 218V240"/>
+  <path class="part" d="M187.6 218V240"/>
+  <path class="part" d="M203.6 218V240"/>
+  <path d="M252.4 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="224.4" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="252.4" y="174.0">UART</text>
+  <path class="part" d="M236.4 218V240"/>
+  <path class="part" d="M252.4 218V240"/>
+  <path class="part" d="M268.4 218V240"/>
+  <path d="M317.2 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="289.2" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="317.2" y="174.0">I2C</text>
+  <path class="part" d="M301.2 218V240"/>
+  <path class="part" d="M317.2 218V240"/>
+  <path class="part" d="M333.2 218V240"/>
+  <path d="M382.0 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="354.0" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="382.0" y="174.0">SPI</text>
+  <path class="part" d="M366.0 218V240"/>
+  <path class="part" d="M382.0 218V240"/>
+  <path class="part" d="M398.0 218V240"/>
+  <text class="name middle" x="220" y="209">Peripherals</text><text class="middle" x="220" y="256">Pins</text>
+</svg>

@@ -1,0 +1,3008 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../embedded_systems/">
+      
+      
+        <link rel="next" href="../electrical_basics/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Microcontroller Architecture - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#microcontroller-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Microcontroller Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guide/fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../embedded_systems/" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/gpio/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#block-diagram-whats-inside-the-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧩 Block Diagram: What's inside the chip
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧩 Block Diagram: What&#39;s inside the chip">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-and-chip-made-by-different-companies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core and Chip: Made by different companies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instructions-how-the-processor-runs-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚙️ Instructions: How the processor runs code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="⚙️ Instructions: How the processor runs code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#32-bit-the-size-of-a-register" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        32-bit: The size of a register
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-rom-and-ram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗃️ Memory: ROM and RAM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🗃️ Memory: ROM and RAM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#initial-values-why-some-variables-also-need-rom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initial Values: Why some variables also need ROM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#program-size-how-much-memory-your-program-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Program Size: How much memory your program needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stack-memory-for-function-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stack: Memory for function calls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#heap-memory-thats-requested-at-run-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Heap: Memory that's requested at run time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#addresses-how-the-processor-controls-peripherals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗺️ Addresses: How the processor controls peripherals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clock-the-speed-of-the-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🕰️ Clock: The speed of the chip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interrupts-responding-to-an-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔔 Interrupts: Responding to an event
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#startup-what-happens-before-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚀 Startup: What happens before main()
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Troubleshooting: When something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="microcontroller-architecture">Microcontroller Architecture</h1>
+<p>This page explains what's inside a microcontroller, and how it runs your
+program. The other pages use many of the terms from this page, such as ROM,
+stack, register and interrupt.</p>
+<p>If you're new to microcontrollers, read <a href="../embedded_systems/">What are Embedded
+Systems?</a> first.</p>
+<h2 id="block-diagram-whats-inside-the-chip">🧩 <strong>Block Diagram:</strong> What's inside the chip</h2>
+<p>A typical microcontroller contains the following parts:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 264" role="img" aria-labelledby="arch-overview-title" class="arch-overview">
+  <title id="arch-overview-title">The inside of a microcontroller. The processor, the ROM, the RAM and the peripherals are connected by a bus. The peripherals are GPIO, timers, ADC, UART, I2C and SPI, and they are connected to the pins of the chip.</title>
+  <style>
+    .arch-overview { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-overview .name { font-size: 14px; font-weight: bold; }
+    .arch-overview .middle { text-anchor: middle; }
+    .arch-overview .end { text-anchor: end; }
+    .arch-overview .on { fill: #fff; text-anchor: middle; }
+    .arch-overview .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-overview .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-overview .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-overview .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-overview .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-overview .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-overview .cpu { fill: #1565c0; }
+    .arch-overview .flash { fill: #2e7d32; }
+    .arch-overview .ram { fill: #7b1fa2; }
+    .arch-overview .peri { fill: #c2410c; }
+    .arch-overview .vars { fill: #00838f; }
+  </style>
+  <rect class="part" x="14" y="10" width="412" height="214" rx="10"/><text class="name" x="26" y="32">Microcontroller</text>
+  <rect class="cpu" x="30" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="89.0" y="74.0">Processor</text>
+  <rect class="flash" x="161" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="220.0" y="74.0">ROM</text>
+  <rect class="ram" x="292" y="44" width="118" height="50" rx="3"/>
+  <text class="big" x="351.0" y="74.0">RAM</text>
+  <path d="M89 94V116M220 94V116M351 94V116" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect x="30" y="114" width="380" height="20" rx="3" fill="var(--md-default-fg-color--light, #777)"/><text x="220" y="129" text-anchor="middle" fill="var(--md-default-bg-color, #fff)">Bus</text>
+  <path d="M58.0 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="30.0" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="58.0" y="174.0">GPIO</text>
+  <path class="part" d="M42.0 218V240"/>
+  <path class="part" d="M58.0 218V240"/>
+  <path class="part" d="M74.0 218V240"/>
+  <path d="M122.8 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="94.8" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="122.8" y="174.0">Timers</text>
+  <path class="part" d="M106.8 218V240"/>
+  <path class="part" d="M122.8 218V240"/>
+  <path class="part" d="M138.8 218V240"/>
+  <path d="M187.6 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="159.6" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="187.6" y="174.0">ADC</text>
+  <path class="part" d="M171.6 218V240"/>
+  <path class="part" d="M187.6 218V240"/>
+  <path class="part" d="M203.6 218V240"/>
+  <path d="M252.4 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="224.4" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="252.4" y="174.0">UART</text>
+  <path class="part" d="M236.4 218V240"/>
+  <path class="part" d="M252.4 218V240"/>
+  <path class="part" d="M268.4 218V240"/>
+  <path d="M317.2 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="289.2" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="317.2" y="174.0">I2C</text>
+  <path class="part" d="M301.2 218V240"/>
+  <path class="part" d="M317.2 218V240"/>
+  <path class="part" d="M333.2 218V240"/>
+  <path d="M382.0 134V152" stroke="var(--md-default-fg-color--light, #777)" stroke-width="5"/>
+  <rect class="peri" x="354.0" y="150" width="56" height="38" rx="3"/>
+  <text class="on" x="382.0" y="174.0">SPI</text>
+  <path class="part" d="M366.0 218V240"/>
+  <path class="part" d="M382.0 218V240"/>
+  <path class="part" d="M398.0 218V240"/>
+  <text class="name middle" x="220" y="209">Peripherals</text><text class="middle" x="220" y="256">Pins</text>
+</svg>
+
+</figure>
+
+<ul>
+<li><strong>The processor</strong> runs the instructions of your program. It's also called the
+  <strong>CPU</strong>, or the <strong>core</strong>.</li>
+<li><strong>The ROM</strong> stores your program, and keeps it without power. ROM stands for
+  <strong>read-only memory</strong>, because your program usually only reads it. In most
+  microcontrollers, the ROM is <strong>flash memory</strong>, which your computer can erase
+  and write again.</li>
+<li><strong>The RAM</strong> stores the variables of your program, and loses them without
+  power.</li>
+<li><strong>The peripherals</strong> are circuits that each do one job, such as measuring a
+  voltage or sending data. They work at the same time as the processor, so your
+  program can do something else in the meantime. Many of them use the pins of
+  the chip.</li>
+<li><strong>The bus</strong> connects all of these parts. The processor uses it to read and
+  write the memory, and to control the peripherals.</li>
+</ul>
+<h3 id="core-and-chip-made-by-different-companies"><strong>Core and Chip:</strong> Made by different companies</h3>
+<p>Most companies that make microcontrollers don't design the processor themselves.
+For example, an STM32F103 is made by STMicroelectronics, and its processor is a
+Cortex-M3, which was designed by Arm. Chips of many other companies contain the
+same processor, but their peripherals are different.</p>
+<p>This is why the code for a chip is split into two parts. In libhal-arm-mcu,
+<code>hal::cortex_m</code> contains the drivers for the processor, and <code>hal::stm32f1</code>
+contains the drivers for the peripherals of these chips.</p>
+<h2 id="instructions-how-the-processor-runs-code">⚙️ <strong>Instructions:</strong> How the processor runs code</h2>
+<p>The compiler translates each line of your code to <strong>instructions</strong>. An
+instruction is a single, small operation, such as adding two numbers.</p>
+<p>A processor can only calculate with numbers that are in its <strong>registers</strong>. These
+are a few very fast memory cells inside the processor. For example, a Cortex-M3
+has 16 of them. This line increases a variable by one:</p>
+<div class="highlight"><pre><span></span><code><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<p>The variable is in the RAM, so this takes three instructions:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 184" role="img" aria-labelledby="arch-instructions-title" class="arch-instructions">
+  <title id="arch-instructions-title">Adding one to a variable in three steps. First, the processor loads the value 5 from the RAM into a register. Second, it adds 1 to the register, which is now 6, while the RAM still contains 5. Third, it stores the 6 in the RAM.</title>
+  <style>
+    .arch-instructions { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-instructions .name { font-size: 14px; font-weight: bold; }
+    .arch-instructions .middle { text-anchor: middle; }
+    .arch-instructions .end { text-anchor: end; }
+    .arch-instructions .on { fill: #fff; text-anchor: middle; }
+    .arch-instructions .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-instructions .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-instructions .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-instructions .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-instructions .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-instructions .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-instructions .cpu { fill: #1565c0; }
+    .arch-instructions .flash { fill: #2e7d32; }
+    .arch-instructions .ram { fill: #7b1fa2; }
+    .arch-instructions .peri { fill: #c2410c; }
+    .arch-instructions .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="225" y="18">Processor register</text><text class="name middle" x="385" y="18">count in RAM</text>
+  <text class="name" x="6" y="56">1. Load</text>
+  <rect class="cpu" x="170" y="32" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="56.0">5</text>
+  <rect class="ram" x="350" y="32" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="56.0">5</text>
+  <path d="M347 51H292" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M284 51L293 45V57Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="name" x="6" y="110">2. Add</text>
+  <rect class="cpu" x="170" y="86" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="110.0">5 + 1 = 6</text>
+  <rect class="ram" x="350" y="86" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="110.0">5</text>
+  <text class="name" x="6" y="164">3. Store</text>
+  <rect class="cpu" x="170" y="140" width="110" height="38" rx="3"/>
+  <text class="big" x="225.0" y="164.0">6</text>
+  <rect class="ram" x="350" y="140" width="70" height="38" rx="3"/>
+  <text class="big" x="385.0" y="164.0">6</text>
+  <path d="M283 159H338" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M346 159L337 153V165Z" fill="var(--md-default-fg-color--light, #777)"/>
+</svg>
+
+</figure>
+
+<p>One of the registers is the <strong>program counter</strong>. It contains the address of the
+next instruction. The processor normally runs the instructions in order. An
+<code>if</code>, a loop or a function call can change the program counter, so that the
+processor jumps to a different instruction.</p>
+<p>Peripherals also have registers, but these are different. They control what the
+peripheral does, and <a href="../bitmasking/">Bit Masking</a> explains how to use them.</p>
+<h3 id="32-bit-the-size-of-a-register"><strong>32-bit:</strong> The size of a register</h3>
+<p>A Cortex-M3 is a <strong>32-bit</strong> processor, because each of its registers contains 32
+bits. This is why the type of a number affects the speed of your program:</p>
+<ul>
+<li><strong><code>hal::u32</code> and smaller types</strong> fit in one register, so the processor can add
+  two of them with one instruction.</li>
+<li><strong><code>hal::u64</code></strong> needs two registers. An addition takes two instructions, and a
+  division takes many more.</li>
+<li><strong><code>float</code></strong> needs a <strong>floating-point unit</strong> (FPU), which is a part of the
+  processor that calculates with fractions. A Cortex-M3 doesn't have one, so
+  each calculation calls a function that needs many instructions. Many larger
+  processors, such as most chips with a Cortex-M4, have an FPU.</li>
+</ul>
+<p>libhal's drivers use whole numbers for this reason. See
+<a href="../../user_guide/fundamentals/#units">Units</a>.</p>
+<h2 id="memory-rom-and-ram">🗃️ <strong>Memory:</strong> ROM and RAM</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ROM</th>
+<th>RAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contains</td>
+<td>Instructions and constants</td>
+<td>Variables</td>
+</tr>
+<tr>
+<td>Without power</td>
+<td>Keeps its contents</td>
+<td>Loses its contents</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>Slow, and a whole block has to be erased first</td>
+<td>As fast as reading</td>
+</tr>
+<tr>
+<td>Size in an STM32F103C8</td>
+<td>64 KB</td>
+<td>20 KB</td>
+</tr>
+</tbody>
+</table>
+<p>This is how a program uses them:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 296" role="img" aria-labelledby="arch-memory-title" class="arch-memory">
+  <title id="arch-memory-title">How a program uses the memory. The ROM contains the instructions, the constants and the initial values of variables, and the rest is unused. The RAM contains the global and static variables at one end and the stack at the other end. The stack grows towards the variables. The heap, if it is used, grows from the variables towards the stack. The initial values are copied from the ROM to the variables at startup.</title>
+  <style>
+    .arch-memory { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-memory .name { font-size: 14px; font-weight: bold; }
+    .arch-memory .middle { text-anchor: middle; }
+    .arch-memory .end { text-anchor: end; }
+    .arch-memory .on { fill: #fff; text-anchor: middle; }
+    .arch-memory .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-memory .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-memory .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-memory .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-memory .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-memory .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-memory .cpu { fill: #1565c0; }
+    .arch-memory .flash { fill: #2e7d32; }
+    .arch-memory .ram { fill: #7b1fa2; }
+    .arch-memory .peri { fill: #c2410c; }
+    .arch-memory .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="112" y="18">ROM</text><text class="name middle" x="328" y="18">RAM</text>
+  <rect class="free" x="38" y="30" width="148" height="82" rx="3"/>
+  <text class="middle" x="112.0" y="76.0">Unused</text>
+  <rect class="flash" x="38" y="116" width="148" height="30" rx="3"/>
+  <text class="on" x="112.0" y="136.0">Initial values</text>
+  <rect class="flash" x="38" y="150" width="148" height="38" rx="3"/>
+  <text class="on" x="112.0" y="174.0">Constants</text>
+  <rect class="flash" x="38" y="192" width="148" height="72" rx="3"/>
+  <text class="on" x="112.0" y="233.0">Instructions</text>
+  <rect class="ram" x="254" y="30" width="148" height="44" rx="3"/>
+  <text class="on" x="328.0" y="57.0">Stack</text>
+  <rect class="free" x="254" y="78" width="148" height="108" rx="3"/>
+  <rect class="vars" x="254" y="190" width="148" height="74" rx="3"/>
+  <text class="on" x="328.0" y="224.0">Global and static</text>
+  <text class="on" x="328.0" y="240.0">variables</text>
+  <path d="M328 80V98" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M328 106L322 97H334Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="328" y="124">Unused</text>
+  <text class="middle" x="328" y="162">Heap, if it's used</text>
+  <path d="M328 184V176" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M328 168L322 177H334Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <path d="M188 131H220V227H244" fill="none" stroke="#2e7d32" stroke-width="2.5"/><path d="M252 227L243 221V233Z" fill="#2e7d32"/>
+  <text class="middle" x="220" y="286">The initial values are copied to the RAM at startup</text>
+</svg>
+
+</figure>
+
+<p>Where a variable is stored depends on how you declare it:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// A constant, in the ROM</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">u16</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">melody</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">262</span><span class="p">,</span><span class="w"> </span><span class="mi">330</span><span class="p">,</span><span class="w"> </span><span class="mi">392</span><span class="p">,</span><span class="w"> </span><span class="mi">523</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// In the RAM. The ROM also contains the 5</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+
+<span class="c1">// In the RAM. Set to 0 at startup</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">play</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// On the stack, or in a register</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A microcontroller usually has less RAM than ROM, so declare large tables as
+<code>static constexpr</code>. They then stay in the ROM and don't use any RAM.</p>
+<h3 id="initial-values-why-some-variables-also-need-rom"><strong>Initial Values:</strong> Why some variables also need ROM</h3>
+<p>The RAM loses its contents without power, so it contains unpredictable values
+when the microcontroller starts. This means that the 5 for <code>volume</code> has to be
+stored in the ROM, which keeps it without power. The variable itself has to be
+in the RAM, because your program can change it.</p>
+<p>A short piece of code, which is called the <strong>startup code</strong>, gives each variable
+its initial value before <code>main()</code> starts:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 172" role="img" aria-labelledby="arch-initial-values-title" class="arch-initial-values">
+  <title id="arch-initial-values-title">Where the initial values of two variables come from. When the chip gets power, both variables in the RAM contain unpredictable values, which are drawn as static. For volume, the startup code copies the 5 from the ROM to the RAM. For presses, nothing is stored in the ROM, because the startup code sets it to 0. When main starts, volume is 5 and presses is 0.</title>
+  <style>
+    .arch-initial-values { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-initial-values .name { font-size: 14px; font-weight: bold; }
+    .arch-initial-values .middle { text-anchor: middle; }
+    .arch-initial-values .end { text-anchor: end; }
+    .arch-initial-values .on { fill: #fff; text-anchor: middle; }
+    .arch-initial-values .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-initial-values .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-initial-values .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-initial-values .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-initial-values .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-initial-values .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-initial-values .cpu { fill: #1565c0; }
+    .arch-initial-values .flash { fill: #2e7d32; }
+    .arch-initial-values .ram { fill: #7b1fa2; }
+    .arch-initial-values .peri { fill: #c2410c; }
+    .arch-initial-values .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="126" y="16">RAM at</text><text class="name middle" x="126" y="33">power-on</text>
+  <text class="name middle" x="242" y="33">ROM</text><text class="name middle" x="394" y="16">RAM when</text><text class="name middle" x="394" y="33">main() starts</text>
+  <text class="name" x="4" y="71">volume</text>
+  <rect x="86" y="46" width="80" height="40" fill="#00838f"/>
+  <path fill="#616161" d="M98 46h4v4h-4zM102 46h4v4h-4zM110 46h4v4h-4zM114 46h4v4h-4zM138 46h4v4h-4zM142 46h4v4h-4zM154 46h4v4h-4zM162 46h4v4h-4zM86 50h4v4h-4zM94 50h4v4h-4zM110 50h4v4h-4zM114 50h4v4h-4zM118 50h4v4h-4zM142 50h4v4h-4zM146 50h4v4h-4zM158 50h4v4h-4zM162 50h4v4h-4zM90 54h4v4h-4zM94 54h4v4h-4zM98 54h4v4h-4zM102 54h4v4h-4zM114 54h4v4h-4zM118 54h4v4h-4zM126 54h4v4h-4zM130 54h4v4h-4zM138 54h4v4h-4zM142 54h4v4h-4zM86 58h4v4h-4zM90 58h4v4h-4zM98 58h4v4h-4zM110 58h4v4h-4zM114 58h4v4h-4zM122 58h4v4h-4zM134 58h4v4h-4zM142 58h4v4h-4zM150 58h4v4h-4zM90 62h4v4h-4zM94 62h4v4h-4zM102 62h4v4h-4zM118 62h4v4h-4zM126 62h4v4h-4zM130 62h4v4h-4zM146 62h4v4h-4zM150 62h4v4h-4zM86 66h4v4h-4zM98 66h4v4h-4zM102 66h4v4h-4zM110 66h4v4h-4zM126 66h4v4h-4zM134 66h4v4h-4zM150 66h4v4h-4zM158 66h4v4h-4zM162 66h4v4h-4zM86 70h4v4h-4zM90 70h4v4h-4zM94 70h4v4h-4zM102 70h4v4h-4zM114 70h4v4h-4zM118 70h4v4h-4zM122 70h4v4h-4zM130 70h4v4h-4zM138 70h4v4h-4zM142 70h4v4h-4zM86 74h4v4h-4zM90 74h4v4h-4zM110 74h4v4h-4zM114 74h4v4h-4zM118 74h4v4h-4zM126 74h4v4h-4zM138 74h4v4h-4zM142 74h4v4h-4zM150 74h4v4h-4zM158 74h4v4h-4zM90 78h4v4h-4zM98 78h4v4h-4zM106 78h4v4h-4zM110 78h4v4h-4zM118 78h4v4h-4zM126 78h4v4h-4zM142 78h4v4h-4zM150 78h4v4h-4zM154 78h4v4h-4zM158 78h4v4h-4zM94 82h4v4h-4zM98 82h4v4h-4zM102 82h4v4h-4zM126 82h4v4h-4zM138 82h4v4h-4zM142 82h4v4h-4zM150 82h4v4h-4zM158 82h4v4h-4z"/>
+  <path fill="#e0e0e0" d="M86 46h4v4h-4zM106 46h4v4h-4zM134 46h4v4h-4zM86 54h4v4h-4zM94 58h4v4h-4zM102 58h4v4h-4zM106 58h4v4h-4zM126 58h4v4h-4zM138 58h4v4h-4zM122 62h4v4h-4zM118 66h4v4h-4zM138 66h4v4h-4zM114 78h4v4h-4zM134 78h4v4h-4zM86 82h4v4h-4zM114 82h4v4h-4zM118 82h4v4h-4zM162 82h4v4h-4z"/>
+  <path fill="#b2ebf2" d="M90 46h4v4h-4zM126 46h4v4h-4zM150 46h4v4h-4zM106 50h4v4h-4zM122 54h4v4h-4zM154 54h4v4h-4zM118 58h4v4h-4zM154 58h4v4h-4zM158 58h4v4h-4zM110 70h4v4h-4zM106 74h4v4h-4zM130 74h4v4h-4zM162 74h4v4h-4zM130 82h4v4h-4z"/>
+  <rect class="flash" x="206" y="46" width="72" height="40" rx="3"/>
+  <text class="big" x="242.0" y="71.0">5</text>
+  <text class="middle" x="317" y="59">Copy</text>
+  <path d="M283 68H342" fill="none" stroke="#2e7d32" stroke-width="2.5"/><path d="M350 68L341 62V74Z" fill="#2e7d32"/>
+  <rect class="vars" x="356" y="46" width="76" height="40" rx="3"/>
+  <text class="big" x="394.0" y="71.0">5</text>
+  <text class="name" x="4" y="129">presses</text>
+  <rect x="86" y="104" width="80" height="40" fill="#00838f"/>
+  <path fill="#616161" d="M86 104h4v4h-4zM90 104h4v4h-4zM94 104h4v4h-4zM106 104h4v4h-4zM110 104h4v4h-4zM114 104h4v4h-4zM118 104h4v4h-4zM122 104h4v4h-4zM130 104h4v4h-4zM134 104h4v4h-4zM138 104h4v4h-4zM142 104h4v4h-4zM146 104h4v4h-4zM162 104h4v4h-4zM94 108h4v4h-4zM98 108h4v4h-4zM102 108h4v4h-4zM122 108h4v4h-4zM130 108h4v4h-4zM134 108h4v4h-4zM138 108h4v4h-4zM142 108h4v4h-4zM150 108h4v4h-4zM158 108h4v4h-4zM90 112h4v4h-4zM94 112h4v4h-4zM98 112h4v4h-4zM110 112h4v4h-4zM114 112h4v4h-4zM130 112h4v4h-4zM158 112h4v4h-4zM94 116h4v4h-4zM102 116h4v4h-4zM110 116h4v4h-4zM114 116h4v4h-4zM130 116h4v4h-4zM134 116h4v4h-4zM146 116h4v4h-4zM154 116h4v4h-4zM86 120h4v4h-4zM94 120h4v4h-4zM114 120h4v4h-4zM122 120h4v4h-4zM138 120h4v4h-4zM142 120h4v4h-4zM150 120h4v4h-4zM154 120h4v4h-4zM158 120h4v4h-4zM162 120h4v4h-4zM90 124h4v4h-4zM94 124h4v4h-4zM118 124h4v4h-4zM130 124h4v4h-4zM138 124h4v4h-4zM146 124h4v4h-4zM94 128h4v4h-4zM98 128h4v4h-4zM110 128h4v4h-4zM114 128h4v4h-4zM122 128h4v4h-4zM126 128h4v4h-4zM142 128h4v4h-4zM158 128h4v4h-4zM162 128h4v4h-4zM110 132h4v4h-4zM118 132h4v4h-4zM138 132h4v4h-4zM154 132h4v4h-4zM158 132h4v4h-4zM90 136h4v4h-4zM94 136h4v4h-4zM98 136h4v4h-4zM122 136h4v4h-4zM126 136h4v4h-4zM130 136h4v4h-4zM142 136h4v4h-4zM150 136h4v4h-4zM154 136h4v4h-4zM114 140h4v4h-4zM118 140h4v4h-4zM122 140h4v4h-4zM130 140h4v4h-4zM134 140h4v4h-4zM158 140h4v4h-4z"/>
+  <path fill="#e0e0e0" d="M126 104h4v4h-4zM154 104h4v4h-4zM114 108h4v4h-4zM162 108h4v4h-4zM106 112h4v4h-4zM126 112h4v4h-4zM162 112h4v4h-4zM90 116h4v4h-4zM98 116h4v4h-4zM118 116h4v4h-4zM154 124h4v4h-4zM130 128h4v4h-4zM122 132h4v4h-4zM150 132h4v4h-4zM150 140h4v4h-4z"/>
+  <path fill="#b2ebf2" d="M122 112h4v4h-4zM138 112h4v4h-4zM146 112h4v4h-4zM126 116h4v4h-4zM134 124h4v4h-4zM102 128h4v4h-4zM118 128h4v4h-4zM86 132h4v4h-4zM146 132h4v4h-4zM162 132h4v4h-4zM86 136h4v4h-4zM102 136h4v4h-4zM106 136h4v4h-4zM138 136h4v4h-4z"/>
+  <rect class="free" x="206" y="104" width="72" height="40" rx="3"/>
+  <text class="middle" x="242.0" y="129.0">Nothing</text>
+  <text class="middle" x="317" y="117">Set to 0</text>
+  <path d="M283 126H342" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M350 126L341 120V132Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <rect class="vars" x="356" y="104" width="76" height="40" rx="3"/>
+  <text class="big" x="394.0" y="129.0">0</text>
+  <text class="middle" x="126" y="164">Unpredictable</text>
+</svg>
+
+</figure>
+
+<p>A variable that starts at 0 doesn't need any ROM, because the startup code can
+set it to 0 without a stored value. <a href="#startup-what-happens-before-main">Startup</a>
+lists everything that happens before <code>main()</code>.</p>
+<p>This is how much memory the variables from the example need:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>ROM</th>
+<th>RAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>melody</code>, a constant</td>
+<td>8 bytes</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>volume</code>, which starts at 5</td>
+<td>4 bytes</td>
+<td>4 bytes</td>
+</tr>
+<tr>
+<td><code>presses</code>, which starts at 0</td>
+<td>None</td>
+<td>4 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>The difference is important for large arrays. If a single element has an initial
+value other than 0, the whole array is stored in the ROM too:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 1,000 bytes of RAM</span>
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="o">&gt;</span><span class="w"> </span><span class="n">received</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+
+<span class="c1">// 1,000 bytes of RAM and 1,000 bytes of ROM</span>
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="o">&gt;</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x7E</span><span class="w"> </span><span class="p">};</span>
+</code></pre></div>
+<p>To save this ROM, let the array start at 0, and write the element at the start
+of your program.</p>
+<h3 id="program-size-how-much-memory-your-program-needs"><strong>Program Size:</strong> How much memory your program needs</h3>
+<p>The build prints how much memory your program needs. For example, this is the
+application from <a href="../../getting_started/">Getting Started</a>:</p>
+<div class="highlight"><pre><span></span><code>   text    data     bss     dec     hex filename
+  18744      24    2692   21460    53d4 .../MinSizeRel/blink_led
+</code></pre></div>
+<ul>
+<li><strong><code>text</code></strong> is the size of the instructions and constants.</li>
+<li><strong><code>data</code></strong> is the size of the variables with an initial value other than 0.
+  They need this much ROM and this much RAM.</li>
+<li><strong><code>bss</code></strong> is the size of the variables that start at 0. Here, it also includes
+  1,024 bytes that are reserved for the stack.</li>
+</ul>
+<p>The ROM contains <code>text</code> and <code>data</code>, which is 18,768 bytes. The RAM contains
+<code>data</code> and <code>bss</code>, which is 2,716 bytes.</p>
+<h3 id="stack-memory-for-function-calls"><strong>Stack:</strong> Memory for function calls</h3>
+<p>The <strong>stack</strong> contains the local variables of each function that's currently
+running, and the address where the program continues after the function returns.
+For example, this is the stack while the <a href="../embedded_systems/#main-loop-a-program-that-never-ends">program of the
+kettle</a> reads its
+sensor:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 160" role="img" aria-labelledby="arch-stack-title" class="arch-stack">
+  <title id="arch-stack-title">The stack in four steps. First, it contains the variables of main. Second, main calls run_kettle, so its variables are added below. Third, run_kettle calls read, so its variables are added below those. Fourth, read has returned, so its variables are gone.</title>
+  <style>
+    .arch-stack { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-stack .name { font-size: 14px; font-weight: bold; }
+    .arch-stack .middle { text-anchor: middle; }
+    .arch-stack .end { text-anchor: end; }
+    .arch-stack .on { fill: #fff; text-anchor: middle; }
+    .arch-stack .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-stack .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-stack .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-stack .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-stack .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-stack .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-stack .cpu { fill: #1565c0; }
+    .arch-stack .flash { fill: #2e7d32; }
+    .arch-stack .ram { fill: #7b1fa2; }
+    .arch-stack .peri { fill: #c2410c; }
+    .arch-stack .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="56" y="16">1</text>
+  <rect class="free" x="6" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="10" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="56.0" y="51.0">main()</text>
+  <text class="name middle" x="165" y="16">2</text>
+  <rect class="free" x="115" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="119" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="165.0" y="51.0">main()</text>
+  <rect class="ram" x="119" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="165.0" y="87.0">run_kettle()</text>
+  <text class="name middle" x="274" y="16">3</text>
+  <rect class="free" x="224" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="228" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="51.0">main()</text>
+  <rect class="ram" x="228" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="87.0">run_kettle()</text>
+  <rect class="ram" x="228" y="102" width="92" height="32" rx="3"/>
+  <text class="on" x="274.0" y="123.0">read()</text>
+  <text class="name middle" x="383" y="16">4</text>
+  <rect class="free" x="333" y="26" width="100" height="126" rx="3"/>
+  <rect class="ram" x="337" y="30" width="92" height="32" rx="3"/>
+  <text class="on" x="383.0" y="51.0">main()</text>
+  <rect class="ram" x="337" y="66" width="92" height="32" rx="3"/>
+  <text class="on" x="383.0" y="87.0">run_kettle()</text>
+</svg>
+
+</figure>
+
+<ol>
+<li>The program starts in <code>main()</code>.</li>
+<li><code>main()</code> calls <code>run_kettle()</code>, so its variables are added to the stack.</li>
+<li><code>run_kettle()</code> calls <code>read()</code>, so the stack grows again.</li>
+<li><code>read()</code> returns, and its variables are removed. The next function that's
+   called uses the same memory again.</li>
+</ol>
+<p>If the stack grows too much, it reaches the global and static variables at the
+other end of the RAM, and overwrites them. This is called a <strong>stack overflow</strong>:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 276" role="img" aria-labelledby="arch-overflow-title" class="arch-overflow">
+  <title id="arch-overflow-title">The RAM of two programs. In the first one, there is unused memory between the stack and the global and static variables. In the second one, the stack has grown past the unused memory and into the variables. Where they overlap, the colors of the stack and the variables are mixed like static, because the stack has corrupted these variables.</title>
+  <style>
+    .arch-overflow { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-overflow .name { font-size: 14px; font-weight: bold; }
+    .arch-overflow .middle { text-anchor: middle; }
+    .arch-overflow .end { text-anchor: end; }
+    .arch-overflow .on { fill: #fff; text-anchor: middle; }
+    .arch-overflow .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-overflow .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-overflow .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-overflow .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-overflow .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-overflow .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-overflow .cpu { fill: #1565c0; }
+    .arch-overflow .flash { fill: #2e7d32; }
+    .arch-overflow .ram { fill: #7b1fa2; }
+    .arch-overflow .peri { fill: #c2410c; }
+    .arch-overflow .vars { fill: #00838f; }
+  </style>
+  <text class="name middle" x="90" y="18">Enough RAM</text><text class="name middle" x="256" y="18">Stack overflow</text>
+  <rect class="ram" x="20" y="30" width="140" height="48" rx="3"/>
+  <text class="on" x="90.0" y="59.0">Stack</text>
+  <rect class="free" x="20" y="82" width="140" height="78" rx="3"/>
+  <path d="M90 85V101" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M90 109L84 100H96Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="90" y="138">Unused</text>
+  <rect class="vars" x="20" y="164" width="140" height="104" rx="3"/>
+  <text class="on" x="90.0" y="213.0">Global and static</text>
+  <text class="on" x="90.0" y="229.0">variables</text>
+  <path class="ram" d="M186 164V33a3 3 0 0 1 3 -3H323a3 3 0 0 1 3 3V164Z"/><text class="on" x="256" y="59">Stack</text>
+  <path d="M256 72V146" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M256 154L250 145H262Z" fill="#fff"/>
+  <rect x="186" y="164" width="140" height="56" fill="#00838f"/>
+  <path fill="#7b1fa2" d="M194 164h4v4h-4zM198 164h4v4h-4zM202 164h4v4h-4zM210 164h4v4h-4zM214 164h4v4h-4zM218 164h4v4h-4zM222 164h4v4h-4zM238 164h4v4h-4zM242 164h4v4h-4zM246 164h4v4h-4zM254 164h4v4h-4zM258 164h4v4h-4zM262 164h4v4h-4zM266 164h4v4h-4zM270 164h4v4h-4zM274 164h4v4h-4zM278 164h4v4h-4zM282 164h4v4h-4zM290 164h4v4h-4zM294 164h4v4h-4zM298 164h4v4h-4zM302 164h4v4h-4zM310 164h4v4h-4zM314 164h4v4h-4zM318 164h4v4h-4zM322 164h4v4h-4zM186 168h4v4h-4zM190 168h4v4h-4zM198 168h4v4h-4zM202 168h4v4h-4zM210 168h4v4h-4zM214 168h4v4h-4zM218 168h4v4h-4zM222 168h4v4h-4zM226 168h4v4h-4zM234 168h4v4h-4zM238 168h4v4h-4zM246 168h4v4h-4zM250 168h4v4h-4zM254 168h4v4h-4zM258 168h4v4h-4zM262 168h4v4h-4zM270 168h4v4h-4zM286 168h4v4h-4zM290 168h4v4h-4zM298 168h4v4h-4zM310 168h4v4h-4zM314 168h4v4h-4zM322 168h4v4h-4zM194 172h4v4h-4zM202 172h4v4h-4zM210 172h4v4h-4zM222 172h4v4h-4zM230 172h4v4h-4zM234 172h4v4h-4zM238 172h4v4h-4zM242 172h4v4h-4zM258 172h4v4h-4zM266 172h4v4h-4zM270 172h4v4h-4zM286 172h4v4h-4zM290 172h4v4h-4zM294 172h4v4h-4zM302 172h4v4h-4zM306 172h4v4h-4zM318 172h4v4h-4zM322 172h4v4h-4zM190 176h4v4h-4zM206 176h4v4h-4zM214 176h4v4h-4zM226 176h4v4h-4zM230 176h4v4h-4zM238 176h4v4h-4zM242 176h4v4h-4zM246 176h4v4h-4zM250 176h4v4h-4zM254 176h4v4h-4zM258 176h4v4h-4zM262 176h4v4h-4zM266 176h4v4h-4zM274 176h4v4h-4zM278 176h4v4h-4zM282 176h4v4h-4zM290 176h4v4h-4zM294 176h4v4h-4zM298 176h4v4h-4zM302 176h4v4h-4zM310 176h4v4h-4zM318 176h4v4h-4zM322 176h4v4h-4zM186 180h4v4h-4zM190 180h4v4h-4zM202 180h4v4h-4zM210 180h4v4h-4zM214 180h4v4h-4zM218 180h4v4h-4zM226 180h4v4h-4zM238 180h4v4h-4zM242 180h4v4h-4zM250 180h4v4h-4zM254 180h4v4h-4zM258 180h4v4h-4zM266 180h4v4h-4zM270 180h4v4h-4zM274 180h4v4h-4zM278 180h4v4h-4zM286 180h4v4h-4zM290 180h4v4h-4zM298 180h4v4h-4zM306 180h4v4h-4zM310 180h4v4h-4zM322 180h4v4h-4zM190 184h4v4h-4zM194 184h4v4h-4zM198 184h4v4h-4zM202 184h4v4h-4zM210 184h4v4h-4zM214 184h4v4h-4zM218 184h4v4h-4zM222 184h4v4h-4zM230 184h4v4h-4zM246 184h4v4h-4zM258 184h4v4h-4zM262 184h4v4h-4zM270 184h4v4h-4zM278 184h4v4h-4zM286 184h4v4h-4zM290 184h4v4h-4zM294 184h4v4h-4zM302 184h4v4h-4zM306 184h4v4h-4zM310 184h4v4h-4zM314 184h4v4h-4zM322 184h4v4h-4zM186 188h4v4h-4zM190 188h4v4h-4zM194 188h4v4h-4zM198 188h4v4h-4zM202 188h4v4h-4zM206 188h4v4h-4zM214 188h4v4h-4zM230 188h4v4h-4zM242 188h4v4h-4zM254 188h4v4h-4zM258 188h4v4h-4zM278 188h4v4h-4zM282 188h4v4h-4zM302 188h4v4h-4zM314 188h4v4h-4zM202 192h4v4h-4zM214 192h4v4h-4zM242 192h4v4h-4zM250 192h4v4h-4zM254 192h4v4h-4zM258 192h4v4h-4zM262 192h4v4h-4zM278 192h4v4h-4zM286 192h4v4h-4zM290 192h4v4h-4zM294 192h4v4h-4zM298 192h4v4h-4zM302 192h4v4h-4zM318 192h4v4h-4zM186 196h4v4h-4zM194 196h4v4h-4zM198 196h4v4h-4zM202 196h4v4h-4zM210 196h4v4h-4zM250 196h4v4h-4zM266 196h4v4h-4zM270 196h4v4h-4zM294 196h4v4h-4zM306 196h4v4h-4zM310 196h4v4h-4zM314 196h4v4h-4zM190 200h4v4h-4zM206 200h4v4h-4zM250 200h4v4h-4zM254 200h4v4h-4zM262 200h4v4h-4zM286 200h4v4h-4zM298 200h4v4h-4zM210 204h4v4h-4zM214 204h4v4h-4zM222 204h4v4h-4zM230 204h4v4h-4zM234 204h4v4h-4zM242 204h4v4h-4zM258 204h4v4h-4zM278 204h4v4h-4zM298 204h4v4h-4zM306 204h4v4h-4zM210 208h4v4h-4zM222 208h4v4h-4zM262 208h4v4h-4zM270 208h4v4h-4zM286 208h4v4h-4zM294 208h4v4h-4zM322 208h4v4h-4zM186 212h4v4h-4zM218 212h4v4h-4zM222 212h4v4h-4zM254 212h4v4h-4zM266 212h4v4h-4zM294 212h4v4h-4zM186 216h4v4h-4zM202 216h4v4h-4zM210 216h4v4h-4zM218 216h4v4h-4zM226 216h4v4h-4zM278 216h4v4h-4zM286 216h4v4h-4zM318 216h4v4h-4z"/>
+  <path fill="#e1bee7" d="M186 164h4v4h-4zM190 164h4v4h-4zM206 164h4v4h-4zM234 164h4v4h-4zM250 164h4v4h-4zM206 168h4v4h-4zM274 168h4v4h-4zM294 168h4v4h-4zM302 168h4v4h-4zM306 168h4v4h-4zM318 168h4v4h-4zM186 172h4v4h-4zM198 172h4v4h-4zM214 172h4v4h-4zM218 172h4v4h-4zM262 172h4v4h-4zM198 176h4v4h-4zM218 176h4v4h-4zM270 176h4v4h-4zM294 180h4v4h-4zM314 180h4v4h-4zM206 184h4v4h-4zM234 184h4v4h-4zM238 184h4v4h-4zM282 184h4v4h-4zM210 188h4v4h-4zM274 188h4v4h-4zM294 188h4v4h-4zM230 192h4v4h-4zM190 196h4v4h-4zM238 196h4v4h-4zM286 196h4v4h-4zM290 196h4v4h-4zM230 200h4v4h-4zM270 200h4v4h-4zM306 200h4v4h-4zM322 200h4v4h-4zM238 204h4v4h-4zM274 204h4v4h-4zM322 204h4v4h-4zM266 208h4v4h-4zM282 212h4v4h-4z"/>
+  <path fill="#b2ebf2" d="M226 164h4v4h-4zM286 164h4v4h-4zM242 168h4v4h-4zM206 180h4v4h-4zM230 180h4v4h-4zM262 180h4v4h-4zM250 184h4v4h-4zM234 188h4v4h-4zM306 188h4v4h-4zM198 192h4v4h-4zM210 192h4v4h-4zM266 192h4v4h-4zM282 192h4v4h-4zM306 192h4v4h-4zM226 196h4v4h-4zM242 196h4v4h-4zM282 196h4v4h-4zM318 196h4v4h-4zM202 200h4v4h-4zM214 200h4v4h-4zM282 200h4v4h-4zM262 204h4v4h-4zM282 204h4v4h-4zM310 204h4v4h-4zM318 204h4v4h-4zM218 208h4v4h-4zM258 208h4v4h-4zM282 208h4v4h-4zM306 208h4v4h-4zM206 212h4v4h-4zM242 212h4v4h-4zM290 212h4v4h-4zM234 216h4v4h-4zM242 216h4v4h-4zM290 216h4v4h-4zM294 216h4v4h-4z"/>
+  <path class="vars" d="M186 220H326V265a3 3 0 0 1 -3 3H189a3 3 0 0 1 -3 -3Z"/><text class="on" x="256" y="241">Global and static</text><text class="on" x="256" y="257">variables</text>
+  <path class="part" d="M331 165H341M336 165V219M331 219H341"/><text x="350" y="188">Corrupted</text><text x="350" y="204">variables</text>
+</svg>
+
+</figure>
+
+<p>Many microcontrollers don't detect it, so your program continues with wrong
+values or crashes later, in a place that has nothing to do with the cause.</p>
+<p>To avoid it, declare large arrays as <code>static</code>, instead of as local variables,
+and avoid functions that call themselves many times (<strong>recursion</strong>).</p>
+<h3 id="heap-memory-thats-requested-at-run-time"><strong>Heap:</strong> Memory that's requested at run time</h3>
+<p>The <strong>heap</strong> is memory that a program requests while it's running. For example,
+<code>std::vector</code> and <code>std::string</code> use it to store any number of elements. In an
+embedded system, this can cause two problems:</p>
+<ul>
+<li><strong>It can run out of memory</strong> after the device has been running for hours or
+  days, which is difficult to find in a test.</li>
+<li><strong>It can become fragmented.</strong> After many requests of different sizes, the free
+  memory is split into small pieces. A large request then fails, even though
+  there is enough free memory in total.</li>
+</ul>
+<p>libhal's drivers don't use the heap. A driver that needs a buffer takes it as a
+parameter, so you choose its size, and the linker checks that it fits in the
+RAM. In your own code, use a type with a fixed size, such as <code>std::array</code>.</p>
+<h2 id="addresses-how-the-processor-controls-peripherals">🗺️ <strong>Addresses:</strong> How the processor controls peripherals</h2>
+<p>Every byte of memory has a number, which is called its <strong>address</strong>. The
+registers of the peripherals have addresses too, so the processor accesses them
+with the same instructions as a variable. This is called <strong>memory-mapped I/O</strong>
+(input and output). For example, these are the areas of an STM32F103:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 224" role="img" aria-labelledby="arch-addresses-title" class="arch-addresses">
+  <title id="arch-addresses-title">The address space of an STM32F103. The ROM starts at address 0x08000000, the RAM at 0x20000000 and the peripherals at 0x40000000. The ROM contains the instructions and constants, the RAM contains the variables and the stack, and the peripherals area contains their registers.</title>
+  <style>
+    .arch-addresses { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-addresses .name { font-size: 14px; font-weight: bold; }
+    .arch-addresses .middle { text-anchor: middle; }
+    .arch-addresses .end { text-anchor: end; }
+    .arch-addresses .on { fill: #fff; text-anchor: middle; }
+    .arch-addresses .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-addresses .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-addresses .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-addresses .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-addresses .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-addresses .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-addresses .cpu { fill: #1565c0; }
+    .arch-addresses .flash { fill: #2e7d32; }
+    .arch-addresses .ram { fill: #7b1fa2; }
+    .arch-addresses .peri { fill: #c2410c; }
+    .arch-addresses .vars { fill: #00838f; }
+  </style>
+  <text class="name" x="6" y="18">Address</text><text class="name middle" x="172" y="18">What's there</text><text class="name" x="250" y="18">What it contains</text>
+  <rect class="peri" x="110" y="30" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="58.0">Peripherals</text>
+  <text x="6" y="74" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x4000'0000</text><text x="250" y="58">Registers of the peripherals</text>
+  <path class="free" d="M112 78V98M232 78V98"/>
+  <rect class="ram" x="110" y="100" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="128.0">RAM</text>
+  <text x="6" y="144" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x2000'0000</text><text x="250" y="128">Variables and the stack</text>
+  <path class="free" d="M112 148V168M232 148V168"/>
+  <rect class="flash" x="110" y="170" width="124" height="46" rx="3"/>
+  <text class="big" x="172.0" y="198.0">ROM</text>
+  <text x="6" y="214" style="font-family:var(--md-code-font-family, monospace);font-size:12px">0x0800'0000</text><text x="250" y="198">Instructions and constants</text>
+</svg>
+
+</figure>
+
+<p>A write to an address in the RAM changes a variable. A write to an address of a
+peripheral changes what the hardware does. For example, the register at address
+<code>0x4001'100C</code> controls the output pins of port C, so writing to it can turn on
+an LED.</p>
+<p>The <strong>reference manual</strong> of a chip lists the address of each register. libhal's
+drivers contain these addresses, so you only need them to write a driver for a
+peripheral. <a href="../bitmasking/#peripheral-registers-changing-a-field-in-memory">Peripheral
+Registers</a> shows
+how to access them in C++.</p>
+<h2 id="clock-the-speed-of-the-chip">🕰️ <strong>Clock:</strong> The speed of the chip</h2>
+<p>A <strong>clock</strong> is a signal that switches between low and high at a constant rate.
+Each period of the signal is called a <strong>cycle</strong>, and the processor performs its
+work in cycles. A simple instruction, such as an addition, takes one cycle. A
+division or a jump to another address takes several.</p>
+<p>The number of cycles per second is the <strong>clock frequency</strong>. For example, an
+STM32F103 can run at up to 72 MHz, which is 72 million cycles per second, so
+each cycle takes about 14 ns.</p>
+<ul>
+<li><strong>The source of the clock</strong> is either a circuit inside the chip or a
+  <strong>crystal</strong> on the board. A crystal is much more accurate, and some
+  peripherals need this, such as USB and CAN.</li>
+<li><strong>Your program chooses the frequency.</strong> Most chips start at a low frequency.
+  For example, an STM32F103 starts at 8 MHz. The application from <a href="../../getting_started/">Getting
+  Started</a> changes it to 72 MHz in
+  <code>initialize_platform()</code>.</li>
+<li><strong>A higher frequency needs more power.</strong> A device with a battery can run
+  longer at a lower frequency.</li>
+<li><strong>Each peripheral has its own clock,</strong> which is off at the start on many chips
+  to save power. libhal's drivers turn it on when you create them.</li>
+</ul>
+<h2 id="interrupts-responding-to-an-event">🔔 <strong>Interrupts:</strong> Responding to an event</h2>
+<p>An <strong>interrupt</strong> is a signal from the hardware that an event has occurred, such
+as a pin changing or data arriving. The processor pauses your program, responds
+to the event, and then continues where it left off:</p>
+<figure style="width: 100%; max-width: 560px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 222" role="img" aria-labelledby="arch-interrupt-title" class="arch-interrupt">
+  <title id="arch-interrupt-title">An interrupt over time. The code in main is running. A button press generates an interrupt, so the processor pauses main and jumps to the interrupt handler, which calls your callback. When the handler returns, the processor jumps back, and main continues where it was paused.</title>
+  <style>
+    .arch-interrupt { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .arch-interrupt .name { font-size: 14px; font-weight: bold; }
+    .arch-interrupt .middle { text-anchor: middle; }
+    .arch-interrupt .end { text-anchor: end; }
+    .arch-interrupt .on { fill: #fff; text-anchor: middle; }
+    .arch-interrupt .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .arch-interrupt .dim { fill: var(--md-default-fg-color--light, #777); }
+    .arch-interrupt .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .arch-interrupt .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .arch-interrupt .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .arch-interrupt .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .arch-interrupt .cpu { fill: #1565c0; }
+    .arch-interrupt .flash { fill: #2e7d32; }
+    .arch-interrupt .ram { fill: #7b1fa2; }
+    .arch-interrupt .peri { fill: #c2410c; }
+    .arch-interrupt .vars { fill: #00838f; }
+  </style>
+  <text class="name" x="4" y="87">main()</text><text class="name" x="4" y="157">Handler</text>
+  <rect class="cpu" x="76" y="64" width="122" height="36" rx="3"/>
+  <text class="on" x="137.0" y="87.0">Running</text>
+  <rect class="free" x="200" y="64" width="106" height="36" rx="3"/>
+  <text class="middle" x="253.0" y="87.0">Paused</text>
+  <rect class="cpu" x="308" y="64" width="122" height="36" rx="3"/>
+  <text class="on" x="369.0" y="87.0">Running</text>
+  <rect class="peri" x="190" y="134" width="126" height="36" rx="3"/>
+  <text class="on" x="253.0" y="157.0">Your callback</text>
+  <path class="part" d="M199 38V62"/><text class="middle" x="199" y="16">The button is pressed,</text><text class="middle" x="199" y="32">which generates an interrupt</text>
+  <path d="M199 101V124" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M199 132L193 123H205Z" fill="var(--md-default-fg-color, #222)"/>
+  <path d="M307 133V110" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><path d="M307 102L301 111H313Z" fill="var(--md-default-fg-color, #222)"/>
+  <path class="lead" d="M76 194H424"/><path d="M432 194L423 189V199Z" fill="var(--md-default-fg-color--light, #777)"/><text class="end" x="432" y="214">Time</text>
+</svg>
+
+</figure>
+
+<ol>
+<li>A peripheral detects the event and generates an interrupt.</li>
+<li>The processor saves its registers on the stack.</li>
+<li>The processor jumps to the <strong>interrupt handler</strong>, which is a function that's
+   part of the driver. It finds the address of the handler in the <strong>vector
+   table</strong>, a list that contains one address for each interrupt.</li>
+<li>The handler calls your <strong>callback</strong>, which is a function that you write.</li>
+<li>When the handler returns, the processor restores its registers, and your
+   program continues.</li>
+</ol>
+<p>On a Cortex-M3, it usually takes less than a microsecond until the handler runs.
+This is much faster than checking for the event in a loop, and the processor can
+sleep until the event occurs.</p>
+<p>Each interrupt has a <strong>priority</strong>. If another interrupt occurs while a handler
+is running, a higher priority pauses this handler too. Otherwise, the new
+interrupt waits until the handler returns.</p>
+<p><a href="../../user_guide/interfaces/#interrupts">Interrupts</a> lists libhal's interrupts,
+and the rules for writing a callback.</p>
+<details class="question">
+<summary>What if an interrupt changes a variable that <code>main()</code> is changing?</summary>
+<p>One of the changes can be lost. As shown in
+<a href="#instructions-how-the-processor-runs-code">Instructions</a>, <code>count = count +
+1</code> takes three instructions, and an interrupt can occur between any two of
+them:</p>
+<ol>
+<li><code>main()</code> loads <code>count</code>, which is 5, to a register.</li>
+<li>An interrupt occurs. The callback also adds 1 to <code>count</code>, and stores 6.</li>
+<li><code>main()</code> continues with the 5 in its register, adds 1, and also stores 6.</li>
+</ol>
+<p><code>count</code> was increased twice, but it's 6 instead of 7. This is called a
+<strong>race condition</strong>. To avoid it, only change the variable in one place, such
+as in the callback, and only read it in <code>main()</code>. If both have to change it,
+use a <code>std::atomic</code> and write <code>count += 1</code>, which performs the three steps
+as a single operation.</p>
+</details>
+<h2 id="startup-what-happens-before-main">🚀 <strong>Startup:</strong> What happens before <code>main()</code></h2>
+<p>A microcontroller starts after a <strong>reset</strong>. This happens when it gets power, and
+when you press the reset button of the board. It then performs the following
+steps:</p>
+<ol>
+<li>The processor reads two addresses from the start of the vector table, the
+   start of the stack and the start of the <strong>startup code</strong>. It then jumps to
+   the startup code, which prepares the memory for your program. This code is
+   often called <strong>crt0</strong>, which is short for "C runtime 0". It's usually part of
+   the compiler or provided by a library, such as picolibc. You can also write
+   your own.</li>
+<li>The startup code copies the initial values from the ROM to the RAM. In the
+   example above, <code>volume</code> is now 5.</li>
+<li>It sets the remaining global and static variables to 0, such as <code>presses</code>.</li>
+<li>It runs the constructors of all global objects.</li>
+<li>It calls <code>main()</code>.</li>
+</ol>
+<p>A reset therefore sets all of your variables to their initial values. To keep a
+value, such as a setting, your program has to write it to the flash memory or to
+a separate memory chip.</p>
+<h2 id="troubleshooting-when-something-goes-wrong">🔧 <strong>Troubleshooting:</strong> When something goes wrong</h2>
+<details class="failure">
+<summary>The linker reports that a section will not fit in a region</summary>
+<div class="highlight"><pre><span></span><code>ld.lld: error: section '.bss' will not fit in region 'ram': overflowed by 5088 bytes
+</code></pre></div>
+<p>Your program needs more memory than the chip has.</p>
+<ul>
+<li><strong>If the region is <code>ram</code>,</strong> make your buffers smaller, and declare tables
+  that never change as <code>static constexpr</code>, which moves them to the ROM.</li>
+<li><strong>If the region is <code>flash</code>,</strong> which is the ROM, use the <code>MinSizeRel</code> build
+  type, which creates the smallest program. Also remove large constants and
+  functions that you don't need. Printing numbers with a fraction needs a
+  lot of ROM.</li>
+</ul>
+</details>
+<details class="failure">
+<summary>Variables change on their own, or the program crashes at random</summary>
+<p>The stack could be overwriting your variables. Look for large arrays that
+are local variables, and declare them as <code>static</code>. Also check for code that
+writes past the end of an array.</p>
+</details>
+<details class="failure">
+<summary>A register always reads 0, and writing to it has no effect</summary>
+<p>The clock of the peripheral is probably off. If you write your own driver,
+turn on the clock before you access any other register of the peripheral.
+The reference manual describes how, usually in the chapter about reset and
+clock control.</p>
+</details>
+<details class="failure">
+<summary>The program works after flashing, but not after a power cycle</summary>
+<p>A sensor or another chip might need more time to start than the
+microcontroller. When you flash the program, the other chips already have
+power and are ready. After a power cycle, they start at the same time. The
+datasheet of the chip lists its startup time. Wait for this time before you
+create its driver.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../embedded_systems/" class="md-footer__link md-footer__link--prev" aria-label="Previous: What are Embedded Systems?">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                What are Embedded Systems?
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../electrical_basics/" class="md-footer__link md-footer__link--next" aria-label="Next: Electrical Basics">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Electrical Basics
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
