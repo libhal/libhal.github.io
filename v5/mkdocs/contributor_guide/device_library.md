@@ -223,8 +223,8 @@ int main()
 }
 ```
 
-Put `#include <boost/ut.hpp>` after the imports, because Clang can report errors
-if `import std` comes after a header of the standard library.
+Put `#include <boost/ut.hpp>` after the imports, because Clang will report
+errors if `import std` comes after a header of the standard library.
 
 ## 🏗️ **CMake:** Listing the files
 
