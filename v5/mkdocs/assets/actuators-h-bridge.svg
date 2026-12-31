@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" role="img" aria-labelledby="actuators-h-bridge-title" class="actuators-h-bridge">
+  <title id="actuators-h-bridge-title">An H-bridge has four switches, two on each side of the motor. To turn forwards, the top left and bottom right switches are closed, and current flows through the motor from left to right. To turn backwards, the top right and bottom left switches are closed, and current flows from right to left.</title>
+  <style>
+    .actuators-h-bridge { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-h-bridge .name { font-size: 14px; font-weight: bold; }
+    .actuators-h-bridge .middle { text-anchor: middle; }
+    .actuators-h-bridge .end { text-anchor: end; }
+    .actuators-h-bridge .on { fill: #fff; text-anchor: middle; }
+    .actuators-h-bridge .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-h-bridge .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-h-bridge .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-h-bridge .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-h-bridge .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-h-bridge .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-h-bridge .cpu { fill: #1565c0; }
+    .actuators-h-bridge .flash { fill: #2e7d32; }
+    .actuators-h-bridge .ram { fill: #7b1fa2; }
+    .actuators-h-bridge .peri { fill: #c2410c; }
+    .actuators-h-bridge .vars { fill: #00838f; }
+    .actuators-h-bridge .in { fill: #0097a7; }
+    .actuators-h-bridge .out { fill: #ef6c00; }
+    .actuators-h-bridge .small { font-size: 12px; }
+  </style>
+  <text class="name middle" x="100" y="18">Forwards</text>
+  <path d="M20 40H180" stroke="#e53935" stroke-width="3"/><path d="M20 206H180" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M34 40V122" stroke="#e53935" stroke-width="3"/><circle cx="34" cy="60" r="4" fill="#e53935"/><circle cx="34" cy="102" r="4" fill="#e53935"/>
+  <path d="M34 124V144" stroke="#e53935" stroke-width="3"/><path d="M34 186V206" stroke="#1e88e5" stroke-width="3"/><circle cx="34" cy="144" r="4" fill="#e53935"/><circle cx="34" cy="186" r="4" fill="#1e88e5"/><path d="M34 186L18 148" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M166 40V60" stroke="#e53935" stroke-width="3"/><path d="M166 102V122" stroke="#1e88e5" stroke-width="3"/><circle cx="166" cy="60" r="4" fill="#e53935"/><circle cx="166" cy="102" r="4" fill="#1e88e5"/><path d="M166 102L150 64" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M166 124V206" stroke="#1e88e5" stroke-width="3"/><circle cx="166" cy="144" r="4" fill="#1e88e5"/><circle cx="166" cy="186" r="4" fill="#1e88e5"/>
+  <path d="M34 123H76" stroke="#e53935" stroke-width="3"/><path d="M124 123H166" stroke="#1e88e5" stroke-width="3"/>
+  <circle cx="100" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="100" y="128">M</text>
+  <path d="M72 88H120" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path d="M128 88L119 82V94Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="100" y="78">Current</text>
+  <text class="name middle" x="320" y="18">Backwards</text>
+  <path d="M240 40H400" stroke="#e53935" stroke-width="3"/><path d="M240 206H400" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M254 40V60" stroke="#e53935" stroke-width="3"/><path d="M254 102V122" stroke="#1e88e5" stroke-width="3"/><circle cx="254" cy="60" r="4" fill="#e53935"/><circle cx="254" cy="102" r="4" fill="#1e88e5"/><path d="M254 102L238 64" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M254 124V206" stroke="#1e88e5" stroke-width="3"/><circle cx="254" cy="144" r="4" fill="#1e88e5"/><circle cx="254" cy="186" r="4" fill="#1e88e5"/>
+  <path d="M386 40V122" stroke="#e53935" stroke-width="3"/><circle cx="386" cy="60" r="4" fill="#e53935"/><circle cx="386" cy="102" r="4" fill="#e53935"/>
+  <path d="M386 124V144" stroke="#e53935" stroke-width="3"/><path d="M386 186V206" stroke="#1e88e5" stroke-width="3"/><circle cx="386" cy="144" r="4" fill="#e53935"/><circle cx="386" cy="186" r="4" fill="#1e88e5"/><path d="M386 186L370 148" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/>
+  <path d="M254 123H296" stroke="#1e88e5" stroke-width="3"/><path d="M344 123H386" stroke="#e53935" stroke-width="3"/>
+  <circle cx="320" cy="123" r="24" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="320" y="128">M</text>
+  <path d="M348 88H300" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><path d="M292 88L301 82V94Z" fill="var(--md-default-fg-color, #222)"/>
+  <text class="middle small" x="320" y="78">Current</text>
+  <text x="26" y="228">Ground</text><text x="246" y="228">Ground</text>
+  <text class="small end" x="196" y="34">Supply</text><text class="small end" x="416" y="34">Supply</text>
+</svg>
