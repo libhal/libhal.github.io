@@ -195,8 +195,9 @@ of an error, the PWM hardware still generates its signal, so the motor keeps
 turning and the heater stays on. Plan for this before you connect anything that
 can hurt someone.
 
-These are four ways to stop, from the most important to the least. The first one
-stops everything, and the last one only stops what failed:
+There are four ways to stop, and a safe machine needs all of them. They go from
+the broadest, which stops everything, to the narrowest, which only stops what
+failed:
 
 1. **Emergency stop:** a switch that disconnects the power of all actuators. It
    works even if the program doesn't.
