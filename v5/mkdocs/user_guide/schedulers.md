@@ -83,6 +83,7 @@ never waits:
 --8<-- "assets/schedulers-one-loop.svg"
 </figure>
 
+The loop misses the motor's deadline by 80 ms, and the motor thread meets it.
 Saving the data takes longer now, because the motor thread uses some of the
 time. The processor doesn't get any faster. A scheduler only decides which job
 it works on next.

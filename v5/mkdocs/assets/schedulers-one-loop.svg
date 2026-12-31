@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 240" role="img" aria-labelledby="schedulers-one-loop-title" class="schedulers-one-loop">
-  <title id="schedulers-one-loop-title">Two timelines of 200 ms. With one loop, the motor is controlled once, then the program saves data for 92 ms, so the motor is only controlled every 100 ms. With two threads, the motor is controlled every 20 ms, and the data is saved in the time between.</title>
+  <title id="schedulers-one-loop-title">Two timelines of 200 ms. With one loop, the motor is controlled once, then the program saves data for 92 ms, so the motor is only controlled every 100 ms. A dashed red line marks the motor's deadline at 20 ms, and an arrow shows that the loop is 80 ms late. With two threads, the motor is controlled every 20 ms, right at its deadline, and the data is saved in the time between.</title>
   <style>
     .schedulers-one-loop { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
     .schedulers-one-loop .name { font-size: 14px; font-weight: bold; }
@@ -60,4 +60,9 @@
   <path class="lead" d="M336.0 184V190"/><text class="middle small" x="336.0" y="204">150</text>
   <path class="lead" d="M422.0 184V190"/><text class="middle small" x="422.0" y="204">200</text>
   <text class="end small" x="70" y="204">ms</text><rect class="a" x="120" y="220" width="12" height="12" rx="2"/><text x="138" y="231">Control motor</text><rect class="b" x="250" y="220" width="12" height="12" rx="2"/><text x="268" y="231">Save data</text>
+  <path d="M112.4 30V58" stroke="#fff" stroke-width="5"/>
+  <path d="M112.4 24V146" stroke="#e53935" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="112.4" y="17">Motor deadline: 20 ms</text>
+  <path d="M112.4 72H242.0" fill="none" stroke="#e53935" stroke-width="2.5"/><path d="M250.0 72L241.0 66V78Z" fill="#e53935"/>
+  <text class="middle" x="181.2" y="90">80 ms late</text>
 </svg>
