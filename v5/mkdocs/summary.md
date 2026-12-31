@@ -31,6 +31,7 @@
   - Start Here
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
     - [📦 Creating a Device Library](contributor_guide/device_library.md)
+    - [🛹 Creating a Board Library](contributor_guide/board_library.md)
     - [🗃️ Ecosystem Organization](contributor_guide/ecosystem.md)
   - Rules
     - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)
