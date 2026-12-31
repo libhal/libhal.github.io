@@ -2263,11 +2263,9 @@ steps from above:</p>
 <span class="w">                </span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_light</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
-<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">mp_units</span><span class="o">::</span><span class="nn">si</span><span class="o">::</span><span class="nn">unit_symbols</span><span class="p">;</span>
 
-<span class="w">  </span><span class="c1">// 80 °C, for green tea</span>
-<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">zero_celsius</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mp_units</span><span class="o">::</span><span class="n">delta</span><span class="o">&lt;</span><span class="n">deg_C</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">80</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// For green tea</span>
+<span class="w">  </span><span class="k">constexpr</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">nanokelvin</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">80</span><span class="p">);</span>
 
 <span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">heating</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 
