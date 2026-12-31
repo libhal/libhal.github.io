@@ -305,14 +305,13 @@ Most applications only pass these to drivers:
 | [`hal::pollable_lock`][pollable_lock] | A `basic_lock` that can also try once and give up |
 | [`hal::timed_lock`][timed_lock] | A `pollable_lock` that can also give up after a set time |
 | [`hal::memory_copier`][memory_copier] | Copies memory, usually without the processor's help |
-| [`hal::blocking_waiter`][blocking_waiter] | Makes `hal::sleep_for()` and drivers [wait](waiting.md). Your platform or scheduler provides it. |
+| [`hal::waiter`][waiter] | Makes `hal::sleep_for()` and drivers [wait](waiting.md). Your platform or scheduler provides it. |
 
 [accelerometer]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal13accelerometerE
 [adc16]: https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E
 [angular_velocity_sensor]: https://libhal.github.io/api/libhal/main/sensors.html#_CPPv4N3hal23angular_velocity_sensorE
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
 [basic_servo]: https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE
-[blocking_waiter]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal15blocking_waiterE
 [can_bus_manager]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE
 [can_bus_off_callback]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal20can_bus_off_callbackE
 [can_filter]: https://libhal.github.io/api/libhal/main/can.html#_CPPv4I0EN3hal10can_filterE
