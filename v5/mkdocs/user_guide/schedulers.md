@@ -16,13 +16,68 @@ while (true) {
 }
 ```
 
-The motor needs a correction every 20 ms, but `control_motor()` only runs every
-100 ms. You could split `save_data()` into many small steps, and call
-`control_motor()` after each one. This is hard to write and to read, and has to
-be done again whenever one of the times changes.
+The motor needs a correction every 20 ms, which is its **deadline**. The data
+has to be saved once per second. But `control_motor()` only runs every 100 ms,
+because it has to wait for `save_data()`.
+
+### **Splitting by Hand:** Why it gets difficult
+
+You could split `save_data()` into parts, and call `control_motor()` between
+them. It takes 8 ms, so each part may only take 12 ms:
+
+```cpp
+while (true) {
+  control_motor();
+  save_data_part1();  // Each part takes up to 12 ms
+  control_motor();
+  save_data_part2();
+  control_motor();
+  save_data_part3();
+  // ... and so on, up to save_data_part8()
+}
+```
+
+This works for two jobs. Now the robot also has to check its radio every 50 ms,
+which takes 2 ms. The parts are too long now, so you have to split `save_data()`
+again, into ten parts:
+
+```cpp
+while (true) {
+  control_motor();
+  save_data_part1();  // Each part takes up to 10 ms now
+  check_radio();
+  control_motor();
+  save_data_part2();
+  control_motor();
+  save_data_part3();
+  check_radio();
+  control_motor();
+  save_data_part4();
+  // ... and so on, up to save_data_part10()
+}
+```
+
+Every new job makes this worse:
+
+- You have to calculate the whole order again, and also whenever one of the
+  times changes.
+- Each part has to store how far it got, because its local variables are gone
+  when it returns.
+- Some operations can't be split, such as a long calculation in a library that
+  you didn't write.
+
+### **Scheduler:** Letting it split the work
+
+You need a scheduler, or another form of concurrency, as soon as both of these
+are true:
+
+1. Your program has more than one thing to do by a deadline.
+2. One operation can take longer than one of these deadlines.
 
 With a scheduler, you write a separate loop for each job. Each loop runs in its
-own **thread**, and the scheduler switches between them:
+own **thread**, and the scheduler switches between them. It interrupts a long
+operation when a more urgent one has to run, even if it's a calculation that
+never waits:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/schedulers-one-loop.svg"
@@ -34,13 +89,12 @@ it works on next.
 
 ??? question "Do I need a scheduler?"
 
-    Many programs don't. One loop is enough if every job is short, or if it
-    doesn't matter how often each one runs.
-    [Interrupts](../foundations/architecture.md#interrupts-responding-to-an-event) can also handle events while a
-    loop does something else.
+    Many programs don't. One loop is enough if a whole round of it, with every
+    job, is shorter than the shortest deadline.
+    [Interrupts](../foundations/architecture.md#interrupts-responding-to-an-event)
+    can also handle events while a loop does something else.
 
-    Use a scheduler if a job takes a long time or waits often, and another one
-    has to run regularly in the meantime. It has a cost, which is listed in
+    A scheduler has a cost, which is listed in
     [Stack Size](#stack-size-how-much-memory-a-thread-needs), and threads that
     share something need [mutexes](#mutex-sharing-something-between-threads).
 
