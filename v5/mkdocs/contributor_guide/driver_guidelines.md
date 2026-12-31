@@ -68,6 +68,11 @@ never null. Mark its constructor parameter with `[[clang::lifetimebound]]` too,
 so that the compiler can warn when the driver would outlive the bus. The style
 guide has the [details](style.md#s62-storing-references).
 
+Some devices have a pin that isn't connected on every board, such as a reset
+pin. The driver still takes a `hal::output_pin`. If the pin isn't connected, the
+application passes a [`hal::inert_output_pin`][inert_output_pin], which does
+nothing. The driver then doesn't have to check if there is a pin.
+
 ## 🧩 Several interfaces
 
 **If a device implements more than one interface, give each one its own nested
@@ -767,7 +772,10 @@ There are a few more rules for names:
     [stale copies](#no-stale-copies), because storing the duty cycles makes the
     program smaller and keeps them exact.
 
-[quadrature_encoder]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32_generic/quadrature_encoder.cppm
+[quadrature_encoder]:
+https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32_generic/quadrature_encoder.cppm
+[inert_output_pin]:
+https://libhal.github.io/api/libhal-util/main/inert.html#_CPPv4N3hal16inert_output_pinE
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE

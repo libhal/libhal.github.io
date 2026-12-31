@@ -150,8 +150,8 @@ The size of the receive buffer determines two things:
   generate an interrupt each time the buffer fills completely, which the driver
   uses to calculate the receive count. A small buffer fills very often, so its
   interrupts take processing time away from the rest of your program. With a
-  buffer of 1 byte, every byte causes an interrupt, which is exactly what DMA is
-  meant to avoid.
+  buffer of 1 byte, every byte generates an interrupt, which is exactly what DMA
+  is meant to avoid.
 
 Some DMA peripherals can write to a circular buffer without any interrupts. As a
 general rule, though, use a reasonably large receive buffer, so that your
