@@ -122,17 +122,29 @@ tell whether the room is at 20 °C or 21 °C.
 The errors in the picture have different solutions:
 
 - **An offset** is the same in every reading, so you can measure it once and
-  subtract it. This is called **calibration**.
+  subtract it. This is one form of [calibration](#calibration-correcting-errors).
 - **Noise** is random, so the average of several readings is closer to the real
   value. The [ADC page](adc.md#averaging-reducing-noise) shows how to calculate
   it.
 
-### **Calibration:** Removing an offset
+### **Calibration:** Correcting errors
 
-A gyroscope measures how fast something rotates. When it isn't moving, it should
-read 0, but most gyroscopes read a small rotation instead. This class measures
-the offset while the gyroscope is still, and subtracts it from every later
-reading:
+**Calibration** means measuring the errors of a sensor, so that your program can
+correct them or allow for them. There are several forms, and a sensor may need
+more than one:
+
+- **Offset:** measure a value that you know, such as 0, and subtract the
+  difference from every reading.
+- **Scale:** measure two values that you know, such as an empty scale and a 1 kg
+  weight. This also corrects readings that are too large or too small by a
+  percentage.
+- **Noise:** measure how much the readings vary while nothing changes. Your
+  program can then ignore changes that are smaller than that.
+
+For example, the offset of a gyroscope is easy to measure. A gyroscope measures
+how fast something rotates. When it isn't moving, it should read 0, but most
+gyroscopes read a small rotation instead. This class measures the offset while
+the gyroscope is still, and subtracts it from every later reading:
 
 ```cpp
 class turn_sensor final
@@ -339,7 +351,7 @@ Driver](../contributor_guide/writing_a_driver.md).
 
     A gyroscope measures the speed of a rotation, so your program has to add up
     the readings to get an angle. A small error in each reading adds up too.
-    [Calibrate](#calibration-removing-an-offset) the offset to slow this down.
+    [Calibrate](#calibration-correcting-errors) the offset to slow this down.
     To stop it, combine the gyroscope with a sensor that measures the angle
     directly, such as an accelerometer. This is called **sensor fusion**.
 
