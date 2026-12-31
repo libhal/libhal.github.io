@@ -39,6 +39,10 @@ project](https://go.dev/blog/llm-era).
 8. **Don't list an AI tool as a co-author.** Only a person can be responsible
    for a contribution.
 
+You don't have to say that you used AI. If you like, name the models that you
+used in the description of the pull request. This helps us learn which models
+work well for which tasks.
+
 ## 🚫 If a contribution doesn't follow the rules
 
 Maintainers can close it without a review. Someone who repeatedly ignores the
