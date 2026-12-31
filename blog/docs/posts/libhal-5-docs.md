@@ -38,8 +38,11 @@ chip](https://libhal.github.io/5/contributor_guide/add_a_cortex_m_chip/).
 
 You can try it. [Getting Started](https://libhal.github.io/5/getting_started/)
 shows you how to run a first program. But libhal 5 is still in alpha, so its
-APIs can change. If you need something stable today, use
-[libhal 4](https://libhal.github.io/4/).
+APIs can change. We aim to release it by February 2027.
+
+If you need something stable today, use
+[libhal 4](https://libhal.github.io/4/). It won't get any more updates after
+June 2027, so plan to switch to libhal 5 before then.
 
 Did you find a mistake, or is something hard to understand? Please [open an
 issue](https://github.com/libhal/libhal.github.io/issues).
