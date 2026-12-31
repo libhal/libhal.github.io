@@ -1,0 +1,6 @@
+# The authors of the posts. A post names them in its `authors` list.
+authors:
+  libhal:
+    name: The libhal team
+    description: Maintainers of libhal
+    avatar: https://github.com/libhal.png
