@@ -41,6 +41,7 @@
     - [🔗 Interface Guidelines](contributor_guide/interface_guidelines.md)
     - [‼️ Error Handling Guidelines](contributor_guide/error_handling_guidelines.md)
     - [🎨 Style Guide](contributor_guide/style.md)
+    - [🤖 AI Policy](contributor_guide/ai_policy.md)
   - Background
     - [📜 Design Philosophy](contributor_guide/philosophy.md)
     - [🏗️ Design Decisions](contributor_guide/design_decisions.md)
