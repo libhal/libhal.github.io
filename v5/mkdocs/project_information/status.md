@@ -1,5 +1,9 @@
 # 🟢 Library Status 🔴
 
+This table shows the newest version of each library for libhal 5, which is still
+in alpha. `libhal-input`, `libhal-storage` and `libhal-iot` don't support libhal
+5 yet, so their versions are for libhal 4.
+
 <table>
   <tr>
     <th>
@@ -21,7 +25,9 @@
       <a href="https://github.com/libhal/libhal/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal" /></a>
+      <a href="https://github.com/libhal/libhal/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal?include_prereleases&amp;filter=5.*"
+      /></a>
     </td>
   </tr>
 
@@ -33,7 +39,9 @@
       <a href="https://github.com/libhal/libhal-util/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-util/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-util/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-util" /></a>
+      <a href="https://github.com/libhal/libhal-util/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-util?include_prereleases&amp;filter=6.*"
+      /></a>
     </td>
   </tr>
 
@@ -46,7 +54,9 @@
     </td>
     <td>
       <a href="https://github.com/libhal/libhal-arm-mcu/releases">
-      <img src="https://img.shields.io/github/v/release/libhal/libhal-arm-mcu" />
+      <img
+      src="https://img.shields.io/github/v/release/libhal/libhal-arm-mcu?include_prereleases&amp;filter=2.*"
+      />
       </a>
     </td>
   </tr>
@@ -59,7 +69,42 @@
       <a href="https://github.com/libhal/libhal-micromod/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-micromod/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-micromod/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-micromod" /></a>
+      <a href="https://github.com/libhal/libhal-micromod/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-micromod?include_prereleases&amp;filter=2.*"
+      /></a>
+    </td>
+  </tr>
+
+  <tr>
+    <td>
+      <a href="https://github.com/libhal/libhal-mac/">libhal/libhal-mac</a>
+    </td>
+    <td>
+      <a
+      href="https://github.com/libhal/libhal-mac/actions/workflows/ci.yml"><img
+      src="https://github.com/libhal/libhal-mac/actions/workflows/ci.yml/badge.svg"
+      /></a>
+    </td>
+    <td>
+      <a href="https://github.com/libhal/libhal-mac/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-mac?include_prereleases&amp;filter=2.*"
+      /></a>
+    </td>
+  </tr>
+
+  <tr>
+    <td>
+      <a href="https://github.com/libhal/libhal-usb/">libhal/libhal-usb</a>
+    </td>
+    <td>
+      <a
+      href="https://github.com/libhal/libhal-usb/actions/workflows/ci.yml"><img
+      src="https://github.com/libhal/libhal-usb/actions/workflows/ci.yml/badge.svg"
+      /></a>
+    </td>
+    <td>
+      <a href="https://github.com/libhal/libhal-usb/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-usb" /></a>
     </td>
   </tr>
 
@@ -71,7 +116,9 @@
       <a href="https://github.com/libhal/libhal-expander/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-expander/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-expander/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-expander" /></a>
+      <a href="https://github.com/libhal/libhal-expander/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-expander?include_prereleases&amp;filter=2.*"
+      /></a>
     </td>
   </tr>
 
@@ -83,7 +130,9 @@
       <a href="https://github.com/libhal/libhal-sensor/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-sensor/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-sensor/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-sensor" /></a>
+      <a href="https://github.com/libhal/libhal-sensor/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-sensor?include_prereleases&amp;filter=2.*"
+      /></a>
     </td>
   </tr>
 
@@ -95,7 +144,9 @@
       <a href="https://github.com/libhal/libhal-actuator/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-actuator/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-actuator/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-actuator" /></a>
+      <a href="https://github.com/libhal/libhal-actuator/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-actuator?include_prereleases&amp;filter=2.*"
+      /></a>
     </td>
   </tr>
 
@@ -107,7 +158,9 @@
       <a href="https://github.com/libhal/libhal-display/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-display/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-display/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-display" /></a>
+      <a href="https://github.com/libhal/libhal-display/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-display?include_prereleases&amp;filter=2.*"
+      /></a>
     </td>
   </tr>
 
@@ -131,7 +184,9 @@
       <a href="https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml"><img src="https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml/badge.svg" /></a>
     </td>
     <td>
-      <a href="https://github.com/libhal/libhal-freertos/releases"><img src="https://img.shields.io/github/v/release/libhal/libhal-freertos" /></a>
+      <a href="https://github.com/libhal/libhal-freertos/releases"><img
+      src="https://img.shields.io/github/v/release/libhal/libhal-freertos?include_prereleases&amp;filter=2.*"
+      /></a>
     </td>
   </tr>
 

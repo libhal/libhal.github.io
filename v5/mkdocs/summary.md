@@ -32,10 +32,11 @@
   - [Actuators](hardware/actuators.md)
 - 📚 Contributing
   - Start Here
+    - [🗃️ Ecosystem Organization](contributor_guide/ecosystem.md)
     - [✍️ Writing a Driver](contributor_guide/writing_a_driver.md)
     - [📦 Creating a Device Library](contributor_guide/device_library.md)
     - [🛹 Creating a Board Library](contributor_guide/board_library.md)
-    - [🗃️ Ecosystem Organization](contributor_guide/ecosystem.md)
+    - [🆕 Add a Cortex-M Chip](contributor_guide/add_a_cortex_m_chip.md)
   - Rules
     - [📐 Driver Guidelines](contributor_guide/driver_guidelines.md)
     - [🔗 Interface Guidelines](contributor_guide/interface_guidelines.md)
@@ -44,7 +45,6 @@
   - Background
     - [📜 Design Philosophy](contributor_guide/philosophy.md)
     - [🏗️ Design Decisions](contributor_guide/design_decisions.md)
-    - [🆕 Add a Cortex-M Chip](contributor_guide/add_a_cortex_m_chip.md)
 - 📊 Project Information
   - [🟢 Library Status 🔴](project_information/status.md)
   - [About](project_information/about.md)
