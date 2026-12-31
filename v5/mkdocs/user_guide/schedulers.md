@@ -145,7 +145,7 @@ state, and the others can run.
 Each thread has a **priority**, which is a number. In FreeRTOS, a higher number
 means a higher priority. The scheduler always runs the ready thread with the
 highest priority. Threads with the same priority take turns, and switch at each
-tick.
+tick. This is called **round-robin scheduling**.
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/schedulers-switching.svg"

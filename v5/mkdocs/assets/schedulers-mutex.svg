@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 286" role="img" aria-labelledby="schedulers-mutex-title" class="schedulers-mutex">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 320" role="img" aria-labelledby="schedulers-mutex-title" class="schedulers-mutex">
   <title id="schedulers-mutex-title">Two threads that write to the same serial port. Without a mutex, the motor thread interrupts the sensor thread in the middle of its line, so the output is: Temp, Speed 60, 25 degrees Celsius. With a mutex, the motor thread waits until the sensor thread's line is complete.</title>
   <style>
     .schedulers-mutex { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
@@ -42,4 +42,6 @@
   <text class="on" x="150.0" y="271.0">Temp: 25 °C</text>
   <rect class="a" x="230" y="252" width="110" height="28" rx="3"/>
   <text class="on" x="285.0" y="271.0">Speed: 60</text>
+  <path d="M70 296H332" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5"/><path d="M340 296L331 290V302Z" fill="var(--md-default-fg-color--light, #777)"/>
+  <text class="middle" x="205" y="314">Time</text>
 </svg>
