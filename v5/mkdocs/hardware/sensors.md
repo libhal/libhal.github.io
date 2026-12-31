@@ -83,13 +83,14 @@ losing precision. Most microcontrollers calculate much faster with whole numbers
 than with floating-point numbers (numbers with a fraction).
 
 To print a reading, convert it to a larger unit. `hal::to_celsius()` rounds to
-whole degrees:
+whole degrees, and `<hal::i32>` makes the result a 32-bit number, which is large
+enough for any temperature here:
 
 ```cpp
-hal::i64 const celsius = hal::to_celsius(thermometer.read())
+hal::i32 const celsius = hal::to_celsius<hal::i32>(thermometer.read())
                            .quantity_from(mp_units::si::ice_point)
                            .numerical_value_in(deg_C);
-std::printf("%" PRId64 " °C\n", celsius);
+std::printf("%" PRId32 " °C\n", celsius);
 ```
 
 There is a function for each unit, such as `hal::to_millimeters()`,
