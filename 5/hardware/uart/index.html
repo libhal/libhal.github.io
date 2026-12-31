@@ -366,7 +366,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item">
-        <a href="../../contributor_guide/writing_a_driver/" class="md-tabs__link">
+        <a href="../../contributor_guide/ecosystem/" class="md-tabs__link">
           
   
   
@@ -1749,6 +1749,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
         
   
@@ -1833,14 +1861,14 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    🗃️ Ecosystem Organization
+    🆕 Add a Cortex-M Chip
   
 
     
@@ -2129,34 +2157,6 @@ You're not viewing the latest version.
     
   
     🏗️ Design Decisions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    🆕 Add a Cortex-M Chip
   
 
     
@@ -2598,8 +2598,8 @@ the size of the buffer:</p>
   generate an interrupt each time the buffer fills completely, which the driver
   uses to calculate the receive count. A small buffer fills very often, so its
   interrupts take processing time away from the rest of your program. With a
-  buffer of 1 byte, every byte causes an interrupt, which is exactly what DMA is
-  meant to avoid.</li>
+  buffer of 1 byte, every byte generates an interrupt, which is exactly what DMA
+  is meant to avoid.</li>
 </ul>
 <p>Some DMA peripherals can write to a circular buffer without any interrupts. As a
 general rule, though, use a reasonably large receive buffer, so that your

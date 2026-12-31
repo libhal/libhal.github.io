@@ -9,7 +9,7 @@
       
       
       
-        <link rel="prev" href="../ecosystem/">
+        <link rel="prev" href="../add_a_cortex_m_chip/">
       
       
         <link rel="next" href="../interface_guidelines/">
@@ -368,7 +368,7 @@ You're not viewing the latest version.
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../writing_a_driver/" class="md-tabs__link">
+        <a href="../ecosystem/" class="md-tabs__link">
           
   
   
@@ -1574,6 +1574,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../writing_a_driver/" class="md-nav__link">
         
   
@@ -1658,14 +1686,14 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../ecosystem/" class="md-nav__link">
+      <a href="../add_a_cortex_m_chip/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    🗃️ Ecosystem Organization
+    🆕 Add a Cortex-M Chip
   
 
     
@@ -2281,34 +2309,6 @@ You're not viewing the latest version.
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../add_a_cortex_m_chip/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    🆕 Add a Cortex-M Chip
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -2537,6 +2537,10 @@ Store everything else directly.</strong></p>
 never null. Mark its constructor parameter with <code>[[clang::lifetimebound]]</code> too,
 so that the compiler can warn when the driver would outlive the bus. The style
 guide has the <a href="../style/#s62-storing-references">details</a>.</p>
+<p>Some devices have a pin that isn't connected on every board, such as a reset
+pin. The driver still takes a <code>hal::output_pin</code>. If the pin isn't connected, the
+application passes a <a href="https://libhal.github.io/api/libhal-util/main/inert.html#_CPPv4N3hal16inert_output_pinE"><code>hal::inert_output_pin</code></a>, which does
+nothing. The driver then doesn't have to check if there is a pin.</p>
 <h2 id="several-interfaces">🧩 Several interfaces</h2>
 <p><strong>If a device implements more than one interface, give each one its own nested
 class. The main class doesn't implement any of them.</strong></p>
@@ -3275,7 +3279,7 @@ program smaller and keeps them exact.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../ecosystem/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 🗃️ Ecosystem Organization">
+          <a href="../add_a_cortex_m_chip/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 🆕 Add a Cortex-M Chip">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3285,7 +3289,7 @@ program smaller and keeps them exact.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                🗃️ Ecosystem Organization
+                🆕 Add a Cortex-M Chip
               </div>
             </div>
           </a>
