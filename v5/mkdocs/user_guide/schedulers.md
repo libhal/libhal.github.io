@@ -266,7 +266,7 @@ Started](../getting_started.md), which is for an STM32F103C8.
 
 ```python
 self.requires("freertos/11.3.3")
-self.requires("libhal-freertos/[>=2.0.0-alpha.1 <3, include_prerelease]")
+self.requires("libhal-freertos/[>=2.0.0-alpha.7 <3, include_prerelease]")
 ```
 
 **2.** In `CMakeLists.txt`, find them, and add them to the libraries that your
@@ -471,7 +471,7 @@ One task can now use `thermometer` while another one uses `imu`. If two tasks
 use the same driver, they need a mutex around the driver too.
 
 For your own variables, lock the mutex with `std::lock_guard`, which unlocks it
-at the end of the scope:
+at the end of the scope. It requires `#include <mutex>`:
 
 ```cpp
 struct position
