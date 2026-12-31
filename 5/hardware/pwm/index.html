@@ -2577,6 +2577,8 @@ length of the pulse for each angle:</p>
 which is the driver's default for <code>max_position</code>, and others require shorter or
 longer pulses. Look up these values in your servo's datasheet, and pass them as
 <a href="https://github.com/libhal/libhal-actuator/blob/main/v2/modules/rc_servo.cppm">settings</a>.</p>
+<p><a href="../actuators/#servos-moving-to-a-position">Actuators</a> shows how to move a servo
+slowly, and compares it to the other kinds of servos.</p>
 <h2 id="using-a-channel-writing-a-class-that-needs-one">🛠️ <strong>Using a Channel:</strong> Writing a class that needs one</h2>
 <p>The human eye is more sensitive to changes at a low brightness, so an LED with a
 duty cycle of 50% looks almost as bright as one at 100%. This class compensates
@@ -2619,7 +2621,8 @@ adapters</a>.</p>
 <details class="failure">
 <summary>Motor doesn't turn when connected directly to an MCU pin</summary>
 <p><strong>Disconnect the pin from the terminals of the motor.</strong> Never connect a
-motor directly to a pin. Use a motor driver instead.</p>
+motor directly to a pin. Use a <a href="../actuators/#motor-drivers-why-an-mcu-pin-isnt-enough">motor
+driver</a> instead.</p>
 <p>A pin can only supply a very small current, which is enough for an LED, but
 not for a motor. The current of the motor flows through the small
 transistors inside the chip, which overheat and can be destroyed. A motor

@@ -2347,7 +2347,8 @@ because the functions of the library use the names of the board. For example,
 <span class="k">auto</span><span class="w"> </span><span class="n">knob</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">micromod</span><span class="o">::</span><span class="n">a0</span><span class="p">();</span>
 </code></pre></div>
 <p>All of the libraries are listed in <a href="../../contributor_guide/ecosystem/">Ecosystem
-Organization</a>.</p>
+Organization</a>. If there isn't one for your
+board, you can <a href="../../contributor_guide/board_library/">create one</a>.</p>
 <h2 id="claimed-pins-when-two-drivers-use-the-same-pin">🚦 <strong>Claimed Pins:</strong> When two drivers use the same pin</h2>
 <p>A pin can only be used by one driver at a time. The constructor of a driver
 claims its pins. If a pin is already claimed by another driver, the constructor

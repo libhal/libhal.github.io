@@ -3654,8 +3654,9 @@ constructor takes a function that creates the bus, and a lock:</p>
 <p>The bus is created inside of the <code>hal::thread_safe_i2c</code>, so no thread can access
 the bus directly without the lock.</p>
 <p><code>mutex</code> is a <a href="https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE"><code>hal::basic_lock</code></a>, which only allows one thread at a
-time to use the bus. The library for your scheduler provides one. For
-FreeRTOS, use <a href="https://github.com/libhal/libhal-freertos/blob/main/v2/modules/mutex.cppm"><code>hal::freertos::mutex</code></a> from <code>libhal-freertos</code>:</p>
+time to use the bus. The library for your
+<a href="../../user_guide/schedulers/">scheduler</a> provides one. For FreeRTOS, use
+<a href="https://github.com/libhal/libhal-freertos/blob/main/v2/modules/mutex.cppm"><code>hal::freertos::mutex</code></a> from <code>libhal-freertos</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">mutex</span><span class="p">;</span>
 </code></pre></div>
 <p>A <code>hal::thread_safe_i2c</code> only protects the bus, not the drivers. If two threads

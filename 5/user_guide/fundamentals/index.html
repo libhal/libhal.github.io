@@ -2442,8 +2442,8 @@ measurement, waits for the TMP102 to finish it, and returns the temperature.</p>
 </code></pre></div>
 <p>What happens during the wait is up to the platform. In the application from
 Getting Started, the processor sleeps to save power. If your program uses a
-scheduler, such as FreeRTOS, its other threads can run. Your code is the same
-either way.</p>
+<a href="../schedulers/">scheduler</a>, such as FreeRTOS, its other threads can run. Your
+code is the same either way.</p>
 <p>When you need to react right away instead of checking in a loop, use an
 interrupt interface, such as
 <a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a> for a pin or

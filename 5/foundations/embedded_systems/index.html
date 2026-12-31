@@ -2311,7 +2311,7 @@ to a certain temperature:</p>
    the temperature that it should have.</li>
 <li><strong>Set the outputs.</strong> The kettle has a heater and a light. A part that changes
    something in the physical world, such as a heater or a motor, is called an
-   <strong>actuator</strong>.</li>
+   <a href="../../hardware/actuators/"><strong>actuator</strong></a>.</li>
 </ol>
 <h2 id="microcontroller-a-computer-on-a-single-chip">🔬 <strong>Microcontroller:</strong> A computer on a single chip</h2>
 <p>The computer in an embedded system is usually a <strong>microcontroller</strong>, which is
@@ -2445,7 +2445,8 @@ at a time, so a <strong>scheduler</strong> switches between them. FreeRTOS is a 
 scheduler for microcontrollers.</p>
 <p>A scheduler is a library. You build it into your program, like any other
 library, and your program starts it. Many small programs, such as the kettle's,
-don't need one.</p>
+don't need one. <a href="../../user_guide/schedulers/">Schedulers</a> explains when you need
+one, and how to use FreeRTOS with libhal.</p>
 <details class="question">
 <summary>Is FreeRTOS an operating system like Windows or Linux?</summary>
 <p>No, even though RTOS stands for <strong>real-time operating system</strong>. FreeRTOS

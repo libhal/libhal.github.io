@@ -2371,6 +2371,9 @@ company, and RISC-V microcontrollers will share one library in the same way.</p>
 with the others. The Raspberry Pi Pico has an Arm Cortex-M processor, but its
 drivers use Raspberry Pi's own library, the Pico SDK. So they're in
 <code>libhal-picosdk</code>, not in <code>libhal-arm-mcu</code>.</p>
+<p><code>libhal-micromod</code> is a <strong>board library</strong>: it contains ready-made drivers for a
+whole board. <a href="../board_library/">Creating a Board Library</a> shows how to make one
+for your own board.</p>
 <h2 id="device-libraries">🎛️ Device libraries</h2>
 <p>Device libraries are sorted by what the device does:</p>
 <table>
@@ -2422,6 +2425,8 @@ drivers use Raspberry Pi's own library, the Pico SDK. So they're in
 <p>"Yes" doesn't mean that every driver from libhal 4 is there. The
 <a href="https://libhal.github.io/api/">API docs</a> list the drivers that each library
 has.</p>
+<p>You can also <a href="../device_library/">create your own device library</a>, such as for
+private drivers.</p>
 <h2 id="usb-library">🔌 USB library</h2>
 <p><a href="https://github.com/libhal/libhal-usb">libhal-usb</a> has drivers that make your
 application act as a USB device, such as a serial port that a computer can
@@ -2447,7 +2452,9 @@ as an RTOS, so that other threads can run while a driver blocks:</p>
 </tr>
 </tbody>
 </table>
-<p>Libraries for other RTOSes, or for other kinds of threads, belong here too.</p>
+<p><a href="../../user_guide/schedulers/">Schedulers</a> shows how to use FreeRTOS in your
+application. Libraries for other RTOSes, or for other kinds of threads, belong
+here too.</p>
 <h2 id="where-a-new-driver-goes">📬 Where a new driver goes</h2>
 <ul>
 <li><strong>A device</strong> goes in the library for what it does, not for who makes it. The

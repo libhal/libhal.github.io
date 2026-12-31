@@ -2694,8 +2694,10 @@ until the data is stored.</p>
 <h2 id="locks-sharing-a-bus-between-threads">🧵 <strong>Locks:</strong> Sharing a bus between threads</h2>
 <p><code>hal::no_op_lock</code> doesn't lock anything, so it's only suitable if a single
 thread uses the bus. If several threads share the bus, pass a real lock to the
-manager, such as a FreeRTOS mutex. A thread that selects a device then waits
-until the other threads have released the bus:</p>
+manager, such as a <a href="../../user_guide/schedulers/#mutex-sharing-something-between-threads">FreeRTOS
+mutex</a>. A
+thread that selects a device then waits until the other threads have released
+the bus:</p>
 <div class="highlight"><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">freertos</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
 <span class="n">hal</span><span class="o">::</span><span class="n">spi_bus_manager</span><span class="w"> </span><span class="nf">bus</span><span class="p">(</span>
 <span class="w">  </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">dma_spi</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">spi1</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>

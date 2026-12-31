@@ -2300,8 +2300,8 @@ decides, once</strong>, and every driver follows that choice. This page explains
   This works everywhere, but it uses full power, and nothing else gets done.</li>
 <li><strong>Sleep:</strong> the processor stops until an interrupt wakes it up. This saves
   power, which matters for anything that runs on a battery.</li>
-<li><strong>Run another thread:</strong> a scheduler, such as FreeRTOS, lets another part of
-  your program use the time.</li>
+<li><strong>Run another thread:</strong> a <a href="../schedulers/">scheduler</a>, such as FreeRTOS, lets
+  another part of your program use the time.</li>
 </ul>
 <p>The TMP102 driver can't know which one is best for you. A sensor on a battery
 should sleep, but a robot has other work to do. So a driver only says <strong>what</strong>
@@ -2348,7 +2348,9 @@ FreeRTOS's name for a thread). Install it before you start the scheduler:</p>
 <span class="n">vTaskStartScheduler</span><span class="p">();</span>
 </code></pre></div>
 <p>Each task gets a waiter of its own, so when one task waits, the others
-continue.</p>
+continue.
+<a href="../schedulers/#setup-adding-freertos-to-your-application">Schedulers</a> shows
+the complete setup.</p>
 </div>
 </div>
 </div>
