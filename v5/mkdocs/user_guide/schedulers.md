@@ -18,12 +18,19 @@ while (true) {
 
 The motor needs a correction every 20 ms, which is its **deadline**. The data
 has to be saved once per second. But `control_motor()` only runs every 100 ms,
-because it has to wait for `save_data()`.
+because it has to wait for `save_data()`. With a scheduler, each job has its own
+**thread**, and the motor is controlled in time:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/schedulers-one-loop.svg"
+</figure>
+
+The loop misses the motor's deadline by 80 ms, and the motor thread meets it.
 
 ### **Splitting by Hand:** Why it gets difficult
 
-You could split `save_data()` into parts, and call `control_motor()` between
-them. It takes 8 ms, so each part may only take 12 ms:
+Without a scheduler, you could split `save_data()` into parts, and call
+`control_motor()` between them. It takes 8 ms, so each part may only take 12 ms:
 
 ```cpp
 while (true) {
@@ -74,19 +81,14 @@ are true:
 1. Your program has more than one thing to do by a deadline.
 2. One operation can take longer than one of these deadlines.
 
-With a scheduler, you write a separate loop for each job. Each loop runs in its
-own **thread**, and the scheduler switches between them. It interrupts a long
+With a scheduler, you write a separate loop for each job, which runs in its own
+thread. The scheduler switches between the threads. It interrupts a long
 operation when a more urgent one has to run, even if it's a calculation that
-never waits:
+never waits.
 
-<figure style="width: 100%; max-width: 560px">
---8<-- "assets/schedulers-one-loop.svg"
-</figure>
-
-The loop misses the motor's deadline by 80 ms, and the motor thread meets it.
-Saving the data takes longer now, because the motor thread uses some of the
-time. The processor doesn't get any faster. A scheduler only decides which job
-it works on next.
+In the picture above, saving the data takes longer with two threads, because the
+motor thread uses some of the time. The processor doesn't get any faster. A
+scheduler only decides which job it works on next.
 
 ??? question "Do I need a scheduler?"
 
