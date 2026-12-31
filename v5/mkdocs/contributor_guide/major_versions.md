@@ -55,8 +55,8 @@ existing code has to wait for version 7.
 The old version stays in its own folder, so it can still get fixes while the new
 one is in alpha. New drivers and features go in the new version.
 
-**libhal 4 gets fixes until about the middle of 2027.** After that, only
-libhal 5 gets them.
+**libhal 4 won't get any more updates after June 2027.** We aim to release
+libhal 5 by February 2027, so there are a few months to switch.
 
 ## 🚀 Starting a new major version
 
@@ -87,6 +87,11 @@ and finally the device libraries, because each of them needs the ones before it.
 
 When all of the libraries are ported, publish `6.0.0` by hand too. After that,
 `(patch)` publishes `6.0.1`, and `(minor)` publishes `6.1.0`.
+
+Then update the [front page of the
+organization](https://github.com/libhal/.github/blob/main/profile/README.md):
+move the libraries for the new version above the old ones, and say when the old
+version stops getting updates.
 
 The docs also need a folder for the new version. The [README of the docs
 repo](https://github.com/libhal/libhal.github.io#docs-versions) has the steps.
