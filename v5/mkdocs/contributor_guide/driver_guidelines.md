@@ -230,12 +230,9 @@ void my_spi::driver_transfer(/* ... */)
   });
 
   start_transfer();
-  auto limit = operation.start_timeout(10ms);  // The 10 ms start here
-  while (not is_finished()) {
-    // Wait for notify(), but give up when the 10 ms are over
-    if (not operation.block_until(limit)) {
-      throw hal::timed_out(this);
-    }
+  // Wait until the transfer is finished, but give up after 10 ms
+  if (not operation.wait_for(10ms, [this]() { return is_finished(); })) {
+    throw hal::timed_out(this);
   }
 }
 
@@ -252,11 +249,10 @@ the operation, which here means turning off the interrupt. That happens if the
 function returns and also if it throws an exception, so the interrupt is never
 left on by accident.
 
-The wait is in a loop because a function can sometimes wake up before its work
-is done. Always check the hardware again after waking up. The time limit covers
-the whole loop, however many times the function wakes up.
-[How Waiting Works](../user_guide/waiting.md) explains each part of this
-example.
+A notification can arrive before the work is done. So `wait_for()` checks
+`is_finished()` after each one, and keeps waiting if it returns `false`. The
+time limit covers the whole wait, however many notifications arrive. [How
+Waiting Works](../user_guide/waiting.md) explains each part of this example.
 
 **If the device can't tell you when it's done**, check it in a loop, and call
 `hal::sleep_for()` between the checks. The next section has an example.
@@ -329,20 +325,19 @@ void my_driver::send(std::span<hal::byte const> p_data)
       // Notified when the transfer is completed or has failed
       m_notifier);
 
-    // The time limit starts here. It's the expected duration at the current
-    // clock rate, with some margin.
-    auto limit = operation.start_timeout(2 * transfer_time(part.size()));
+    // The expected duration at the current clock rate, with some margin
+    auto const time_limit = 2 * transfer_time(part.size());
 
-    while (m_dma.remaining() != 0) {
-      if (m_dma.failed()) {
-        throw hal::io_error(this);
-      }
-      // Blocks until the notification, so this loop doesn't poll. The loop is
-      // needed because a notification can also be from an earlier operation.
-      // The time limit applies to the whole loop, not to each notification.
-      if (not operation.block_until(limit)) {
-        throw hal::timed_out(this);
-      }
+    // Blocks until the transfer is completed or has failed. This checks after
+    // each notification, because one can also be from an earlier operation.
+    auto const is_over = [this]() {
+      return m_dma.remaining() == 0 or m_dma.failed();
+    };
+    if (not operation.wait_for(time_limit, is_over)) {
+      throw hal::timed_out(this);
+    }
+    if (m_dma.failed()) {
+      throw hal::io_error(this);
     }
 
     p_data = p_data.subspan(part.size());
@@ -421,11 +416,9 @@ void my_driver::send(std::span<hal::byte const> p_data)
 
     // Blocks until the interrupt reports that the FIFO is empty
     enable_fifo_interrupt();
-    auto limit = operation.start_timeout(m_fifo_time_limit);
-    while (not is_fifo_empty()) {
-      if (not operation.block_until(limit)) {
-        throw hal::timed_out(this);
-      }
+    if (not operation.wait_for(m_fifo_time_limit,
+                               [this]() { return is_fifo_empty(); })) {
+      throw hal::timed_out(this);
     }
   }
   // The peripheral is still transmitting the last value at this point
