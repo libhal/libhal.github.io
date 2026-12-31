@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 254" role="img" aria-labelledby="actuators-torque-title" class="actuators-torque">
+  <title id="actuators-torque-title">A graph of a DC motor. As the torque rises, the speed falls in a straight line from 100% when the motor turns freely to 0% when it's stalled. The current rises in a straight line from about 10% to 100%. Two marks show that a robot that drives uphill needs more torque than on flat ground, so its motors turn more slowly and draw more current.</title>
+  <style>
+    .actuators-torque { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-torque .name { font-size: 14px; font-weight: bold; }
+    .actuators-torque .middle { text-anchor: middle; }
+    .actuators-torque .end { text-anchor: end; }
+    .actuators-torque .on { fill: #fff; text-anchor: middle; }
+    .actuators-torque .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-torque .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-torque .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-torque .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-torque .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-torque .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-torque .cpu { fill: #1565c0; }
+    .actuators-torque .flash { fill: #2e7d32; }
+    .actuators-torque .ram { fill: #7b1fa2; }
+    .actuators-torque .peri { fill: #c2410c; }
+    .actuators-torque .vars { fill: #00838f; }
+    .actuators-torque .in { fill: #0097a7; }
+    .actuators-torque .out { fill: #ef6c00; }
+    .actuators-torque .small { font-size: 12px; }
+  </style>
+  <text class="small" x="10" y="16">Percent of the highest value</text>
+  <path d="M58 202.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2"/><text class="end small" x="50" y="206.0">0%</text>
+  <path d="M58 126.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="130.0">50%</text>
+  <path d="M58 50.0H330" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1" opacity=".4"/><text class="end small" x="50" y="54.0">100%</text>
+  <path d="M126.0 46V202" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="middle small" x="126.0" y="40">Flat ground</text>
+  <path d="M226.64 46V202" stroke="var(--md-default-fg-color--light, #777)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="middle small" x="226.64" y="40">Uphill</text>
+  <path d="M58 50.0L330 202.0" stroke="#0097a7" stroke-width="3"/><path d="M58 186.8L330 50.0" stroke="#ef6c00" stroke-width="3"/>
+  <circle cx="126.0" cy="88.0" r="5" fill="#0097a7"/><circle cx="126.0" cy="152.6" r="5" fill="#ef6c00"/>
+  <circle cx="226.64" cy="144.2" r="5" fill="#0097a7"/><circle cx="226.64" cy="102.0" r="5" fill="#ef6c00"/>
+  <text class="name" x="342" y="55.0">Current</text><text class="name" x="342" y="200.0">Speed</text>
+  <text class="small" x="58" y="222">Turns freely</text><text class="small end" x="330" y="222">Stalled</text><text class="middle" x="194.0" y="244">Torque</text><path d="M224.0 239H262.0" fill="none" stroke="var(--md-default-fg-color--light, #777)" stroke-width="2.5"/><path d="M270.0 239L261.0 233V245Z" fill="var(--md-default-fg-color--light, #777)"/>
+</svg>

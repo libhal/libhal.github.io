@@ -54,14 +54,9 @@ This is the whole fan controller:
 void run_fan(hal::temperature_sensor& p_sensor, hal::output_pin& p_fan)
 {
   using namespace std::chrono_literals;
-  using namespace mp_units::si::unit_symbols;
-
-  // 30 °C
-  constexpr hal::nanokelvin hot =
-    hal::zero_celsius + mp_units::delta<deg_C>(30);
 
   while (true) {
-    p_fan.level(p_sensor.read() > hot);
+    p_fan.level(p_sensor.read() > hal::celsius(30));
     hal::sleep_for(1s);
   }
 }
@@ -78,7 +73,7 @@ That also means you can try it without a sensor. This
 ```cpp
 // A temperature sensor that calls your function each time it's read
 hal::lambda_temperature_sensor sensor([] -> hal::nanokelvin {
-  return hal::zero_celsius + mp_units::delta<deg_C>(35);
+  return hal::celsius(35);
 });
 
 run_fan(sensor, fan);
@@ -200,10 +195,10 @@ floating-point math in software, which is slow. Convert a reading when you want
 to show it to someone:
 
 ```cpp
-auto const celsius = hal::to_celsius(sensor.read())
-                       .quantity_from(mp_units::si::ice_point)
-                       .numerical_value_in(mp_units::si::degree_Celsius);
-std::printf("It's %" PRId64 " C\n", celsius);
+hal::i32 const celsius = hal::to_celsius<hal::i32>(sensor.read())
+                           .quantity_from_zero()
+                           .numerical_value_in(mp_units::si::degree_Celsius);
+std::printf("It's %" PRId32 " C\n", celsius);
 ```
 
 You give drivers units too, such as a clock rate:
@@ -255,15 +250,10 @@ void run_oven(hal::temperature_sensor& p_sensor,
               hal::output_pin& p_warning_light)
 {
   using namespace std::chrono_literals;
-  using namespace mp_units::si::unit_symbols;
-
-  // 180 °C
-  constexpr hal::nanokelvin target =
-    hal::zero_celsius + mp_units::delta<deg_C>(180);
 
   try {
     while (true) {
-      p_heater.level(p_sensor.read() < target);
+      p_heater.level(p_sensor.read() < hal::celsius(180));
       hal::sleep_for(1s);
     }
   } catch (hal::exception const&) {

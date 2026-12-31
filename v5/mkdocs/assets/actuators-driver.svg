@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 242" role="img" aria-labelledby="actuators-driver-title" class="actuators-driver">
+  <title id="actuators-driver-title">A microcontroller sends a signal to a motor driver. The motor driver is connected to a battery, and a large current flows from the battery through the motor driver and the motor. The microcontroller, the motor driver and the battery share a ground.</title>
+  <style>
+    .actuators-driver { display: block; width: 100%; margin: auto; font: 13px var(--md-text-font-family, sans-serif); fill: var(--md-default-fg-color, #222); }
+    .actuators-driver .name { font-size: 14px; font-weight: bold; }
+    .actuators-driver .middle { text-anchor: middle; }
+    .actuators-driver .end { text-anchor: end; }
+    .actuators-driver .on { fill: #fff; text-anchor: middle; }
+    .actuators-driver .big { fill: #fff; text-anchor: middle; font-size: 14px; font-weight: bold; }
+    .actuators-driver .dim { fill: var(--md-default-fg-color--light, #777); }
+    .actuators-driver .part { fill: none; stroke: var(--md-default-fg-color, #222); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .actuators-driver .wire { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 2; }
+    .actuators-driver .lead { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1; }
+    .actuators-driver .free { fill: none; stroke: var(--md-default-fg-color--light, #777); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .actuators-driver .cpu { fill: #1565c0; }
+    .actuators-driver .flash { fill: #2e7d32; }
+    .actuators-driver .ram { fill: #7b1fa2; }
+    .actuators-driver .peri { fill: #c2410c; }
+    .actuators-driver .vars { fill: #00838f; }
+    .actuators-driver .in { fill: #0097a7; }
+    .actuators-driver .out { fill: #ef6c00; }
+    .actuators-driver .small { font-size: 12px; }
+  </style>
+  <rect class="cpu" x="12" y="118" width="116" height="60" rx="3"/>
+  <text class="on" x="70.0" y="153.0">Microcontroller</text>
+  <rect class="peri" x="188" y="118" width="92" height="60" rx="3"/>
+  <text class="on" x="234.0" y="145.0">Motor</text>
+  <text class="on" x="234.0" y="161.0">driver</text>
+  <circle cx="378" cy="148" r="34" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="378" y="153" style="font-size:20px">M</text>
+  <path d="M130 148H178" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M186 148L177 142V154Z" fill="#0097a7"/>
+  <text class="middle small" x="158" y="136">Signal</text>
+  <path d="M308 36V10H234V84" fill="none" stroke="#e53935" stroke-width="6"/><path d="M234 80L234.0 104.3" stroke="#e53935" stroke-width="6"/><path d="M234 116L225.0 104.3L243.0 104.3Z" fill="#e53935"/>
+  <path d="M286 38H330M286 58H330" stroke="var(--md-default-fg-color, #222)" stroke-width="3"/><path d="M297 48H319M297 68H319" stroke="var(--md-default-fg-color, #222)" stroke-width="6"/>
+  <text class="name middle" x="341" y="36">+</text><text class="name middle" x="341" y="76">−</text><text x="352" y="57">Battery</text>
+  <path d="M308 71V88M294 88H322M299 94H317M304 100H312" fill="none" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M282 136H346" stroke="#e53935" stroke-width="6"/><path d="M346 160H282" stroke="#1e88e5" stroke-width="6"/>
+  <text class="middle small" x="312" y="126">Large</text><text class="middle small" x="312" y="180">current</text>
+  <path d="M70 178V210H234V178M152 210V222M138 222H166M143 228H161M148 234H156" fill="none" stroke="#1e88e5" stroke-width="3"/><text x="174" y="232">Shared ground</text>
+</svg>

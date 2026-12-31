@@ -143,7 +143,7 @@ Voltage dividers are common in sensor circuits:
   through a voltage divider. See [Voltage
   Divider](../hardware/adc.md#voltage-divider-measuring-a-higher-voltage) on the
   ADC page.
-- **A light sensor** can be a resistor whose resistance depends on the light.
+- **A thermistor** is a resistor whose resistance depends on its temperature.
   Together with a second resistor, it produces a voltage that an ADC can
   measure.
 
