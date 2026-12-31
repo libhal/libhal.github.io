@@ -4,12 +4,12 @@ An actuator turns electricity into something physical, such as movement or heat.
 Motors, servos and heaters are actuators. They let your program change the real
 world.
 
-## ⚡ **Motor Drivers:** Why a pin isn't enough
+## ⚡ **Motor Drivers:** Why an MCU pin isn't enough
 
-An actuator needs much more power than a pin can supply. A small motor needs
-hundreds of milliamperes, and a pin can supply about 20 mA at most. The pin is
-therefore only used as a signal, which controls a circuit that switches the
-large current:
+Most actuators need much more power than a pin of a microcontroller (MCU) can
+supply. A small motor needs hundreds of milliamperes, and an MCU pin can often
+supply only about 20 mA. The pin is therefore only used as a signal, which
+controls a circuit that switches the large current:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/actuators-driver.svg"
@@ -67,9 +67,9 @@ There are two ways to deal with this:
 
 - **Open loop:** the controller applies a fixed power, and doesn't know how fast
   the motor turns. This is simple and cheap, and works well for a fan.
-- **Closed loop:** a [sensor](sensors.md) measures the speed. If the motor is too slow, the
-  controller increases the power, and if it's too fast, the controller reduces
-  it. This is also called **feedback control**.
+- **Closed loop:** a [sensor](sensors.md) measures the speed. If the motor is too
+  slow, the controller increases the power, and if it's too fast, the controller
+  reduces it. This is also called **feedback control**.
 
 The controller can be a function in your program, which reads an
 [encoder](timers_and_counters.md#encoders-counting-rotation). In servos and
