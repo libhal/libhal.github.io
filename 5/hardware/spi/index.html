@@ -2510,6 +2510,13 @@ the others:</p>
   which each bit is read. Most devices use <code>m0</code>, the default.</li>
 </ul>
 <p><code>flash.clock_rate()</code> returns the actual clock rate of the channel.</p>
+<p>To change the settings later, call <code>configure()</code>. The constructor and
+<code>configure()</code> both throw <code>hal::operation_not_supported</code> if the bus can't run as
+slowly as the requested <code>clock_rate</code>, because a device may not work at a higher
+rate than its maximum. A <code>clock_rate</code> that's too high for the bus isn't an
+error. The bus then runs at its own maximum, which is safe for the device.</p>
+<p>If the bus doesn't support the mode, the same exception is thrown when the
+channel selects its device, before CS goes low.</p>
 <h3 id="spi-modes-when-each-bit-is-read"><strong>SPI Modes:</strong> When each bit is read</h3>
 <p>The mode of an SPI device is a combination of two settings, which are usually
 listed in its datasheet:</p>
@@ -2921,7 +2928,7 @@ device interprets the second command as data of the first one. Put each
 command in its <a href="#scopes-choosing-when-cs-goes-high">own scope</a>.</p>
 </details>
 <details class="failure">
-<summary>The constructor throws hal::operation_not_supported</summary>
+<summary>The constructor or configure() throws hal::operation_not_supported</summary>
 <p>The bus can't generate a clock rate as low as the requested one. The minimum
 depends on your chip and its clocks. For example, <code>spi1</code> of an STM32F103
 can't go below about 281 kHz when the chip runs at 72 MHz.</p>
