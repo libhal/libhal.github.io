@@ -1,9 +1,9 @@
 # 📦 Creating a Device Library
 
-A **device library** is a Conan package with drivers for devices that you connect
-to a microcontroller, such as sensors and displays. Its drivers only use libhal's
-interfaces, so they work on every platform. This page shows how to create one
-from a template, and how to use it in an application.
+A **device library** is a Conan package with drivers for devices that you
+connect to a microcontroller, such as sensors and displays. Its drivers only use
+libhal's interfaces, so they work on every platform. This page shows how to
+create one from a template, and how to use it in an application.
 
 A [platform library](ecosystem.md#platform-libraries), such as `libhal-arm-mcu`,
 is different. It contains the drivers for the hardware inside a microcontroller,
@@ -39,11 +39,11 @@ garden/
 ├── .clang-tidy                The linter's settings
 ├── modules/
 │   ├── garden.cppm            The module that applications import
-│   └── soil_probe.cppm        The API of a driver
+│   └── example_led.cppm       The API of the example driver
 ├── src/
-│   └── soil_probe.cpp         The implementation of the driver
+│   └── example_led.cpp        The implementation of the example driver
 ├── tests/
-│   └── soil_probe.test.cpp    The unit tests of the driver
+│   └── example_led.test.cpp   The unit tests of the example driver
 └── test_package/              A small program that uses the package
 ```
 
@@ -62,14 +62,18 @@ tests and clang-tidy:
     conan build . -pr:a hal/tc/llvm-23 -pr hal/os/linux_x86_64 --build=missing
     ```
 
-The example driver, `soil_probe`, is for an analog soil moisture probe, whose
-voltage rises as the soil gets wetter. The next sections explain it, and then
-show how to replace it with your own driver.
+`example_led` only shows where everything goes. Delete it, and write your own
+drivers. The next sections show how.
 
-## 🧩 **Modules:** Declaring the drivers
+## 🧩 **Modules:** Replacing the example
+
+As an example of your own driver, this page adds one for an analog soil moisture
+probe, whose voltage rises as the soil gets wetter. First, delete the three
+files of `example_led`.
 
 The whole library is one module. Each driver is a **partition** of it, and the
-main module file exports all of them:
+main module file, `modules/garden.cppm`, exports all of them. Replace
+`example_led` with the new driver:
 
 ```cpp
 export module garden;
@@ -77,7 +81,7 @@ export module garden;
 export import :soil_probe;
 ```
 
-A partition contains the API of one driver:
+A partition contains the API of one driver. This is `modules/soil_probe.cppm`:
 
 ```cpp
 export module garden:soil_probe;
@@ -138,7 +142,8 @@ libraries of the libhal organization. `inline namespace v1` puts the major
 version in the mangled names of the functions, so the linker never mixes two
 major versions. Callers still write `garden::soil_probe`.
 
-The implementation is a normal source file that belongs to the module:
+The implementation, `src/soil_probe.cpp`, is a normal source file that belongs
+to the module:
 
 ```cpp
 module garden;
@@ -221,34 +226,34 @@ int main()
 Put `#include <boost/ut.hpp>` after the imports, because Clang can report errors
 if `import std` comes after a header of the standard library.
 
-## ➕ **Your Own Driver:** Changing the files
+## 🏗️ **CMake:** Listing the files
 
-To add a driver named `valve`:
+`CMakeLists.txt` lists the files of the library. Replace `example_led` there
+too. `TEST_NAMES` only needs the name, which stands for
+`tests/soil_probe.test.cpp`:
 
-1. Create `modules/valve.cppm`, `src/valve.cpp` and `tests/valve.test.cpp`.
-2. Add `export import :valve;` to `modules/garden.cppm`.
-3. Add the files to `CMakeLists.txt`. `TEST_NAMES` only needs the name, which
-   stands for `tests/valve.test.cpp`:
+```cmake
+libhal_add_library(garden
+    MODULES
+        modules/garden.cppm
+        modules/soil_probe.cppm
+    SOURCES
+        src/soil_probe.cpp
+)
 
-    ```cmake
-    libhal_add_library(garden
-        MODULES
-            modules/garden.cppm
-            modules/soil_probe.cppm
-            modules/valve.cppm
-        SOURCES
-            src/soil_probe.cpp
-            src/valve.cpp
-    )
-    ```
+libhal_add_tests(garden
+    TEST_NAMES
+        soil_probe
+    # The rest stays the same
+)
+```
 
-4. Use the driver once in `test_package/main.cpp`.
-
-Then remove `soil_probe` from the same places. The functions that start with
-`libhal_` come from
+The functions that start with `libhal_` come from
 [libhal-cmake-util](https://github.com/libhal/libhal-cmake-util).
 
-### **Recipe:** Changing the dependencies
+Then run the `conan build` command again, which also runs the new tests.
+
+## 🧾 **Recipe:** Changing the dependencies
 
 `conanfile.py` contains the name of the package, its description and its
 dependencies. Add a `license` if other people use the library. The template
@@ -271,6 +276,25 @@ def requirements(self):
 
 ## 📮 **Package:** Creating it for a microcontroller
 
+The unit tests use the source files, so they pass even if a file is missing from
+the package. The small application in `test_package/` finds this, because it
+only uses the package. Conan builds it each time that it creates the package.
+
+Its `main.cpp` still uses `example_led`, so change it to use your driver once:
+
+```cpp
+import hal;
+import hal.util;
+import garden;
+
+int main()
+{
+  hal::lambda_adc16 adc([]() { return hal::upercent16(0.5f); });
+  garden::soil_probe probe(adc, { .dry = 0.1f, .wet = 0.7f });
+  return probe.moisture().value() > 0 ? 0 : 1;
+}
+```
+
 Create the package for the microcontroller that your application uses:
 
 ```bash
@@ -279,10 +303,6 @@ conan create . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 --build=missing
 
 `conan build` leaves the result in the `build/` folder. `conan create` puts a
 package in Conan's cache on your computer, where applications find it.
-
-It also builds the small application in `test_package/`, which only uses the
-package. The unit tests use the source files, so they pass even if a file is
-missing from the package. The test package finds this.
 
 ## 🔌 **Using It:** Adding the library to an application
 
@@ -322,9 +342,10 @@ conan create . --version=1.0.0 -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8
 conan upload garden/1.0.0 -r=my-server
 ```
 
-A package is only built for one kind of processor, such as the Cortex-M3, and one
-build type. For any other combination, the application needs `--build=missing`,
-which builds the library from the source files that are uploaded with the recipe.
+A package is only built for one kind of processor, such as the Cortex-M3, and
+one build type. For any other combination, the application needs
+`--build=missing`, which builds the library from the source files that are
+uploaded with the recipe.
 
 Follow [semantic versioning](https://semver.org): increase the major version for
 a change that breaks existing code, the minor version for a new feature, and the
