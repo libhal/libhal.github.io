@@ -21,9 +21,9 @@ how much of the remaining work they do themselves:
 - **Analog sensors** output a voltage that depends on the measurement. The
   microcontroller converts it to a number with its [ADC](adc.md), and your
   program calculates the measurement from that number.
-- **Digital sensors** contain an ADC, and often a small processor. They store
-  the measurement as a number in a register, which the microcontroller reads
-  over a bus such as [I2C](i2c.md) or [SPI](spi.md).
+- **Digital sensors** usually contain an ADC, and some have a small processor.
+  They store the measurement as a number in a register, which the
+  microcontroller reads over a bus such as [I2C](i2c.md) or [SPI](spi.md).
 
 A digital sensor needs a **driver**, which is a class that knows its registers.
 [libhal-sensor](https://github.com/libhal/libhal-sensor) has drivers for several
@@ -101,7 +101,7 @@ above does.
 
 ## 🎯 **Accuracy:** How good a reading is
 
-A reading is never exactly the real value. The datasheet of a sensor describes
+A reading is rarely exactly the real value. The datasheet of a sensor describes
 the difference with several terms:
 
 - **Range:** the smallest and the largest value that the sensor can measure.
@@ -121,8 +121,8 @@ tell whether the room is at 20 °C or 21 °C.
 
 The errors in the picture have different solutions:
 
-- **An offset** is the same in every reading, so you can measure it once and
-  subtract it. This is one form of [calibration](#calibration-correcting-errors).
+- **An offset** shifts every reading by the same amount, so you can measure it
+  and subtract it. This is one form of [calibration](#calibration-correcting-errors).
 - **Noise** is random, so the average of several readings is closer to the real
   value. The [ADC page](adc.md#averaging-reducing-noise) shows how to calculate
   it.
@@ -180,15 +180,16 @@ private:
 };
 ```
 
-The offset changes with the temperature of the sensor, so calibrate it each time
-that your program starts.
+The offset of some sensors can change, for example with their temperature. For
+those, measure it each time that your program starts. If the offset stays the
+same, you can measure it once and store it.
 
 ### **Full Scale:** Choosing a range
 
 Some sensors have several ranges to choose from. The largest value of a range is
-called its **full scale**. The number of steps is always the same, so a larger
-range has larger steps. For example, the accelerometer of an ICM-20948 has
-65,536 steps:
+called its **full scale**. The number of steps usually stays the same, so a
+larger range has larger steps. For example, the accelerometer of an ICM-20948
+has 65,536 steps:
 
 | Full scale | One step | Suitable for |
 | --- | --- | --- |
@@ -337,9 +338,10 @@ Driver](../contributor_guide/writing_a_driver.md).
 
 ??? failure "The temperature is always a few degrees too high"
 
-    The sensor measures its own temperature, and is heated by nearby parts, such
+    The sensor measures its own temperature, and nearby parts can heat it, such
     as the microcontroller or a voltage regulator. Move the sensor away from
-    them, or read it less often, so it doesn't heat itself.
+    them. Some sensors also heat themselves while they measure, so try reading
+    them less often.
 
 ??? failure "The accelerometer reads 1 g, but nothing is moving"
 
