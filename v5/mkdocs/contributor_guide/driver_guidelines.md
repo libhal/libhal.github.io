@@ -443,6 +443,79 @@ void my_driver::interrupt_handler()
   transmits 4 bytes in 4 µs. Blocking for such a short time can take longer than
   the transfer itself. Measure both on your chip.
 
+## 🛞 Drivers for encoders
+
+**Let a timer count the edges, and never write to its counter. Use two of its
+compare channels to extend the count to 64 bits.**
+
+Many timers can [count the edges of an
+encoder](../hardware/timers_and_counters.md#encoders-counting-rotation) by
+themselves. A 16-bit counter overflows after 65,536 counts, but a
+`hal::rotation_sensor` returns a 64-bit count, so the driver has to keep track
+of the overflows.
+
+To do this, the driver stores a **checkpoint**, which is the value that the
+counter had at the last interrupt. The two compare channels generate the next
+interrupt when the counter is 16,384 counts above or below the checkpoint, which
+is a quarter of its range:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/encoder-checkpoint.svg"
+</figure>
+
+The interrupt handler adds the counts since the checkpoint to a 64-bit position,
+and then moves the checkpoint:
+
+```cpp
+void my_encoder::interrupt_handler()
+{
+  // A more important interrupt must not read the position in the middle of this
+  hal::cortex_m::interrupt_mask_guard const mask;
+  hal::u16 const counter = m_registers->counter;
+  m_position += counts_since_checkpoint(counter);
+  m_checkpoint = counter;
+  set_compare_channels(counter + 16'384, counter - 16'384);
+  // Last, because the old compare values can set the flags again until here
+  clear_compare_flags();
+}
+
+hal::i64 my_encoder::driver_read()
+{
+  // The interrupt must not change the position in the middle of this
+  hal::cortex_m::interrupt_mask_guard const mask;
+  return m_position + counts_since_checkpoint(m_registers->counter);
+}
+
+hal::i64 my_encoder::counts_since_checkpoint(hal::u16 p_counter)
+{
+  // As a signed number, the difference is also correct after an overflow
+  return static_cast<hal::i16>(p_counter - m_checkpoint);
+}
+```
+
+This has several advantages over an interrupt at each overflow:
+
+- **It doesn't lose counts.** If a driver writes to the counter while the shaft
+  turns, it loses the edges between reading and writing.
+- **It needs few interrupts.** After each one, the shaft has to move 16,384
+  counts until the next one. With an interrupt at each overflow, a shaft that
+  vibrates at that point generates one interrupt after another.
+- **It can't mistake the direction.** If the shaft crosses the overflow and
+  moves back before the handler runs, there's only one flag for both, and the
+  position would be wrong by 65,536.
+
+**The handler has to run before the shaft moves another 16,384 counts.** At 1
+million counts per second, that's about 16 ms. State this limit in your driver's
+docs, because an application must not turn off the interrupts for longer.
+
+The [driver for STM32 timers][quadrature_encoder] works this way.
+
+??? question "What if the timer doesn't have two free compare channels?"
+
+    We don't have a recommended solution for this yet. Your driver can count
+    differently, but its docs have to describe the limits. A platform library
+    can also leave out encoders for these timers.
+
 ## 🏃 Short interrupt handlers
 
 **An interrupt handler clears the interrupt's flag, then notifies the code
@@ -642,6 +715,7 @@ There are a few more rules for names:
     [stale copies](#no-stale-copies), because storing the duty cycles makes the
     program smaller and keeps them exact.
 
+[quadrature_encoder]: https://github.com/libhal/libhal-arm-mcu/blob/main/v2/modules/stm32_generic/quadrature_encoder.cppm
 [dma_channel]: https://libhal.github.io/api/libhal-arm-mcu/main/stm32f1/dma.html#_CPPv4N3hal7stm32f111dma_channelE
 [notifier]: https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal8notifierE
 [basic_lock]: https://libhal.github.io/api/libhal/main/lock.html#_CPPv4N3hal10basic_lockE
