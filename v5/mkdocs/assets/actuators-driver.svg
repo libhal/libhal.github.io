@@ -29,9 +29,10 @@
   <circle cx="378" cy="148" r="34" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2.5"/><text class="name middle" x="378" y="153" style="font-size:20px">M</text>
   <path d="M130 148H178" fill="none" stroke="#0097a7" stroke-width="2.5"/><path d="M186 148L177 142V154Z" fill="#0097a7"/>
   <text class="middle small" x="158" y="136">Signal</text>
-  <rect x="291" y="26" width="34" height="54" rx="4" fill="none" stroke="var(--md-default-fg-color, #222)" stroke-width="2"/><rect x="301" y="20" width="14" height="6" fill="var(--md-default-fg-color, #222)"/><text class="name middle" x="308" y="43">+</text><text class="name middle" x="308" y="73">−</text><text x="334" y="58">Battery</text>
-  <path d="M308 20V10H234V84" fill="none" stroke="#e53935" stroke-width="6"/><path d="M234 80L234.0 104.3" stroke="#e53935" stroke-width="6"/><path d="M234 116L225.0 104.3L243.0 104.3Z" fill="#e53935"/>
-  <path d="M308 80V90M294 90H322M299 96H317M304 102H312" fill="none" stroke="#1e88e5" stroke-width="3"/>
+  <path d="M308 36V10H234V84" fill="none" stroke="#e53935" stroke-width="6"/><path d="M234 80L234.0 104.3" stroke="#e53935" stroke-width="6"/><path d="M234 116L225.0 104.3L243.0 104.3Z" fill="#e53935"/>
+  <path d="M286 38H330M286 58H330" stroke="var(--md-default-fg-color, #222)" stroke-width="3"/><path d="M297 48H319M297 68H319" stroke="var(--md-default-fg-color, #222)" stroke-width="6"/>
+  <text class="name middle" x="341" y="36">+</text><text class="name middle" x="341" y="76">−</text><text x="352" y="57">Battery</text>
+  <path d="M308 71V88M294 88H322M299 94H317M304 100H312" fill="none" stroke="#1e88e5" stroke-width="3"/>
   <path d="M282 136H346" stroke="#e53935" stroke-width="6"/><path d="M346 160H282" stroke="#1e88e5" stroke-width="6"/>
   <text class="middle small" x="312" y="126">Large</text><text class="middle small" x="312" y="180">current</text>
   <path d="M70 178V210H234V178M152 210V222M138 222H166M143 228H161M148 234H156" fill="none" stroke="#1e88e5" stroke-width="3"/><text x="174" y="232">Shared ground</text>
