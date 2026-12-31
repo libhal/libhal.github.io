@@ -58,9 +58,19 @@ melts the plastic, and a DC motor turns the fan that cools it.
 ## 💪 **Torque:** How hard a motor turns
 
 **Torque** is the turning force of a motor. It's proportional to the current that
-the motor draws. A motor that turns freely needs little torque, so it draws
-little current. When a robot drives uphill, its motors need more torque, so they
-draw more current at the same voltage, and use more power.
+the motor draws. This graph shows a DC motor at a constant voltage:
+
+<figure style="width: 100%; max-width: 560px">
+--8<-- "assets/actuators-torque.svg"
+</figure>
+
+- **Turns freely:** the motor needs little torque. It turns at its highest speed
+  and draws little current.
+- **Uphill:** a robot that drives uphill needs more torque than on flat ground.
+  Its motors turn more slowly and draw more current. The voltage is the same, so
+  they also use more power.
+- **Stalled:** the motor needs more torque than it can produce, so it stops
+  turning. This is where it draws the most current.
 
 ## 🔁 **Closed Loop:** Reaching a target
 
@@ -213,16 +223,16 @@ down.
 
 ## 🔋 **Stall Current:** Choosing a power supply
 
-When a DC motor needs more torque, it turns more slowly and draws more current.
-It draws the most current when it's powered but can't turn, which is called a
-**stall**:
+A motor **stalls** when it's powered but can't turn. The graph from
+[Torque](#torque-how-hard-a-motor-turns) shows that this is when it draws the
+most current, which is called the **stall current**:
 
 <figure style="width: 100%; max-width: 560px">
 --8<-- "assets/actuators-stall.svg"
 </figure>
 
-This also happens for a moment each time the motor starts. The **stall current**
-can be ten times higher than the current of a motor that turns freely.
+This also happens for a moment each time the motor starts. The stall current can
+be ten times higher than the current of a motor that turns freely.
 
 Choose a motor driver and a power supply that can supply the stall current,
 which is stated in the datasheet of the motor. Add up the stall currents of all
