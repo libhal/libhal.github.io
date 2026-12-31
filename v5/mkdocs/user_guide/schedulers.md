@@ -497,12 +497,38 @@ Lock a mutex for as short a time as possible, and never use one in an interrupt.
 An interrupt can't wait. To wake a thread from an interrupt, use a
 [`hal::notifier`](waiting.md).
 
-??? question "What if a thread with a low priority has the mutex?"
+??? question "Priority inheritance: What if a low-priority thread has the mutex?"
 
-    A thread with a high priority then has to wait for it. In the meantime, the
-    thread with the mutex gets the high priority too, so that a third thread
-    can't delay both of them. This is called **priority inheritance**, and
-    `hal::freertos::mutex` does it automatically.
+    A thread with a high priority has to wait until the low one unlocks it. This
+    usually takes a short time. But a third thread, with a medium priority, can
+    interrupt the low one. It doesn't even use the mutex, but now the high
+    thread has to wait for it too. This is called **priority inversion**:
+
+    <figure style="width: 100%; max-width: 560px">
+    --8<-- "assets/schedulers-inheritance.svg"
+    </figure>
+
+    Some RTOSes, such as FreeRTOS, solve this with **priority inheritance**.
+    While the high thread waits, the thread that has the mutex gets the high
+    priority too. The medium thread can't interrupt it anymore, so it unlocks
+    the mutex sooner.
+
+    FreeRTOS does this for its mutexes, but not for its binary semaphores.
+    `hal::freertos::mutex` uses a FreeRTOS mutex, so you don't have to do
+    anything. The high thread still waits for the low one, so keep the mutex
+    locked for as short a time as possible.
+
+    **This happened on Mars.** In 1997, the Mars Pathfinder lander brought the
+    rover Sojourner to Mars. A few days later, the lander's computer started to
+    reset itself. A low-priority thread, which collected weather data, had a
+    mutex that a high-priority thread needed. Threads with a medium priority
+    kept it from unlocking the mutex. Another thread noticed that the
+    high-priority thread wasn't done in time, and reset the computer.
+
+    Its RTOS, VxWorks, supports priority inheritance, but it was turned off for
+    this mutex. The engineers turned it on with an update that they sent to
+    Mars, and the resets stopped. The leader of the software team describes it
+    in [What really happened on Mars][mars].
 
 ## 🔧 **Troubleshooting:** When something goes wrong
 
@@ -536,3 +562,4 @@ An interrupt can't wait. To wake a thread from an interrupt, use a
     one at a time.
 
 [demos]: https://github.com/libhal/libhal-freertos/tree/main/v2/demos
+[mars]: https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html
