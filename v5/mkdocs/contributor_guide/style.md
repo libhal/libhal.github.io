@@ -300,6 +300,35 @@ while (hal::bit_extract<state>(reg->status) == states::busy) {
 Google's C++ style guide allows either `{}` or `continue` for an empty loop
 body. For a loop with a constant condition, only `{}` is safe.
 
+### S.3.8 Print fixed-width integers with `<cinttypes>`
+
+Demos and applications print fixed-width integers, such as `hal::u8` and
+`hal::i64`, with the macros from `<cinttypes>`. Do not cast a value to
+`unsigned` or `long long` to match `%u` or `%lld`. The casts make each call
+longer and harder to read.
+
+```cpp
+// ❌ Casts to match the format
+std::printf("servo %u at %lld degrees\n",
+            static_cast<unsigned>(id),
+            static_cast<long long>(degrees));
+
+// ✅ The macro for each type
+std::printf("servo %" PRIu8 " at %" PRId64 " degrees\n", id, degrees);
+```
+
+Use the macro for the exact type of the value:
+
+| Type | Macro |
+| --- | --- |
+| `hal::u8` | `PRIu8` |
+| `hal::i64` | `PRId64` |
+| `hal::byte`, as a hexadecimal number | `PRIX8` |
+| An enum with the underlying type `hal::u8` | `PRIu8`, with `hal::value(my_enum)` as the value |
+
+Modules don't export macros, so include `<cinttypes>` in the [global module
+fragment](#s44-global-module-fragment), even if the file uses `import std`.
+
 ## S.4 Modules
 
 libhal v5 and all libraries in the ecosystem use C++20 modules as the primary
@@ -836,6 +865,10 @@ constexpr T clamp(T x, T lo, T hi) {
 ```
 
 Only use preprocessor `#if` when `if constexpr` cannot achieve the same result.
+
+This rule is about defining macros. You can use the macros of the standard
+library, such as the ones for
+[printing integers](#s38-print-fixed-width-integers-with-cinttypes).
 
 ### S.7.2 Never include `<iostream>`
 
