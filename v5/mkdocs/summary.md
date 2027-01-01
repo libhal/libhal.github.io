@@ -8,8 +8,8 @@
   - [🧵 Schedulers](user_guide/schedulers.md)
   - [🧑🏿‍💻 Setting up VS Code](user_guide/setup_vscode.md)
   - [🎯 Debugging Firmware](user_guide/debugging.md)
-  - [🚚 Moving from libhal 4](user_guide/moving_from_libhal_4.md)
   - [⚖️ Policies & FAQ](user_guide/policy.md)
+  - [🚚 Moving from libhal 4](user_guide/moving_from_libhal_4.md)
 - 🎓 Foundations
   - [Overview](foundations/index.md)
   - [What are Embedded Systems?](foundations/embedded_systems.md)
