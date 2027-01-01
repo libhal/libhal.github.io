@@ -340,6 +340,9 @@ of them.
 | Waiting | A clock, or a function that the driver takes | `hal::sleep_for()` and `hal::notifier` |
 | Compilers | GCC and Clang | LLVM 23 for now |
 
+[Moving from libhal 4](../user_guide/moving_from_libhal_4.md) shows how to
+change existing code.
+
 ## 💡 Suggest a change
 
 To propose a change, open an issue in

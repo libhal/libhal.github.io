@@ -143,7 +143,8 @@ so use the ones that go together:
 
 - **We aim to release libhal 5 by February 2027.** Until then, its APIs can
   still change.
-- **libhal 4 won't get any more updates after June 2027.**
+- **libhal 4 won't get any more updates after June 2027.** [Moving from libhal
+  4](user_guide/moving_from_libhal_4.md) shows how to switch.
 
 ## Support
 
