@@ -1,0 +1,3104 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../policy/">
+      
+      
+        <link rel="next" href="../../foundations/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>🚚 Moving from libhal 4 - libhal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#moving-from-libhal-4" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+libhal 5 is in alpha, and its APIs can still change. We aim to release it by
+February 2027. Using libhal 4?
+<a href="../../../4/"><strong>Read the libhal 4 docs.</strong></a>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+You're not viewing the latest version.
+<a href="../../..">
+  <strong>Click here to go to latest.</strong>
+</a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="libhal" class="md-header__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            libhal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              🚚 Moving from libhal 4
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  🏡 Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🚀 Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../fundamentals/" class="md-tabs__link">
+          
+  
+  
+  📖 User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../foundations/" class="md-tabs__link">
+          
+  
+  
+  🎓 Foundations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/" class="md-tabs__link">
+          
+  
+  
+  🔌 Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributor_guide/ecosystem/" class="md-tabs__link">
+          
+  
+  
+  📚 Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../project_information/status/" class="md-tabs__link">
+          
+  
+  
+  📊 Project Information
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  🧩 APIs
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://libhal.github.io/blog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  📰 Blog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="libhal" class="md-nav__button md-logo" aria-label="libhal" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    libhal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/libhal/libhal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    libhal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏡 Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚀 Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Fundamentals of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interfaces of libhal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🪤 Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../waiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏳ How Waiting Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schedulers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧵 Schedulers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup_vscode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧑🏿‍💻 Setting up VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Debugging Firmware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Policies & FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚚 Moving from libhal 4
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚚 Moving from libhal 4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#support-can-your-project-move-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ Support: Can your project move yet?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-project-start-from-the-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏗️ New Project: Start from the template
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modules-import-instead-of-include" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Modules: Import instead of include
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-drivers-call-the-constructor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔌 Creating Drivers: Call the constructor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#waiting-and-printing-no-clock-or-console-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⏳ Waiting and Printing: No clock or console needed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#numbers-and-units-integers-instead-of-float" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔢 Numbers and Units: Integers instead of float
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#callbacks-an-object-of-a-callback-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔔 Callbacks: An object of a callback class
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serial-ports-reading-received-bytes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📥 Serial Ports: Reading received bytes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spi-and-i2c-where-the-settings-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚌 SPI and I2C: Where the settings go
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-drivers-what-to-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Your Own Drivers: What to change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-names-what-replaces-each-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏷️ New Names: What replaces each class
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎓 Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/embedded_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What are Embedded Systems?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microcontroller Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/electrical_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/bitmasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bit Masking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Hardware
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🔌 Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding Your Pins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/pwm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PWM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/adc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/timers_and_counters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timers & Counters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/i2c/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I2C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/spi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/can/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/dma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DMA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hardware/actuators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actuators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start Here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗃️ Ecosystem Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/writing_a_driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✍️ Writing a Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/device_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📦 Creating a Device Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/board_library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛹 Creating a Board Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/add_a_cortex_m_chip/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🆕 Add a Cortex-M Chip
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/driver_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📐 Driver Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/interface_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔗 Interface Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/error_handling_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ‼️ Error Handling Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎨 Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/major_versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏷️ Major Versions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📜 Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributor_guide/design_decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏗️ Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Project Information
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📊 Project Information
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🟢 Library Status 🔴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../project_information/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://libhal.github.io/blog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📰 Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="moving-from-libhal-4">🚚 Moving from libhal 4</h1>
+<p><strong>libhal 4 won't get any more updates after June 2027.</strong> This page shows how to
+move an application from libhal 4 to libhal 5.</p>
+<p>An application can't use both versions, so you have to move all of it at once.
+Most of the work is in the code that creates your drivers. The code that uses
+them often stays the same, or gets shorter.</p>
+<div class="admonition warning">
+<p class="admonition-title">libhal 5 is in alpha</p>
+<p>Its APIs can still change. We aim to release it by February 2027. If your
+project can't change much right now, you can wait until then.</p>
+</div>
+<h2 id="support-can-your-project-move-yet">✅ <strong>Support:</strong> Can your project move yet?</h2>
+<p>Check that libhal 5 has everything that your project uses:</p>
+<table>
+<thead>
+<tr>
+<th>Your project uses</th>
+<th>Ready for libhal 5</th>
+<th>Not yet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microcontroller</td>
+<td>STM32F103</td>
+<td>LPC40, STM32F411, RP2040 and RP2350</td>
+</tr>
+<tr>
+<td>MicroMod board</td>
+<td>STM32F103</td>
+<td>LPC4078</td>
+</tr>
+<tr>
+<td>Computer</td>
+<td>macOS</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>AS5600, ICM-20948, MPU-6050, TMP102</td>
+<td>BMP180, MPL3115A2</td>
+</tr>
+<tr>
+<td>Motor or servo</td>
+<td>RC servos, RMD-X motors, Dynamixel MX-64 and RX-64</td>
+<td></td>
+</tr>
+<tr>
+<td>Display or LEDs</td>
+<td>APA102, WS2812B</td>
+<td></td>
+</tr>
+<tr>
+<td>Expander</td>
+<td>CANUSB, PCA9685, TCA9548A, TLA2528</td>
+<td></td>
+</tr>
+<tr>
+<td>Input device</td>
+<td></td>
+<td>CH9329, Nunchuck</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td>FreeRTOS</td>
+<td></td>
+</tr>
+<tr>
+<td>Compiler</td>
+<td>LLVM 23</td>
+<td>GCC</td>
+</tr>
+</tbody>
+</table>
+<p>If something isn't ready, stay on libhal 4 for now, or <a href="../../contributor_guide/writing_a_driver/">port the
+driver</a> and share it with everyone.</p>
+<h2 id="new-project-start-from-the-template">🏗️ <strong>New Project:</strong> Start from the template</h2>
+<p>Don't change your old project step by step, because it won't compile until
+everything has moved. Create a new one, and copy your code into it one part at a
+time:</p>
+<ol>
+<li>
+<p>Get the newest template and build profiles, then create the project:</p>
+<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>hal<span class="w"> </span>update
+conan<span class="w"> </span>new<span class="w"> </span>libhal_app<span class="w"> </span>-d<span class="w"> </span><span class="nv">name</span><span class="o">=</span>my_project<span class="w"> </span>-o<span class="w"> </span>my_project
+</code></pre></div>
+</li>
+<li>
+<p>Build it with LLVM instead of GCC, and run it on your board. <a href="../../getting_started/">Getting
+   Started</a> explains how.</p>
+<div class="highlight"><pre><span></span><code>conan<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-pr:a<span class="w"> </span>hal/tc/llvm-23<span class="w"> </span>-pr<span class="w"> </span>hal/mcu/stm32f103c8
+</code></pre></div>
+</li>
+<li>
+<p>Add the device libraries that you need to <code>conanfile.py</code> and
+   <code>CMakeLists.txt</code>. Their versions are different for libhal 5. For example,
+   <code>libhal-sensor</code> goes from version 1 to version 2:</p>
+<div class="highlight"><span class="filename">conanfile.py, in requirements()</span><pre><span></span><code><span class="bp">self</span><span class="o">.</span><span class="n">requires</span><span class="p">(</span><span class="s2">"libhal-sensor/[&gt;=2.0.0-alpha.4 &lt;3, include_prerelease]"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">CMakeLists.txt</span><pre><span></span><code><span class="nb">find_package</span><span class="p">(</span><span class="s">libhal-sensor</span><span class="w"> </span><span class="s">REQUIRED</span><span class="p">)</span>
+<span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">my_project</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">libhal::sensor</span><span class="p">)</span>
+</code></pre></div>
+<p><a href="../../#library-versions">Library versions</a> lists the version of each
+library.</p>
+</li>
+<li>
+<p>Create your drivers in <code>platforms/</code>, and add them to <code>resource_list.cppm</code>.</p>
+</li>
+<li>Copy the rest of your code. Build after each part, so that you only have a
+   few errors to fix at a time.</li>
+</ol>
+<p>The new project doesn't use <code>libhal-bootstrap</code>. Its <code>conanfile.py</code> and
+<code>CMakeLists.txt</code> do that work, so leave your old ones behind.</p>
+<h2 id="modules-import-instead-of-include">📦 <strong>Modules:</strong> Import instead of include</h2>
+<p>libhal 5 uses C++ modules. Instead of a header for each class, you import a
+whole library.</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-util/serial.hpp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal-util/steady_clock.hpp&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;libhal/output_pin.hpp&gt;</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;resource_list.hpp&gt;</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cinttypes&gt;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="n">std</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="n">hal</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="n">hal</span><span class="p">.</span><span class="n">util</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="n">resource_list</span><span class="p">;</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Headers in libhal 4</th>
+<th>Module in libhal 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;array&gt;</code>, <code>&lt;span&gt;</code> and the rest of the standard library</td>
+<td><code>std</code></td>
+</tr>
+<tr>
+<td><code>&lt;libhal/...&gt;</code></td>
+<td><code>hal</code></td>
+</tr>
+<tr>
+<td><code>&lt;libhal-util/...&gt;</code></td>
+<td><code>hal.util</code></td>
+</tr>
+<tr>
+<td><code>&lt;libhal-arm-mcu/stm32f1/...&gt;</code></td>
+<td><code>hal.arm_mcu.stm32f1</code></td>
+</tr>
+<tr>
+<td><code>&lt;libhal-arm-mcu/dwt_counter.hpp&gt;</code> and others without a chip</td>
+<td><code>hal.arm_mcu.cortex_m</code></td>
+</tr>
+<tr>
+<td><code>&lt;libhal-sensor/...&gt;</code> and the other device libraries</td>
+<td><code>hal.sensor</code>, <code>hal.actuator</code>, and so on</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Put each <code>#include</code> before the first <code>import</code>.</strong> The other way around can
+  cause errors about things that are defined twice.</li>
+<li><strong>Some headers are still needed.</strong> A module can't contain macros, so include
+  <code>&lt;cinttypes&gt;</code> for <code>PRIu32</code>. Also include <code>&lt;mutex&gt;</code> for <code>std::lock_guard</code>,
+  because <code>import std;</code> doesn't have it on a microcontroller.</li>
+</ul>
+<h2 id="creating-drivers-call-the-constructor">🔌 <strong>Creating Drivers:</strong> Call the constructor</h2>
+<p>Many libhal 4 applications create their drivers with an allocator, and pass them
+around as a <code>hal::v5::strong_ptr</code>. Some drivers come from a manager, through a
+function such as <code>hal::acquire_adc()</code>.</p>
+<p><strong>In libhal 5, you create every driver with its constructor.</strong> It needs no
+allocator, and no <code>acquire</code> functions:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status_led</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">make_strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">driver_allocator</span><span class="p">(),</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">led</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc</span><span class="o">&gt;</span><span class="w"> </span><span class="n">knob</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">atomic_spin_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">adc1</span><span class="o">&gt;</span><span class="w"> </span><span class="n">adc1</span><span class="p">(</span><span class="n">lock</span><span class="p">);</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">acquire_adc</span><span class="p">(</span>
+<span class="w">    </span><span class="n">driver_allocator</span><span class="p">(),</span><span class="w"> </span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">channel</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">static_ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status_led</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">output_pin</span><span class="w"> </span><span class="n">led</span><span class="p">({</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'C'</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">led</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">hal</span><span class="o">::</span><span class="n">static_ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">adc16</span><span class="o">&gt;</span><span class="w"> </span><span class="n">knob</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">no_op_lock</span><span class="w"> </span><span class="n">lock</span><span class="p">;</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="w"> </span><span class="nf">adc1</span><span class="p">(</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">peripheral</span><span class="o">::</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">clock</span><span class="p">(),</span><span class="w"> </span><span class="n">lock</span><span class="p">);</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc</span><span class="o">::</span><span class="n">channel</span><span class="w"> </span><span class="nf">channel</span><span class="p">(</span><span class="n">adc1</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">stm32f1</span><span class="o">::</span><span class="n">adc_pins</span><span class="o">::</span><span class="n">pb0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">channel</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A <code>hal::static_ref</code> refers to a <code>static</code> object, which exists until the program
+ends. You use it like the old pointer, such as <code>led-&gt;level(true)</code>.</p>
+<p><strong>Drivers for devices, such as sensors, all take the same thing now.</strong> In libhal
+4, newer drivers take a <code>strong_ptr</code>, and older ones take a reference. In libhal
+5, you give both the <code>hal::static_ref</code>, without a <code>*</code>:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="n">i2c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">i2c</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">as5600</span><span class="w"> </span><span class="nf">encoder</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span><span class="w">    </span><span class="c1">// Takes a strong_ptr</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">tmp</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">thermometer</span><span class="p">(</span><span class="o">*</span><span class="n">i2c</span><span class="p">);</span><span class="w">  </span><span class="c1">// Older: takes a reference</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="n">i2c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">i2c</span><span class="p">();</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">as5600</span><span class="w"> </span><span class="nf">encoder</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">sensor</span><span class="o">::</span><span class="n">tmp102</span><span class="w"> </span><span class="nf">thermometer</span><span class="p">(</span><span class="n">i2c</span><span class="p">);</span>
+</code></pre></div>
+<p>The <a href="../../hardware/">Hardware pages</a> show how to create each kind of
+driver.</p>
+<div class="admonition note">
+<p class="admonition-title"><code>hal::v5</code> in libhal 4 isn't libhal 5</p>
+<p>libhal 4 has a few classes in a namespace called <code>hal::v5</code>, such as
+<code>hal::v5::strong_ptr</code>. They were early versions of ideas for libhal 5, and
+most of them have changed or are gone.</p>
+</div>
+<h2 id="waiting-and-printing-no-clock-or-console-needed">⏳ <strong>Waiting and Printing:</strong> No clock or console needed</h2>
+<p>In libhal 4, you pass a clock to <code>hal::delay()</code> and a console to <code>hal::print()</code>.
+In libhal 5, <code>initialize_platform()</code> sets both up once, for the whole program:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="n">clock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">clock</span><span class="p">();</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">console</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">console</span><span class="p">();</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">status_led</span><span class="p">();</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">());</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="o">*</span><span class="n">console</span><span class="p">,</span><span class="w"> </span><span class="s">"Blink!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">delay</span><span class="p">(</span><span class="o">*</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="k">auto</span><span class="w"> </span><span class="n">led</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resources</span><span class="o">::</span><span class="n">status_led</span><span class="p">();</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="n">led</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">());</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">printf</span><span class="p">(</span><span class="s">"Blink!</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">500</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>The processor sleeps during <code>hal::sleep_for()</code></strong>, which saves power. <a href="../waiting/">How
+  Waiting Works</a> explains how to choose what happens instead, such
+  as running another thread.</li>
+<li><strong>Drivers have their own time limits.</strong> You don't pass a timeout to functions
+  such as <code>transaction()</code> anymore. If an operation takes too long, the
+  driver throws <code>hal::timed_out</code>.</li>
+</ul>
+<h2 id="numbers-and-units-integers-instead-of-float">🔢 <strong>Numbers and Units:</strong> Integers instead of <code>float</code></h2>
+<p>Most microcontrollers calculate with integers much faster than with <code>float</code>. So
+libhal 5 uses integers in small units, and the compiler checks that the units
+match:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="n">lamp</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mf">1.0</span><span class="n">_kHz</span><span class="p">);</span>
+<span class="n">lamp</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span>
+<span class="n">lamp</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
+
+<span class="n">fan</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">30.0f</span><span class="p">);</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="n">pwm</span><span class="p">.</span><span class="n">frequency</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">kHz</span><span class="p">);</span>
+<span class="n">hal</span><span class="o">::</span><span class="n">pwm16_channel</span><span class="w"> </span><span class="n">lamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pwm</span><span class="p">.</span><span class="n">channels</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span>
+<span class="n">lamp</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span>
+<span class="n">lamp</span><span class="p">.</span><span class="n">duty_cycle</span><span class="p">(</span><span class="n">knob</span><span class="p">.</span><span class="n">read</span><span class="p">());</span>
+
+<span class="n">fan</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="n">thermometer</span><span class="p">.</span><span class="n">read</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">celsius</span><span class="p">(</span><span class="mi">30</span><span class="p">));</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>libhal 4</th>
+<th>libhal 5</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADC reading, PWM duty cycle</td>
+<td>0.0 to 1.0</td>
+<td><a href="https://libhal.github.io/api/libhal/main/units.html#_CPPv4N3hal10upercent16E"><code>hal::upercent16</code></a></td>
+<td><code>lamp.duty_cycle(0.25f)</code></td>
+</tr>
+<tr>
+<td>Motor power</td>
+<td>-1.0 to 1.0</td>
+<td><code>hal::spercent16</code></td>
+<td><code>wheel.power(-0.5f)</code></td>
+</tr>
+<tr>
+<td>Frequency</td>
+<td>Hertz</td>
+<td>Hertz</td>
+<td><code>1 * kHz</code></td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>Degrees Celsius</td>
+<td>Nanokelvin</td>
+<td><code>hal::celsius(30)</code></td>
+</tr>
+<tr>
+<td>Distance</td>
+<td>Meters</td>
+<td>Micrometers</td>
+<td><code>200 * mm</code></td>
+</tr>
+<tr>
+<td>Angle</td>
+<td>Degrees</td>
+<td>Microdegrees</td>
+<td><code>90 * deg</code></td>
+</tr>
+<tr>
+<td>Speed of rotation</td>
+<td>RPM</td>
+<td>Microdegrees per second</td>
+<td><code>hal::to_rpm(speed)</code></td>
+</tr>
+<tr>
+<td>Acceleration</td>
+<td>g</td>
+<td>Millionths of a g</td>
+<td><code>hal::to_milli_gravity(x)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>You can still write a percentage as a decimal number</strong>, such as <code>0.25f</code>, if
+  it's a constant. For a value that changes, use <a href="../../hardware/adc/#rescaling-converting-a-reading-to-another-unit"><code>hal::scale</code> or
+  <code>hal::rescale()</code></a>.</li>
+<li><strong>Look for numbers that you multiplied or compared</strong>, such as
+  <code>knob.read() * 3.3f</code>. They need the most attention.</li>
+<li><strong>The symbols</strong> <code>kHz</code> and <code>mm</code> are in <code>mp_units::si::unit_symbols</code>, and <code>deg</code>
+  is in <code>mp_units::angular::unit_symbols</code>.</li>
+</ul>
+<h2 id="callbacks-an-object-of-a-callback-class">🔔 <strong>Callbacks:</strong> An object of a callback class</h2>
+<p>In libhal 4, you give an interrupt any callable that fits in the size of two
+pointers, such as a lambda, a function or a function object. In libhal 5, you
+give it an object of a class that has a <code>callback()</code> function. The object can be
+any size, because the interrupt only refers to it:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">button</span><span class="p">.</span><span class="n">on_trigger</span><span class="p">([</span><span class="o">&amp;</span><span class="n">presses</span><span class="p">](</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">press_counter</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">edge_triggered_callback</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">callback</span><span class="p">(</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="k">override</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="k">volatile</span><span class="w"> </span><span class="n">presses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="n">press_counter</span><span class="w"> </span><span class="n">counter</span><span class="p">;</span>
+<span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">subscription</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">button</span><span class="p">.</span><span class="n">on_trigger</span><span class="p">(</span><span class="n">counter</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Keep the subscription for as long as you need the interrupt.</strong> When it's
+destroyed, the interrupt stops calling your object. In libhal 4, the interrupt
+could still call your callable after the variables it uses were gone.</p>
+<p><a href="../interfaces/#interrupts">Interrupts</a> lists the callback class of each
+interrupt, and the rules for writing one.</p>
+<h2 id="serial-ports-reading-received-bytes">📥 <strong>Serial Ports:</strong> Reading received bytes</h2>
+<p><code>read()</code> is gone. The port stores the bytes in a buffer, and you keep track of
+which ones you've read:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">buffer</span><span class="p">{};</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">gps</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="n">buffer</span><span class="p">).</span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">use_byte</span><span class="p">(</span><span class="n">value</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="n">usize</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gps</span><span class="p">.</span><span class="n">receive_count</span><span class="p">();</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gps</span><span class="p">.</span><span class="n">receive_buffer</span><span class="p">();</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">next</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">gps</span><span class="p">.</span><span class="n">receive_count</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">use_byte</span><span class="p">(</span><span class="n">buffer</span><span class="p">[</span><span class="n">next</span><span class="p">]);</span>
+<span class="w">    </span><span class="n">next</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="mi">10</span><span class="n">ms</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><a href="../../hardware/uart/#receive-rx-reading-data">UART</a> explains how this works. If
+you used <code>hal::zero_copy_serial</code>, this is almost the same.</p>
+<h2 id="spi-and-i2c-where-the-settings-go">🚌 <strong>SPI and I2C:</strong> Where the settings go</h2>
+<ul>
+<li>
+<p><strong>SPI:</strong> <code>hal::spi</code> is now two interfaces:</p>
+<ul>
+<li><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11raw_spi_busE"><code>hal::raw_spi_bus</code></a> is the whole bus. Like <code>hal::spi</code>, it
+  has no chip select pin.</li>
+<li><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE"><code>hal::spi_channel</code></a> is one device on the bus. It knows the
+  device's chip select pin and settings. Most drivers use this one.</li>
+</ul>
+<p>With a channel, you select the device with a <code>std::lock_guard</code>:</p>
+<div class="highlight"><span class="filename">libhal 4</span><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="nf">read_id</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">spi</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_spi</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">output_pin</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_select</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">p_select</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_spi</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">{</span><span class="w"> </span><span class="mh">0x9F</span><span class="w"> </span><span class="p">})[</span><span class="mi">0</span><span class="p">];</span>
+<span class="w">  </span><span class="n">p_select</span><span class="p">.</span><span class="n">level</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="n">hal</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="nf">read_id</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">spi_channel</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_flash</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// Locks the channel, which selects the chip until the function ends, even</span>
+<span class="w">  </span><span class="c1">// if an exception ends it. If threads share the bus, the channel can also</span>
+<span class="w">  </span><span class="c1">// hold a lock, so that only one thread uses the bus at a time.</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">selected</span><span class="p">(</span><span class="n">p_flash</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">write_then_read</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p_flash</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x9F</span><span class="w"> </span><span class="p">})[</span><span class="mi">0</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><a href="../../hardware/spi/">SPI</a> shows how to create a channel.</p>
+</li>
+<li>
+<p><strong>I2C:</strong> <code>configure()</code> is gone, because every device on the bus has to use the
+  same clock rate. Set it once, when you create the bus. See
+  <a href="../../hardware/i2c/">I2C</a>.</p>
+</li>
+</ul>
+<h2 id="your-own-drivers-what-to-change">🛠️ <strong>Your Own Drivers:</strong> What to change</h2>
+<p>A libhal 4 driver stores what it uses in one of two ways. libhal 4 requires a
+<code>strong_ptr</code> in new drivers:</p>
+<div class="highlight"><span class="filename">libhal 4: with strong_ptr</span><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">pressure_switch</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">pressure_switch</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">,</span>
+<span class="w">                  </span><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">&gt;</span><span class="w"> </span><span class="k">const</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_clock</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="n">p_i2c</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_clock</span><span class="p">(</span><span class="n">p_clock</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">v5</span><span class="o">::</span><span class="n">strong_ptr</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_clock</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Older drivers take references, and store pointers:</p>
+<div class="highlight"><span class="filename">libhal 4: older, with references</span><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">pressure_switch</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">pressure_switch</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_i2c</span><span class="p">,</span><span class="w"> </span><span class="n">hal</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p_clock</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p_i2c</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_clock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p_clock</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">*</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">*</span><span class="w"> </span><span class="n">m_clock</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><strong>In libhal 5, both become a <code>hal::ref</code>:</strong></p>
+<div class="highlight"><span class="filename">libhal 5</span><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">pressure_switch</span><span class="w"> </span><span class="k">final</span>
+<span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">pressure_switch</span><span class="p">(</span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p_i2c</span><span class="w"> </span><span class="p">[[</span><span class="na">clang</span><span class="p">::</span><span class="na">lifetimebound</span><span class="p">]])</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">(</span><span class="n">p_i2c</span><span class="p">)</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">hal</span><span class="o">::</span><span class="n">ref</span><span class="o">&lt;</span><span class="n">hal</span><span class="o">::</span><span class="n">i2c</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m_i2c</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<ul>
+<li><strong>Take and store a <code>hal::ref</code></strong> instead of a <code>strong_ptr</code>, a reference or a
+  pointer.</li>
+<li><strong>Keep the I2C bus alive for as long as your driver.</strong> A <code>strong_ptr</code> did this
+  for you, but a <code>hal::ref</code> doesn't. The simplest way is to make the bus
+  <code>static</code>. <code>[[clang::lifetimebound]]</code> lets the compiler warn you about some
+  mistakes.</li>
+<li><strong>Remove the clock</strong> if the driver only used it to wait. Call
+  <code>hal::sleep_for()</code> instead.</li>
+<li><strong>Return the new units</strong>, such as <code>hal::nanokelvin</code> from a temperature sensor.</li>
+<li><strong>Errors work the same way.</strong> You still throw exceptions such as
+  <code>hal::io_error</code>.</li>
+</ul>
+<p><a href="../../contributor_guide/writing_a_driver/">Writing a Driver</a> builds a complete
+driver for libhal 5.</p>
+<h2 id="new-names-what-replaces-each-class">🏷️ <strong>New Names:</strong> What replaces each class</h2>
+<p>These classes have a new name, or were split into several. Classes that aren't
+in the table, such as <code>hal::output_pin</code>, kept their name.</p>
+<table>
+<thead>
+<tr>
+<th>libhal 4</th>
+<th>libhal 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hal::adc</code>, <code>hal::adc24</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5adc16E"><code>hal::adc16</code></a></td>
+</tr>
+<tr>
+<td><code>hal::dac</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/analog.html#_CPPv4N3hal5dac16E"><code>hal::dac16</code></a></td>
+</tr>
+<tr>
+<td><code>hal::pwm</code>, <code>hal::pwm_group_manager</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal5pwm16E"><code>hal::pwm16</code></a>, with a <a href="https://libhal.github.io/api/libhal/main/pwm.html#_CPPv4N3hal13pwm16_channelE"><code>hal::pwm16_channel</code></a> for each output</td>
+</tr>
+<tr>
+<td><code>hal::interrupt_pin</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal24edge_triggered_interruptE"><code>hal::edge_triggered_interrupt</code></a></td>
+</tr>
+<tr>
+<td><code>hal::timer</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/interrupts.html#_CPPv4N3hal15timed_interruptE"><code>hal::timed_interrupt</code></a></td>
+</tr>
+<tr>
+<td><code>hal::zero_copy_serial</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/serial.html#_CPPv4N3hal6serialE"><code>hal::serial</code></a></td>
+</tr>
+<tr>
+<td><code>hal::spi</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11raw_spi_busE"><code>hal::raw_spi_bus</code></a> for a whole bus, <a href="https://libhal.github.io/api/libhal/main/spi.html#_CPPv4N3hal11spi_channelE"><code>hal::spi_channel</code></a> for one device</td>
+</tr>
+<tr>
+<td><code>hal::can</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_transceiverE"><code>hal::can_transceiver</code></a>, <a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal13can_interruptE"><code>hal::can_interrupt</code></a> and <a href="https://libhal.github.io/api/libhal/main/can.html#_CPPv4N3hal15can_bus_managerE"><code>hal::can_bus_manager</code></a></td>
+</tr>
+<tr>
+<td><code>hal::servo</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/servo.html#_CPPv4N3hal11basic_servoE"><code>hal::basic_servo</code></a></td>
+</tr>
+<tr>
+<td><code>hal::io_waiter</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal6waiterE"><code>hal::waiter</code></a></td>
+</tr>
+<tr>
+<td><code>hal::delay()</code></td>
+<td><a href="https://libhal.github.io/api/libhal/main/waiter.html#_CPPv4N3hal9sleep_forE13time_duration"><code>hal::sleep_for()</code></a></td>
+</tr>
+<tr>
+<td><code>hal::print()</code></td>
+<td><code>std::printf()</code>, or <code>hal::write()</code> for another serial port</td>
+</tr>
+<tr>
+<td><code>hal::v5::strong_ptr</code></td>
+<td><code>hal::static_ref</code> in an application, <code>hal::ref</code> in a driver</td>
+</tr>
+<tr>
+<td><code>hal::tmp::tmp102</code></td>
+<td><code>hal::sensor::tmp102</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="../interfaces/">Interfaces of libhal</a> describes all of the interfaces.</p>
+<p>If you get stuck, ask in our <a href="https://discord.gg/p5A6vzv8tm">Discord</a>. If
+something is missing from this page, please <a href="https://github.com/libhal/libhal.github.io/issues">open an
+issue</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../policy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: ⚖️ Policies &amp; FAQ">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                ⚖️ Policies & FAQ
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../foundations/" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "content.tabs.link", "toc.integrate", "navigation.tracking", "navigation.footer", "navigation.sections"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/phone-tables.js"></script>
+      
+    
+  </body>
+</html>
