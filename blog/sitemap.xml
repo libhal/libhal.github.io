@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+         <loc>https://libhal.github.io/blog/</loc>
+         <lastmod>2027-01-01</lastmod>
+    </url>
+    <url>
+         <loc>https://libhal.github.io/blog/2026/12/31/the-libhal-5-docs-are-ready-to-read/</loc>
+         <lastmod>2027-01-01</lastmod>
+    </url>
+    <url>
+         <loc>https://libhal.github.io/blog/archive/2026/</loc>
+         <lastmod>2027-01-01</lastmod>
+    </url>
+    <url>
+         <loc>https://libhal.github.io/blog/category/docs/</loc>
+         <lastmod>2027-01-01</lastmod>
+    </url>
+</urlset>
