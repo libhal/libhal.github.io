@@ -2,6 +2,7 @@
   "version": "0.2",
   "language": "en",
   "words": [
+    "CANUSB",
     "nodiscard",
     "nanokelvin",
     "microvolts",
@@ -11,6 +12,7 @@
     "nanoteslas",
     "milliamps",
     "milli",
+    "Nunchuck",
     "Nyquist",
     "quadcopter",
     "SCLK",
