@@ -60,6 +60,13 @@ jobs:
           cd ../gh-pages
           git add 404.html
           git diff --cached --quiet || git commit -m "Update 404.html"
+      # The blog has no versions, so mike doesn't manage it either.
+      - name: Update the blog
+        run: |
+          mkdocs build --strict -f blog/mkdocs.yml -d "$(realpath ../gh-pages)/blog"
+          cd ../gh-pages
+          git add blog
+          git diff --cached --quiet || git commit -m "Update the blog"
       # mike's --push option skips the push when its command changes nothing,
       # even if the commands before it did, so push separately.
       - run: git push origin gh-pages

@@ -50,3 +50,4 @@
   - [🟢 Library Status 🔴](project_information/status.md)
   - [About](project_information/about.md)
 - [🧩 APIs](https://libhal.github.io/api/)
+- [📰 Blog](https://libhal.github.io/blog/)

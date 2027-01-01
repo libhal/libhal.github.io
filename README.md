@@ -97,6 +97,38 @@ To start the docs of a new major version, such as libhal 6:
    `outdated` notice, as `v4/overrides/main.html` does. Update the announcement
    in `v6/overrides/main.html`.
 
+## Blog
+
+The [blog](https://libhal.github.io/blog/) is in `blog/`. It has its own site,
+because it isn't about one version of libhal. To add a post:
+
+1. Create a Markdown file in `blog/docs/posts/`:
+
+   ```markdown
+   ---
+   date: 2026-12-31
+   authors:
+     - libhal
+   categories:
+     - Releases
+   ---
+
+   # The title of the post
+
+   The introduction, which is also shown in the list of posts.
+
+   <!-- more -->
+
+   The rest of the post.
+   ```
+
+2. If you're a new author, add yourself to `blog/docs/.authors.yml`. The allowed
+   categories are in `blog/mkdocs.yml`.
+3. Look at it with `mkdocs serve -f blog/mkdocs.yml`.
+
+Links to the docs need the full address, such as
+`https://libhal.github.io/5/getting_started/`.
+
 ## Contributing
 
 See the [contributing rules](https://github.com/libhal/.github/blob/main/CONTRIBUTING.md)
