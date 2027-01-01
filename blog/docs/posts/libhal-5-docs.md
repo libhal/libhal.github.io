@@ -8,10 +8,7 @@ categories:
 
 # The libhal 5 docs are ready to read
 
-The docs for libhal 5 are finished. They're for people who already write
-drivers, and for people who have never connected an LED.
-
-<!-- more -->
+The docs for libhal 5 are finished.
 
 ## If you're new to microcontrollers
 
