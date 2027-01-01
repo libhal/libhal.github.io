@@ -141,6 +141,10 @@ so use the ones that go together:
 | libhal-sensor | 2 | 1 |
 | libhal-usb | 0 | None |
 
+- **We aim to release libhal 5 by February 2027.** Until then, its APIs can
+  still change.
+- **libhal 4 won't get any more updates after June 2027.**
+
 ## Support
 
 - [libhal discord](https://discord.gg/p5A6vzv8tm) server (preferred)
