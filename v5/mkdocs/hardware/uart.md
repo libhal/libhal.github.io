@@ -113,6 +113,10 @@ while (true) {
 }
 ```
 
+This loop is the simplest way to start, but it **polls**: it wakes up every 10
+ms to check for data, even if there is none. In a real application, [wait for an
+interrupt](#interrupts-waiting-for-data-without-polling) instead.
+
 ### **Circular Buffer:** Reaching the end of the buffer
 
 When the number of received bytes exceeds the size of the receive buffer, the
@@ -178,12 +182,20 @@ A program can have multiple readers of the same serial port. Each reader saves
 its own receive count, such as `next` in the example above, so it can read the
 same bytes without affecting the others.
 
-### **Interrupts:** Responding as soon as data arrives
+### **Interrupts:** Waiting for data without polling
 
-The loop above checks for new data every 10 ms, which is sufficient for most
-devices. If your application has to respond sooner, use the
-[`hal::serial_interrupt`][serial_interrupt] interface. It runs a callback when
-data arrives, so your program can sleep until then.
+**Don't keep checking for data. Wait for it, and let the processor do something
+else in the meantime:**
+
+- **With a scheduler,** your other threads run while this one waits.
+- **Without one,** the processor sleeps, which saves power.
+
+Your program also responds sooner, because it doesn't have to wait for the next
+check.
+
+The [`hal::serial_interrupt`][serial_interrupt] interface makes this possible.
+It runs a callback when data arrives, and the callback wakes up the code that's
+waiting.
 
 On an STM32F103, create it from the port. This needs `libhal-arm-mcu`
 2.0.0-alpha.24 or newer:
@@ -192,8 +204,9 @@ On an STM32F103, create it from the port. This needs `libhal-arm-mcu`
 hal::stm32f1::usart::interrupt serial_interrupt(serial);
 ```
 
-Then write the callback. It wakes up your program with a
-[`hal::notifier`](../user_guide/waiting.md#wait-for-an-event):
+Then write the callback. It uses a
+[`hal::notifier`](../user_guide/waiting.md#wait-for-an-event) to wake up the
+code that waits:
 
 ```cpp
 class receive_waiter final : public hal::serial_receive_callback
@@ -218,7 +231,7 @@ private:
 };
 ```
 
-Now the loop can wait for data instead of checking every 10 ms:
+Now the loop waits until there's data to read:
 
 ```cpp
 receive_waiter receiver;
