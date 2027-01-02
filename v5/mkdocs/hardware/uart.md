@@ -184,18 +184,15 @@ same bytes without affecting the others.
 
 ### **Interrupts:** Waiting for data without polling
 
-**Don't keep checking for data. Wait for it, and let the processor do something
-else in the meantime:**
+The [`hal::serial_interrupt`][serial_interrupt] interface runs a callback when
+data arrives. With it, your code can wait for data without polling. While it
+waits:
 
-- **With a scheduler,** your other threads run while this one waits.
+- **With a scheduler,** your other threads run.
 - **Without one,** the processor sleeps, which saves power.
 
-Your program also responds sooner, because it doesn't have to wait for the next
-check.
-
-The [`hal::serial_interrupt`][serial_interrupt] interface makes this possible.
-It runs a callback when data arrives, and the callback wakes up the code that's
-waiting.
+Your code also responds sooner, because it wakes up when the data arrives
+instead of at the next check.
 
 On an STM32F103, create it from the port. This needs `libhal-arm-mcu`
 2.0.0-alpha.24 or newer:
