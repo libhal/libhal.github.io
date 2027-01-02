@@ -183,14 +183,76 @@ same bytes without affecting the others.
 The loop above checks for new data every 10 ms, which is sufficient for most
 devices. If your application has to respond sooner, use the
 [`hal::serial_interrupt`][serial_interrupt] interface. It runs a callback when
-the RX line goes idle after receiving data, or when the receive buffer fills to
-its middle or its end.
+data arrives, so your program can sleep until then.
 
-<!-- TODO(libhal/libhal-arm-mcu#330): Show hal::stm32f1::usart::interrupt here
-     once it's merged. -->
+On an STM32F103, create it from the port. This needs `libhal-arm-mcu`
+2.0.0-alpha.24 or newer:
 
-No driver implements this interface yet. The first implementation is currently
-[in review](https://github.com/libhal/libhal-arm-mcu/pull/330).
+```cpp
+hal::stm32f1::usart::interrupt serial_interrupt(serial);
+```
+
+Then write the callback. It wakes up your program with a
+[`hal::notifier`](../user_guide/waiting.md#wait-for-an-event):
+
+```cpp
+class receive_waiter final : public hal::serial_receive_callback
+{
+public:
+  /// Sleeps until the receive count is no longer p_count
+  void wait_for_data(hal::serial& p_port, hal::usize p_count)
+  {
+    hal::notifier::scope waiting(m_notifier, hal::notifier::no_disarm{});
+    while (p_port.receive_count() == p_count) {
+      waiting.wait();
+    }
+  }
+
+private:
+  void callback(hal::serial_event) noexcept override
+  {
+    m_notifier.notify();
+  }
+
+  hal::notifier m_notifier;
+};
+```
+
+Now the loop can wait for data instead of checking every 10 ms:
+
+```cpp
+receive_waiter receiver;
+auto const subscription = serial_interrupt.on_receive(
+  receiver, hal::serial_event::idle | hal::serial_event::high_water);
+
+hal::usize next = serial.receive_count();
+
+while (true) {
+  receiver.wait_for_data(serial, next);
+
+  auto const buffer = serial.receive_buffer();
+  while (next != serial.receive_count()) {
+    use_byte(buffer[next]);
+    next++;
+  }
+}
+```
+
+The callback doesn't run for every byte. You choose which events it runs for:
+
+- **`idle`:** the other device has stopped sending. On the STM32F103, this is
+  after the RX line has been quiet for the length of one frame, which is 87 µs
+  at 115,200 baud.
+- **`high_water`:** the receive buffer has filled to its middle or to its end.
+  Without this, a long message could overwrite unread bytes before the line goes
+  idle.
+
+The callback stays registered until `subscription` is destroyed. A port can only
+have one callback at a time, so a second `on_receive()` throws
+`hal::subscription_busy`.
+
+[Interrupts](../user_guide/interfaces.md#interrupts) lists the rules for writing
+a callback.
 
 ## 🛠️ **Using a Serial Port:** Writing a class that needs one
 
